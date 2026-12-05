@@ -52,6 +52,14 @@ const BEARDS = [
     { key: 'none', label: 'No Beard' }
 ];
 const COVERING_KEYS = ['hat', 'sunglasses', 'mask'];
+const PLAYER_AVATAR_ICONS = ['🦊', '🐼', '🦁', '🐯', '🐸', '🐙', '🦄', '🐢', '🦉', '🐳', '🐨', '🐝', '🦋', '🐧', '🦥', '🦔', '🐬', '🦩'];
+
+function pickUniquePlayerIcon(existingMembers = []) {
+    const used = new Set((existingMembers || []).map(m => m && m.avatarEmoji).filter(Boolean));
+    const available = PLAYER_AVATAR_ICONS.filter(ic => !used.has(ic));
+    const pool = available.length ? available : PLAYER_AVATAR_ICONS;
+    return pool[Math.floor(Math.random() * pool.length)];
+}
 const SHIRTS = ['#e11d48', '#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#65a30d', '#ea580c', '#0d9488', '#9333ea'];
 const PANTS = ['#18181b', '#1e293b', '#27272a', '#172554', '#1f2937', '#292524'];
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -145,8 +153,8 @@ function normalizeConfig(raw = {}) {
         if (humanRole === 'medic' && medicCount < 1) medicCount = 1;
         if (humanRole === 'gunda' && gundaCount < 1) gundaCount = 1;
     }
-    const minNeeded = Math.max(4, gundaCount + detectiveCount + medicCount + (botMode && humanRole === 'citizen' ? 1 : 0), gundaCount * 2 + 1);
-    const totalPlayers = Math.max(minNeeded, Math.min(12, parseInt(raw.totalPlayers, 10) || 6));
+    const minNeeded = Math.max(5, gundaCount + detectiveCount + medicCount + (botMode && humanRole === 'citizen' ? 1 : 0), gundaCount * 2 + 1);
+    const totalPlayers = Math.max(minNeeded, Math.min(12, parseInt(raw.totalPlayers, 10) || minNeeded));
     return {
         gundaCount,
         detectiveCount,
@@ -163,11 +171,14 @@ function normalizeConfig(raw = {}) {
 
 function syncBotsInLobby(room) {
     if (!room) return;
-    room.lobby = (room.lobby || []).filter(m => !m.isBot);
+    room.lobby = (room.lobby || []).filter(m => !m.isBot).map(m => ({
+        ...m,
+        avatarEmoji: m.avatarEmoji || pickUniquePlayerIcon(room.lobby)
+    }));
     if (!room.config || !room.config.botMode) return;
 
-    const minNeeded = Math.max(4, (room.config.gundaCount || 1) + (room.config.detectiveCount || 0) + (room.config.medicCount || 0) + (room.lobby.length <= 1 && room.config.humanRole === 'citizen' ? 1 : 0), (room.config.gundaCount || 1) * 2 + 1);
-    const targetTotal = Math.max(room.lobby.length, minNeeded, Math.min(12, room.config.totalPlayers || 6));
+    const minNeeded = Math.max(5, (room.config.gundaCount || 1) + (room.config.detectiveCount || 0) + (room.config.medicCount || 0) + (room.lobby.length <= 1 && room.config.humanRole === 'citizen' ? 1 : 0), (room.config.gundaCount || 1) * 2 + 1);
+    const targetTotal = Math.max(room.lobby.length, minNeeded, Math.min(12, room.config.totalPlayers || minNeeded));
     const takenNames = new Set(room.lobby.map(m => m.name.toLowerCase()));
     let poolIdx = 0;
     while (room.lobby.length < targetTotal && room.lobby.length < 12) {
@@ -181,6 +192,7 @@ function syncBotsInLobby(room) {
             id: `bot_${room.lobby.length + 1}_${crypto.randomBytes(2).toString('hex')}`,
             name: label,
             isBot: true,
+            avatarEmoji: pickUniquePlayerIcon(room.lobby),
             joinedAt: Date.now()
         });
     }
@@ -190,7 +202,7 @@ function validateRoomStart(room) {
     const cfg = room.config;
     const count = room.lobby.length;
     const specialRoles = cfg.gundaCount + cfg.detectiveCount + cfg.medicCount;
-    const minPlayers = Math.max(4, specialRoles, cfg.gundaCount * 2 + 1);
+    const minPlayers = Math.max(5, specialRoles, cfg.gundaCount * 2 + 1);
     const citizenCount = Math.max(0, count - specialRoles);
 
     if (count > 12) {
@@ -203,8 +215,8 @@ function validateRoomStart(room) {
             minPlayers,
             citizenCount,
             reason: cfg.botMode
-                ? `Add at least ${need} more bot/player seat to satisfy role rules (min ${minPlayers}).`
-                : `Need at least ${minPlayers} human players to start (${need} more needed; no AI bots allowed).`
+                ? `Add at least ${need} more bot/player seat to satisfy role rules (min ${minPlayers} players).`
+                : `Need at least ${minPlayers} players to start (${need} more needed; enable AI bots or invite friends).`
         };
     }
     if (cfg.gundaCount >= count - cfg.gundaCount) {
@@ -374,6 +386,7 @@ function buildSanitizedView(room, viewerId) {
     const lobbyMembers = room.lobby.map((m, idx) => ({
         id: m.id,
         name: m.name,
+        avatarEmoji: m.avatarEmoji || PLAYER_AVATAR_ICONS[idx % PLAYER_AVATAR_ICONS.length],
         seatIndex: idx,
         isHost: m.id === room.hostPlayerId,
         isBot: !!m.isBot,
@@ -386,6 +399,7 @@ function buildSanitizedView(room, viewerId) {
         hostPlayerId: room.hostPlayerId,
         isHost: room.hostPlayerId === viewerId,
         status: room.status,
+        locked: Boolean(room.locked || room.status !== 'lobby'),
         phase: room.phase,
         round: room.round || 1,
         phaseStartedAt: room.phaseStartedAt || Date.now(),
@@ -429,6 +443,7 @@ function buildSanitizedView(room, viewerId) {
         return {
             id: p.id,
             name: p.name,
+            avatarEmoji: p.avatarEmoji || PLAYER_AVATAR_ICONS[idx % PLAYER_AVATAR_ICONS.length],
             seatIndex: idx,
             isHuman: !p.isBot,
             isBot: !!p.isBot,
@@ -486,6 +501,7 @@ function buildSanitizedView(room, viewerId) {
             me: viewer ? {
                 id: viewer.id,
                 name: viewer.name,
+                avatarEmoji: viewer.avatarEmoji || '🦊',
                 role: viewer.role,
                 alive: viewer.alive,
                 weapon: viewer.weapon,
@@ -627,18 +643,29 @@ function runBotTurn(room) {
 
     if (room.phase === 'night_actions') {
         let changed = false;
+        let needDelayedSuggestion = false;
+        const elapsedMs = Date.now() - (room.phaseStartedAt || Date.now());
         ['gunda', 'detective', 'medic'].forEach(role => {
             const roleBots = aliveBots.filter(b => b.role === role);
             if (!roleBots.length) return;
-            const roleHumans = match.players.filter(p => p.alive && !p.isBot && p.role === role);
+            const roleHumans = match.players.filter(p => p.alive && !p.isBot && p.role === role && isPlayerConnected(room.roomCode, p.id));
             const eligible = getEligibleNightTargets(match, role);
             if (!eligible.length) return;
 
             let targetId = null;
             if (roleHumans.length > 0) {
-                const humanVotes = roleHumans.map(h => match.nightVotes[role]?.[h.id]).filter(Boolean);
-                if (humanVotes.length < roleHumans.length) return; // Wait for human partner!
-                targetId = humanVotes[0];
+                const humanVotes = roleHumans.map(h => match.nightVotes[role]?.[h.id]).filter(v => v && eligible.some(e => e.id === v));
+                if (humanVotes.length === roleHumans.length && new Set(humanVotes).size === 1) {
+                    // All connected human partners agreed on a target -> bot partners lock in right with them
+                    targetId = humanVotes[0];
+                } else if (humanVotes.length === 0 && elapsedMs >= 4500) {
+                    // Human partner hasn't picked yet -> bot gently proposes a candidate while still yielding if human picks later
+                    const existingBotVote = roleBots.map(b => match.nightVotes[role]?.[b.id]).find(v => eligible.some(e => e.id === v));
+                    targetId = existingBotVote || pickRandom(eligible).id;
+                } else {
+                    if (humanVotes.length === 0 && elapsedMs < 4500) needDelayedSuggestion = true;
+                    return;
+                }
             } else {
                 const existingBotVote = roleBots.map(b => match.nightVotes[role]?.[b.id]).find(v => eligible.some(e => e.id === v));
                 targetId = existingBotVote || pickRandom(eligible).id;
@@ -658,6 +685,9 @@ function runBotTurn(room) {
                     match.nightResolvedTargets[role] = picks[0];
                     changed = true;
                 }
+            } else if (match.nightResolvedTargets[role]) {
+                match.nightResolvedTargets[role] = null;
+                changed = true;
             }
         });
 
@@ -671,6 +701,14 @@ function runBotTurn(room) {
             });
         }
         if (changed) broadcastRoom(room);
+        else if (needDelayedSuggestion && !botTimers.has(room.roomCode)) {
+            const bt = setTimeout(() => {
+                botTimers.delete(room.roomCode);
+                const live = rooms.get(room.roomCode);
+                if (live) runBotTurn(live);
+            }, 4600);
+            botTimers.set(room.roomCode, bt);
+        }
         checkNightFactionsComplete(room);
         return;
     }
@@ -829,6 +867,7 @@ function startMatchInRoom(room) {
         const p = {
             id: member.id,
             name: member.name,
+            avatarEmoji: member.avatarEmoji || pickUniquePlayerIcon(room.lobby),
             isBot: !!member.isBot,
             role: shuffledRoles[i],
             alive: true,
@@ -857,6 +896,7 @@ function startMatchInRoom(room) {
     });
 
     room.status = 'active';
+    room.locked = true;
     room.round = 1;
     room.match = {
         players,
@@ -1042,14 +1082,24 @@ function enterNightActionsPhase(room) {
 function resolveNightActionsOnTimeout(room) {
     if (!room || !room.match || room.phase !== 'night_actions') return;
     const match = room.match;
+    match._swapGraceScheduled = false;
     ['gunda', 'detective', 'medic'].forEach(role => {
         const aliveFaction = match.players.filter(p => p.alive && p.role === role);
         if (!aliveFaction.length) return;
         if (!match.nightResolvedTargets[role]) {
             const eligible = getEligibleNightTargets(match, role);
-            const fallback = pickRandom(eligible);
-            if (fallback) {
-                match.nightResolvedTargets[role] = fallback.id;
+            const eligibleIds = new Set(eligible.map(e => e.id));
+            // Prefer any human proposal first, then any bot/partner proposal, else random eligible
+            const humanVote = aliveFaction
+                .filter(p => !p.isBot)
+                .map(p => match.nightVotes[role]?.[p.id])
+                .find(v => v && eligibleIds.has(v));
+            const anyVote = aliveFaction
+                .map(p => match.nightVotes[role]?.[p.id])
+                .find(v => v && eligibleIds.has(v));
+            const fallbackId = humanVote || anyVote || (pickRandom(eligible)?.id || null);
+            if (fallbackId) {
+                match.nightResolvedTargets[role] = fallbackId;
                 match.nightTimeoutPicked[role] = true;
             }
         }
@@ -1519,7 +1569,15 @@ function handleWsAction(room, playerId, msg) {
             const member = room.lobby.find(m => m.id === playerId) || (room.match && room.match.players.find(p => p.id === playerId));
             if (!member) return;
             if (!Array.isArray(room.lobbyChat)) room.lobbyChat = [];
-            const entry = { id, senderId: playerId, senderName: member.name, text: cleanText, channel: 'lobby', createdAt: now };
+            const entry = {
+                id,
+                senderId: playerId,
+                senderName: member.name,
+                senderIcon: member.avatarEmoji || '🦊',
+                text: cleanText,
+                channel: 'lobby',
+                createdAt: now
+            };
             room.lobbyChat.push(entry);
             if (room.lobbyChat.length > 80) room.lobbyChat.splice(0, room.lobbyChat.length - 80);
             broadcastChatMessage(room, entry);
@@ -1532,13 +1590,29 @@ function handleWsAction(room, playerId, msg) {
         if (!Array.isArray(room.match.deadChat)) room.match.deadChat = [];
 
         if (chatPlayer.alive) {
-            const entry = { id, senderId: playerId, senderName: chatPlayer.name, text: cleanText, channel: 'alive', createdAt: now };
+            const entry = {
+                id,
+                senderId: playerId,
+                senderName: chatPlayer.name,
+                senderIcon: chatPlayer.avatarEmoji || '🦊',
+                text: cleanText,
+                channel: 'alive',
+                createdAt: now
+            };
             room.match.aliveChat.push(entry);
             if (room.match.aliveChat.length > 80) room.match.aliveChat.splice(0, room.match.aliveChat.length - 80);
             broadcastChatMessage(room, entry);
         } else {
             // Dead players can ONLY talk to dead players in-game
-            const entry = { id, senderId: playerId, senderName: chatPlayer.name, text: cleanText, channel: 'dead', createdAt: now };
+            const entry = {
+                id,
+                senderId: playerId,
+                senderName: chatPlayer.name,
+                senderIcon: chatPlayer.avatarEmoji || '🦊',
+                text: cleanText,
+                channel: 'dead',
+                createdAt: now
+            };
             room.match.deadChat.push(entry);
             if (room.match.deadChat.length > 80) room.match.deadChat.splice(0, room.match.deadChat.length - 80);
             broadcastChatMessage(room, entry);
@@ -1567,6 +1641,7 @@ function handleWsAction(room, playerId, msg) {
         if (room.hostPlayerId !== playerId) return;
         clearRoomTimer(room.roomCode);
         room.status = 'lobby';
+        room.locked = false;
         room.phase = 'lobby';
         room.round = 1;
         room.match = null;
@@ -2065,10 +2140,11 @@ async function startServer() {
                 roomCode,
                 hostPlayerId: player.id,
                 status: 'lobby',
+                locked: false,
                 phase: 'lobby',
                 round: 1,
                 config,
-                lobby: [{ id: player.id, name: player.displayName, isBot: false, joinedAt: Date.now() }],
+                lobby: [{ id: player.id, name: player.displayName, avatarEmoji: pickUniquePlayerIcon([]), isBot: false, joinedAt: Date.now() }],
                 lobbyChat: [],
                 match: null,
                 phaseStartedAt: Date.now(),
@@ -2114,16 +2190,17 @@ async function startServer() {
                 (room.match && room.match.players.some(p => p.id === player.id))
             ));
 
-            if (room.status !== 'lobby' && !isMember) {
+            if ((room.status !== 'lobby' || room.locked) && !isMember) {
                 return res.json({
                     exists: true,
                     joinable: false,
                     reason: 'started',
+                    locked: true,
                     roomCode: code,
                     status: room.status,
                     playerCount: room.lobby.length,
                     maxPlayers: 12,
-                    error: 'A match has already started in this room.'
+                    error: 'This lobby is locked — match already started.'
                 });
             }
             const humanCount = room.lobby.filter(m => !m.isBot).length;
@@ -2174,7 +2251,7 @@ async function startServer() {
             const existingLobbyMember = room.lobby.find(m => m.id === player.id);
             const existingMatchMember = room.match && room.match.players.find(p => p.id === player.id);
 
-            if (room.status !== 'lobby') {
+            if (room.status !== 'lobby' || room.locked) {
                 if (existingMatchMember) {
                     return res.json({
                         roomCode: code,
@@ -2184,7 +2261,7 @@ async function startServer() {
                         displayName: existingMatchMember.name
                     });
                 }
-                return res.status(409).json({ error: 'Match already in progress in this room.' });
+                return res.status(409).json({ error: 'This lobby is locked — match already started.' });
             }
 
             if (existingLobbyMember) {
@@ -2207,6 +2284,7 @@ async function startServer() {
                 room.lobby.push({
                     id: player.id,
                     name: assignedName,
+                    avatarEmoji: pickUniquePlayerIcon(room.lobby),
                     isBot: false,
                     joinedAt: Date.now()
                 });
@@ -2281,9 +2359,9 @@ async function startServer() {
 
             const inRoom = room.lobby.some(m => m.id === player.id) ||
                 (room.match && room.match.players.some(p => p.id === player.id));
-            if (!inRoom) {
-                ws.send(JSON.stringify({ type: 'error', error: 'You are not a member of this room' }));
-                ws.close(4003, 'Not in room');
+            if (!inRoom || ((room.status !== 'lobby' || room.locked) && !(room.match && room.match.players.some(p => p.id === player.id)))) {
+                ws.send(JSON.stringify({ type: 'error', error: (room.status !== 'lobby' || room.locked) ? 'This lobby is locked — match already started.' : 'You are not a member of this room' }));
+                ws.close(4003, 'Lobby locked or not in room');
                 return;
             }
 

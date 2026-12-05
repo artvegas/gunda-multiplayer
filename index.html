@@ -1207,14 +1207,14 @@
             animation: detShieldRipple 3.75s ease-out both;
         }
         @keyframes htpBeamSweep {
-            0%, 100% { transform: translateY(-22px); opacity: 0.35; }
-            50% { transform: translateY(22px); opacity: 1; }
+            0%, 100% { transform: translateX(-4px) rotate(-6deg); opacity: 0.72; }
+            50% { transform: translateX(4px) rotate(6deg); opacity: 1; }
         }
         .htp-beam-loop {
-            animation: htpBeamSweep 1.9s ease-in-out infinite;
+            animation: htpBeamSweep 2.1s ease-in-out infinite;
         }
         @keyframes htpPopSoft {
-            0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+            0% { opacity: 0; transform: translateY(6px) scale(0.97); }
             100% { opacity: 1; transform: translateY(0px) scale(1); }
         }
         .htp-pop-soft {
@@ -1222,17 +1222,17 @@
         }
         @keyframes htpGlowPulse {
             0%, 100% { transform: scale(1); box-shadow: 0 0 12px rgba(52, 211, 153, 0.25); }
-            50% { transform: scale(1.03); box-shadow: 0 0 22px rgba(52, 211, 153, 0.55); }
+            50% { transform: scale(1.02); box-shadow: 0 0 22px rgba(52, 211, 153, 0.55); }
         }
         .htp-glow-loop {
             animation: htpGlowPulse 2.2s ease-in-out infinite;
         }
         @keyframes htpFloatSoft {
             0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
+            50% { transform: translateY(-3px); }
         }
         .htp-float-loop {
-            animation: htpFloatSoft 2.4s ease-in-out infinite;
+            animation: htpFloatSoft 2.6s ease-in-out infinite;
         }
         @keyframes htpSlideIn {
             from { opacity: 0; transform: translateY(8px); }
@@ -1372,17 +1372,13 @@
         .card-deck-lift { animation: deckTopSuspenseLift 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
         .card-deal-fly { animation: dealCardFlyIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
         .card-deal-flip { animation: dealSelfFlip 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        @keyframes htpBeamSweep {
-            0%, 100% { transform: translateX(-22px) rotate(-8deg); opacity: 0.55; }
-            50% { transform: translateX(22px) rotate(8deg); opacity: 1; }
-        }
         @keyframes htpShieldGlow {
-            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(16,185,129,0.45)); }
-            50% { transform: scale(1.12); filter: drop-shadow(0 0 18px rgba(52,211,153,0.9)); }
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(16,185,129,0.45)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 14px rgba(52,211,153,0.9)); }
         }
         @keyframes htpDaggerSneak {
-            0%, 100% { transform: translate(0, 0) rotate(-6deg); }
-            50% { transform: translate(18px, -6px) rotate(8deg); }
+            0%, 100% { transform: translateY(0px) rotate(-5deg); }
+            50% { transform: translateY(-3px) rotate(5deg); }
         }
         .htp-beam-sweep { animation: htpBeamSweep 2.4s ease-in-out infinite; }
         .htp-shield-glow { animation: htpShieldGlow 2.1s ease-in-out infinite; }
@@ -1400,16 +1396,17 @@
         <!-- TOP COMPACT HUD BAR -->
         <header id="top-hud" class="hidden flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2 border-b border-white/10 shrink-0">
             <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap min-w-0">
-                <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] shrink-0"></span>
-                <span class="font-bold tracking-tight text-sm sm:text-lg text-white">GUNDA</span>
+                <div id="hud-gunda-logo" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0" title="Gunda"></div>
                 <span id="hud-room-code" class="hidden text-[11px] sm:text-sm font-bold px-2 sm:px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30 tracking-wider tabular">ROOM: ------</span>
                 <span id="hud-round" class="text-[11px] sm:text-sm font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-white/10 text-zinc-200 tabular">Round 1</span>
                 <span id="hud-item-countdown" class="text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 tabular">🎭 Disguise removal vote in 2 rounds</span>
                 <span id="hud-weapon-countdown" class="text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/30 tabular">🔫 Weapons reveal in 2 rounds</span>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
-                <button type="button" id="btn-ingame-chat" title="Open Cabin Chat" class="relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-100 transition cursor-pointer inline-flex items-center gap-1">
-                    💬 <span class="hidden sm:inline">Chat</span>
+                <button type="button" id="btn-ingame-chat" title="Toggle Cabin Chat" class="relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-100 transition cursor-pointer inline-flex items-center gap-1.5">
+                    <span id="ingame-chat-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span>💬</span>
+                    <span id="ingame-chat-label" class="hidden sm:inline">Chat On</span>
                     <span id="ingame-chat-unread" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black tabular">0</span>
                 </button>
                 <button type="button" id="btn-sound-toggle" title="Toggle instrumental music & sound effects" class="min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
@@ -1620,7 +1617,7 @@
                         <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-1.5">
                             <div>
                                 <label for="input-total-players" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-violet-300">Total Table Size</label>
-                                <input id="input-total-players" type="number" min="4" max="12" value="6"
+                                <input id="input-total-players" type="number" min="5" max="12" value="6"
                                     class="w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
                             </div>
                             <div class="flex items-center gap-1">
@@ -1634,7 +1631,7 @@
                         <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-1.5">
                             <div>
                                 <label for="input-gunda-count" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-rose-400">Gundas</label>
-                                <input id="input-gunda-count" type="number" min="1" max="3" value="2"
+                                <input id="input-gunda-count" type="number" min="1" max="3" value="1"
                                     class="w-10 sm:w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
                             </div>
                             <div class="flex items-center gap-1">
@@ -1646,7 +1643,7 @@
                         <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-1.5">
                             <div>
                                 <label for="input-detective-count" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-sky-400">Detectives</label>
-                                <input id="input-detective-count" type="number" min="0" max="3" value="2"
+                                <input id="input-detective-count" type="number" min="0" max="3" value="1"
                                     class="w-10 sm:w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
                             </div>
                             <div class="flex items-center gap-1">
@@ -1658,7 +1655,7 @@
                         <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-1.5">
                             <div>
                                 <label for="input-medic-count" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-400">Medics</label>
-                                <input id="input-medic-count" type="number" min="0" max="3" value="2"
+                                <input id="input-medic-count" type="number" min="0" max="3" value="1"
                                     class="w-10 sm:w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
                             </div>
                             <div class="flex items-center gap-1">
@@ -4121,6 +4118,10 @@
             function updateHud() {
                 if (!state) return;
                 $('top-hud').classList.remove('hidden');
+                const hudLogo = $('hud-gunda-logo');
+                if (hudLogo && !hudLogo.innerHTML) {
+                    hudLogo.innerHTML = renderGundaCrestSVG('w-full h-full');
+                }
                 const roomBadge = $('hud-room-code');
                 if (roomBadge) {
                     if (activeRoomCode) {
@@ -7789,7 +7790,7 @@
                 const totalInput = $('input-total-players');
                 const humanRoleSel = $('input-human-role');
                 const narrationChk = $('input-ai-narration');
-                const minPlayers = Math.max(4, g + d + m + (isBots && humanRoleSel?.value === 'citizen' ? 1 : 0), g * 2 + 1);
+                const minPlayers = Math.max(5, g + d + m + (isBots && humanRoleSel?.value === 'citizen' ? 1 : 0), g * 2 + 1);
                 let totalPlayers = minPlayers;
                 if (isBots && totalInput) {
                     totalPlayers = Math.max(minPlayers, Math.min(12, parseInt(totalInput.value, 10) || 6));
@@ -8253,11 +8254,11 @@
                 if (list) {
                     list.innerHTML = members.map((mem, idx) => {
                         const color = SHIRTS[idx % SHIRTS.length];
-                        const initial = (Array.from(mem.name || '?')[0] || '?').toUpperCase();
+                        const avatarIcon = mem.avatarEmoji || (Array.from(mem.name || '?')[0] || '?').toUpperCase();
                         return `
                             <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.045] border ${mem.isMe ? 'border-amber-400/45' : 'border-white/10'} flex items-center justify-between gap-2.5">
                                 <div class="flex items-center gap-2.5 min-w-0">
-                                    <span class="w-8 h-8 rounded-full flex items-center justify-center font-black text-sm text-white shrink-0 shadow" style="background:${color}">${esc(initial)}</span>
+                                    <span class="w-9 h-9 rounded-full flex items-center justify-center text-lg sm:text-xl text-white shrink-0 shadow border border-white/15" style="background:${color}">${esc(avatarIcon)}</span>
                                     <div class="min-w-0">
                                         <div class="text-sm sm:text-base font-bold text-white truncate">
                                             ${esc(mem.name)}${mem.isMe ? ' (You)' : ''}
@@ -8313,16 +8314,29 @@
                 renderLobbyChat();
             }
 
+            function getPlayerChatIcon(msg) {
+                if (msg && msg.senderIcon) return msg.senderIcon;
+                const sid = msg && msg.senderId;
+                if (!sid) return '🦊';
+                const inMatch = (state?.players || []).find(p => p.id === sid);
+                if (inMatch?.avatarEmoji) return inMatch.avatarEmoji;
+                const inLobby = (serverView?.lobby || []).find(m => m.id === sid);
+                if (inLobby?.avatarEmoji) return inLobby.avatarEmoji;
+                return '🦊';
+            }
+
             function renderChatBubbleHtml(msg) {
                 const isSelf = msg.senderId && msg.senderId === identity.playerId;
                 const isDeadMsg = msg.channel === 'dead';
-                const badge = isDeadMsg ? '<span class="px-1.5 py-0.2 rounded bg-purple-500/25 text-purple-200 text-[10px] font-black mr-1">👻 DEAD</span>' : '';
+                const pIcon = getPlayerChatIcon(msg);
+                const badge = isDeadMsg ? '<span class="px-1.5 py-0.2 rounded bg-purple-500/25 text-purple-200 text-[10px] font-black mr-1">DEAD</span>' : '';
                 return `
                     <div class="px-2.5 py-1.5 rounded-xl ${isDeadMsg ? 'bg-purple-950/55 border border-purple-400/25' : (isSelf ? 'bg-indigo-600/25 border border-indigo-400/30' : 'bg-white/[0.06] border border-white/10')} break-words">
-                        <div class="flex items-center gap-1 text-[11px] font-bold ${isSelf ? 'text-indigo-200' : (isDeadMsg ? 'text-purple-200' : 'text-amber-200')}">
-                            ${badge}<span>${esc(msg.senderName || 'Player')}${isSelf ? ' (You)' : ''}</span>
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold ${isSelf ? 'text-indigo-200' : (isDeadMsg ? 'text-purple-200' : 'text-amber-200')}">
+                            <span class="text-sm leading-none shrink-0" aria-hidden="true">${esc(pIcon)}</span>
+                            ${badge}<span class="truncate">${esc(msg.senderName || 'Player')}${isSelf ? ' (You)' : ''}</span>
                         </div>
-                        <div class="text-xs sm:text-sm text-zinc-100 mt-0.5 leading-snug">${esc(msg.text || '')}</div>
+                        <div class="text-xs sm:text-sm text-zinc-100 mt-0.5 leading-snug pl-5">${esc(msg.text || '')}</div>
                     </div>
                 `;
             }
@@ -8350,14 +8364,22 @@
                 const inputEl = $('ingame-chat-input');
 
                 if (btn) {
-                    const labelSpan = btn.querySelector('span.hidden.sm\\:inline');
+                    const isOpen = !!uiState.chatDrawerOpen;
+                    const dotEl = $('ingame-chat-dot');
+                    const labelEl = $('ingame-chat-label');
+                    if (dotEl) dotEl.classList.toggle('hidden', !isOpen);
                     if (isDeadInActiveMatch) {
-                        btn.className = 'relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-purple-600/25 hover:bg-purple-600/35 border border-purple-400/40 text-purple-100 transition cursor-pointer inline-flex items-center gap-1';
-                        if (labelSpan) labelSpan.textContent = 'Ghost Chat';
+                        btn.className = isOpen
+                            ? 'relative min-h-[36px] text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-1.5 rounded-full bg-purple-600/40 hover:bg-purple-600/50 border border-purple-400/75 text-white shadow-[0_0_12px_rgba(168,85,247,0.4)] transition cursor-pointer inline-flex items-center gap-1.5'
+                            : 'relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-purple-600/20 border border-white/10 text-zinc-400 opacity-60 hover:opacity-90 transition cursor-pointer inline-flex items-center gap-1.5';
+                        if (labelEl) labelEl.textContent = isOpen ? 'Ghost On' : 'Ghost Off';
                     } else {
-                        btn.className = 'relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-100 transition cursor-pointer inline-flex items-center gap-1';
-                        if (labelSpan) labelSpan.textContent = 'Chat';
+                        btn.className = isOpen
+                            ? 'relative min-h-[36px] text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-600/40 hover:bg-indigo-600/50 border border-indigo-400/75 text-white shadow-[0_0_12px_rgba(99,102,241,0.4)] transition cursor-pointer inline-flex items-center gap-1.5'
+                            : 'relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-indigo-600/20 border border-white/10 text-zinc-400 opacity-60 hover:opacity-90 transition cursor-pointer inline-flex items-center gap-1.5';
+                        if (labelEl) labelEl.textContent = isOpen ? 'Chat On' : 'Chat Off';
                     }
+                    btn.setAttribute('aria-pressed', isOpen ? 'true' : 'false');
                 }
                 if (unreadBadge) {
                     if (uiState.chatUnreadCount > 0 && !uiState.chatDrawerOpen) {
@@ -9124,30 +9146,30 @@
                     subtitle: 'Night is for secret moves. Daytime is for sharing clues and voting out suspects!',
                     renderVisual: () => `
                         <div class="htp-slide-anim w-full max-w-2xl space-y-3.5 text-left text-xs sm:text-sm">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div class="p-4 rounded-2xl bg-indigo-950/90 border border-indigo-500/50 space-y-2 shadow-lg">
-                                    <div class="flex items-center justify-between gap-2">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div class="p-4 rounded-2xl bg-indigo-950/90 border border-indigo-500/50 space-y-2.5 shadow-lg">
+                                    <div class="flex items-center justify-between gap-3">
                                         <div class="text-base sm:text-lg font-black text-indigo-200">🌙 Night Time Actions</div>
-                                        <div class="flex items-center gap-2 text-lg">
-                                            <span class="htp-dagger-sneak inline-block" title="Gunda Stalks">🗡️</span>
-                                            <span class="htp-beam-sweep inline-block" title="Detective Scans">🔎</span>
-                                            <span class="htp-shield-glow inline-block" title="Medic Shields">🛡️</span>
+                                        <div class="flex items-center gap-3 text-lg shrink-0 pr-1">
+                                            <span class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center"><span class="htp-dagger-sneak inline-block" title="Gunda Stalks">🗡️</span></span>
+                                            <span class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center"><span class="htp-beam-sweep inline-block" title="Detective Scans">🔎</span></span>
+                                            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center"><span class="htp-shield-glow inline-block" title="Medic Shields">🛡️</span></span>
                                         </div>
                                     </div>
-                                    <p class="text-zinc-100 leading-relaxed">Gundas secretly pick a target, Detectives sweep a flashlight beam to inspect a suspect, and Medics glow-shield 1 friend to save them!</p>
+                                    <p class="text-zinc-100 leading-relaxed">Gundas secretly pick a target, Detectives scan 1 suspect, and Medics shield 1 friend to save them!</p>
                                 </div>
-                                <div class="p-4 rounded-2xl bg-amber-950/90 border border-amber-500/50 space-y-2 shadow-lg">
-                                    <div class="flex items-center justify-between gap-2">
+                                <div class="p-4 rounded-2xl bg-amber-950/90 border border-amber-500/50 space-y-2.5 shadow-lg">
+                                    <div class="flex items-center justify-between gap-3">
                                         <div class="text-base sm:text-lg font-black text-amber-200">☀️ Morning News &amp; Clues</div>
-                                        <span class="htp-dice-loop inline-block text-xl">☀️</span>
+                                        <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0"><span class="htp-dice-loop inline-block text-lg">☀️</span></span>
                                     </div>
-                                    <p class="text-zinc-100 leading-relaxed">Sunlight wakes the cabin! The Morning Report reveals who was knocked out or saved, and any Detective or Medic clue pops onto everyone’s screen!</p>
+                                    <p class="text-zinc-100 leading-relaxed">Sunlight wakes the cabin! The Morning Report reveals who was knocked out or saved, and Detective or Medic clues pop onto everyone’s screen!</p>
                                 </div>
                             </div>
                             <div class="p-4 rounded-2xl bg-zinc-900/95 border border-zinc-700 space-y-2.5 shadow-lg">
-                                <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center justify-between gap-3">
                                     <div class="text-base sm:text-lg font-black text-white">💬 Chat, Match Clues &amp; Vote!</div>
-                                    <span class="htp-scale-loop inline-block text-xl">⚖️</span>
+                                    <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><span class="htp-scale-loop inline-block text-lg">⚖️</span></span>
                                 </div>
                                 <div class="w-full h-2.5 rounded-full bg-zinc-800 overflow-hidden">
                                     <div class="htp-majority-bar h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400"></div>
@@ -9162,25 +9184,28 @@
                     title: 'Example Game Round (Start to Finish!)',
                     subtitle: 'Here is how a real Round 1 & Round 2 play out for 6 players:',
                     renderVisual: () => `
-                        <div class="htp-slide-anim w-full max-w-2xl space-y-2.5 text-left text-xs sm:text-sm">
-                            <div class="htp-pop-soft p-3 rounded-2xl bg-white/[0.06] border border-amber-400/35 flex items-center gap-3">
-                                <span class="htp-float-loop text-2xl shrink-0">🃏</span>
-                                <div class="flex-1"><strong class="text-amber-200">Step 1 — Shuffle &amp; Pull Cards:</strong> Maya pulls <strong>Citizen</strong>, Aarav pulls <strong>Detective</strong>, Priya pulls <strong>Medic</strong>, and Kabir sneaks in as <strong>Gunda</strong>! Everyone puts on Hats, Shades &amp; Masks.</div>
+                        <div class="htp-slide-anim w-full max-w-2xl space-y-3 text-left text-xs sm:text-sm py-1">
+                            <div class="htp-pop-soft p-3.5 rounded-2xl bg-white/[0.06] border border-amber-400/35 flex items-center gap-3.5">
+                                <div class="htp-float-loop shrink-0 w-10 h-14 rounded-lg bg-gradient-to-br from-rose-950 via-zinc-950 to-black border border-rose-500/75 flex flex-col items-center justify-center p-1 shadow">
+                                    ${renderGundaCrestSVG('w-7 h-7')}
+                                    <span class="text-[6px] font-black tracking-widest text-white">GUNDA</span>
+                                </div>
+                                <div class="flex-1 min-w-0"><strong class="text-amber-200">Step 1 — Shuffle &amp; Pull Cards:</strong> Maya pulls <strong>Citizen</strong>, Aarav pulls <strong>Detective</strong>, Priya pulls <strong>Medic</strong>, and Kabir sneaks in as <strong>Gunda</strong>! Everyone puts on Hats, Shades &amp; Masks.</div>
                                 <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[10px] font-black shrink-0">ROUND 1</span>
                             </div>
-                            <div class="htp-pop-soft p-3 rounded-2xl bg-indigo-950/75 border border-indigo-400/35 flex items-center gap-3" style="animation-delay:0.12s">
-                                <span class="htp-beam-sweep text-2xl shrink-0">🔎</span>
-                                <div class="flex-1"><strong class="text-indigo-200">Step 2 — Secret Night Moves:</strong> Gunda Kabir targets Citizen Nadia. Detective Aarav scans Kabir and catches <strong>Kabir IS a Gunda</strong>! Medic Priya guards Aarav.</div>
-                                <span class="htp-dagger-sneak text-base shrink-0">🗡️</span>
+                            <div class="htp-pop-soft p-3.5 rounded-2xl bg-indigo-950/75 border border-indigo-400/35 flex items-center gap-3.5" style="animation-delay:0.12s">
+                                <span class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center shrink-0"><span class="htp-beam-sweep text-xl inline-block">🔎</span></span>
+                                <div class="flex-1 min-w-0"><strong class="text-indigo-200">Step 2 — Secret Night Moves:</strong> Gunda Kabir targets Citizen Nadia. Detective Aarav scans Kabir and catches <strong>Kabir IS a Gunda</strong>! Medic Priya guards Aarav.</div>
+                                <span class="w-9 h-9 rounded-xl bg-rose-500/15 flex items-center justify-center shrink-0"><span class="htp-dagger-sneak text-base inline-block">🗡️</span></span>
                             </div>
-                            <div class="htp-pop-soft p-3 rounded-2xl bg-rose-950/75 border border-rose-400/35 flex items-center gap-3" style="animation-delay:0.24s">
-                                <span class="htp-dice-loop text-2xl shrink-0">💥</span>
-                                <div class="flex-1"><strong class="text-rose-200">Step 3 — Morning &amp; Forensic Clue:</strong> Morning Report says Nadia was eliminated. Detective’s clue lights up: <strong>“A Gunda carries an Explosive Weapon!”</strong></div>
+                            <div class="htp-pop-soft p-3.5 rounded-2xl bg-rose-950/75 border border-rose-400/35 flex items-center gap-3.5" style="animation-delay:0.24s">
+                                <span class="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center shrink-0"><span class="htp-dice-loop text-xl inline-block">💥</span></span>
+                                <div class="flex-1 min-w-0"><strong class="text-rose-200">Step 3 — Morning &amp; Forensic Clue:</strong> Morning Report says Nadia was eliminated. Detective’s clue lights up: <strong>“A Gunda carries an Explosive Weapon!”</strong></div>
                             </div>
-                            <div class="htp-pop-soft p-3 rounded-2xl bg-emerald-950/75 border border-emerald-400/35 flex items-center gap-3" style="animation-delay:0.36s">
-                                <span class="htp-scale-loop text-2xl shrink-0">⚖️</span>
-                                <div class="flex-1"><strong class="text-emerald-200">Step 4 — Disguises Off, Vote &amp; Win:</strong> Every 2 rounds, a Disguise Removal Vote strips hats/shades! Town votes out Kabir to claim Victory!</div>
-                                <span class="htp-shield-glow text-lg shrink-0">🏆</span>
+                            <div class="htp-pop-soft p-3.5 rounded-2xl bg-emerald-950/75 border border-emerald-400/35 flex items-center gap-3.5" style="animation-delay:0.36s">
+                                <span class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0"><span class="htp-scale-loop text-xl inline-block">⚖️</span></span>
+                                <div class="flex-1 min-w-0"><strong class="text-emerald-200">Step 4 — Disguises Off, Vote &amp; Win:</strong> Every 2 rounds, a Disguise Removal Vote strips hats/shades! Town votes out Kabir to claim Victory!</div>
+                                <span class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0"><span class="htp-shield-glow text-base inline-block">🏆</span></span>
                             </div>
                         </div>
                     `
@@ -10089,8 +10114,8 @@
                         lockedVoterIds: ['d1', 'd2', 'd6'],
                         chat: {
                             aliveMessages: [
-                                { id: 'c1', senderId: 'd2', senderName: 'Aarav', channel: 'alive', text: 'Yo forensics confirmed an Explosive Weapon!! Watch Pistol/RPG people in R3!' },
-                                { id: 'c2', senderId: 'd5', senderName: 'Kabir', channel: 'alive', text: 'Bro why everybody staring at me deadass I was asleep 😭' }
+                                { id: 'c1', senderId: 'd2', senderName: 'Aarav', senderIcon: '🐼', channel: 'alive', text: 'Yo forensics confirmed an Explosive Weapon!! Watch Pistol/RPG people in R3!' },
+                                { id: 'c2', senderId: 'd5', senderName: 'Kabir', senderIcon: '🦁', channel: 'alive', text: 'Bro why everybody staring at me deadass I was asleep 😭' }
                             ],
                             deadMessages: [],
                             isDeadOnly: false
