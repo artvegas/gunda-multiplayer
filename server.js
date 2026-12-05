@@ -1,11 +1,31 @@
 'use strict';
 
+const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
 const { WebSocketServer } = require('ws');
 const db = require('./db');
+
+// Lightweight zero-dependency .env loader for local runs
+try {
+    const envPath = path.join(__dirname, '.env');
+    if (fs.existsSync(envPath)) {
+        for (const rawLine of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+            const line = rawLine.trim();
+            if (!line || line.startsWith('#')) continue;
+            const eq = line.indexOf('=');
+            if (eq <= 0) continue;
+            const key = line.slice(0, eq).trim();
+            let val = line.slice(eq + 1).trim();
+            if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+                val = val.slice(1, -1);
+            }
+            if (!process.env[key]) process.env[key] = val;
+        }
+    }
+} catch (_) {}
 
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 
@@ -1598,7 +1618,7 @@ async function startServer() {
         res.json({
             neuralEnabled: provider !== 'browser',
             provider,
-            voice: provider === 'openai' ? (process.env.OPENAI_TTS_VOICE || 'onyx') : (provider === 'elevenlabs' ? (process.env.ELEVENLABS_VOICE_ID || 'pNInz6obpgDQGcFmaJgB') : null)
+            voice: provider === 'openai' ? (process.env.OPENAI_TTS_VOICE || 'onyx') : (provider === 'elevenlabs' ? (process.env.ELEVENLABS_VOICE_ID || 'TX3LPaxmHKxFdv7VOQHJ') : null)
         });
     });
 
@@ -1642,7 +1662,7 @@ async function startServer() {
                 return res.status(501).json({ fallback: true, error: 'Neural TTS key not configured.' });
             }
 
-            const voiceId = String(req.body?.voiceId || process.env.ELEVENLABS_VOICE_ID || 'pNInz6obpgDQGcFmaJgB').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || 'pNInz6obpgDQGcFmaJgB';
+            const voiceId = String(req.body?.voiceId || process.env.ELEVENLABS_VOICE_ID || 'TX3LPaxmHKxFdv7VOQHJ').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || 'TX3LPaxmHKxFdv7VOQHJ';
             const openAiVoice = String(req.body?.voice || process.env.OPENAI_TTS_VOICE || 'onyx').replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || 'onyx';
             const openAiModel = String(process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts').trim();
             const useEleven = !!clientElevenKey || (!clientOpenAiKey && !!elevenKey);
@@ -1668,8 +1688,8 @@ async function startServer() {
                     },
                     body: JSON.stringify({
                         text: rawText,
-                        model_id: 'eleven_turbo_v2_5',
-                        voice_settings: { stability: 0.32, similarity_boost: 0.78, style: 0.72, use_speaker_boost: true }
+                        model_id: String(process.env.ELEVENLABS_MODEL_ID || 'eleven_flash_v2_5').trim(),
+                        voice_settings: { stability: 0.34, similarity_boost: 0.78, style: 0.68, use_speaker_boost: true }
                     })
                 });
                 if (!elRes.ok) {

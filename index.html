@@ -2811,7 +2811,7 @@
                 let voiceMuted = false;
                 let selectedVoiceURI = '';
                 let customAiKey = '';
-                let selectedElevenVoiceId = 'pNInz6obpgDQGcFmaJgB';
+                let selectedElevenVoiceId = '';
                 let elevenVoicesList = [];
                 let serverNeuralInfo = { neuralEnabled: false, provider: 'browser', voice: null };
                 let activeAudio = null;
@@ -2821,7 +2821,7 @@
                     voiceMuted = localStorage.getItem('gunda_narrator_muted') === '1';
                     selectedVoiceURI = localStorage.getItem('gunda_narrator_voice') || '';
                     customAiKey = localStorage.getItem('gunda_ai_tts_key') || localStorage.getItem('gunda_openai_key') || '';
-                    selectedElevenVoiceId = localStorage.getItem('gunda_eleven_voice_id') || 'pNInz6obpgDQGcFmaJgB';
+                    selectedElevenVoiceId = localStorage.getItem('gunda_eleven_voice_id') || '';
                 } catch (_) {}
 
                 function detectCustomProvider(key) {
@@ -3097,8 +3097,9 @@
                             const data = await res.json();
                             if (Array.isArray(data.voices) && data.voices.length) {
                                 elevenVoicesList = data.voices;
-                                if (!elevenVoicesList.some(v => v.voiceId === selectedElevenVoiceId)) {
-                                    selectedElevenVoiceId = elevenVoicesList[0].voiceId;
+                                const fallbackVoice = serverNeuralInfo.voice || elevenVoicesList[0].voiceId;
+                                if (!selectedElevenVoiceId || !elevenVoicesList.some(v => v.voiceId === selectedElevenVoiceId)) {
+                                    selectedElevenVoiceId = elevenVoicesList.some(v => v.voiceId === fallbackVoice) ? fallbackVoice : elevenVoicesList[0].voiceId;
                                 }
                                 populateElevenVoiceSelect();
                             }
