@@ -1092,10 +1092,13 @@ function advanceFromDetectiveInspect(room) {
     match.readyMap = {};
 
     room.phase = 'dawn_sunrise';
+    const storyTextLen = String(match.lastMorningEvents?.story || '').length;
+    const morningStoryMs = Math.max(12500, Math.min(22000, Math.round(storyTextLen * 72) + 3500));
+
     schedulePhaseTimer(room, 3150, (r2) => {
         if (chain.killedId) {
             r2.phase = 'morning_eliminated';
-            schedulePhaseTimer(r2, 6500, (r3) => {
+            schedulePhaseTimer(r2, morningStoryMs, (r3) => {
                 if (chain.winOutcome) {
                     finishMatch(r3, chain.winOutcome);
                 } else if (chain.hasLeakedWeapon) {
@@ -1109,7 +1112,7 @@ function advanceFromDetectiveInspect(room) {
             broadcastRoom(r2);
         } else if (chain.savedId) {
             r2.phase = 'morning_saved';
-            schedulePhaseTimer(r2, 6500, (r3) => {
+            schedulePhaseTimer(r2, morningStoryMs, (r3) => {
                 if (chain.hasLeakedWeapon) {
                     enterMorningWeaponClue(r3);
                 } else if (chain.hasWitnessClue) {

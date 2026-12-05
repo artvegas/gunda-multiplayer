@@ -2839,6 +2839,7 @@
                 let serverNeuralInfo = { neuralEnabled: false, provider: 'browser', voice: null };
                 let activeAudio = null;
                 let playbackSeq = 0;
+                let delayedSeq = 0;
                 let speechActive = false;
                 let speechDoneResolvers = [];
                 const audioBlobUrlCache = new Map();
@@ -3084,11 +3085,37 @@
                     await audio.play();
                 }
 
-                async function playInternal(text, ignoreMute = false) {
+                function stopAudioOnly() {
+                    playbackSeq += 1;
+                    if (activeAudio) {
+                        try {
+                            activeAudio.pause();
+                            activeAudio.currentTime = 0;
+                        } catch (_) {}
+                        activeAudio = null;
+                    }
+                    try {
+                        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                            window.speechSynthesis.cancel();
+                        }
+                    } catch (_) {}
+                }
+
+                async function playInternal(text, ignoreMute = false, keepWaiters = false) {
                     const clean = String(text || '').trim();
-                    if (!clean) return false;
-                    if (!ignoreMute && (voiceMuted || SoundEngine.isMuted())) return false;
-                    stopInternal();
+                    if (!clean) {
+                        if (keepWaiters) resolveSpeechWaiters();
+                        return false;
+                    }
+                    if (!ignoreMute && (voiceMuted || SoundEngine.isMuted())) {
+                        if (keepWaiters) resolveSpeechWaiters();
+                        return false;
+                    }
+                    stopAudioOnly();
+                    if (!keepWaiters) {
+                        delayedSeq += 1;
+                        resolveSpeechWaiters();
+                    }
                     speechActive = true;
                     const seqId = playbackSeq;
 
@@ -3106,20 +3133,9 @@
                 }
 
                 function stopInternal() {
-                    playbackSeq += 1;
+                    delayedSeq += 1;
+                    stopAudioOnly();
                     resolveSpeechWaiters();
-                    if (activeAudio) {
-                        try {
-                            activeAudio.pause();
-                            activeAudio.currentTime = 0;
-                        } catch (_) {}
-                        activeAudio = null;
-                    }
-                    try {
-                        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                            window.speechSynthesis.cancel();
-                        }
-                    } catch (_) {}
                 }
 
                 try {
@@ -3130,10 +3146,32 @@
 
                 return {
                     speak(text) {
-                        playInternal(text, false);
+                        playInternal(text, false, false);
+                    },
+                    async speakDelayed(text, delayMs = 1350, phaseGuardFn = null) {
+                        if (voiceMuted || SoundEngine.isMuted()) return;
+                        const prevWait = speechActive
+                            ? new Promise((resolve) => {
+                                const t = setTimeout(resolve, 20000);
+                                speechDoneResolvers.push(() => { clearTimeout(t); resolve(); });
+                            })
+                            : Promise.resolve();
+                        const myDelayedSeq = ++delayedSeq;
+                        speechActive = true;
+                        await Promise.all([
+                            new Promise(r => setTimeout(r, delayMs)),
+                            prevWait
+                        ]);
+                        if (myDelayedSeq !== delayedSeq) return;
+                        if (phaseGuardFn && !phaseGuardFn()) {
+                            resolveSpeechWaiters();
+                            return;
+                        }
+                        speechActive = true;
+                        playInternal(text, false, true);
                     },
                     preview(text) {
-                        return playInternal(text, true);
+                        return playInternal(text, true, false);
                     },
                     waitForSpeechDone(maxMs = 20000) {
                         if (!speechActive) return Promise.resolve();
@@ -7813,11 +7851,7 @@
                         const article = /^[aeiou]/i.test(leaked.label || '') ? 'an' : 'a';
                         SoundEngine.playSfx('inspect_scan');
                         SoundEngine.playSfxDelayed('clue', 1580);
-                        setTimeout(() => {
-                            if (lastRenderedPhaseKey === phaseKey) {
-                                NarratorEngine.speak(`WAIT A MINUTE! Detective forensics came back! A Gunda is carrying ${article} ${leaked.label} out here! Coulda Been NYC is shaking!`);
-                            }
-                        }, 1350);
+                        NarratorEngine.speakDelayed(`WAIT A MINUTE! Detective forensics came back! A Gunda is carrying ${article} ${leaked.label} out here! Coulda Been NYC is shaking!`, 1350, () => lastRenderedPhaseKey === phaseKey);
                         showPhaseOverlay(renderPublicWeaponRevealScene(leaked, victim), 'scene-hold-anim', 15000, true);
                     }
                     updateRevealContinueBar(phase);
@@ -7830,11 +7864,7 @@
                         const wClue = state.morningReveal.witnessClue;
                         SoundEngine.playSfx('inspect_scan');
                         SoundEngine.playSfxDelayed('clue', 1580);
-                        setTimeout(() => {
-                            if (lastRenderedPhaseKey === phaseKey) {
-                                NarratorEngine.speak(`Ayoo right after the Medic rescue, a witness spotted a real clue! Look out for ${wClue.label}!`);
-                            }
-                        }, 1350);
+                        NarratorEngine.speakDelayed(`Ayoo right after the Medic rescue, a witness spotted a real clue! Look out for ${wClue.label}!`, 1350, () => lastRenderedPhaseKey === phaseKey);
                         showPhaseOverlay(renderPublicCharacteristicRevealScene(wClue), 'scene-hold-anim', 15000, true);
                     }
                     updateRevealContinueBar(phase);
@@ -9267,7 +9297,7 @@
                 // Wait for active ElevenLabs/browser voice to finish cleanly before auto-advancing
                 await Promise.all([
                     new Promise(r => setTimeout(r, sc.holdMs || 3500)),
-                    NarratorEngine.waitForSpeechDone(22000)
+                    NarratorEngine.waitForSpeechDone(60000)
                 ]);
                 if (!demoState.active || token !== demoState.runToken || demoState.paused) return;
                 if (clamped < demoState.scenes.length - 1) {
