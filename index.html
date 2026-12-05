@@ -2136,12 +2136,34 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 shrink-0">
-                <p class="text-xs sm:text-sm text-zinc-300">Read sample night/day scripts or click <strong class="text-amber-300">▶ Hear Voice</strong> to preview the live AI narrator.</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 shrink-0 border-b border-white/10">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="narrator-engine-status" class="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200">
+                            🎙️ Browser Voice (Dynamic Cadence)
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-zinc-400">Default OS voices like Windows David sound robotic. Pick a <strong>Natural / Neural</strong> voice below (Edge has <em>Andrew / Brian Natural</em> free) or connect an OpenAI key for studio comedy voice.</p>
+                </div>
                 <button type="button" id="btn-reroll-narrator-samples"
-                    class="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs sm:text-sm font-extrabold text-amber-200 transition cursor-pointer">
+                    class="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs sm:text-sm font-extrabold text-amber-200 transition cursor-pointer shrink-0">
                     🎲 Shuffle New Examples
                 </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 py-2 shrink-0 border-b border-white/10 text-xs">
+                <div class="flex items-center gap-2 bg-white/[0.04] border border-white/10 rounded-xl px-2.5 py-1.5">
+                    <label for="narrator-voice-select" class="text-zinc-300 font-bold shrink-0">Browser Voice:</label>
+                    <select id="narrator-voice-select" class="flex-1 min-w-0 bg-zinc-950 text-zinc-100 font-semibold rounded-lg px-2 py-1 border border-white/10 focus:outline-none">
+                        <option value="">Auto (Best Natural Male)</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-1.5 bg-white/[0.04] border border-white/10 rounded-xl px-2.5 py-1.5">
+                    <input id="narrator-openai-key" type="password" placeholder="Optional OpenAI Key (sk-…) for Real AI Voice"
+                        class="flex-1 min-w-0 bg-transparent text-zinc-100 placeholder:text-zinc-500 font-medium focus:outline-none">
+                    <button type="button" id="btn-save-openai-key" class="px-2.5 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold cursor-pointer shrink-0">Use AI</button>
+                    <button type="button" id="btn-clear-openai-key" class="hidden px-2 py-1 rounded-lg bg-zinc-700 hover:bg-rose-600 text-zinc-200 font-bold cursor-pointer shrink-0">Clear</button>
+                </div>
             </div>
 
             <div id="narrator-examples-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-2.5 pr-1 py-1"></div>
@@ -2778,10 +2800,100 @@
                 };
             })();
 
-            // AI Voice Narrator Engine (Web Speech API, synced with audio mute & dedicated toggle)
+            // AI Voice Narrator Engine (Supports OpenAI/ElevenLabs Neural TTS + Dynamic Cadence Web Speech Fallback)
             const NarratorEngine = (() => {
                 let voiceMuted = false;
-                try { voiceMuted = localStorage.getItem('gunda_narrator_muted') === '1'; } catch (_) {}
+                let selectedVoiceURI = '';
+                let customOpenAiKey = '';
+                let serverNeuralInfo = { neuralEnabled: false, provider: 'browser', voice: null };
+                let activeAudio = null;
+                let playbackSeq = 0;
+                const audioBlobUrlCache = new Map();
+                try {
+                    voiceMuted = localStorage.getItem('gunda_narrator_muted') === '1';
+                    selectedVoiceURI = localStorage.getItem('gunda_narrator_voice') || '';
+                    customOpenAiKey = localStorage.getItem('gunda_openai_key') || '';
+                } catch (_) {}
+
+                function scoreVoice(v) {
+                    const name = String(v?.name || '');
+                    const lang = String(v?.lang || '');
+                    if (!/^en\b/i.test(lang)) return -1000;
+                    let score = 0;
+                    if (/en[-_]US/i.test(lang)) score += 35;
+                    else if (/en[-_](GB|CA|AU)/i.test(lang)) score += 15;
+                    if (/natural|neural/i.test(name)) score += 120;
+                    if (/google/i.test(name)) score += 90;
+                    if (/andrew|brian|guy|christopher|steffan|eric|davis|brandon|tony|jason|daniel|matthew|joey/i.test(name)) score += 70;
+                    if (/mark/i.test(name)) score += 20;
+                    if (/david/i.test(name)) score -= 5;
+                    if (/zira|aria|jenny|samantha|victoria|hazel|susan|heera|michelle|emma|ava|sonia|libby|female/i.test(name)) score -= 45;
+                    if (!v.localService) score += 25;
+                    return score;
+                }
+
+                function getRankedVoices() {
+                    try {
+                        const raw = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+                        return (raw || []).slice().sort((a, b) => scoreVoice(b) - scoreVoice(a));
+                    } catch (_) {
+                        return [];
+                    }
+                }
+
+                function pickPreferredVoice() {
+                    const ranked = getRankedVoices();
+                    if (!ranked.length) return null;
+                    if (selectedVoiceURI) {
+                        const exact = ranked.find(v => v.voiceURI === selectedVoiceURI || v.name === selectedVoiceURI);
+                        if (exact) return exact;
+                    }
+                    return ranked[0];
+                }
+
+                function populateVoiceSelect() {
+                    const sel = $('narrator-voice-select');
+                    if (!sel) return;
+                    const ranked = getRankedVoices().filter(v => /^en\b/i.test(v.lang || '')).slice(0, 25);
+                    const opts = ['<option value="">Auto (Best Natural Male)</option>'];
+                    for (const v of ranked) {
+                        const chosen = selectedVoiceURI && (v.voiceURI === selectedVoiceURI || v.name === selectedVoiceURI) ? ' selected' : '';
+                        const tag = /natural|neural|google/i.test(v.name) ? '★ ' : '';
+                        opts.push(`<option value="${esc(v.voiceURI || v.name)}"${chosen}>${tag}${esc(v.name)} (${esc(v.lang)})</option>`);
+                    }
+                    sel.innerHTML = opts.join('');
+                }
+
+                function updateEngineStatusUI() {
+                    const badge = $('narrator-engine-status');
+                    const inputEl = $('narrator-openai-key');
+                    const clearBtn = $('btn-clear-openai-key');
+                    const hasCustom = !!customOpenAiKey;
+                    const neuralActive = serverNeuralInfo.neuralEnabled || hasCustom;
+                    if (badge) {
+                        if (serverNeuralInfo.neuralEnabled) {
+                            badge.className = 'text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200';
+                            badge.textContent = `🟢 Studio Neural AI Active (${serverNeuralInfo.provider === 'elevenlabs' ? 'ElevenLabs' : 'OpenAI ' + (serverNeuralInfo.voice || 'ash')})`;
+                        } else if (hasCustom) {
+                            badge.className = 'text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200';
+                            badge.textContent = '🟢 Studio Neural AI Active (OpenAI Personal Key)';
+                        } else {
+                            const best = pickPreferredVoice();
+                            const isNatural = best && /natural|neural|google/i.test(best.name || '');
+                            badge.className = isNatural
+                                ? 'text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200'
+                                : 'text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200';
+                            badge.textContent = best
+                                ? `🎙️ Browser Voice: ${best.name}`
+                                : '🎙️ Browser Speech Fallback';
+                        }
+                    }
+                    if (inputEl && hasCustom && !inputEl.value) {
+                        inputEl.value = '••••••••••••••••';
+                    }
+                    if (clearBtn) clearBtn.classList.toggle('hidden', !hasCustom);
+                    populateVoiceSelect();
+                }
 
                 function updateVoiceButtons() {
                     ['btn-narrator-toggle', 'btn-setup-narrator-toggle'].forEach(id => {
@@ -2793,57 +2905,162 @@
                         btn.classList.toggle('opacity-60', voiceMuted);
                         btn.setAttribute('aria-pressed', voiceMuted ? 'false' : 'true');
                     });
+                    updateEngineStatusUI();
                 }
 
-                function pickPreferredVoice() {
+                function prepTtsPhonetics(str) {
+                    return String(str || '')
+                        .replace(/\bAyoo+\b/gi, 'Ayo!')
+                        .replace(/\bBOOO+M\b/gi, 'BOOM!')
+                        .replace(/\boutta\b/gi, 'out of')
+                        .replace(/\bdry-wall\b/gi, 'drywall')
+                        .replace(/\bfinna\b/gi, 'finna')
+                        .replace(/—/g, ', ');
+                }
+
+                function splitComedicBeats(str) {
+                    const cleaned = prepTtsPhonetics(str).replace(/\s+/g, ' ').trim();
+                    if (!cleaned) return [];
+                    const parts = cleaned.split(/(?<=[.!?]+)\s+/).filter(Boolean);
+                    return parts.length ? parts : [cleaned];
+                }
+
+                function speakBrowserWithCadence(text, seqId) {
+                    if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
                     try {
-                        const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-                        if (!voices || !voices.length) return null;
-                        const enVoices = voices.filter(v => /^en\b/i.test(v.lang || ''));
-                        return enVoices.find(v => /natural|neural|google|aria|guy|daniel|samantha/i.test(v.name || '')) || enVoices[0] || voices[0];
+                        window.speechSynthesis.cancel();
+                        const beats = splitComedicBeats(text);
+                        const voice = pickPreferredVoice();
+                        const isNatural = voice && /natural|neural|google/i.test(voice.name || '');
+
+                        let idx = 0;
+                        const speakNext = () => {
+                            if (seqId !== playbackSeq || idx >= beats.length) return;
+                            const phrase = beats[idx++];
+                            const utt = new SpeechSynthesisUtterance(phrase);
+                            if (voice) utt.voice = voice;
+                            const isHype = /[?!]{1,}$|\b(Ayo|BOOM|WHAT|WAIT|NO|WHY)\b/i.test(phrase);
+                            const isQuestion = phrase.endsWith('?') || phrase.endsWith('?!');
+                            if (isNatural) {
+                                utt.rate = isHype ? 1.07 : 1.01;
+                                utt.pitch = isQuestion ? 1.05 : (isHype ? 1.04 : 0.96);
+                            } else {
+                                utt.rate = isHype ? 1.13 : 1.05;
+                                utt.pitch = isQuestion ? 1.08 : (isHype ? 1.06 : 0.92);
+                            }
+                            utt.volume = 0.94;
+                            utt.onend = () => {
+                                if (seqId === playbackSeq) setTimeout(speakNext, 65);
+                            };
+                            utt.onerror = () => {
+                                if (seqId === playbackSeq) speakNext();
+                            };
+                            window.speechSynthesis.speak(utt);
+                        };
+                        speakNext();
+                        return true;
                     } catch (_) {
-                        return null;
+                        return false;
                     }
                 }
 
-                return {
-                    speak(text) {
-                        const clean = String(text || '').trim();
-                        if (!clean || voiceMuted || SoundEngine.isMuted()) return;
+                async function speakViaNeuralApi(text, seqId) {
+                    const headers = { 'Content-Type': 'application/json' };
+                    if (customOpenAiKey) headers['X-OpenAI-Key'] = customOpenAiKey;
+                    let blobUrl = audioBlobUrlCache.get(text);
+                    if (!blobUrl) {
+                        const base = apiBase || '';
+                        const res = await fetch(`${base}/api/tts`, {
+                            method: 'POST',
+                            headers,
+                            body: JSON.stringify({ text })
+                        });
+                        if (!res.ok) throw new Error('Neural TTS unavailable');
+                        const blob = await res.blob();
+                        if (seqId !== playbackSeq) return;
+                        blobUrl = URL.createObjectURL(blob);
+                        audioBlobUrlCache.set(text, blobUrl);
+                    }
+                    if (seqId !== playbackSeq) return;
+                    if (activeAudio) {
+                        try { activeAudio.pause(); } catch (_) {}
+                    }
+                    const audio = new Audio(blobUrl);
+                    audio.volume = 0.95;
+                    activeAudio = audio;
+                    await audio.play();
+                }
+
+                async function playInternal(text, ignoreMute = false) {
+                    const clean = String(text || '').trim();
+                    if (!clean) return false;
+                    if (!ignoreMute && (voiceMuted || SoundEngine.isMuted())) return false;
+                    stopInternal();
+                    const seqId = playbackSeq;
+
+                    if (serverNeuralInfo.neuralEnabled || customOpenAiKey) {
                         try {
-                            if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
-                            window.speechSynthesis.cancel();
-                            const utt = new SpeechSynthesisUtterance(clean);
-                            const v = pickPreferredVoice();
-                            if (v) utt.voice = v;
-                            utt.rate = 0.98;
-                            utt.pitch = 0.92;
-                            utt.volume = 0.88;
-                            window.speechSynthesis.speak(utt);
-                        } catch (_) {}
-                    },
-                    preview(text) {
-                        const clean = String(text || '').trim();
-                        if (!clean) return false;
-                        try {
-                            if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
-                            window.speechSynthesis.cancel();
-                            const utt = new SpeechSynthesisUtterance(clean);
-                            const v = pickPreferredVoice();
-                            if (v) utt.voice = v;
-                            utt.rate = 0.98;
-                            utt.pitch = 0.92;
-                            utt.volume = 0.92;
-                            window.speechSynthesis.speak(utt);
+                            await speakViaNeuralApi(clean, seqId);
                             return true;
                         } catch (_) {
-                            return false;
+                            if (seqId !== playbackSeq) return false;
                         }
+                    }
+                    return speakBrowserWithCadence(clean, seqId);
+                }
+
+                function stopInternal() {
+                    playbackSeq += 1;
+                    if (activeAudio) {
+                        try {
+                            activeAudio.pause();
+                            activeAudio.currentTime = 0;
+                        } catch (_) {}
+                        activeAudio = null;
+                    }
+                    try {
+                        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                            window.speechSynthesis.cancel();
+                        }
+                    } catch (_) {}
+                }
+
+                try {
+                    if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.addEventListener) {
+                        window.speechSynthesis.addEventListener('voiceschanged', updateEngineStatusUI);
+                    }
+                } catch (_) {}
+
+                return {
+                    speak(text) {
+                        playInternal(text, false);
+                    },
+                    preview(text) {
+                        return playInternal(text, true);
                     },
                     stop() {
+                        stopInternal();
+                    },
+                    setSelectedVoice(uri) {
+                        selectedVoiceURI = uri || '';
+                        try { localStorage.setItem('gunda_narrator_voice', selectedVoiceURI); } catch (_) {}
+                        updateEngineStatusUI();
+                    },
+                    setCustomOpenAiKey(k) {
+                        customOpenAiKey = String(k || '').trim();
+                        audioBlobUrlCache.clear();
                         try {
-                            if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                                window.speechSynthesis.cancel();
+                            if (customOpenAiKey) localStorage.setItem('gunda_openai_key', customOpenAiKey);
+                            else localStorage.removeItem('gunda_openai_key');
+                        } catch (_) {}
+                        updateEngineStatusUI();
+                    },
+                    async refreshNeuralStatus() {
+                        try {
+                            const data = await apiFetch('/api/tts/status');
+                            if (data && typeof data.neuralEnabled === 'boolean') {
+                                serverNeuralInfo = data;
+                                updateEngineStatusUI();
                             }
                         } catch (_) {}
                     },
@@ -2851,7 +3068,7 @@
                         voiceMuted = !voiceMuted;
                         try { localStorage.setItem('gunda_narrator_muted', voiceMuted ? '1' : '0'); } catch (_) {}
                         if (voiceMuted) this.stop();
-                        else this.speak('Cabin narrator active.');
+                        else this.speak('Ayoo cabin narrator is locked in!');
                         updateVoiceButtons();
                     },
                     syncUI: updateVoiceButtons
@@ -8089,6 +8306,8 @@
             }
 
             function openNarratorExamples() {
+                NarratorEngine.syncUI();
+                NarratorEngine.refreshNeuralStatus();
                 renderNarratorExamples();
                 $('narrator-examples-modal')?.classList.remove('hidden');
             }
@@ -8256,6 +8475,7 @@
                         $('setup-server-status').className = 'font-semibold text-emerald-300';
                     }
                     identity = Object.assign({}, identity, data);
+                    NarratorEngine.refreshNeuralStatus();
                     const isAlreadySignedIn = Boolean(
                         hadSavedToken &&
                         identity.displayName &&
@@ -8352,12 +8572,27 @@
                 NarratorEngine.stop();
                 renderNarratorExamples();
             });
-            $('narrator-examples-list')?.addEventListener('click', (e) => {
+            $('narrator-voice-select')?.addEventListener('change', (e) => {
+                NarratorEngine.setSelectedVoice(e.target.value || '');
+            });
+            $('btn-save-openai-key')?.addEventListener('click', () => {
+                const input = $('narrator-openai-key');
+                const val = (input?.value || '').trim();
+                if (!val || val.startsWith('••')) return;
+                NarratorEngine.setCustomOpenAiKey(val);
+                if (input) input.value = '••••••••••••••••';
+            });
+            $('btn-clear-openai-key')?.addEventListener('click', () => {
+                NarratorEngine.setCustomOpenAiKey('');
+                const input = $('narrator-openai-key');
+                if (input) input.value = '';
+            });
+            $('narrator-examples-list')?.addEventListener('click', async (e) => {
                 const btn = e.target.closest('[data-sample-text]');
                 if (!btn) return;
                 SoundEngine.unlock();
                 const txt = btn.getAttribute('data-sample-text') || '';
-                const ok = NarratorEngine.preview(txt);
+                const ok = await NarratorEngine.preview(txt);
                 if (!ok) {
                     showSetupError('Your browser does not support Web Speech synthesis on this device — you can still read every script above!');
                 }

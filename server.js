@@ -39,6 +39,8 @@ const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const rooms = new Map();       // roomCode -> room object
 const roomTimers = new Map();  // roomCode -> timeout handle
 const roomSockets = new Map(); // roomCode -> Map<playerId, Set<WebSocket>>
+const ttsAudioCache = new Map(); // cacheKey -> Buffer (max 50)
+const TTS_DRUSKI_INSTRUCTIONS = 'Speak like an energetic, expressive, hilarious Atlanta comedian and podcast host reacting in real time to chaos: big comedic emphasis, animated surprise on questions and exclamations, crisp natural swagger, occasional chuckling disbelief, and punchy storytelling cadence. Never sound flat or robotic.';
 
 function shuffle(list) {
     const copy = list.slice();
@@ -1581,7 +1583,7 @@ async function startServer() {
             res.setHeader('Vary', 'Origin');
             res.setHeader('Access-Control-Allow-Credentials', 'true');
             res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-            res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Session-Token');
+            res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Session-Token, X-OpenAI-Key');
         }
         if (req.method === 'OPTIONS') return res.sendStatus(204);
         next();
@@ -1589,6 +1591,100 @@ async function startServer() {
 
     app.get('/healthz', (req, res) => {
         res.json({ ok: true, db: db.getDbMode(), activeRooms: rooms.size });
+    });
+
+    app.get('/api/tts/status', (req, res) => {
+        const provider = process.env.ELEVENLABS_API_KEY ? 'elevenlabs' : (process.env.OPENAI_API_KEY ? 'openai' : 'browser');
+        res.json({
+            neuralEnabled: provider !== 'browser',
+            provider,
+            voice: provider === 'openai' ? (process.env.OPENAI_TTS_VOICE || 'ash') : (provider === 'elevenlabs' ? (process.env.ELEVENLABS_VOICE_ID || 'pNInz6obpgDQGcFmaJgB') : null)
+        });
+    });
+
+    app.post('/api/tts', async (req, res) => {
+        try {
+            const rawText = String(req.body?.text || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+            if (!rawText) return res.status(400).json({ error: 'Text is required.' });
+
+            const clientOpenAiKey = String(req.headers['x-openai-key'] || '').trim();
+            const elevenKey = String(process.env.ELEVENLABS_API_KEY || '').trim();
+            const openAiKey = String(process.env.OPENAI_API_KEY || clientOpenAiKey || '').trim();
+
+            if (!elevenKey && !openAiKey) {
+                return res.status(501).json({ fallback: true, error: 'Neural TTS key not configured.' });
+            }
+
+            const voiceId = String(process.env.ELEVENLABS_VOICE_ID || 'pNInz6obpgDQGcFmaJgB').trim();
+            const openAiVoice = String(process.env.OPENAI_TTS_VOICE || 'ash').trim();
+            const openAiModel = String(process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts').trim();
+            const cacheKey = elevenKey
+                ? `el:${voiceId}:${rawText}`
+                : `oa:${openAiModel}:${openAiVoice}:${rawText}`;
+
+            if (ttsAudioCache.has(cacheKey)) {
+                const cached = ttsAudioCache.get(cacheKey);
+                res.setHeader('Content-Type', 'audio/mpeg');
+                res.setHeader('Cache-Control', 'public, max-age=3600');
+                return res.send(cached);
+            }
+
+            let audioBuf = null;
+            if (elevenKey) {
+                const elRes = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+                    method: 'POST',
+                    headers: {
+                        'xi-api-key': elevenKey,
+                        'Content-Type': 'application/json',
+                        Accept: 'audio/mpeg'
+                    },
+                    body: JSON.stringify({
+                        text: rawText,
+                        model_id: 'eleven_turbo_v2_5',
+                        voice_settings: { stability: 0.32, similarity_boost: 0.78, style: 0.72, use_speaker_boost: true }
+                    })
+                });
+                if (!elRes.ok) {
+                    const errTxt = await elRes.text().catch(() => '');
+                    return res.status(502).json({ fallback: true, error: `ElevenLabs error ${elRes.status}: ${errTxt.slice(0, 120)}` });
+                }
+                audioBuf = Buffer.from(await elRes.arrayBuffer());
+            } else {
+                const body = {
+                    model: openAiModel,
+                    voice: openAiVoice,
+                    input: rawText,
+                    response_format: 'mp3'
+                };
+                if (openAiModel.includes('gpt-4o')) {
+                    body.instructions = TTS_DRUSKI_INSTRUCTIONS;
+                }
+                const oaRes = await fetch('https://api.openai.com/v1/audio/speech', {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${openAiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(body)
+                });
+                if (!oaRes.ok) {
+                    const errTxt = await oaRes.text().catch(() => '');
+                    return res.status(502).json({ fallback: true, error: `OpenAI TTS error ${oaRes.status}: ${errTxt.slice(0, 120)}` });
+                }
+                audioBuf = Buffer.from(await oaRes.arrayBuffer());
+            }
+
+            if (ttsAudioCache.size >= 50) {
+                const firstKey = ttsAudioCache.keys().next().value;
+                ttsAudioCache.delete(firstKey);
+            }
+            ttsAudioCache.set(cacheKey, audioBuf);
+            res.setHeader('Content-Type', 'audio/mpeg');
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+            return res.send(audioBuf);
+        } catch (err) {
+            return res.status(500).json({ fallback: true, error: 'TTS request failed.' });
+        }
     });
 
     app.get(['/', '/join/:roomCode'], (req, res) => {
