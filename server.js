@@ -10,11 +10,10 @@ const db = require('./db');
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 
 const WEAPONS = [
-    { key: 'cricket_bat', label: 'Cricket Bat', icon: '🏏' },
-    { key: 'baseball_bat', label: 'Baseball Bat', icon: '⚾' },
-    { key: 'pistol', label: 'Pistol', icon: '🔫' },
-    { key: 'knife', label: 'Knife', icon: '🔪' },
-    { key: 'rpg', label: 'RPG', icon: '🚀' }
+    { key: 'cricket_bat', label: 'Cricket Bat', icon: '🏏', categoryKey: 'blunt', categoryLabel: 'Blunt Object', categoryIcon: '🪵' },
+    { key: 'baseball_bat', label: 'Baseball Bat', icon: '⚾', categoryKey: 'blunt', categoryLabel: 'Blunt Object', categoryIcon: '🪵' },
+    { key: 'pistol', label: 'Pistol', icon: '🔫', categoryKey: 'explosive', categoryLabel: 'Explosive Weapon', categoryIcon: '💥' },
+    { key: 'rpg', label: 'RPG', icon: '🚀', categoryKey: 'explosive', categoryLabel: 'Explosive Weapon', categoryIcon: '💥' }
 ];
 const HAIR_OPTIONS = [
     { key: 'black', hex: '#18181b', label: 'Black Hair', bald: false },
@@ -324,6 +323,7 @@ function buildSanitizedView(room, viewerId) {
         config: room.config,
         startValidation: startCheck,
         lobby: lobbyMembers,
+        lobbyChat: room.lobbyChat || [],
         meId: viewerId
     };
 
@@ -343,7 +343,7 @@ function buildSanitizedView(room, viewerId) {
         const isSelf = p.id === viewerId;
         const detKnownGunda = isDetectiveViewer && detHistoryById.has(p.id) && detHistoryById.get(p.id).isGunda;
         const revealAllTraits = isGameOver || isSelf || detKnownGunda;
-        const revealWeapon = isGameOver || isSelf || (room.round >= 3) || detKnownGunda || (p.revealedRolePublic === true);
+        const revealWeapon = isGameOver || isSelf || (room.round >= 3) || (p.revealedRolePublic === true);
         const showRole = isGameOver || isSelf || (isGundaViewer && p.role === 'gunda') || (p.revealedRolePublic === true);
 
         const visibleTraits = [];
@@ -445,9 +445,31 @@ function buildSanitizedView(room, viewerId) {
                 lastVoteResult: match.lastVoteResult || null
             },
             morningReveal: match.lastMorningEvents || null,
-            gameover: match.gameover || null
+            gameover: match.gameover || null,
+            chat: {
+                aliveMessages: match.aliveChat || [],
+                deadMessages: ((viewer && !viewer.alive) || isGameOver) ? (match.deadChat || []) : [],
+                isDeadOnly: !!(viewer && !viewer.alive && !isGameOver)
+            }
         }
     };
+}
+
+function broadcastChatMessage(room, entry) {
+    if (!room || !entry) return;
+    const byPlayer = roomSockets.get(room.roomCode);
+    if (!byPlayer) return;
+    const payload = JSON.stringify({ type: 'chat_message', message: entry });
+    for (const [playerId, wsSet] of byPlayer.entries()) {
+        if (room.status === 'active' && entry.channel === 'dead' && room.match) {
+            const target = room.match.players.find(p => p.id === playerId);
+            if (!target || target.alive) continue;
+        }
+        for (const ws of wsSet) {
+            if (ws.readyState === 1) ws.send(payload);
+        }
+    }
+    db.saveRoom(room).catch(err => console.error('[chat] persist error:', err));
 }
 
 function broadcastRoom(room) {
@@ -506,9 +528,21 @@ function startMatchInRoom(room) {
         return shuffle(pool);
     }
 
-    // Weapons: floor(total / 3) (min 2) ensures at least 3 players share the same weapon on 6-12 players
+    // Weapons: floor(total / 3) (min 2) ensures at least 3 players share the same weapon on 6-12 players,
+    // and guarantee both Blunt Object and Explosive Weapon categories appear in every match.
     const desiredWeaponDistinct = total <= 4 ? 2 : Math.max(2, Math.min(WEAPONS.length, Math.floor(total / 3)));
-    const weaponPool = buildBalancedPool(WEAPONS, desiredWeaponDistinct);
+    const bluntPicked = pickRandom(WEAPONS.filter(w => w.categoryKey === 'blunt'));
+    const expPicked = pickRandom(WEAPONS.filter(w => w.categoryKey === 'explosive'));
+    const chosenWeapons = [bluntPicked, expPicked];
+    if (desiredWeaponDistinct > 2) {
+        const rest = shuffle(WEAPONS.filter(w => w.key !== bluntPicked.key && w.key !== expPicked.key));
+        chosenWeapons.push(...rest.slice(0, desiredWeaponDistinct - 2));
+    }
+    const weaponPoolRaw = [];
+    for (let i = 0; i < total; i++) {
+        weaponPoolRaw.push(chosenWeapons[i % chosenWeapons.length]);
+    }
+    const weaponPool = shuffle(weaponPoolRaw);
 
     // Characteristics: cap distinct values so every chosen Hair, Eye Color, and Beard has >= 2 owners
     // (giving >= 6 duplicated traits across all 3 categories on 4+ players, scaling smoothly to 12 players)
@@ -612,8 +646,10 @@ function startMatchInRoom(room) {
         lastVoteResult: null,
         lastMorningEvents: null,
         readyMap: {},
-        morningIcon: '📰',
+        morningIcon: '💀',
         morningText: '',
+        aliveChat: [],
+        deadChat: [],
         gameover: null
     };
 
@@ -833,56 +869,54 @@ function finishMatch(room, outcome) {
 }
 
 function synthesizeNightStory({ type, targetName, round, leakedWeapon, witnessClue }) {
-    const settings = [
-        'As thunder shook the pine shutters past midnight',
-        'While freezing rain hammered against the cabin rafters',
-        'Just as the parlor fireplace dwindled to red embers',
-        'Under the pale beam of a flickering hallway lantern',
-        'Minutes after the grandfather clock struck one in the dark',
-        'Beside the creaking staircase leading down to the cellar',
-        'Out on the fog-wrapped veranda overlooking the dark woods',
-        'Near the locked pantry where someone had left a cold mug of tea'
+    const intros = [
+        'Ayoo what is going ON in this cabin bro?!',
+        'Man listen — Coulda Been Records does NOT insure cabins like this!',
+        'I stood all the way up outta my chair watching this mess!',
+        'Hold on, wait a minute... WHY are y\'all still unlocking doors at midnight?!',
+        'Do NOT play with me right now, I\'m dead serious!'
     ];
-    const murderEvents = [
-        `${targetName} stepped forward to bolt the front latch when a silent silhouette lunged from behind the drapes`,
-        `${targetName} paused to inspect wet bootprints on the oak floorboards before every light snapped out at once`,
-        `${targetName} heard footsteps circling the back porch and turned too late to stop the ambush in the corridor`,
-        `${targetName} reached for a fallen candlestick, never noticing the shadow waiting quietly inside the alcove`,
-        `${targetName} slipped away to double-check the hallway locks and crossed paths with an unseen stalker`,
-        `${targetName} went to investigate a shattered pane of glass and vanished into the black hallway`
+    const comedyKills = [
+        `${targetName} heard one tiny squeak by the snacks, tiptoed downstairs in socks with zero cardio, and got folded like a lawn chair before they could even yell "hello?!"`,
+        `${targetName} really tried to play main character, walked straight into a pitch-black hallway saying "who's there?" like a horror movie rookie, and got written clean outta the script!`,
+        `${targetName} stepped onto the porch talking reckless about "I ain't scared of nobody," tripped over they own slides, and got sent straight to the Gulag before breakfast!`,
+        `${targetName} went sniffing around the locked pantry looking for leftover wings and crossed paths with an absolute menace waiting behind the coat rack!`,
+        `${targetName} tried to hit a superhero sprint up the cabin stairs, lost traction on the rug like a cartoon character, and caught a straight comedy L in Round ${round}!`
     ];
-    const aftermathClean = [
-        `By daybreak, only overturned chairs, scuff marks across the wood, and a chilly draft remained — ${targetName} did not survive Round ${round}.`,
-        `When survivors gathered at sunrise, a toppled lantern and an eerie hush told the truth — ${targetName} was lost during the night.`,
-        `At dawn, deep drag marks stopped short of the pine threshold — the cabin woke up one survivor fewer without ${targetName}.`
+    const noWeaponEndings = [
+        `By sunrise, all we found was one loose sneaker, spilled ramen, and an empty chair — ${targetName} is officially OUTTA HERE!`,
+        `When everybody woke up, ${targetName}'s pillow was still warm and they fitted cap was upside down by the fridge — straight goofy exit!`,
+        `Dawn hit and the cabin was quiet as church — everybody pretending they didn't hear ${targetName} yelling "WAIT TIME OUT!" at 2 AM!`
     ];
-    const saveEvents = [
-        `${targetName} was cornered near the stairwell in the pitch dark, but a vigilant Medic burst through the doorway just in time to drive off the attacker`,
-        `An ambush struck near the hearth as ${targetName} tried to bar the door, yet swift Medic intervention pulled them back from the brink`,
-        `${targetName} was caught off guard outside the bunkroom, only for the Medic to intercept the strike and barricade them safely until sunrise`
+    const saveComedy = [
+        `${targetName} was two seconds from getting packed up like leftovers by the fireplace, but the Medic kicked the door off the hinges screaming "NOT ON MY WATCH!" and dragged them back to safety!`,
+        `Somebody swung at ${targetName} in pitch darkness, and the Medic slid across the oak floor like prime D-Wade with the emergency ice pack — straight miracle save!`,
+        `${targetName} got jumped right next to the snack table, only for the Medic to show up like emergency security at the club and escort them right back to bed!`
     ];
-    const quietStories = [
-        `Rain pattered softly against the timber roof all night, yet everyone inside the cabin survived Round ${round} untouched.`,
-        `Shadows crept past the windows until dawn broke cleanly across the ridge — no attack claimed anyone last night.`
+    const quietComedy = [
+        `Hold up... EVERYBODY actually stayed in bed and minded their own business in Round ${round}?! Coulda Been security finally earned their paycheck tonight!`,
+        `Rain was pouring, thunder was booming, and somehow ZERO fools walked into a dark hallway tonight — everybody woke up alive!`
     ];
 
-    const setting = pickRandom(settings);
+    const opener = pickRandom(intros);
     if (type === 'killed') {
-        const event = pickRandom(murderEvents);
-        const weaponPhrase = leakedWeapon ? `${leakedWeapon.key === 'rpg' ? 'an' : 'a'} ${leakedWeapon.label} (${leakedWeapon.icon})` : '';
-        const ending = leakedWeapon
-            ? `By dawn, investigators examined the scene and uncovered unmistakable marks left by ${weaponPhrase} — ${targetName} did not survive.`
-            : pickRandom(aftermathClean);
-        return `${setting}, ${event}. ${ending}`;
+        const body = pickRandom(comedyKills);
+        let end = pickRandom(noWeaponEndings);
+        if (leakedWeapon) {
+            end = leakedWeapon.categoryKey === 'explosive'
+                ? `By sunrise, half the dry-wall was blown into the woods — forensics confirmed it was an Explosive Weapon (either a Pistol or RPG), no cap!`
+                : `By sunrise, somebody knocked the chandelier sideways — forensics confirmed a Blunt Object (Cricket Bat or Baseball Bat) sent ${targetName} into next Tuesday!`;
+        }
+        return `${opener} ${body} ${end}`;
     }
     if (type === 'saved') {
-        const saveBody = pickRandom(saveEvents);
+        const saveBody = pickRandom(saveComedy);
         const clueTail = witnessClue
-            ? ` In the struggle, a fleeting glimpse revealed a clue: ${witnessClue.label}!`
+            ? ` Even wilder — somebody squinted through the smoke and spotted a real clue: ${witnessClue.label}!`
             : '';
-        return `${setting}, ${saveBody}.${clueTail}`;
+        return `${opener} ${saveBody}${clueTail}`;
     }
-    return pickRandom(quietStories);
+    return `${opener} ${pickRandom(quietComedy)}`;
 }
 
 function resolveNightActions(room) {
@@ -927,17 +961,25 @@ function resolveNightActions(room) {
                 targetId: inspected.id,
                 targetName: inspected.name,
                 isGunda: inspected.role === 'gunda',
-                weapon: inspected.weapon,
+                weapon: {
+                    key: `weapon_cat:${inspected.weapon.categoryKey || 'blunt'}`,
+                    categoryKey: inspected.weapon.categoryKey || 'blunt',
+                    label: inspected.weapon.categoryLabel || 'Blunt Object',
+                    icon: inspected.weapon.categoryIcon || '🪵'
+                },
                 hairText: inspected.isBald ? 'Bald (No Hair)' : inspected.avatar.hairLabel,
                 eyeText: inspected.avatar.eyeLabel,
                 beardText: inspected.avatar.beardLabel,
                 wasTimeout: !!match.nightTimeoutPicked.detective
             };
             if (inspected.role === 'gunda') {
-                const key = `weapon:${inspected.weapon.key}`;
+                const catKey = inspected.weapon.categoryKey || ((inspected.weapon.key === 'pistol' || inspected.weapon.key === 'rpg') ? 'explosive' : 'blunt');
+                const catLabel = catKey === 'explosive' ? 'Explosive Weapon' : 'Blunt Object';
+                const catIcon = catKey === 'explosive' ? '💥' : '🪵';
+                const key = `weapon_cat:${catKey}`;
                 if (!match.clues.some(c => c.key === key)) {
-                    leakedWeapon = inspected.weapon;
-                    leakedClue = { key, label: `Weapon: ${inspected.weapon.icon} ${inspected.weapon.label}` };
+                    leakedWeapon = { key, categoryKey: catKey, label: catLabel, icon: catIcon };
+                    leakedClue = { key, label: `Weapon Type: ${catIcon} ${catLabel}` };
                     match.clues.push(leakedClue);
                 }
             }
@@ -981,7 +1023,7 @@ function resolveNightActions(room) {
                 leakedWeapon,
                 witnessClue: null
             });
-            match.morningIcon = '🗡️';
+            match.morningIcon = '💀';
             match.morningText = `${morningStory}${leakedClue ? ` Forensic clue: ${leakedClue.label}.` : ''}`;
         }
     } else {
@@ -1240,6 +1282,43 @@ function enterVoteResultPhase(room) {
 function handleWsAction(room, playerId, msg) {
     if (!room || !msg || typeof msg !== 'object') return;
     const type = msg.type;
+
+    if (type === 'chat_message') {
+        const cleanText = String(msg.text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+        if (!cleanText) return;
+        const now = Date.now();
+        const id = `msg_${now}_${crypto.randomBytes(3).toString('hex')}`;
+
+        if (room.phase === 'lobby' || !room.match || room.phase === 'gameover') {
+            const member = room.lobby.find(m => m.id === playerId) || (room.match && room.match.players.find(p => p.id === playerId));
+            if (!member) return;
+            if (!Array.isArray(room.lobbyChat)) room.lobbyChat = [];
+            const entry = { id, senderId: playerId, senderName: member.name, text: cleanText, channel: 'lobby', createdAt: now };
+            room.lobbyChat.push(entry);
+            if (room.lobbyChat.length > 80) room.lobbyChat.splice(0, room.lobbyChat.length - 80);
+            broadcastChatMessage(room, entry);
+            return;
+        }
+
+        const chatPlayer = room.match.players.find(p => p.id === playerId);
+        if (!chatPlayer) return;
+        if (!Array.isArray(room.match.aliveChat)) room.match.aliveChat = [];
+        if (!Array.isArray(room.match.deadChat)) room.match.deadChat = [];
+
+        if (chatPlayer.alive) {
+            const entry = { id, senderId: playerId, senderName: chatPlayer.name, text: cleanText, channel: 'alive', createdAt: now };
+            room.match.aliveChat.push(entry);
+            if (room.match.aliveChat.length > 80) room.match.aliveChat.splice(0, room.match.aliveChat.length - 80);
+            broadcastChatMessage(room, entry);
+        } else {
+            // Dead players can ONLY talk to dead players in-game
+            const entry = { id, senderId: playerId, senderName: chatPlayer.name, text: cleanText, channel: 'dead', createdAt: now };
+            room.match.deadChat.push(entry);
+            if (room.match.deadChat.length > 80) room.match.deadChat.splice(0, room.match.deadChat.length - 80);
+            broadcastChatMessage(room, entry);
+        }
+        return;
+    }
 
     if (room.phase === 'lobby' && type === 'update_config') {
         if (room.hostPlayerId !== playerId) return;
@@ -1591,6 +1670,7 @@ async function startServer() {
                 round: 1,
                 config,
                 lobby: [{ id: player.id, name: player.displayName, joinedAt: Date.now() }],
+                lobbyChat: [],
                 match: null,
                 phaseStartedAt: Date.now(),
                 phaseEndsAt: null,

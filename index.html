@@ -1318,6 +1318,10 @@
                 <span id="hud-item-countdown" class="text-[11px] sm:text-sm font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 tabular">🎭 Unmask Vote: 2R</span>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+                <button type="button" id="btn-ingame-chat" title="Open Cabin Chat" class="relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-100 transition cursor-pointer inline-flex items-center gap-1">
+                    💬 <span class="hidden sm:inline">Chat</span>
+                    <span id="ingame-chat-unread" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black tabular">0</span>
+                </button>
                 <button type="button" id="btn-sound-toggle" title="Toggle instrumental music & sound effects" class="min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
                     🔊 <span class="hidden sm:inline">Audio</span>
                 </button>
@@ -1649,13 +1653,30 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-5 sm:gap-6 my-auto py-3 overflow-y-auto overscroll-contain min-h-0 flex-1 content-start lg:content-normal">
-                <!-- Connected Players -->
+                <!-- Connected Players + Lobby Chat -->
                 <div class="flex flex-col space-y-3 lg:min-h-0">
                     <div class="flex items-center justify-between">
                         <h2 class="text-lg sm:text-xl font-extrabold text-white">Players in Cabin</h2>
                         <span id="lobby-players-count" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-white/10 text-zinc-200 tabular">0 / 12 Joined</span>
                     </div>
-                    <div id="lobby-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:overflow-y-auto lg:overscroll-contain pr-1 content-start"></div>
+                    <div id="lobby-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:overflow-y-auto lg:overscroll-contain pr-1 content-start lg:max-h-56"></div>
+
+                    <!-- Waiting Lobby Chat -->
+                    <div class="mt-auto rounded-2xl bg-zinc-950/75 border border-white/10 p-3 flex flex-col gap-2 min-h-[155px] sm:min-h-[175px]">
+                        <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-indigo-300">
+                            <span>💬 Lobby Chat</span>
+                            <span class="text-[11px] font-semibold text-zinc-400">Everyone in room</span>
+                        </div>
+                        <div id="lobby-chat-messages" class="flex-1 max-h-28 overflow-y-auto overscroll-contain space-y-1.5 text-xs sm:text-sm pr-1"></div>
+                        <form id="lobby-chat-form" class="flex items-center gap-2 pt-1">
+                            <input id="lobby-chat-input" type="text" maxlength="200" placeholder="Say hello to the lobby…"
+                                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-indigo-400">
+                            <button type="submit" id="btn-lobby-chat-send"
+                                class="min-h-[38px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-bold text-white transition cursor-pointer shrink-0">
+                                Send
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
                 <!-- Lobby Settings (Editable by Host, Live Sync for Guests) -->
@@ -1909,7 +1930,7 @@
             <!-- Morning Headline & Clues -->
             <div class="space-y-2.5 pb-3 border-b border-white/10 shrink-0">
                 <div class="border-l-4 border-rose-500 pl-3.5 py-0.5 flex items-start gap-2.5">
-                    <span id="morning-icon" class="text-2xl shrink-0 mt-0.5">📰</span>
+                    <span id="morning-icon" class="text-2xl shrink-0 mt-0.5">💀</span>
                     <div class="min-w-0 flex-1">
                         <div class="text-xs font-bold uppercase tracking-wider text-zinc-400">Morning Report</div>
                         <p id="morning-report-text" class="text-sm sm:text-base text-zinc-100 leading-snug mt-0.5"></p>
@@ -2066,6 +2087,29 @@
             </div>
         </div>
 
+        <!-- IN-GAME CHAT DRAWER (ALIVE CHAT + DEAD-ONLY GHOST CHAT) -->
+        <aside id="ingame-chat-drawer" class="hidden absolute inset-x-2 bottom-2 sm:inset-auto sm:right-5 sm:bottom-5 z-[35] sm:w-96 max-h-[70dvh] h-[400px] rounded-2xl bg-zinc-950/[0.97] border border-white/15 shadow-[0_16px_48px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden backdrop-blur-xl">
+            <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0 bg-zinc-900/90">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="ingame-chat-icon" class="text-base">💬</span>
+                    <span id="ingame-chat-title" class="text-sm font-extrabold text-white truncate">Cabin Chat</span>
+                </div>
+                <button type="button" id="btn-close-ingame-chat" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-600/30 text-xs font-bold text-zinc-200 cursor-pointer">✕</button>
+            </div>
+            <div id="ingame-chat-channel-banner" class="px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-indigo-500/15 text-indigo-200 border-b border-white/10 shrink-0">
+                Live cabin chat
+            </div>
+            <div id="ingame-chat-messages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-2 text-xs sm:text-sm"></div>
+            <form id="ingame-chat-form" class="p-2.5 border-t border-white/10 flex items-center gap-2 shrink-0 bg-zinc-900/70">
+                <input id="ingame-chat-input" type="text" maxlength="200" placeholder="Type a message…"
+                    class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-indigo-400">
+                <button type="submit" id="btn-ingame-chat-send"
+                    class="min-h-[38px] px-4 py-2 rounded-xl depth-btn-primary text-xs sm:text-sm font-bold text-white cursor-pointer shrink-0">
+                    Send
+                </button>
+            </form>
+        </aside>
+
         <!-- ANIMATED HOW-TO-PLAY WALKTHROUGH MODAL -->
         <div id="howtoplay-modal" class="hidden absolute inset-0 z-40 rounded-none sm:rounded-[24px] bg-[#090b12]/[0.98] backdrop-blur-xl flex flex-col justify-between p-3.5 sm:p-8 overflow-hidden border border-white/15">
             <div class="flex items-center justify-between gap-2.5 pb-2.5 sm:pb-3 border-b border-zinc-800 shrink-0">
@@ -2104,11 +2148,10 @@
 
             const BOT_NAMES = ['Aarav', 'Maya', 'Zayn', 'Nadia', 'Rohan', 'Priya', 'Kabir', 'Elena'];
             const WEAPONS = [
-                { key: 'cricket_bat', label: 'Cricket Bat', icon: '🏏' },
-                { key: 'baseball_bat', label: 'Baseball Bat', icon: '⚾' },
-                { key: 'pistol', label: 'Pistol', icon: '🔫' },
-                { key: 'knife', label: 'Knife', icon: '🔪' },
-                { key: 'rpg', label: 'RPG', icon: '🚀' }
+                { key: 'cricket_bat', label: 'Cricket Bat', icon: '🏏', categoryKey: 'blunt', categoryLabel: 'Blunt Object', categoryIcon: '🪵' },
+                { key: 'baseball_bat', label: 'Baseball Bat', icon: '⚾', categoryKey: 'blunt', categoryLabel: 'Blunt Object', categoryIcon: '🪵' },
+                { key: 'pistol', label: 'Pistol', icon: '🔫', categoryKey: 'explosive', categoryLabel: 'Explosive Weapon', categoryIcon: '💥' },
+                { key: 'rpg', label: 'RPG', icon: '🚀', categoryKey: 'explosive', categoryLabel: 'Explosive Weapon', categoryIcon: '💥' }
             ];
             const HAIR_OPTIONS = [
                 { key: 'black', hex: '#18181b', label: 'Black Hair', bald: false },
@@ -2188,7 +2231,13 @@
                 gundaTraitCategory: 'hair',
                 gundaTraitValue: null,
                 gundaWeaponKey: null,
-                gundaWeaponJustChanged: false
+                gundaWeaponJustChanged: false,
+                lobbyChatMessages: [],
+                aliveChatMessages: [],
+                deadChatMessages: [],
+                chatDrawerOpen: false,
+                chatUnreadCount: 0,
+                chatSeenIds: new Set()
             };
 
             let discussionInterval = null;
@@ -2843,11 +2892,29 @@
 
             function isClueUnlocked(clueKey) {
                 if (!state || !clueKey) return false;
-                if (clueKey.startsWith('weapon:')) return (state.round || 1) >= 3;
+                if (clueKey.startsWith('weapon:') || clueKey.startsWith('weapon_cat:')) return (state.round || 1) >= 3;
                 if (clueKey.startsWith('hair:') || clueKey === 'bald') return !state.coverings.hat;
                 if (clueKey.startsWith('eye:')) return !state.coverings.sunglasses;
                 if (clueKey.startsWith('beard:')) return !state.coverings.mask;
                 return true;
+            }
+
+            function getPlayerWeaponCategoryKey(player) {
+                if (!player || !player.weapon) return null;
+                if (player.weapon.categoryKey) return player.weapon.categoryKey;
+                return (player.weapon.key === 'pistol' || player.weapon.key === 'rpg') ? 'explosive' : 'blunt';
+            }
+
+            function matchesClueFilter(player, filter) {
+                if (!filter) return true;
+                if (filter.startsWith('weapon_cat:')) {
+                    const cat = filter.split(':')[1];
+                    return getPlayerWeaponCategoryKey(player) === cat;
+                }
+                if (filter.startsWith('weapon:')) {
+                    return player.weapon ? `weapon:${player.weapon.key}` === filter : false;
+                }
+                return (player.visibleTraitKeys || []).includes(filter);
             }
 
             function getVisibleTraitsText(player) {
@@ -2891,14 +2958,15 @@
                     detectiveLatestInspection: m.detectiveLatestInspection || null,
                     knownGundaIds: m.knownGundaIds || [],
                     partyTeammates: m.partyTeammates || [],
-                    morningIcon: m.morningIcon || '📰',
+                    morningIcon: m.morningIcon || '💀',
                     morningText: m.morningText || '',
                     night: m.night || null,
                     itemVote: m.itemVote || {},
                     discussion: m.discussion || {},
                     morningReveal: m.morningReveal || null,
                     gameover: m.gameover || null,
-                    readyPlayerIds: m.readyPlayerIds || [],
+                    lobbyChat: view.lobbyChat || [],
+                    chat: m.chat || { aliveMessages: [], deadMessages: [], isDeadOnly: false },
                     activeClueFilter: uiState.activeClueFilter,
                     selectedVoteId: uiState.selectedVoteId,
                     selectedItemVoteKey: uiState.selectedItemVoteKey
@@ -3060,16 +3128,7 @@
                         </g>
                     `;
                 }
-                if (weaponKey === 'knife') {
-                    return `
-                        <g transform="translate(88, 72) rotate(-36)">
-                            <rect x="-2.2" y="-10" width="4.4" height="10" rx="1.4" fill="#18181b" stroke="#52525b" stroke-width="0.7"/>
-                            <rect x="-4.5" y="-1" width="9" height="2.4" rx="1" fill="#a1a1aa"/>
-                            <path d="M-2.8 1.4 L2.8 1.4 L1.8 16 L0 22 L-2.4 16 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
-                            <line x1="0" y1="3" x2="0" y2="17" stroke="#ffffff" stroke-width="0.9" opacity="0.8"/>
-                        </g>
-                    `;
-                }
+                // Weapon SVGs (Cricket Bat, Baseball Bat, Pistol, RPG)
                 // rpg
                 return `
                     <g transform="translate(87, 68) rotate(-24)">
@@ -4530,7 +4589,7 @@
 
             let avatarUidCounter = 0;
 
-            function renderAvatarInnerSVG(uid, safeAv, weaponKey = 'knife', coverings = null, animateCoverOn = false) {
+            function renderAvatarInnerSVG(uid, safeAv, weaponKey = 'none', coverings = null, animateCoverOn = false) {
                 const shirt = safeAv.shirt || '#e11d48';
                 const pants = safeAv.pants || '#27272a';
                 const resolvedCov = coverings || { hat: true, sunglasses: true, mask: true };
@@ -4588,7 +4647,7 @@
                 `;
             }
 
-            function renderAvatarSVG(av, sizeClass = 'w-20 h-24', weaponKey = 'knife', overrideCoverings = null, animateCoverOn = false) {
+            function renderAvatarSVG(av, sizeClass = 'w-20 h-24', weaponKey = 'none', overrideCoverings = null, animateCoverOn = false) {
                 const uid = ++avatarUidCounter;
                 const safeAv = av || {};
                 const coverings = overrideCoverings
@@ -4623,8 +4682,10 @@
                         SoundEngine.setMusicTheme('lobby');
                     }
                 } else if (screenId === 'screen-lobby') {
-                    $('top-hud')?.classList.add('hidden');
                     $('screen-setup')?.classList.remove('is-starting');
+                    $('top-hud')?.classList.add('hidden');
+                    $('ingame-chat-drawer')?.classList.add('hidden');
+                    uiState.chatDrawerOpen = false;
                     SoundEngine.setMusicTheme('lobby');
                 } else {
                     $('screen-setup')?.classList.remove('is-starting');
@@ -4923,7 +4984,7 @@
                                 <div class="relative flex items-center justify-center py-1">
                                     <div class="absolute w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-rose-500/20 blur-xl"></div>
                                     <div class="relative z-10">
-                                        ${renderAvatarSVG(av, 'w-32 h-36 sm:w-40 sm:h-44', target.weapon.key, { hat: false, sunglasses: false, mask: false })}
+                                        ${renderAvatarSVG(av, 'w-32 h-36 sm:w-40 sm:h-44', 'none', { hat: false, sunglasses: false, mask: false })}
                                     </div>
                                 </div>
 
@@ -4953,15 +5014,15 @@
                                             <div class="text-sm sm:text-base font-bold text-white truncate mt-0.5">${beardText}</div>
                                         </div>
                                         <div class="det-trait-4 px-3 py-2 rounded-xl bg-rose-500/15">
-                                            <div class="text-xs uppercase tracking-wider font-bold text-rose-300">Weapon</div>
-                                            <div class="text-sm sm:text-base font-bold text-rose-100 truncate mt-0.5">${target.weapon.icon} ${target.weapon.label}</div>
+                                            <div class="text-xs uppercase tracking-wider font-bold text-rose-300">Weapon Class</div>
+                                            <div class="text-sm sm:text-base font-bold text-rose-100 truncate mt-0.5">${target.weapon?.icon || '🪵'} ${target.weapon?.label || 'Blunt Object'}</div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="text-sm sm:text-base text-rose-200/95 font-medium">
-                                Full disguise stripped for you — ${target.weapon.icon} ${target.weapon.label} leaks at morning!
+                                Disguise stripped for you — ${target.weapon?.icon || ''} ${target.weapon?.label || 'Weapon Type'} clue leaks at morning!
                             </div>
                         </div>
                     `
@@ -4974,7 +5035,7 @@
                                 <div class="relative flex items-center justify-center">
                                     <div class="det-shield-ripple absolute w-40 h-40 sm:w-48 sm:h-48 rounded-full border-2 border-emerald-400/70"></div>
                                     <div class="relative z-10">
-                                        ${renderAvatarSVG(av, 'w-28 h-32 sm:w-36 sm:h-40', target.weapon.key)}
+                                        ${renderAvatarSVG(av, 'w-28 h-32 sm:w-36 sm:h-40', 'none')}
                                     </div>
                                     <div class="det-stamp-anim absolute -bottom-2 z-20 px-4 py-1.5 rounded-xl bg-emerald-500/25 border-2 border-emerald-400 text-emerald-200 font-black text-sm sm:text-base tracking-[0.18em] uppercase shadow-[0_8px_24px_rgba(16,185,129,0.35)]">
                                         ✓ Not a Gunda
@@ -5003,7 +5064,7 @@
                             <div class="flex flex-col items-center text-center space-y-4 my-auto w-full max-w-md">
                                 <div class="relative flex items-center justify-center">
                                     <div class="det-heartbeat-anim brightness-75 contrast-125">
-                                        ${renderAvatarSVG(av, 'w-28 h-32 sm:w-36 sm:h-40', target.weapon.key)}
+                                        ${renderAvatarSVG(av, 'w-28 h-32 sm:w-36 sm:h-40', 'none')}
                                     </div>
                                     <!-- Sweeping Scanner Laser -->
                                     <div class="det-scan-beam absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-sky-400 to-transparent shadow-[0_0_18px_#38bdf8]"></div>
@@ -5037,6 +5098,22 @@
             }
 
             function renderStandaloneWeaponSVG(weaponKey, sizeClass = 'w-28 h-28 sm:w-36 sm:h-36') {
+                if (weaponKey === 'explosive' || weaponKey === 'weapon_cat:explosive') {
+                    return `
+                        <svg viewBox="0 0 120 120" class="${sizeClass} mx-auto shrink-0 overflow-visible drop-shadow-[0_10px_24px_rgba(244,63,94,0.55)]" aria-hidden="true">
+                            <polygon points="60,8 73,34 102,22 89,49 114,64 87,77 98,106 70,92 56,114 44,88 16,96 31,70 8,54 36,42 26,15 51,32" fill="#f97316" stroke="#fde047" stroke-width="3" stroke-linejoin="round"/>
+                            <text x="60" y="72" text-anchor="middle" font-size="38">💥</text>
+                        </svg>
+                    `;
+                }
+                if (weaponKey === 'blunt' || weaponKey === 'weapon_cat:blunt') {
+                    return `
+                        <svg viewBox="0 0 120 120" class="${sizeClass} mx-auto shrink-0 overflow-visible drop-shadow-[0_10px_24px_rgba(251,191,36,0.45)]" aria-hidden="true">
+                            <circle cx="60" cy="60" r="46" fill="#451a03" fill-opacity="0.7" stroke="#fbbf24" stroke-width="3"/>
+                            <text x="60" y="72" text-anchor="middle" font-size="40">🪵</text>
+                        </svg>
+                    `;
+                }
                 return `
                     <svg viewBox="54 38 68 68" class="${sizeClass} mx-auto shrink-0 overflow-visible drop-shadow-[0_10px_24px_rgba(244,63,94,0.55)]" aria-hidden="true">
                         ${renderWeaponSVG(weaponKey)}
@@ -5148,7 +5225,7 @@
                                     <div class="absolute inset-x-4 bottom-3 h-14 rounded-full border border-dashed border-zinc-400/40 bg-black/45"></div>
                                     <!-- Fallen Prone Avatar Body -->
                                     <div class="relative z-10 -rotate-90 grayscale contrast-125 brightness-75">
-                                        ${renderAvatarSVG(bodyAv, 'w-28 h-32', 'knife')}
+                                        ${renderAvatarSVG(bodyAv, 'w-28 h-32', 'none')}
                                     </div>
                                     <!-- Dead Skull Marker -->
                                     <span class="absolute left-4 top-2.5 px-2.5 py-0.5 rounded-full bg-rose-600/85 text-white text-xs font-black tracking-wider">💀 ${victimLabel}</span>
@@ -5181,19 +5258,23 @@
 
                             <div class="flex flex-col items-center text-center space-y-3 my-auto max-w-xl w-full">
                                 <div class="text-4xl sm:text-6xl font-black text-rose-400 drop-shadow-[0_6px_26px_rgba(244,63,94,0.65)]">
-                                    Weapon Leaked!
+                                    Weapon Type Leaked!
                                 </div>
-                                <div class="text-sm sm:text-base text-zinc-200">Dead body forensics matched the Gunda's weapon</div>
+                                <div class="text-sm sm:text-base text-zinc-200">
+                                    ${leakedWeapon.categoryKey === 'explosive'
+                                        ? 'Forensics matched an Explosive Weapon (Pistol or RPG)!'
+                                        : 'Forensics matched a Blunt Object (Cricket Bat or Baseball Bat)!'}
+                                </div>
 
                                 <div class="relative flex items-center justify-center w-64 h-40 my-1">
                                     <!-- Dimmed Inspected Body Beneath Evidence Spotlight -->
                                     <div class="absolute -rotate-90 opacity-25 grayscale">
-                                        ${renderAvatarSVG(bodyAv, 'w-24 h-28', 'knife')}
+                                        ${renderAvatarSVG(bodyAv, 'w-24 h-28', 'none')}
                                     </div>
                                     <div class="absolute w-36 h-36 rounded-full bg-rose-500/20 blur-xl"></div>
                                     <!-- Spotlight Oversized Weapon -->
                                     <div class="weapon-evidence-pop relative z-10 p-3 rounded-3xl bg-zinc-950/70 border border-rose-400/35 shadow-[0_12px_36px_rgba(244,63,94,0.35)]">
-                                        ${renderStandaloneWeaponSVG(leakedWeapon.key, 'w-28 h-28 sm:w-32 sm:h-32')}
+                                        ${renderStandaloneWeaponSVG(leakedWeapon.categoryKey || leakedWeapon.key, 'w-28 h-28 sm:w-32 sm:h-32')}
                                     </div>
                                 </div>
 
@@ -5204,7 +5285,7 @@
                             </div>
 
                             <div class="text-sm sm:text-base text-amber-200/95 font-medium">
-                                Public Clue added — filter suspects carrying this weapon in Morning Discussion!
+                                Public Clue added — unlocks for suspect filtering once weapons reveal in Round 3!
                             </div>
                         </div>
                     </div>
@@ -5234,7 +5315,7 @@
                             <div class="flex flex-col items-center text-center space-y-4 my-auto w-full max-w-md">
                                 <div class="relative flex items-center justify-center">
                                     <div class="det-heartbeat-anim brightness-50 contrast-125">
-                                        ${renderAvatarSVG({ shirt: '#334155', pants: '#18181b', hairColor: '#09090b', eyeColor: '#52525b', beard: 'none' }, 'w-28 h-32 sm:w-36 sm:h-40', 'knife', { hat: true, sunglasses: true, mask: true })}
+                                        ${renderAvatarSVG({ shirt: '#334155', pants: '#18181b', hairColor: '#09090b', eyeColor: '#52525b', beard: 'none' }, 'w-28 h-32 sm:w-36 sm:h-40', 'none', { hat: true, sunglasses: true, mask: true })}
                                     </div>
                                     <div class="det-scan-beam absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_18px_#fbbf24]"></div>
                                     <div class="det-magnify-anim absolute px-3 py-1 rounded-full bg-amber-500/25 border border-amber-300/60 text-amber-200 font-black text-2xl shadow">?</div>
@@ -5616,7 +5697,7 @@
                         $('gunda-weapon-options').innerHTML = WEAPONS.map(w => {
                             const isCurrent = w.key === currentWKey;
                             const isSel = !isCurrent && uiState.gundaWeaponKey === w.key;
-                            const isLeaked = clueKeys.has(`weapon:${w.key}`);
+                            const isLeaked = clueKeys.has(`weapon:${w.key}`) || clueKeys.has(`weapon_cat:${w.categoryKey}`);
                             return `
                                 <button type="button" data-gunda-weapon-val="${w.key}" ${(night.usedWeaponSwap || isCurrent) ? 'disabled' : ''}
                                     class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border text-left flex items-center justify-between gap-1 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
@@ -5942,11 +6023,7 @@
                     const card = roster.querySelector(`[data-roster-id="${p.id}"]`);
                     if (!card) return;
                     const filter = uiState.activeClueFilter;
-                    const matchesFilter = !filter || (
-                        filter.startsWith('weapon:')
-                            ? (p.weapon ? `weapon:${p.weapon.key}` === filter : false)
-                            : (p.visibleTraitKeys || []).includes(filter)
-                    );
+                    const matchesFilter = matchesClueFilter(p, filter);
                     const hasLockedVote = lockedSet.has(p.id);
                     const isSelectedTarget = canSelectVote && uiState.selectedVoteId === p.id;
                     const isYourLockedTarget = humanVoteLocked && humanLockedTargetId === p.id;
@@ -5995,7 +6072,7 @@
                 }
 
                 const morningBox = $('morning-report-text')?.parentElement?.parentElement;
-                $('morning-icon').textContent = state.morningIcon || '📰';
+                $('morning-icon').textContent = state.morningIcon || '💀';
                 $('morning-report-text').textContent = state.morningText || 'A new day begins.';
                 const discItemPill = $('discussion-item-countdown');
                 if (discItemPill) discItemPill.textContent = getItemCountdownText(false);
@@ -6025,7 +6102,7 @@
                                                 ? 'bg-amber-400 text-zinc-950 border-amber-200 shadow-[0_0_14px_rgba(251,191,36,0.45)]'
                                                 : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-400/40'
                                     }">
-                                    ${unlocked ? esc(c.label) : (c.key.startsWith('weapon:') ? `🔒 ${esc(c.label)} (Reveals R3)` : `🔒 ${esc(c.label)} (Hidden)`)}
+                                    ${unlocked ? esc(c.label) : ((c.key.startsWith('weapon:') || c.key.startsWith('weapon_cat:')) ? `🔒 ${esc(c.label)} (Reveals R3)` : `🔒 ${esc(c.label)} (Hidden)`)}
                                 </button>
                             `;
                         }).join('');
@@ -6078,11 +6155,7 @@
                 const filter = uiState.activeClueFilter;
 
                 return state.players.map(p => {
-                    const matchesFilter = !filter || (
-                        filter.startsWith('weapon:')
-                            ? (p.weapon ? `weapon:${p.weapon.key}` === filter : false)
-                            : (p.visibleTraitKeys || []).includes(filter)
-                    );
+                    const matchesFilter = matchesClueFilter(p, filter);
                     const hasLockedVote = lockedSet.has(p.id);
                     const isSelectedTarget = canSelectVote && uiState.selectedVoteId === p.id;
                     const isYourLockedTarget = humanVoteLocked && humanLockedTargetId === p.id;
@@ -6285,7 +6358,7 @@
                     hidePhaseOverlay();
                     if (!res.executedId) {
                         SoundEngine.playSfx('no_majority');
-                        NarratorEngine.speak('No majority was reached. Nobody was executed today.');
+                        NarratorEngine.speak('Man y\'all couldn\'t agree on nobody?! Zero votes hit majority, everybody awkward as hell right now.');
                     }
                     SoundEngine.setMusicTheme('discussion');
                     showScreen('screen-vote-result');
@@ -6414,7 +6487,7 @@
                     clearTimers();
                     SoundEngine.playSfx(side === 'gunda' ? 'defeat' : 'victory');
                     SoundEngine.setMusicTheme(side === 'gunda' ? 'defeat' : 'victory');
-                    NarratorEngine.speak(`${outcome.title || 'Game Over'}. ${outcome.desc || ''}`);
+                    NarratorEngine.speak(`${outcome.title || 'Game Over'}! What a wild night at the cabin bro! ${outcome.desc || ''}`);
                     showScreen('screen-gameover');
                 }
                 updateHud();
@@ -6946,12 +7019,170 @@
                         ? (val.ok ? 'All seats ready! Click Start Match when everyone is in.' : `Invite friends with Room ID ${view.roomCode} (${members.length}/${val.minPlayers} min humans).`)
                         : `Joined Room ${view.roomCode} — waiting for the host to start the match…`;
                 }
+                renderLobbyChat();
+            }
+
+            function renderChatBubbleHtml(msg) {
+                const isSelf = msg.senderId && msg.senderId === identity.playerId;
+                const isDeadMsg = msg.channel === 'dead';
+                const badge = isDeadMsg ? '<span class="px-1.5 py-0.2 rounded bg-purple-500/25 text-purple-200 text-[10px] font-black mr-1">👻 DEAD</span>' : '';
+                return `
+                    <div class="px-2.5 py-1.5 rounded-xl ${isDeadMsg ? 'bg-purple-950/55 border border-purple-400/25' : (isSelf ? 'bg-indigo-600/25 border border-indigo-400/30' : 'bg-white/[0.06] border border-white/10')} break-words">
+                        <div class="flex items-center gap-1 text-[11px] font-bold ${isSelf ? 'text-indigo-200' : (isDeadMsg ? 'text-purple-200' : 'text-amber-200')}">
+                            ${badge}<span>${esc(msg.senderName || 'Player')}${isSelf ? ' (You)' : ''}</span>
+                        </div>
+                        <div class="text-xs sm:text-sm text-zinc-100 mt-0.5 leading-snug">${esc(msg.text || '')}</div>
+                    </div>
+                `;
+            }
+
+            function renderLobbyChat() {
+                const list = $('lobby-chat-messages');
+                if (!list) return;
+                const msgs = uiState.lobbyChatMessages || [];
+                if (!msgs.length) {
+                    list.innerHTML = '<div class="text-xs text-zinc-500 italic py-2 text-center">No messages yet. Say what’s up before the match starts!</div>';
+                    return;
+                }
+                list.innerHTML = msgs.map(renderChatBubbleHtml).join('');
+                list.scrollTop = list.scrollHeight;
+            }
+
+            function updateIngameChatHeader() {
+                const isDeadInActiveMatch = !!(state && state.me && !state.me.alive && serverView?.phase !== 'gameover');
+                const isGameOver = serverView?.phase === 'gameover';
+                const btn = $('btn-ingame-chat');
+                const unreadBadge = $('ingame-chat-unread');
+                const iconEl = $('ingame-chat-icon');
+                const titleEl = $('ingame-chat-title');
+                const bannerEl = $('ingame-chat-channel-banner');
+                const inputEl = $('ingame-chat-input');
+
+                if (btn) {
+                    const labelSpan = btn.querySelector('span.hidden.sm\\:inline');
+                    if (isDeadInActiveMatch) {
+                        btn.className = 'relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-purple-600/25 hover:bg-purple-600/35 border border-purple-400/40 text-purple-100 transition cursor-pointer inline-flex items-center gap-1';
+                        if (labelSpan) labelSpan.textContent = 'Ghost Chat';
+                    } else {
+                        btn.className = 'relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-100 transition cursor-pointer inline-flex items-center gap-1';
+                        if (labelSpan) labelSpan.textContent = 'Chat';
+                    }
+                }
+                if (unreadBadge) {
+                    if (uiState.chatUnreadCount > 0 && !uiState.chatDrawerOpen) {
+                        unreadBadge.textContent = uiState.chatUnreadCount > 99 ? '99+' : String(uiState.chatUnreadCount);
+                        unreadBadge.classList.remove('hidden');
+                    } else {
+                        unreadBadge.classList.add('hidden');
+                    }
+                }
+                if (iconEl) iconEl.textContent = isDeadInActiveMatch ? '👻' : '💬';
+                if (titleEl) titleEl.textContent = isDeadInActiveMatch ? 'Dead Lounge (Ghosts Only)' : (isGameOver ? 'Post-Match Chat' : 'Cabin Chat');
+                if (bannerEl) {
+                    if (isDeadInActiveMatch) {
+                        bannerEl.className = 'px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-purple-500/20 text-purple-200 border-b border-purple-400/25 shrink-0';
+                        bannerEl.textContent = '👻 Dead-only chat — alive players cannot see or hear messages here.';
+                    } else if (isGameOver) {
+                        bannerEl.className = 'px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-emerald-500/15 text-emerald-200 border-b border-white/10 shrink-0';
+                        bannerEl.textContent = 'Match over — everyone in the cabin can read & reply here.';
+                    } else {
+                        bannerEl.className = 'px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-indigo-500/15 text-indigo-200 border-b border-white/10 shrink-0';
+                        bannerEl.textContent = 'Live cabin chat (eliminated players get moved to Dead-Only chat).';
+                    }
+                }
+                if (inputEl) {
+                    inputEl.placeholder = isDeadInActiveMatch ? 'Talk with dead players…' : 'Say something to the cabin…';
+                }
+            }
+
+            function renderIngameChat() {
+                updateIngameChatHeader();
+                const list = $('ingame-chat-messages');
+                if (!list) return;
+                const isDeadInActiveMatch = !!(state && state.me && !state.me.alive && serverView?.phase !== 'gameover');
+                const msgs = isDeadInActiveMatch ? (uiState.deadChatMessages || []) : (uiState.aliveChatMessages || []);
+                if (!msgs.length) {
+                    list.innerHTML = isDeadInActiveMatch
+                        ? '<div class="text-xs text-purple-300/80 italic py-4 text-center px-2">👻 Welcome to the Dead Lounge. Only eliminated players can chat here — alive players never see this!</div>'
+                        : '<div class="text-xs text-zinc-500 italic py-4 text-center px-2">No cabin messages yet.</div>';
+                    return;
+                }
+                list.innerHTML = msgs.map(renderChatBubbleHtml).join('');
+                list.scrollTop = list.scrollHeight;
+            }
+
+            function setIngameChatOpen(open) {
+                uiState.chatDrawerOpen = !!open;
+                const drawer = $('ingame-chat-drawer');
+                if (drawer) drawer.classList.toggle('hidden', !uiState.chatDrawerOpen);
+                if (uiState.chatDrawerOpen) {
+                    uiState.chatUnreadCount = 0;
+                    renderIngameChat();
+                    setTimeout(() => $('ingame-chat-input')?.focus(), 40);
+                } else {
+                    updateIngameChatHeader();
+                }
+            }
+
+            function syncChatCollectionsFromView(view) {
+                const addUnique = (arr, incoming) => {
+                    const existingIds = new Set(arr.map(m => m.id));
+                    for (const m of incoming || []) {
+                        if (!m || !m.id || existingIds.has(m.id)) continue;
+                        existingIds.add(m.id);
+                        uiState.chatSeenIds.add(m.id);
+                        arr.push(m);
+                    }
+                    if (arr.length > 100) arr.splice(0, arr.length - 100);
+                };
+                if (Array.isArray(view?.lobbyChat)) {
+                    uiState.lobbyChatMessages = [];
+                    addUnique(uiState.lobbyChatMessages, view.lobbyChat);
+                }
+                if (view?.match?.chat) {
+                    addUnique(uiState.aliveChatMessages, view.match.chat.aliveMessages || []);
+                    if (Array.isArray(view.match.chat.deadMessages)) {
+                        addUnique(uiState.deadChatMessages, view.match.chat.deadMessages);
+                    }
+                } else if (view?.phase === 'lobby') {
+                    uiState.aliveChatMessages = [];
+                    uiState.deadChatMessages = [];
+                    uiState.chatUnreadCount = 0;
+                }
+            }
+
+            function handleIncomingChatMessage(msg) {
+                if (!msg || !msg.id) return;
+                if (uiState.chatSeenIds.has(msg.id)) return;
+                uiState.chatSeenIds.add(msg.id);
+
+                if (msg.channel === 'lobby') {
+                    uiState.lobbyChatMessages.push(msg);
+                    if (uiState.lobbyChatMessages.length > 100) uiState.lobbyChatMessages.shift();
+                    renderLobbyChat();
+                    return;
+                }
+                if (msg.channel === 'dead') {
+                    uiState.deadChatMessages.push(msg);
+                    if (uiState.deadChatMessages.length > 100) uiState.deadChatMessages.shift();
+                } else {
+                    uiState.aliveChatMessages.push(msg);
+                    if (uiState.aliveChatMessages.length > 100) uiState.aliveChatMessages.shift();
+                }
+
+                const isDeadInActiveMatch = !!(state && state.me && !state.me.alive && serverView?.phase !== 'gameover');
+                const relevantChannel = isDeadInActiveMatch ? 'dead' : 'alive';
+                if (msg.channel === relevantChannel && msg.senderId !== identity.playerId && !uiState.chatDrawerOpen) {
+                    uiState.chatUnreadCount += 1;
+                }
+                renderIngameChat();
             }
 
             function applyServerState(view) {
                 serverView = view;
                 serverClockOffsetMs = (view.serverNow || Date.now()) - Date.now();
                 activeRoomCode = view.roomCode || activeRoomCode;
+                syncChatCollectionsFromView(view);
                 syncCompatState(view);
 
                 const phase = view.phase || 'lobby';
@@ -6964,6 +7195,7 @@
                     renderLobbyScreen(view, isNewPhase);
                     return;
                 }
+                renderIngameChat();
 
                 if (phase === 'intro') {
                     if (isNewPhase) {
@@ -6973,7 +7205,7 @@
                         SoundEngine.unlock();
                         SoundEngine.playSfx('car_start');
                         SoundEngine.setMusicTheme('travel');
-                        NarratorEngine.speak('Welcome to the forest cabin. Night is closing in.');
+                        NarratorEngine.speak('Ayoo, what is going ON in this cabin bro?! Night is closing in, everybody stay woke!');
                         showScreen('screen-setup');
                         const driver = state?.players?.[0] || null;
                         const stageEl = $('setup-world-stage');
@@ -6998,7 +7230,7 @@
                     if (isNewPhase) {
                         hidePhaseOverlay();
                         revealBriefingScreen(view);
-                        NarratorEngine.speak('Check your secret role, then put on your disguise.');
+                        NarratorEngine.speak('Hold up, peek your secret role real quick, then slap your disguise on before somebody clips you!');
                     }
                     updateHud();
                     const readySet = new Set(state?.readyPlayerIds || []);
@@ -7043,7 +7275,7 @@
                         const nightSub = needItem
                             ? 'Gather in the dark — Town Disguise Vote begins as night falls…'
                             : 'The sun sets as the moon rises over the cabin…';
-                        NarratorEngine.speak(needItem ? 'Night falls. Town must vote to remove a disguise item.' : 'Night falls over the forest cabin. Lock your doors.');
+                        NarratorEngine.speak(needItem ? 'Lights out! Town gotta snatch somebody disguise off tonight. Lock in!' : 'Lights out in the cabin! Somebody finna do something crazy tonight, lock your doors bro!');
                         showPhaseOverlay(renderNightfallScreenSVG(round, nightSub), 'scene-hold-anim');
                     }
                     updateHud();
@@ -7065,7 +7297,7 @@
                         SoundEngine.playSfxDelayed('item_removed', 1580);
                         SoundEngine.setMusicTheme('night');
                         const meta = COVERING_META[res.winningKey];
-                        if (meta) NarratorEngine.speak(`Town voted to remove ${meta.label}. ${meta.reveals} are now visible to everyone.`);
+                        if (meta) NarratorEngine.speak(`Town just snatched the ${meta.label} right off y'all! ${meta.reveals} are wide open now, no hiding!`);
                         showPhaseOverlay(renderPublicCoveringStripScene(res.winningKey, summaryText), 'scene-hold-anim');
                     }
                     updateHud();
@@ -7123,7 +7355,7 @@
                         lastMorningHadEvent = true;
                         const victim = state.players.find(p => p.id === state.morningReveal.killedId);
                         if (victim) {
-                            const story = state.morningReveal.story || `${victim.name} did not survive the night at the forest cabin.`;
+                            const story = state.morningReveal.story || `Ayoo somebody check on ${victim.name} bro, they did NOT make it through the night!`;
                             SoundEngine.playSfx('knife_slice');
                             SoundEngine.playSfxDelayed('gavel', 120);
                             NarratorEngine.speak(story);
@@ -7148,7 +7380,7 @@
                         lastMorningHadEvent = true;
                         const saved = state.players.find(p => p.id === state.morningReveal.savedId);
                         if (saved) {
-                            const story = state.morningReveal.story || `${saved.name} was attacked in the night, but a Medic saved them just in time!`;
+                            const story = state.morningReveal.story || `Medic pulled up clutch as hell and dragged ${saved.name} back from the edge!`;
                             SoundEngine.playSfx('saved');
                             NarratorEngine.speak(story);
                             showPhaseOverlay(renderSavedReviveScene(saved), 'scene-hold-anim');
@@ -7163,7 +7395,7 @@
                         const victim = state.morningReveal.killedId ? state.players.find(p => p.id === state.morningReveal.killedId) : null;
                         SoundEngine.playSfx('inspect_scan');
                         SoundEngine.playSfxDelayed('clue', 1580);
-                        NarratorEngine.speak(`Forensic evidence uncovered! A Gunda carries the ${state.morningReveal.leakedWeapon.label}.`);
+                        NarratorEngine.speak(`WAIT A MINUTE! Forensics pulled up! A Gunda is carrying an ${state.morningReveal.leakedWeapon.label} out here! Coulda Been Records is shaking!`);
                         showPhaseOverlay(renderPublicWeaponRevealScene(state.morningReveal.leakedWeapon, victim), 'scene-hold-anim', 15000, true);
                     }
                     updateRevealContinueBar(phase);
@@ -7175,7 +7407,7 @@
                         lastMorningHadEvent = true;
                         SoundEngine.playSfx('inspect_scan');
                         SoundEngine.playSfxDelayed('clue', 1580);
-                        NarratorEngine.speak(`Witness clue revealed! Look out for ${state.morningReveal.witnessClue.label}.`);
+                        NarratorEngine.speak(`Ayoo somebody snitched! Witness says look out for ${state.morningReveal.witnessClue.label}!`);
                         showPhaseOverlay(renderPublicCharacteristicRevealScene(state.morningReveal.witnessClue), 'scene-hold-anim', 15000, true);
                     }
                     updateRevealContinueBar(phase);
@@ -7226,7 +7458,7 @@
                         if (execP) {
                             SoundEngine.playSfx('knife_slice');
                             SoundEngine.playSfxDelayed('gunda_killed', 140);
-                            NarratorEngine.speak(`${execP.name} has been executed and confirmed to be a Gunda!`);
+                            NarratorEngine.speak(`BOOOOM! Pack it up! ${execP.name} was a whole Gunda! Get up outta here!`);
                             showPhaseOverlay(renderGundaKilledScene(execP), 'scene-hold-anim');
                         }
                     }
@@ -7238,7 +7470,7 @@
                         const execP = state.players.find(p => p.id === state.discussion.lastVoteResult.executedId);
                         if (execP) {
                             SoundEngine.playSfx('innocent_executed');
-                            NarratorEngine.speak(`${execP.name} was executed, but they were innocent.`);
+                            NarratorEngine.speak(`Bro WHAT?! Y'all really just voted out ${execP.name} and they were innocent?! Come on man, y'all selling!`);
                             showPhaseOverlay(renderInnocentExecutedScene(execP), 'scene-hold-anim');
                         }
                     }
@@ -7301,6 +7533,8 @@
                         const msg = JSON.parse(ev.data || '{}');
                         if (msg.type === 'state' && msg.data) {
                             applyServerState(msg.data);
+                        } else if (msg.type === 'chat_message' && msg.message) {
+                            handleIncomingChatMessage(msg.message);
                         } else if (msg.type === 'toast' && msg.message) {
                             showSetupError(msg.message);
                         } else if (msg.type === 'error' && msg.error) {
@@ -7421,7 +7655,7 @@
                         <div class="htp-slide-anim w-full max-w-2xl space-y-4 text-center">
                             <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/95 border border-zinc-700/90 flex flex-wrap items-center justify-center gap-4 sm:gap-7 shadow-xl">
                                 <div class="htp-float-loop flex flex-col items-center gap-2">
-                                    ${renderAvatarSVG({ shirt: '#e11d48', pants: '#18181b', hairColor: '#18181b', eyeColor: '#3b82f6', beard: 'full' }, 'w-24 h-28 sm:w-28 sm:h-32', 'knife', { hat: true, sunglasses: true, mask: true })}
+                                    ${renderAvatarSVG({ shirt: '#e11d48', pants: '#18181b', hairColor: '#18181b', eyeColor: '#3b82f6', beard: 'full' }, 'w-24 h-28 sm:w-28 sm:h-32', 'pistol', { hat: true, sunglasses: true, mask: true })}
                                     <span class="px-3 py-1 rounded-full bg-rose-950 text-rose-200 text-xs font-extrabold border border-rose-500/60">🎩 🕶️ 😷 Start Disguised</span>
                                 </div>
                                 <div class="flex flex-col items-center gap-1.5">
@@ -7511,7 +7745,7 @@
                                     <div class="relative flex flex-col items-center gap-2">
                                         <div class="htp-float-loop">${renderRoleSVG('gunda')}</div>
                                         <div class="relative w-32 h-6 flex items-center justify-center">
-                                            <span class="htp-swap-a absolute px-2.5 py-0.5 rounded-lg bg-zinc-800 border border-rose-500/60 text-zinc-100 text-[11px] font-extrabold whitespace-nowrap">Black Hair • 🔪</span>
+                                            <span class="htp-swap-a absolute px-2.5 py-0.5 rounded-lg bg-zinc-800 border border-rose-500/60 text-zinc-100 text-[11px] font-extrabold whitespace-nowrap">Black Hair • 🏏</span>
                                             <span class="htp-swap-b absolute px-2.5 py-0.5 rounded-lg bg-rose-950 border border-amber-400/70 text-amber-200 text-[11px] font-extrabold whitespace-nowrap">🧬 Pick Trait &amp; 🔫!</span>
                                         </div>
                                     </div>
@@ -7614,9 +7848,9 @@
                                 <div class="p-4 rounded-2xl bg-sky-950/95 border border-sky-500/60 space-y-1.5 shadow-lg">
                                     <div class="flex items-center justify-between">
                                         <span class="text-sm sm:text-base font-black text-sky-200">🕵️ Detective Hit</span>
-                                        <span class="htp-float-loop px-2 py-0.5 rounded-md bg-sky-900 border border-sky-400/50 text-[11px] font-bold text-sky-100">🔪 Weapon Leak</span>
+                                        <span class="htp-float-loop px-2 py-0.5 rounded-md bg-sky-900 border border-sky-400/50 text-[11px] font-bold text-sky-100">💥 Weapon Class Leak</span>
                                     </div>
-                                    <p class="text-zinc-100 leading-relaxed">Whenever Detectives inspect a Gunda at night, that Gunda's <strong>Weapon</strong> leaks publicly at dawn — and unlocks for filtering once all weapons reveal in <strong>Round 3</strong>!</p>
+                                    <p class="text-zinc-100 leading-relaxed">Whenever Detectives inspect a Gunda at night, Town learns their <strong>Weapon Class</strong> — <strong>💥 Explosive Weapon</strong> (Pistol/RPG) or <strong>🪵 Blunt Object</strong> (Cricket/Baseball Bat) — ready to filter in <strong>Round 3</strong>!</p>
                                 </div>
                                 <div class="p-4 rounded-2xl bg-emerald-950/95 border border-emerald-500/60 space-y-1.5 shadow-lg">
                                     <div class="flex items-center justify-between">
@@ -7742,6 +7976,13 @@
                 serverView = null;
                 state = null;
                 lastRenderedPhaseKey = '';
+                uiState.lobbyChatMessages = [];
+                uiState.aliveChatMessages = [];
+                uiState.deadChatMessages = [];
+                uiState.chatDrawerOpen = false;
+                uiState.chatUnreadCount = 0;
+                uiState.chatSeenIds.clear();
+                $('ingame-chat-drawer')?.classList.add('hidden');
                 clearTimeout(wsReconnectTimer);
                 clearInterval(countdownInterval);
                 countdownInterval = null;
@@ -8248,6 +8489,33 @@
                 const key = btn.getAttribute('data-clue-filter');
                 uiState.activeClueFilter = uiState.activeClueFilter === key ? null : key;
                 renderDiscussionScreen(false);
+            });
+
+            $('btn-ingame-chat')?.addEventListener('click', () => {
+                setIngameChatOpen(!uiState.chatDrawerOpen);
+            });
+            $('btn-close-ingame-chat')?.addEventListener('click', () => {
+                setIngameChatOpen(false);
+            });
+            $('lobby-chat-form')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = $('lobby-chat-input');
+                if (!input) return;
+                const text = input.value.trim();
+                if (!text) return;
+                if (wsSend({ type: 'chat_message', text })) {
+                    input.value = '';
+                }
+            });
+            $('ingame-chat-form')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = $('ingame-chat-input');
+                if (!input) return;
+                const text = input.value.trim();
+                if (!text) return;
+                if (wsSend({ type: 'chat_message', text })) {
+                    input.value = '';
+                }
             });
 
             initIdentity();
