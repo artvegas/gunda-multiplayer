@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Gunda — Playable Murder Mystery Game</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -16,6 +16,19 @@
             -webkit-font-smoothing: antialiased;
             height: 100dvh;
             overflow: hidden;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+        button, [role="button"], input, select {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media (max-width: 639px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
         }
         /* Hide visual scrollbars cleanly while preserving hover mouse-wheel & trackpad scrolling */
         * {
@@ -70,10 +83,15 @@
                 0 0 0 2px rgba(244, 63, 94, 0.25),
                 0 12px 28px -6px rgba(225, 29, 72, 0.45) !important;
         }
-        .night-choice:hover, .vote-card:hover {
-            background: rgba(255, 255, 255, 0.05);
-            border-color: rgba(251, 113, 133, 0.45);
-            transform: translateY(-2px);
+        @media (hover: hover) and (pointer: fine) {
+            .night-choice:hover, .vote-card:hover {
+                background: rgba(255, 255, 255, 0.05);
+                border-color: rgba(251, 113, 133, 0.45);
+                transform: translateY(-2px);
+            }
+        }
+        .night-choice:active:not(:disabled), .vote-card:active:not(:disabled) {
+            transform: scale(0.975);
         }
         #roster-grid .vote-card {
             transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
@@ -1285,28 +1303,28 @@
         }
     </style>
 </head>
-<body class="h-[100dvh] w-full p-2 sm:p-3 select-none">
+<body class="h-[100dvh] w-full p-0 sm:p-3 select-none">
 
     <!-- SINGLE FULL-VIEWPORT CONTAINER -->
-    <main class="glass-card w-full h-full rounded-[20px] sm:rounded-[24px] flex flex-col justify-between px-4 py-3 sm:px-8 sm:py-5 lg:px-12 lg:py-6 relative overflow-hidden">
+    <main class="glass-card w-full h-full rounded-none sm:rounded-[24px] flex flex-col justify-between px-3 py-2.5 sm:px-8 sm:py-5 lg:px-12 lg:py-6 relative overflow-hidden">
 
         <!-- TOP COMPACT HUD BAR -->
-        <header id="top-hud" class="hidden flex items-center justify-between pb-3 mb-2 border-b border-white/10 shrink-0">
-            <div class="flex items-center gap-2.5 flex-wrap">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e]"></span>
-                <span class="font-bold tracking-tight text-base sm:text-lg text-white">GUNDA</span>
-                <span id="hud-room-code" class="hidden text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30 tracking-wider tabular">ROOM: ------</span>
-                <span id="hud-round" class="text-xs sm:text-sm font-semibold px-3 py-0.5 rounded-full bg-white/10 text-zinc-200 tabular">Round 1</span>
-                <span id="hud-item-countdown" class="text-xs sm:text-sm font-semibold px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 tabular">🎭 Unmask Vote: 2R</span>
+        <header id="top-hud" class="hidden flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2 border-b border-white/10 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap min-w-0">
+                <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e] shrink-0"></span>
+                <span class="font-bold tracking-tight text-sm sm:text-lg text-white">GUNDA</span>
+                <span id="hud-room-code" class="hidden text-[11px] sm:text-sm font-bold px-2 sm:px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30 tracking-wider tabular">ROOM: ------</span>
+                <span id="hud-round" class="text-[11px] sm:text-sm font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-white/10 text-zinc-200 tabular">Round 1</span>
+                <span id="hud-item-countdown" class="text-[11px] sm:text-sm font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 tabular">🎭 Unmask Vote: 2R</span>
             </div>
-            <div class="flex items-center gap-2">
-                <button type="button" id="btn-sound-toggle" title="Toggle instrumental music & sound effects" class="text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
-                    🔊 Audio
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+                <button type="button" id="btn-sound-toggle" title="Toggle instrumental music & sound effects" class="min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
+                    🔊 <span class="hidden sm:inline">Audio</span>
                 </button>
-                <button type="button" id="btn-role-peek" class="text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
+                <button type="button" id="btn-role-peek" class="min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
                     Role: <span id="hud-role-label" class="text-rose-400">Hidden</span>
                 </button>
-                <button type="button" id="btn-leave-room" class="text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 transition cursor-pointer">
+                <button type="button" id="btn-leave-room" class="min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 transition cursor-pointer">
                     Leave
                 </button>
             </div>
@@ -1315,12 +1333,12 @@
         <!-- SCREEN 1: LOBBY / MATCH SETUP -->
         <section id="screen-setup" class="relative flex-1 flex flex-col justify-between min-h-0 w-full h-full">
             <!-- Unified Full-Viewport World Stage (Idle City Minivan -> Seamless Drive to Cabin -> Nightfall) -->
-            <div id="setup-world-stage" class="pointer-events-none absolute -inset-x-4 -inset-y-3 sm:-inset-x-8 sm:-inset-y-5 lg:-inset-x-12 lg:-inset-y-6 overflow-hidden"></div>
+            <div id="setup-world-stage" class="pointer-events-none absolute -inset-x-3 -inset-y-2.5 sm:-inset-x-8 sm:-inset-y-5 lg:-inset-x-12 lg:-inset-y-6 overflow-hidden"></div>
 
             <!-- Lobby UI Layer (Fades Smoothly Away When Starting) -->
-            <div class="setup-ui-layer relative z-10 flex-1 flex flex-col justify-between py-2 sm:py-4 min-h-0 max-w-5xl w-full mx-auto">
+            <div class="setup-ui-layer relative z-10 flex-1 flex flex-col justify-between py-2 sm:py-4 min-h-0 max-w-5xl w-full mx-auto overflow-y-auto overscroll-contain">
                 <button type="button" id="btn-setup-sound-toggle" title="Toggle instrumental music & sound effects"
-                    class="absolute top-1 right-1 z-20 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 border border-white/10 transition cursor-pointer">
+                    class="min-h-[36px] absolute top-1 right-1 z-20 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 border border-white/10 transition cursor-pointer">
                     🔊 Audio
                 </button>
 
@@ -1443,63 +1461,63 @@
                 </div>
 
                 <!-- STEP 2A: CREATE LOBBY CONFIGURE SCREEN (NO LARGE LOGO, CLEAN & COMPACT) -->
-                <div id="setup-step-create" class="hidden relative z-10 my-auto max-w-2xl w-full mx-auto space-y-5 overflow-y-auto overscroll-contain py-2 px-1 setup-stagger-2">
-                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
-                        <button type="button" id="btn-back-name-from-create" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-bold text-zinc-200 transition cursor-pointer">
+                <div id="setup-step-create" class="hidden relative z-10 my-auto max-w-2xl w-full mx-auto space-y-4 sm:space-y-5 overflow-y-auto overscroll-contain py-2 px-1 setup-stagger-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                        <button type="button" id="btn-back-name-from-create" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-bold text-zinc-200 transition cursor-pointer">
                             ← Change Name
                         </button>
-                        <div class="flex items-center gap-2">
-                            <span id="setup-create-player-pill" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 text-xs font-bold"></span>
-                            <span class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">No Bots • Humans Only</span>
+                        <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+                            <span id="setup-create-player-pill" class="px-2.5 sm:px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 text-xs font-bold"></span>
+                            <span class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-emerald-300">Humans Only</span>
                         </div>
                     </div>
 
                     <div class="text-center space-y-1">
                         <h2 class="text-2xl sm:text-4xl font-black text-white">Configure Game Lobby</h2>
-                        <p class="text-xs sm:text-sm text-zinc-300">Set secret roles and night timeout before creating your room code.</p>
+                        <p class="text-xs sm:text-sm text-zinc-300">Set secret roles and timers before creating your room code.</p>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        <div class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                        <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-1.5">
                             <div>
-                                <label for="input-gunda-count" class="block text-xs font-bold uppercase tracking-wider text-rose-400">Gundas</label>
+                                <label for="input-gunda-count" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-rose-400">Gundas</label>
                                 <input id="input-gunda-count" type="number" min="1" max="3" value="2"
-                                    class="w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
+                                    class="w-10 sm:w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
                             </div>
                             <div class="flex items-center gap-1">
-                                <button type="button" data-step-target="input-gunda-count" data-step="-1" class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-base transition cursor-pointer">−</button>
-                                <button type="button" data-step-target="input-gunda-count" data-step="1" class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-base transition cursor-pointer">+</button>
+                                <button type="button" data-step-target="input-gunda-count" data-step="-1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-base transition cursor-pointer">−</button>
+                                <button type="button" data-step-target="input-gunda-count" data-step="1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-base transition cursor-pointer">+</button>
                             </div>
                         </div>
 
-                        <div class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
+                        <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-1.5">
                             <div>
-                                <label for="input-detective-count" class="block text-xs font-bold uppercase tracking-wider text-sky-400">Detectives</label>
+                                <label for="input-detective-count" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-sky-400">Detectives</label>
                                 <input id="input-detective-count" type="number" min="0" max="3" value="2"
-                                    class="w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
+                                    class="w-10 sm:w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
                             </div>
                             <div class="flex items-center gap-1">
-                                <button type="button" data-step-target="input-detective-count" data-step="-1" class="w-7 h-7 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold text-base transition cursor-pointer">−</button>
-                                <button type="button" data-step-target="input-detective-count" data-step="1" class="w-7 h-7 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold text-base transition cursor-pointer">+</button>
+                                <button type="button" data-step-target="input-detective-count" data-step="-1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold text-base transition cursor-pointer">−</button>
+                                <button type="button" data-step-target="input-detective-count" data-step="1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold text-base transition cursor-pointer">+</button>
                             </div>
                         </div>
 
-                        <div class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
+                        <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-1.5">
                             <div>
-                                <label for="input-medic-count" class="block text-xs font-bold uppercase tracking-wider text-emerald-400">Medics</label>
+                                <label for="input-medic-count" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-400">Medics</label>
                                 <input id="input-medic-count" type="number" min="0" max="3" value="2"
-                                    class="w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
+                                    class="w-10 sm:w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
                             </div>
                             <div class="flex items-center gap-1">
-                                <button type="button" data-step-target="input-medic-count" data-step="-1" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-base transition cursor-pointer">−</button>
-                                <button type="button" data-step-target="input-medic-count" data-step="1" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-base transition cursor-pointer">+</button>
+                                <button type="button" data-step-target="input-medic-count" data-step="-1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-base transition cursor-pointer">−</button>
+                                <button type="button" data-step-target="input-medic-count" data-step="1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-base transition cursor-pointer">+</button>
                             </div>
                         </div>
 
-                        <div class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 sm:col-span-1">
+                        <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 sm:col-span-1">
                             <div class="w-full">
-                                <label for="input-night-timeout" class="block text-xs font-bold uppercase tracking-wider text-indigo-300">Night Timeout</label>
-                                <select id="input-night-timeout" class="w-full bg-zinc-950/95 rounded-lg px-2 py-1 mt-1 text-sm sm:text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                <label for="input-night-timeout" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-300">Night Timeout</label>
+                                <select id="input-night-timeout" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
                                     <option value="30">30s</option>
                                     <option value="45">45s</option>
                                     <option value="60" selected>60s (1 min)</option>
@@ -1509,10 +1527,10 @@
                             </div>
                         </div>
 
-                        <div class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 col-span-2">
+                        <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 col-span-2">
                             <div class="w-full">
-                                <label for="input-discussion-timeout" class="block text-xs font-bold uppercase tracking-wider text-amber-300">Day Discussion Timeout (4–10 min)</label>
-                                <select id="input-discussion-timeout" class="w-full bg-zinc-950/95 rounded-lg px-2 py-1 mt-1 text-sm sm:text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                <label for="input-discussion-timeout" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">Day Discussion Timeout (4–10 min)</label>
+                                <select id="input-discussion-timeout" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
                                     <option value="240" selected>4 min (240s Default)</option>
                                     <option value="300">5 min (300s)</option>
                                     <option value="360">6 min (360s)</option>
@@ -1586,14 +1604,14 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-6 my-auto py-3 overflow-y-auto overscroll-contain min-h-0 flex-1">
+            <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-5 sm:gap-6 my-auto py-3 overflow-y-auto overscroll-contain min-h-0 flex-1 content-start lg:content-normal">
                 <!-- Connected Players -->
-                <div class="flex flex-col space-y-3 min-h-0">
+                <div class="flex flex-col space-y-3 lg:min-h-0">
                     <div class="flex items-center justify-between">
                         <h2 class="text-lg sm:text-xl font-extrabold text-white">Players in Cabin</h2>
                         <span id="lobby-players-count" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-white/10 text-zinc-200 tabular">0 / 12 Joined</span>
                     </div>
-                    <div id="lobby-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto overscroll-contain pr-1 content-start"></div>
+                    <div id="lobby-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:overflow-y-auto lg:overscroll-contain pr-1 content-start"></div>
                 </div>
 
                 <!-- Lobby Settings (Editable by Host, Live Sync for Guests) -->
@@ -1604,58 +1622,58 @@
                     </div>
 
                     <div id="lobby-config-controls" class="grid grid-cols-2 gap-2.5">
-                        <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between">
+                        <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
                             <div>
-                                <div class="text-xs font-bold uppercase text-rose-400">Gundas</div>
+                                <div class="text-[11px] sm:text-xs font-bold uppercase text-rose-400">Gundas</div>
                                 <div id="lobby-val-gunda" class="text-xl font-black text-white tabular">2</div>
                             </div>
                             <div class="flex gap-1 host-only-ctrl">
-                                <button type="button" data-lobby-cfg="gundaCount" data-delta="-1" class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold cursor-pointer">−</button>
-                                <button type="button" data-lobby-cfg="gundaCount" data-delta="1" class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold cursor-pointer">+</button>
+                                <button type="button" data-lobby-cfg="gundaCount" data-delta="-1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold cursor-pointer">−</button>
+                                <button type="button" data-lobby-cfg="gundaCount" data-delta="1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold cursor-pointer">+</button>
                             </div>
                         </div>
 
-                        <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between">
+                        <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
                             <div>
-                                <div class="text-xs font-bold uppercase text-sky-400">Detectives</div>
+                                <div class="text-[11px] sm:text-xs font-bold uppercase text-sky-400">Detectives</div>
                                 <div id="lobby-val-detective" class="text-xl font-black text-white tabular">2</div>
                             </div>
                             <div class="flex gap-1 host-only-ctrl">
-                                <button type="button" data-lobby-cfg="detectiveCount" data-delta="-1" class="w-7 h-7 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold cursor-pointer">−</button>
-                                <button type="button" data-lobby-cfg="detectiveCount" data-delta="1" class="w-7 h-7 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold cursor-pointer">+</button>
+                                <button type="button" data-lobby-cfg="detectiveCount" data-delta="-1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold cursor-pointer">−</button>
+                                <button type="button" data-lobby-cfg="detectiveCount" data-delta="1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold cursor-pointer">+</button>
                             </div>
                         </div>
 
-                        <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between">
+                        <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
                             <div>
-                                <div class="text-xs font-bold uppercase text-emerald-400">Medics</div>
+                                <div class="text-[11px] sm:text-xs font-bold uppercase text-emerald-400">Medics</div>
                                 <div id="lobby-val-medic" class="text-xl font-black text-white tabular">2</div>
                             </div>
                             <div class="flex gap-1 host-only-ctrl">
-                                <button type="button" data-lobby-cfg="medicCount" data-delta="-1" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold cursor-pointer">−</button>
-                                <button type="button" data-lobby-cfg="medicCount" data-delta="1" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold cursor-pointer">+</button>
+                                <button type="button" data-lobby-cfg="medicCount" data-delta="-1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold cursor-pointer">−</button>
+                                <button type="button" data-lobby-cfg="medicCount" data-delta="1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold cursor-pointer">+</button>
                             </div>
                         </div>
 
-                        <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between">
+                        <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
                             <div>
-                                <div class="text-xs font-bold uppercase text-indigo-300">Night Timer</div>
+                                <div class="text-[11px] sm:text-xs font-bold uppercase text-indigo-300">Night Timer</div>
                                 <div id="lobby-val-timeout" class="text-xl font-black text-white tabular">60s</div>
                             </div>
                             <div class="flex gap-1 host-only-ctrl">
-                                <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="-15" class="w-7 h-7 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 font-bold cursor-pointer">−</button>
-                                <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="15" class="w-7 h-7 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 font-bold cursor-pointer">+</button>
+                                <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="-15" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 font-bold cursor-pointer">−</button>
+                                <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="15" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 font-bold cursor-pointer">+</button>
                             </div>
                         </div>
 
                         <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between col-span-2">
                             <div>
-                                <div class="text-xs font-bold uppercase text-amber-300">Discussion Timer (4–10m)</div>
+                                <div class="text-[11px] sm:text-xs font-bold uppercase text-amber-300">Discussion Timer (4–10m)</div>
                                 <div id="lobby-val-disc-timeout" class="text-xl font-black text-white tabular">4m</div>
                             </div>
                             <div class="flex gap-1 host-only-ctrl">
-                                <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="-60" class="w-7 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold cursor-pointer">−</button>
-                                <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="60" class="w-7 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold cursor-pointer">+</button>
+                                <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="-60" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold cursor-pointer">−</button>
+                                <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="60" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold cursor-pointer">+</button>
                             </div>
                         </div>
                     </div>
@@ -1665,10 +1683,10 @@
                 </div>
             </div>
 
-            <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                <span id="lobby-start-hint" class="text-xs sm:text-sm font-semibold text-zinc-300">Share the Room ID or invite link with friends to fill seats (No AI bots).</span>
+            <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+                <span id="lobby-start-hint" class="text-xs sm:text-sm font-semibold text-zinc-300 text-center sm:text-left">Share the Room ID or invite link with friends to fill seats (No AI bots).</span>
                 <button type="button" id="btn-start-match" disabled
-                    class="btn-shimmer relative overflow-hidden shrink-0 px-8 sm:px-10 py-3.5 rounded-2xl depth-btn-primary disabled:opacity-45 disabled:cursor-not-allowed text-white font-black text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center gap-2.5">
+                    class="btn-shimmer relative overflow-hidden shrink-0 w-full sm:w-auto px-8 sm:px-10 py-3.5 rounded-2xl depth-btn-primary disabled:opacity-45 disabled:cursor-not-allowed text-white font-black text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center justify-center gap-2.5">
                     <span>▶</span>
                     <span>Start Match</span>
                 </button>
@@ -1831,13 +1849,13 @@
             </div>
 
             <!-- Scrollable Larger Avatar Grid -->
-            <div id="roster-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain p-1 content-start"></div>
+            <div id="roster-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain p-0.5 sm:p-1 content-start"></div>
 
             <!-- Compact Discussion Timer + Vote Locking Controls -->
-            <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                <div class="flex items-center gap-3">
+            <div class="pt-2.5 sm:pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+                <div class="flex items-center justify-between sm:justify-start gap-3">
                     <div class="flex items-center gap-2">
-                        <span class="text-sm uppercase tracking-wider font-semibold text-zinc-300">Discussion</span>
+                        <span class="text-xs sm:text-sm uppercase tracking-wider font-semibold text-zinc-300">Discussion</span>
                         <span id="discussion-timer" class="text-lg sm:text-xl font-extrabold text-amber-400 tabular">04:00</span>
                     </div>
                     <span id="discussion-lock-status" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-white/10 text-zinc-200 tabular">
@@ -1845,13 +1863,13 @@
                     </span>
                 </div>
 
-                <div class="flex items-center gap-2.5 ml-auto">
+                <div class="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:ml-auto">
                     <button type="button" id="btn-skip-lock"
-                        class="px-5 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-sm sm:text-base font-bold text-zinc-100 transition cursor-pointer">
+                        class="min-h-[46px] px-4 sm:px-5 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-sm sm:text-base font-bold text-zinc-100 transition cursor-pointer">
                         Skip Vote
                     </button>
                     <button type="button" id="btn-lock-vote" disabled
-                        class="px-7 sm:px-9 py-3 rounded-2xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-base sm:text-lg transition cursor-pointer">
+                        class="min-h-[46px] px-4 sm:px-9 py-3 rounded-2xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-lg transition cursor-pointer truncate">
                         🔒 Lock Vote
                     </button>
                 </div>
@@ -1866,19 +1884,19 @@
                 <p id="vote-majority-hint" class="text-sm sm:text-base text-zinc-300">Strictly more than 50% required to execute.</p>
             </div>
 
-            <div id="vote-avatar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain p-1 content-start"></div>
+            <div id="vote-avatar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain p-0.5 sm:p-1 content-start"></div>
 
-            <div class="pt-3 border-t border-white/10 flex items-center gap-3 shrink-0">
+            <div class="pt-2.5 sm:pt-3 border-t border-white/10 flex items-center gap-2 sm:gap-3 shrink-0">
                 <button type="button" id="btn-back-discussion"
-                    class="py-3 px-5 rounded-2xl bg-white/10 hover:bg-white/15 text-sm sm:text-base font-bold text-zinc-200 transition cursor-pointer">
+                    class="min-h-[46px] py-3 px-3.5 sm:px-5 rounded-2xl bg-white/10 hover:bg-white/15 text-sm sm:text-base font-bold text-zinc-200 transition cursor-pointer">
                     Back
                 </button>
                 <button type="button" id="btn-abstain-vote"
-                    class="py-3 px-5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-sm sm:text-base font-bold text-zinc-100 transition cursor-pointer">
-                    Skip Vote
+                    class="min-h-[46px] py-3 px-3.5 sm:px-5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-sm sm:text-base font-bold text-zinc-100 transition cursor-pointer">
+                    Skip
                 </button>
                 <button type="button" id="btn-submit-vote" disabled
-                    class="flex-1 py-3 px-6 rounded-2xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-base sm:text-lg transition cursor-pointer">
+                    class="min-h-[46px] flex-1 py-3 px-4 sm:px-6 rounded-2xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-lg transition cursor-pointer truncate">
                     Cast Vote
                 </button>
             </div>
@@ -1921,7 +1939,7 @@
                 <div id="item-vote-progress" class="text-xs sm:text-sm font-bold text-purple-200 tabular"></div>
             </div>
 
-            <div id="item-vote-grid" class="my-auto grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 w-full py-2"></div>
+            <div id="item-vote-grid" class="flex-1 min-h-0 overflow-y-auto overscroll-contain grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5 w-full py-2 content-start sm:content-center"></div>
 
             <div class="pt-3 border-t border-white/10 shrink-0">
                 <button type="button" id="btn-submit-item-vote" disabled
@@ -1959,42 +1977,42 @@
         </section>
 
         <!-- NIGHT ENDED TRANSITION OVERLAY -->
-        <div id="night-ended-overlay" class="hidden absolute inset-0 z-30 rounded-[20px] sm:rounded-[24px] flex flex-col items-center justify-between bg-zinc-950 pointer-events-none overflow-hidden text-center">
-            <div id="night-ended-content" class="w-full flex-1 min-h-0 flex flex-col items-center justify-center"></div>
-            <div id="night-ended-actions" class="hidden relative z-40 w-full px-6 pb-5 pt-3 flex flex-col sm:flex-row items-center justify-center gap-3 shrink-0 bg-zinc-950/95 border-t border-white/10">
+        <div id="night-ended-overlay" class="hidden absolute inset-0 z-30 rounded-none sm:rounded-[24px] flex flex-col items-center justify-between bg-zinc-950 pointer-events-none overflow-hidden text-center">
+            <div id="night-ended-content" class="w-full flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col items-center justify-center"></div>
+            <div id="night-ended-actions" class="hidden relative z-40 w-full px-4 sm:px-6 pb-4 sm:pb-5 pt-3 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3 shrink-0 bg-zinc-950/95 border-t border-white/10">
                 <span id="reveal-ready-status" class="text-xs sm:text-sm font-semibold text-zinc-300 tabular"></span>
                 <button type="button" id="btn-reveal-continue"
-                    class="w-full sm:w-auto min-w-[230px] px-7 py-3 rounded-2xl depth-btn-primary disabled:opacity-55 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-base tracking-wide cursor-pointer">
+                    class="min-h-[48px] w-full sm:w-auto min-w-[230px] px-7 py-3 rounded-2xl depth-btn-primary disabled:opacity-55 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-base tracking-wide cursor-pointer">
                     Continue (15s) →
                 </button>
             </div>
         </div>
 
         <!-- ANIMATED HOW-TO-PLAY WALKTHROUGH MODAL -->
-        <div id="howtoplay-modal" class="hidden absolute inset-0 z-40 rounded-[20px] sm:rounded-[24px] bg-[#090b12]/[0.98] backdrop-blur-xl flex flex-col justify-between p-4 sm:p-8 overflow-hidden border border-white/15">
-            <div class="flex items-center justify-between gap-3 pb-3 border-b border-zinc-800 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-xl sm:text-2xl">📖</span>
-                    <h2 class="text-lg sm:text-2xl font-black text-white tracking-tight">How to Play Gunda</h2>
+        <div id="howtoplay-modal" class="hidden absolute inset-0 z-40 rounded-none sm:rounded-[24px] bg-[#090b12]/[0.98] backdrop-blur-xl flex flex-col justify-between p-3.5 sm:p-8 overflow-hidden border border-white/15">
+            <div class="flex items-center justify-between gap-2.5 pb-2.5 sm:pb-3 border-b border-zinc-800 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg sm:text-2xl">📖</span>
+                    <h2 class="text-base sm:text-2xl font-black text-white tracking-tight">How to Play Gunda</h2>
                 </div>
                 <button type="button" id="btn-close-howtoplay"
-                    class="px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-rose-700 border border-zinc-600 text-xs sm:text-sm font-bold text-zinc-100 hover:text-white transition cursor-pointer">
+                    class="min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-rose-700 border border-zinc-600 text-xs sm:text-sm font-bold text-zinc-100 hover:text-white transition cursor-pointer">
                     ✕ Close
                 </button>
             </div>
 
-            <div id="htp-tabs" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 py-2.5 shrink-0"></div>
+            <div id="htp-tabs" class="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-1.5 sm:gap-2 py-2 overflow-x-auto overscroll-x-contain w-full shrink-0"></div>
 
-            <div id="htp-stage" class="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col items-center justify-start sm:justify-center px-1 py-2"></div>
+            <div id="htp-stage" class="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col items-center justify-start sm:justify-center px-0.5 sm:px-1 py-2"></div>
 
-            <div class="pt-3 border-t border-zinc-800 flex items-center justify-between gap-3 shrink-0">
+            <div class="pt-2.5 sm:pt-3 border-t border-zinc-800 flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
                 <button type="button" id="btn-htp-prev"
-                    class="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 disabled:opacity-35 disabled:cursor-not-allowed text-sm font-bold text-white transition cursor-pointer">
+                    class="min-h-[42px] px-4 sm:px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-bold text-white transition cursor-pointer">
                     ← Prev
                 </button>
-                <div id="htp-dots" class="flex items-center gap-2"></div>
+                <div id="htp-dots" class="flex items-center gap-1.5 sm:gap-2"></div>
                 <button type="button" id="btn-htp-next"
-                    class="px-6 py-2.5 rounded-xl depth-btn-primary text-sm font-extrabold text-white transition cursor-pointer">
+                    class="min-h-[42px] px-5 sm:px-6 py-2.5 rounded-xl depth-btn-primary text-xs sm:text-sm font-extrabold text-white transition cursor-pointer">
                     Next →
                 </button>
             </div>
@@ -5812,8 +5830,8 @@
                         : '';
 
                     const innerContent = `
-                        <div class="w-24 h-28 sm:w-28 sm:h-32 shrink-0 flex items-center justify-center overflow-hidden rounded-xl pointer-events-none select-none">
-                            ${renderAvatarSVG(p.avatar, 'w-20 h-24 sm:w-24 sm:h-28', p.weapon.key)}
+                        <div class="w-20 h-24 sm:w-28 sm:h-32 shrink-0 flex items-center justify-center overflow-hidden rounded-xl pointer-events-none select-none">
+                            ${renderAvatarSVG(p.avatar, 'w-16 h-20 sm:w-24 sm:h-28', p.weapon.key)}
                         </div>
                         <div class="text-sm sm:text-base font-extrabold text-white truncate w-full mt-0.5 shrink-0">
                             ${esc(p.name)}${p.isMe ? ' (You)' : ''} ${offlineTag}
@@ -5821,10 +5839,10 @@
                         <div class="text-xs sm:text-sm text-zinc-200 truncate w-full shrink-0">
                             ${p.weapon.icon} ${esc(p.weapon.label)}
                         </div>
-                        <div class="min-h-[2.25rem] flex items-center justify-center text-xs sm:text-sm font-medium text-amber-300/95 leading-tight w-full shrink-0">
+                        <div class="min-h-[2.1rem] flex items-center justify-center text-xs sm:text-sm font-medium text-amber-300/95 leading-tight w-full shrink-0">
                             ${esc(getVisibleTraitsText(p))}
                         </div>
-                        <div data-roster-badges class="h-[52px] w-full shrink-0 flex flex-col items-center justify-start gap-1 overflow-hidden">
+                        <div data-roster-badges class="min-h-[44px] sm:h-[52px] w-full shrink-0 flex flex-col items-center justify-start gap-1 overflow-hidden">
                             ${lockStatusPill}
                             ${voterLockedBadge}
                         </div>
@@ -5833,7 +5851,7 @@
                     if (p.alive && canSelectVote) {
                         return `
                             <button type="button" data-roster-id="${p.id}" data-discussion-vote-id="${p.id}"
-                                class="vote-card p-3 rounded-2xl ${highlightCls} border flex flex-col items-center justify-start text-center gap-1 cursor-pointer ${
+                                class="vote-card p-2.5 sm:p-3 rounded-2xl ${highlightCls} border flex flex-col items-center justify-start text-center gap-1 cursor-pointer ${
                                     matchesFilter ? '' : 'opacity-30'
                                 }">
                                 ${innerContent}
@@ -5842,7 +5860,7 @@
                     }
 
                     return `
-                        <div data-roster-id="${p.id}" class="p-3 rounded-2xl ${highlightCls} border flex flex-col items-center justify-start text-center gap-1 transition-colors duration-150 ${
+                        <div data-roster-id="${p.id}" class="p-2.5 sm:p-3 rounded-2xl ${highlightCls} border flex flex-col items-center justify-start text-center gap-1 transition-colors duration-150 ${
                             !p.alive ? 'opacity-40 grayscale' : matchesFilter ? '' : 'opacity-30'
                         }">
                             ${innerContent}
@@ -7276,7 +7294,7 @@
                             <div class="p-4 rounded-2xl bg-purple-950/95 border border-purple-500/60 space-y-2.5 shadow-lg">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="text-sm sm:text-base font-black text-purple-200">🎭 Town Disguise Removal Vote (Every 2 Rounds)</div>
-                                    <div class="relative w-48 h-6 flex items-center justify-end">
+                                    <div class="relative w-48 h-6 flex items-center justify-start sm:justify-end">
                                         <span class="htp-swap-a absolute px-3 py-0.5 rounded-full bg-zinc-800 border border-purple-400/50 text-purple-100 text-xs font-black">Next Unmask: 2 Rounds</span>
                                         <span class="htp-swap-b absolute px-3 py-0.5 rounded-full bg-emerald-900 border border-emerald-400/80 text-emerald-100 text-xs font-black">⚡ Gunda Executed: -1R!</span>
                                     </div>
@@ -7338,7 +7356,7 @@
                 if (tabsEl) {
                     tabsEl.innerHTML = HTP_SLIDES.map((s, idx) => `
                         <button type="button" data-htp-tab="${idx}"
-                            class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer ${
+                            class="shrink-0 whitespace-nowrap px-3 py-1.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer ${
                                 idx === htpSlideIdx
                                     ? 'bg-amber-400 text-zinc-950 shadow'
                                     : 'bg-white/10 hover:bg-white/15 text-zinc-300'
