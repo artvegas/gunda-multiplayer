@@ -1659,14 +1659,19 @@
                     <div id="setup-bots-extra" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                         <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
                             <div class="w-full">
-                                <label for="input-human-role" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-violet-300">Your Role (Solo w/ Bots)</label>
-                                <select id="input-human-role" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-sm sm:text-base font-extrabold text-white focus:outline-none cursor-pointer">
-                                    <option value="random" selected>🎲 Random Role</option>
-                                    <option value="detective">🕵️ Detective</option>
-                                    <option value="medic">🩺 Medic</option>
-                                    <option value="gunda">🕶️ Gunda</option>
-                                    <option value="citizen">🏘️ Citizen</option>
+                                <label for="input-human-role-btn" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-violet-300">Your Role (Solo w/ Bots)</label>
+                                <select id="input-human-role" class="sr-only" tabindex="-1" aria-hidden="true">
+                                    <option value="random" selected>Random Role</option>
+                                    <option value="detective">Detective</option>
+                                    <option value="medic">Medic</option>
+                                    <option value="gunda">Gunda</option>
+                                    <option value="citizen">Citizen</option>
                                 </select>
+                                <button type="button" id="input-human-role-btn" aria-haspopup="listbox" aria-expanded="false"
+                                    class="w-full min-h-[40px] bg-zinc-950/95 hover:bg-zinc-900 rounded-lg px-2.5 py-1.5 mt-1 border border-white/10 text-sm sm:text-base font-extrabold text-white flex items-center justify-between gap-2 focus:outline-none focus:border-violet-400 cursor-pointer">
+                                    <span id="input-human-role-btn-label" class="inline-flex items-center gap-2 truncate">🎲 Random Role</span>
+                                    <span class="text-zinc-400 text-xs shrink-0">▾</span>
+                                </button>
                             </div>
                         </div>
                         <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-1.5">
@@ -1719,41 +1724,90 @@
                             </div>
                         </div>
 
-                        <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 sm:col-span-1">
-                            <div class="w-full">
-                                <label for="input-night-timeout" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-300">Night Timeout</label>
-                                <select id="input-night-timeout" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
-                                    <option value="30">30s</option>
-                                    <option value="45">45s</option>
-                                    <option value="60" selected>60s (1 min)</option>
-                                    <option value="90">90s</option>
-                                    <option value="120">120s</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 col-span-2 sm:col-span-2">
-                            <div class="w-full">
-                                <label for="input-discussion-timeout" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">Day Discussion Timeout (4–10 min)</label>
-                                <select id="input-discussion-timeout" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
-                                    <option value="240" selected>4 min (240s Default)</option>
-                                    <option value="300">5 min (300s)</option>
-                                    <option value="360">6 min (360s)</option>
-                                    <option value="420">7 min (420s)</option>
-                                    <option value="480">8 min (480s)</option>
-                                    <option value="540">9 min (540s)</option>
-                                    <option value="600">10 min (600s)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <label class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 col-span-2 sm:col-span-1 cursor-pointer">
+                        <label class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 col-span-2 sm:col-span-3 cursor-pointer">
                             <div>
                                 <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">AI Narration</div>
                                 <div id="input-narration-status-lbl" class="text-sm sm:text-base font-extrabold text-emerald-300 mt-1">ON (Host Mic)</div>
                             </div>
                             <input id="input-ai-narration" type="checkbox" checked class="w-5 h-5 accent-amber-400 cursor-pointer shrink-0">
                         </label>
+
+                        <div class="col-span-2 sm:col-span-3 space-y-2.5">
+                            <button type="button" id="btn-setup-advanced" aria-expanded="false"
+                                class="w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.045] hover:bg-white/[0.08] border border-white/15 flex items-center justify-between gap-2 text-left transition cursor-pointer">
+                                <div class="min-w-0">
+                                    <div class="text-xs sm:text-sm font-extrabold text-zinc-100 inline-flex items-center gap-1.5">
+                                        <span>⚙️</span>
+                                        <span>Advanced Settings</span>
+                                    </div>
+                                    <div id="setup-advanced-summary" class="text-[11px] sm:text-xs font-semibold text-zinc-300 truncate mt-0.5">60s Night • 4m Day • Disguise Vote: Every 2R • Weapons: Round 3</div>
+                                </div>
+                                <span id="setup-advanced-chevron" class="text-xs font-black text-zinc-300 px-2 py-1 rounded-lg bg-white/10 shrink-0 transition-transform duration-200">▾ Show</span>
+                            </button>
+
+                            <div id="setup-advanced-panel" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 p-3 rounded-2xl bg-zinc-950/65 border border-white/10">
+                                <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
+                                    <div class="w-full">
+                                        <label for="input-night-timeout" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-300">Night Timeout</label>
+                                        <select id="input-night-timeout" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                            <option value="30">30s</option>
+                                            <option value="45">45s</option>
+                                            <option value="60" selected>60s (1 min)</option>
+                                            <option value="90">90s</option>
+                                            <option value="120">120s</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
+                                    <div class="w-full">
+                                        <label for="input-discussion-timeout" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">Day Discussion Timeout (4–10 min)</label>
+                                        <select id="input-discussion-timeout" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                            <option value="240" selected>4 min (240s Default)</option>
+                                            <option value="300">5 min (300s)</option>
+                                            <option value="360">6 min (360s)</option>
+                                            <option value="420">7 min (420s)</option>
+                                            <option value="480">8 min (480s)</option>
+                                            <option value="540">9 min (540s)</option>
+                                            <option value="600">10 min (600s)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
+                                    <div class="w-full">
+                                        <label for="input-disguise-interval" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-purple-300">Disguise Removal Vote</label>
+                                        <select id="input-disguise-interval" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                            <option value="1">Every Round (1R)</option>
+                                            <option value="2" selected>Every Other Round (2R Default)</option>
+                                            <option value="3">Every 3 Rounds</option>
+                                            <option value="4">Every 4 Rounds</option>
+                                            <option value="5">Every 5 Rounds</option>
+                                            <option value="6">Every 6 Rounds</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
+                                    <div class="w-full">
+                                        <label for="input-weapon-reveal-round" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-rose-300">Weapons Reveal Round</label>
+                                        <select id="input-weapon-reveal-round" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                            <option value="1">Round 1 (Immediate)</option>
+                                            <option value="2">Round 2</option>
+                                            <option value="3" selected>Round 3 (Default)</option>
+                                            <option value="4">Round 4</option>
+                                            <option value="5">Round 5</option>
+                                            <option value="6">Round 6</option>
+                                            <option value="7">Round 7</option>
+                                            <option value="8">Round 8</option>
+                                            <option value="9">Round 9</option>
+                                            <option value="10">Round 10</option>
+                                            <option value="0">Never (Keep Hidden)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div id="setup-squad-pills" class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-bold"></div>
@@ -1824,7 +1878,7 @@
                 <!-- FOOTER NOTE -->
                 <div class="relative z-10 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 setup-stagger-3 shrink-0 text-xs sm:text-sm text-zinc-300">
                     <span>Zero sign-up — your IP session restores automatically.</span>
-                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.11.0</span>
+                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.12.0</span>
                 </div>
             </div>
         </section>
@@ -1920,28 +1974,6 @@
                             </div>
                         </div>
 
-                        <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
-                            <div>
-                                <div class="text-[11px] sm:text-xs font-bold uppercase text-indigo-300">Night Timer</div>
-                                <div id="lobby-val-timeout" class="text-xl font-black text-white tabular">60s</div>
-                            </div>
-                            <div class="flex gap-1 host-only-ctrl">
-                                <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="-15" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 font-bold cursor-pointer">−</button>
-                                <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="15" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 font-bold cursor-pointer">+</button>
-                            </div>
-                        </div>
-
-                        <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between col-span-1">
-                            <div>
-                                <div class="text-[11px] sm:text-xs font-bold uppercase text-amber-300">Discussion</div>
-                                <div id="lobby-val-disc-timeout" class="text-xl font-black text-white tabular">4m</div>
-                            </div>
-                            <div class="flex gap-1 host-only-ctrl">
-                                <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="-60" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold cursor-pointer">−</button>
-                                <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="60" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold cursor-pointer">+</button>
-                            </div>
-                        </div>
-
                         <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between col-span-1">
                             <div>
                                 <div class="text-[11px] sm:text-xs font-bold uppercase text-amber-300">AI Narration</div>
@@ -1970,14 +2002,89 @@
                                 </div>
                             </div>
                             <div id="lobby-human-role-wrap" class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
-                                <div class="w-full">
+                                <div class="w-full min-w-0">
                                     <div class="text-[11px] font-bold uppercase text-violet-300">Your Role (Solo)</div>
-                                    <select id="lobby-human-role-select" class="host-only-ctrl w-full bg-zinc-950 text-xs sm:text-sm font-extrabold text-white rounded-lg px-1.5 py-1 mt-0.5 border border-white/10">
-                                        <option value="random">🎲 Random</option>
-                                        <option value="detective">🕵️ Detective</option>
-                                        <option value="medic">🩺 Medic</option>
-                                        <option value="gunda">🕶️ Gunda</option>
-                                        <option value="citizen">🏘️ Citizen</option>
+                                    <select id="lobby-human-role-select" class="sr-only" tabindex="-1" aria-hidden="true">
+                                        <option value="random">Random</option>
+                                        <option value="detective">Detective</option>
+                                        <option value="medic">Medic</option>
+                                        <option value="gunda">Gunda</option>
+                                        <option value="citizen">Citizen</option>
+                                    </select>
+                                    <button type="button" id="lobby-human-role-select-btn" aria-haspopup="listbox" aria-expanded="false"
+                                        class="host-only-ctrl w-full bg-zinc-950 hover:bg-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm font-extrabold text-white rounded-lg px-2 py-1.5 mt-0.5 border border-white/10 flex items-center justify-between gap-1.5 focus:outline-none focus:border-violet-400 cursor-pointer">
+                                        <span id="lobby-human-role-select-btn-label" class="inline-flex items-center gap-1.5 truncate">🎲 Random</span>
+                                        <span class="text-zinc-400 text-[10px] shrink-0">▾</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-span-2 space-y-2">
+                            <button type="button" id="btn-lobby-advanced" aria-expanded="false"
+                                class="w-full px-3 py-2 rounded-xl bg-white/[0.045] hover:bg-white/[0.08] border border-white/15 flex items-center justify-between gap-2 text-left transition cursor-pointer">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-zinc-100 inline-flex items-center gap-1.5">
+                                        <span>⚙️</span>
+                                        <span>Advanced Settings</span>
+                                    </div>
+                                    <div id="lobby-advanced-summary" class="text-[11px] font-semibold text-zinc-300 truncate mt-0.5">60s Night • 4m Day • Disguise Every 2R • Weapons R3</div>
+                                </div>
+                                <span id="lobby-advanced-chevron" class="text-[11px] font-black text-zinc-300 px-2 py-0.5 rounded-lg bg-white/10 shrink-0">▾ Show</span>
+                            </button>
+
+                            <div id="lobby-advanced-panel" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-2.5 rounded-xl bg-zinc-950/65 border border-white/10">
+                                <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
+                                    <div>
+                                        <div class="text-[11px] sm:text-xs font-bold uppercase text-indigo-300">Night Timer</div>
+                                        <div id="lobby-val-timeout" class="text-xl font-black text-white tabular">60s</div>
+                                    </div>
+                                    <div class="flex gap-1 host-only-ctrl">
+                                        <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="-15" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 font-bold cursor-pointer">−</button>
+                                        <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="15" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 font-bold cursor-pointer">+</button>
+                                    </div>
+                                </div>
+
+                                <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
+                                    <div>
+                                        <div class="text-[11px] sm:text-xs font-bold uppercase text-amber-300">Discussion</div>
+                                        <div id="lobby-val-disc-timeout" class="text-xl font-black text-white tabular">4m</div>
+                                    </div>
+                                    <div class="flex gap-1 host-only-ctrl">
+                                        <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="-60" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold cursor-pointer">−</button>
+                                        <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="60" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold cursor-pointer">+</button>
+                                    </div>
+                                </div>
+
+                                <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
+                                    <div>
+                                        <div class="text-[11px] sm:text-xs font-bold uppercase text-purple-300">Disguise Vote</div>
+                                        <div id="lobby-val-disguise-interval" class="text-base sm:text-lg font-black text-white tabular">Every 2R</div>
+                                    </div>
+                                    <div class="flex gap-1 host-only-ctrl">
+                                        <button type="button" data-lobby-cfg="disguiseVoteIntervalRounds" data-delta="-1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 font-bold cursor-pointer">−</button>
+                                        <button type="button" data-lobby-cfg="disguiseVoteIntervalRounds" data-delta="1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 font-bold cursor-pointer">+</button>
+                                    </div>
+                                </div>
+
+                                <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="text-[11px] sm:text-xs font-bold uppercase text-rose-300">Weapons Reveal</div>
+                                        <div id="lobby-val-weapon-reveal" class="text-base sm:text-lg font-black text-white tabular">Round 3</div>
+                                    </div>
+                                    <select id="lobby-weapon-reveal-select" aria-label="Weapons Reveal Round"
+                                        class="host-only-ctrl bg-zinc-950 hover:bg-zinc-900 text-xs sm:text-sm font-extrabold text-white rounded-lg px-2 py-1.5 border border-white/10 focus:outline-none focus:border-rose-400 cursor-pointer shrink-0">
+                                        <option value="1">R1</option>
+                                        <option value="2">R2</option>
+                                        <option value="3">R3</option>
+                                        <option value="4">R4</option>
+                                        <option value="5">R5</option>
+                                        <option value="6">R6</option>
+                                        <option value="7">R7</option>
+                                        <option value="8">R8</option>
+                                        <option value="9">R9</option>
+                                        <option value="10">R10</option>
+                                        <option value="0">Never</option>
                                     </select>
                                 </div>
                             </div>
@@ -2540,7 +2647,7 @@
                 sunglasses: { label: 'Sunglasses', reveals: 'Eye Color' },
                 mask: { label: 'Mouth Masks', reveals: 'Beard / No Beard' }
             };
-            const FRONTEND_VERSION = '1.11.0';
+            const FRONTEND_VERSION = '1.12.0';
             const ROLE_META = {
                 citizen: {
                     label: 'Citizen',
@@ -2559,7 +2666,7 @@
                 },
                 gunda: {
                     label: 'Gunda',
-                    icon: '🕶️',
+                    icon: '',
                     desc: 'Eliminate players at night until Gundas equal or outnumber the remaining players.'
                 },
                 god: {
@@ -2612,7 +2719,9 @@
                 chatDrawerOpen: false,
                 chatUserToggled: false,
                 chatUnreadCount: 0,
-                chatSeenIds: new Set()
+                chatSeenIds: new Set(),
+                setupAdvancedOpen: false,
+                lobbyAdvancedOpen: false
             };
 
             let discussionInterval = null;
@@ -4282,7 +4391,7 @@
                 `;
             }
 
-            function renderRoleCardSVG(roleKey, revealed = true, compact = false) {
+            function renderRoleCardSVG(roleKey, revealed = true, compact = false, sizeClass = '') {
                 const cfg = {
                     citizen: { title: 'CITIZEN', bg: 'from-slate-800 to-zinc-900', border: 'border-sky-400/50', badgeBg: 'bg-sky-500/20 text-sky-200', icon: renderRoleSVG('citizen') },
                     gunda:   { title: 'GUNDA', bg: 'from-rose-950 to-zinc-950', border: 'border-rose-500/65', badgeBg: 'bg-rose-500/25 text-rose-200', icon: renderRoleSVG('gunda') },
@@ -4290,22 +4399,35 @@
                     medic:   { title: 'MEDIC', bg: 'from-emerald-950 to-zinc-950', border: 'border-emerald-400/65', badgeBg: 'bg-emerald-500/25 text-emerald-200', icon: renderRoleSVG('medic') }
                 }[roleKey] || { title: 'MYSTERY', bg: 'from-zinc-900 to-black', border: 'border-amber-400/50', badgeBg: 'bg-amber-500/20 text-amber-200', icon: '' };
 
+                const boxSize = sizeClass || (compact ? 'w-28 h-40 sm:w-32 sm:h-44' : 'w-32 h-48 sm:w-36 sm:h-52');
+                const padCls = compact ? 'p-2 sm:p-2.5' : 'p-2.5 sm:p-3';
+                const iconWrapCls = compact ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-20 h-20 sm:w-24 sm:h-24';
+                const topTextCls = 'px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-[0.18em] leading-none';
+                const botTextCls = 'text-[11px] sm:text-xs font-black tracking-[0.20em] leading-none';
+
                 if (!revealed) {
                     return `
-                        <div class="${compact ? 'w-24 h-36 sm:w-28 sm:h-40 p-1.5' : 'w-32 h-48 sm:w-36 sm:h-52 p-2.5'} rounded-2xl bg-gradient-to-br from-rose-950 via-zinc-950 to-black border-2 border-rose-500/75 shadow-[0_14px_30px_rgba(0,0,0,0.75)] flex flex-col items-center justify-between text-center">
-                            <div class="text-[8px] sm:text-[9px] font-black tracking-[0.26em] text-rose-300/80 uppercase">Secret Card</div>
-                            <div class="${compact ? 'w-16 h-16 sm:w-18 sm:h-18' : 'w-20 h-20 sm:w-24 sm:h-24'} flex items-center justify-center">${renderGundaCrestSVG('w-full h-full')}</div>
-                            <div class="text-xs sm:text-sm font-black tracking-[0.22em] text-white">GUNDA</div>
+                        <div class="${boxSize} ${padCls} rounded-2xl bg-gradient-to-br from-rose-950 via-zinc-950 to-black border-2 border-rose-500/75 shadow-[0_14px_30px_rgba(0,0,0,0.75)] flex flex-col items-center justify-between text-center">
+                            <span class="${topTextCls} text-rose-300/85 bg-transparent">Secret Card</span>
+                            <div class="${iconWrapCls} flex items-center justify-center">${renderGundaCrestSVG('w-full h-full')}</div>
+                            <span class="${botTextCls} text-white">GUNDA</span>
                         </div>
                     `;
                 }
                 return `
-                    <div class="${compact ? 'w-24 h-36 sm:w-28 sm:h-40 p-2' : 'w-40 h-56 sm:w-44 sm:h-60 p-3.5'} rounded-2xl bg-gradient-to-br ${cfg.bg} border-2 ${cfg.border} shadow-[0_18px_36px_rgba(0,0,0,0.75)] flex flex-col items-center justify-between text-center">
-                        <span class="px-2 py-0.5 rounded-full text-[9px] sm:text-[11px] font-black tracking-wider ${cfg.badgeBg}">${cfg.title}</span>
-                        <div class="${compact ? 'w-12 h-12 sm:w-14 sm:h-14' : 'w-20 h-20 sm:w-24 sm:h-24'} flex items-center justify-center">${cfg.icon}</div>
-                        <span class="text-[8px] sm:text-[9px] font-bold tracking-widest text-zinc-300">ROLE CARD</span>
+                    <div class="${boxSize} ${padCls} rounded-2xl bg-gradient-to-br ${cfg.bg} border-2 ${cfg.border} shadow-[0_18px_36px_rgba(0,0,0,0.75)] flex flex-col items-center justify-between text-center">
+                        <span class="${topTextCls} ${cfg.badgeBg}">${cfg.title}</span>
+                        <div class="${iconWrapCls} flex items-center justify-center">${cfg.icon}</div>
+                        <span class="${botTextCls} text-zinc-300">ROLE CARD</span>
                     </div>
                 `;
+            }
+
+            let rolePickIntroTimers = [];
+
+            function clearRolePickIntroTimers() {
+                rolePickIntroTimers.forEach(id => clearTimeout(id));
+                rolePickIntroTimers = [];
             }
 
             function playRolePickSequence(view, isNewPhase) {
@@ -4327,6 +4449,7 @@
                 if (isNewPhase) {
                     clearTimeout(cardDealTimer);
                     clearTimeout(cardDealSubTimer);
+                    clearRolePickIntroTimers();
                     uiState.rolePickPendingCardIndex = null;
                     uiState.rolePickAlert = '';
                     uiState.rolePickJustFlippedIndex = null;
@@ -4334,33 +4457,116 @@
                     uiState.rolePickCollidedCardIndex = null;
                     uiState.rolePickShuffling = true;
 
+                    // Render the exact destination N-card grid first, then FLIP-invert every card cleanly into the center deck
+                    // and smoothly shuffle + deal each card straight into its selection position with identical card/text size!
+                    renderRolePickDeckGrid({ dealingIntro: true });
                     const badge = $('briefing-deal-badge');
                     const title = $('briefing-deal-title');
-                    const total = (state.roleDeck || state.players || []).length;
+                    const gridEl = $('role-pick-grid');
+                    const footerEl = $('role-pick-footer');
+                    const deckLen = (state.roleDeck || state.players || []).length;
                     if (badge) badge.textContent = 'Interactive Role Draw • Shuffling Deck';
-                    if (title) title.textContent = `Mixing All ${total} Secret Role Cards…`;
-                    visual.innerHTML = `
-                        <div class="relative w-full h-[210px] sm:h-[235px] flex items-center justify-center overflow-visible">
-                            <div class="absolute -translate-x-16 -rotate-12"><div class="card-shuffle-l">${renderRoleCardSVG('citizen', false, true)}</div></div>
-                            <div class="absolute -translate-x-5 -translate-y-2 -rotate-4"><div class="card-shuffle-r">${renderRoleCardSVG('gunda', false, true)}</div></div>
-                            <div class="absolute translate-x-6 -translate-y-2 rotate-4"><div class="card-shuffle-l" style="animation-delay:0.25s">${renderRoleCardSVG('detective', false, true)}</div></div>
-                            <div class="absolute translate-x-16 rotate-12"><div class="card-shuffle-r" style="animation-delay:0.25s">${renderRoleCardSVG('medic', false, true)}</div></div>
-                        </div>
-                        <div class="text-xs sm:text-sm font-bold text-amber-200 animate-pulse">Shuffling the cabin pile — get ready to grab yours!</div>
-                    `;
+                    if (title) title.textContent = `Mixing All ${deckLen} Secret Cards…`;
+                    if (footerEl) footerEl.textContent = 'Shuffling the deck — cards are landing into position…';
+
+                    if (!gridEl) {
+                        uiState.rolePickShuffling = false;
+                        renderRolePickDeckGrid();
+                        return;
+                    }
+
+                    const cardEls = Array.from(gridEl.children);
+                    const gRect = gridEl.getBoundingClientRect();
+                    const pileCx = gRect.left + gRect.width / 2;
+                    const pileCy = gRect.top + Math.min(115, Math.max(85, gRect.height / 2));
+
+                    const deltas = cardEls.map((el, idx) => {
+                        const r = el.getBoundingClientRect();
+                        const dx = pileCx - (r.left + r.width / 2);
+                        const dy = pileCy - (r.top + r.height / 2);
+                        el.style.willChange = 'transform';
+                        el.style.transition = 'none';
+                        el.style.zIndex = String(deckLen - idx);
+                        const stackOffX = ((idx % 3) - 1) * 3;
+                        const stackOffY = ((idx % 2) === 0 ? -2 : 2);
+                        const stackRot = ((idx % 5) - 2) * 2.2;
+                        el.style.transform = `translate(${(dx + stackOffX).toFixed(1)}px, ${(dy + stackOffY).toFixed(1)}px) rotate(${stackRot.toFixed(1)}deg)`;
+                        return { dx, dy };
+                    });
+
+                    // Force layout commit before starting smooth riffle transitions
+                    void gridEl.offsetWidth;
                     SoundEngine.playSfx('card_shuffle');
-                    cardDealTimer = setTimeout(() => {
+
+                    const setRifflePose = (phaseStep) => {
+                        cardEls.forEach((el, idx) => {
+                            const { dx, dy } = deltas[idx];
+                            const dir = idx % 2 === 0 ? -1 : 1;
+                            el.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+                            if (phaseStep === 'split1') {
+                                const ox = dir * (44 + (idx % 3) * 6);
+                                const oy = ((idx % 4) - 1.5) * 4;
+                                el.style.transform = `translate(${(dx + ox).toFixed(1)}px, ${(dy + oy).toFixed(1)}px) rotate(${(dir * 11).toFixed(1)}deg)`;
+                            } else if (phaseStep === 'weave') {
+                                el.style.zIndex = String((idx % 2 === 0) ? idx + 1 : deckLen - idx);
+                                const ox = -dir * 10;
+                                const oy = ((idx % 3) - 1) * 3;
+                                el.style.transform = `translate(${(dx + ox).toFixed(1)}px, ${(dy + oy).toFixed(1)}px) rotate(${(-dir * 4).toFixed(1)}deg)`;
+                            } else if (phaseStep === 'split2') {
+                                const ox = -dir * (34 + (idx % 3) * 5);
+                                const oy = ((idx % 3) - 1) * 4;
+                                el.style.transform = `translate(${(dx + ox).toFixed(1)}px, ${(dy + oy).toFixed(1)}px) rotate(${(-dir * 9).toFixed(1)}deg)`;
+                            } else {
+                                el.style.zIndex = String(deckLen - idx);
+                                el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${((idx % 3) - 1) * 1.5}deg)`;
+                            }
+                        });
+                    };
+
+                    rolePickIntroTimers.push(setTimeout(() => {
+                        if (serverView?.phase === 'role_pick' && uiState.rolePickShuffling) setRifflePose('split1');
+                    }, 50));
+                    rolePickIntroTimers.push(setTimeout(() => {
+                        if (serverView?.phase === 'role_pick' && uiState.rolePickShuffling) setRifflePose('weave');
+                    }, 430));
+                    rolePickIntroTimers.push(setTimeout(() => {
+                        if (serverView?.phase === 'role_pick' && uiState.rolePickShuffling) {
+                            SoundEngine.playSfx('card_shuffle');
+                            setRifflePose('split2');
+                        }
+                    }, 820));
+                    rolePickIntroTimers.push(setTimeout(() => {
+                        if (serverView?.phase === 'role_pick' && uiState.rolePickShuffling) {
+                            SoundEngine.playSfx('card_stack');
+                            setRifflePose('stack');
+                        }
+                    }, 1190));
+
+                    // Smoothly glide every card from the shuffled stack into its grid position
+                    rolePickIntroTimers.push(setTimeout(() => {
+                        if (serverView?.phase !== 'role_pick' || !uiState.rolePickShuffling) return;
+                        if (badge) badge.textContent = `Interactive Role Draw • 0/${deckLen} Taken`;
+                        if (title) title.textContent = 'Tap Any Face-Down Card to Claim Your Role!';
+                        cardEls.forEach((el, idx) => {
+                            const delayMs = idx * 45;
+                            el.style.zIndex = '';
+                            el.style.transition = `transform 0.58s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`;
+                            el.style.transform = 'translate(0px, 0px) rotate(0deg)';
+                        });
+                    }, 1480));
+
+                    const settleDoneMs = 1480 + Math.max(0, cardEls.length - 1) * 45 + 600;
+                    rolePickIntroTimers.push(setTimeout(() => {
                         if (serverView?.phase !== 'role_pick') return;
                         uiState.rolePickShuffling = false;
-                        SoundEngine.playSfx('card_stack');
                         renderRolePickDeckGrid();
-                    }, 1250);
+                    }, settleDoneMs));
                     return;
                 }
 
                 if (uiState.rolePickShuffling) {
                     if (state.me.role || (state.roleDeck || []).some(c => c.claimed)) {
-                        clearTimeout(cardDealTimer);
+                        clearRolePickIntroTimers();
                         uiState.rolePickShuffling = false;
                         renderRolePickDeckGrid();
                     }
@@ -4370,7 +4576,7 @@
                 renderRolePickDeckGrid();
             }
 
-            function renderRolePickDeckGrid() {
+            function renderRolePickDeckGrid({ dealingIntro = false } = {}) {
                 if (!state || !state.me) return;
                 const visual = $('briefing-deal-visual');
                 const badge = $('briefing-deal-badge');
@@ -4389,9 +4595,11 @@
                         : `Interactive Role Draw • ${claimedCount}/${totalCount} Taken`;
                 }
                 if (title) {
-                    title.textContent = myRole
-                        ? `You Drew: ${myMeta.icon} ${myMeta.label}`
-                        : 'Tap Any Face-Down Card to Claim Your Role!';
+                    if (myRole) {
+                        title.innerHTML = `You Drew: ${renderRoleBadgeIcon(myRole, 'w-7 h-7 sm:w-8 sm:h-8 inline-block align-middle')} ${esc(myMeta.label)}`;
+                    } else {
+                        title.textContent = 'Tap Any Face-Down Card to Claim Your Role!';
+                    }
                 }
 
                 const animateFlipIdx = (uiState.rolePickJustFlippedIndex !== null && uiState.rolePickFlippedDoneIndex !== uiState.rolePickJustFlippedIndex)
@@ -4410,16 +4618,16 @@
                     if (slot.isMine) {
                         const revealedRole = slot.role || myRole || 'citizen';
                         return `
-                            <div class="relative shrink-0 flex flex-col items-center justify-center p-1 rounded-2xl ring-2 ring-amber-400/90 bg-amber-500/10 shadow-[0_0_24px_rgba(251,191,36,0.35)]">
+                            <div class="relative shrink-0 flex flex-col items-center justify-center rounded-2xl ring-2 ring-amber-400/90 bg-amber-500/10 shadow-[0_0_24px_rgba(251,191,36,0.35)]">
                                 <div class="${animateFlipIdx === slot.index ? 'card-deal-flip' : ''}">${renderRoleCardSVG(revealedRole, true, true)}</div>
-                                <span class="mt-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">Your Card #${cardNum}</span>
+                                <span data-pick-pill class="my-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">Your Card #${cardNum}</span>
                             </div>
                         `;
                     }
 
                     if (slot.claimed) {
                         return `
-                            <div class="relative shrink-0 flex flex-col items-center justify-center opacity-55 scale-95 cursor-not-allowed select-none ${collided ? 'card-collide-shake' : ''}" aria-disabled="true">
+                            <div class="relative shrink-0 flex flex-col items-center justify-center opacity-55 cursor-not-allowed select-none ${collided ? 'card-collide-shake' : ''}" aria-disabled="true">
                                 <div class="relative grayscale-[35%]">
                                     ${renderRoleCardSVG('citizen', false, true)}
                                     <div class="absolute inset-0 rounded-2xl bg-black/55 flex flex-col items-center justify-center p-1.5 text-center gap-1">
@@ -4429,24 +4637,26 @@
                                         <span class="text-[9px] font-black uppercase tracking-wider text-rose-300">Taken</span>
                                     </div>
                                 </div>
-                                <span class="mt-1 text-[10px] font-bold text-zinc-400">Card #${cardNum}</span>
+                                <span data-pick-pill class="mt-1 text-[10px] font-bold text-zinc-400">Card #${cardNum}</span>
                             </div>
                         `;
                     }
 
-                    const lockedAfterPick = Boolean(myRole);
+                    const lockedAfterPick = Boolean(myRole) || dealingIntro;
                     return `
                         <button type="button" ${lockedAfterPick ? 'disabled' : `data-pick-role-card="${slot.index}"`}
-                            class="pick-card-btn group relative shrink-0 flex flex-col items-center justify-center focus:outline-none ${collided ? 'card-collide-shake' : ''} ${lockedAfterPick ? 'opacity-50 cursor-default' : 'cursor-pointer'}">
+                            class="pick-card-btn group relative shrink-0 flex flex-col items-center justify-center focus:outline-none ${collided ? 'card-collide-shake' : ''} ${dealingIntro ? 'pointer-events-none' : (lockedAfterPick ? 'opacity-50 cursor-default' : 'cursor-pointer')}">
                             <div class="relative rounded-2xl ${lockedAfterPick ? '' : 'ring-1 ring-amber-400/40 group-hover:ring-2 group-hover:ring-amber-300 group-hover:shadow-[0_12px_28px_rgba(251,191,36,0.35)]'}">
                                 ${renderRoleCardSVG('citizen', false, true)}
                             </div>
-                            <span class="mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider transition ${lockedAfterPick
-                                ? 'bg-white/10 text-zinc-400'
-                                : (isPending
-                                    ? 'bg-amber-400 text-zinc-950 animate-pulse'
-                                    : 'bg-white/10 text-amber-200 group-hover:bg-amber-400 group-hover:text-zinc-950')}">
-                                ${lockedAfterPick ? 'Unclaimed' : (isPending ? 'Grabbing…' : `Pick #${cardNum}`)}
+                            <span data-pick-pill class="mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider transition ${dealingIntro
+                                ? 'opacity-0 bg-white/10 text-amber-200'
+                                : (lockedAfterPick
+                                    ? 'bg-white/10 text-zinc-400'
+                                    : (isPending
+                                        ? 'bg-amber-400 text-zinc-950 animate-pulse'
+                                        : 'bg-white/10 text-amber-200 group-hover:bg-amber-400 group-hover:text-zinc-950'))}">
+                                ${dealingIntro ? `Pick #${cardNum}` : (lockedAfterPick ? 'Unclaimed' : (isPending ? 'Grabbing…' : `Pick #${cardNum}`))}
                             </span>
                         </button>
                     `;
@@ -4457,14 +4667,14 @@
                     : '';
 
                 const footerNote = state.rolePickFinishing
-                    ? '<div class="text-xs sm:text-sm font-extrabold text-emerald-300 animate-pulse">All cards locked! Entering your cabin briefing…</div>'
+                    ? '<div id="role-pick-footer" class="text-xs sm:text-sm font-extrabold text-emerald-300 animate-pulse">All cards locked! Entering your cabin briefing…</div>'
                     : myRole
-                        ? `<div class="text-xs sm:text-sm font-bold text-amber-200">Waiting for remaining players to pick (${claimedCount}/${totalCount})…</div>`
-                        : `<div class="text-xs sm:text-sm font-semibold text-zinc-300">First come, first served — two taps on the same card never duplicate a role!</div>`;
+                        ? `<div id="role-pick-footer" class="text-xs sm:text-sm font-bold text-amber-200">Waiting for remaining players to pick (${claimedCount}/${totalCount})…</div>`
+                        : `<div id="role-pick-footer" class="text-xs sm:text-sm font-semibold text-zinc-300">First come, first served — two taps on the same card never duplicate a role!</div>`;
 
                 visual.innerHTML = `
                     ${alertHtml}
-                    <div class="w-full flex flex-wrap items-start justify-center gap-3 sm:gap-4 px-1 py-1.5">
+                    <div id="role-pick-grid" class="w-full flex flex-wrap items-start justify-center gap-3 sm:gap-4 px-1 py-1.5">
                         ${cardsHtml}
                     </div>
                     ${footerNote}
@@ -4627,10 +4837,17 @@
 
             function getWeaponCountdownText() {
                 if (!state) return '';
+                const targetRound = state.weaponRevealRound === undefined ? 3 : state.weaponRevealRound;
+                if (targetRound <= 0) return '🔫 Weapons: Hidden (Never)';
                 const r = state.round || 1;
-                const rem = Math.max(0, 3 - r);
+                const rem = Math.max(0, targetRound - r);
                 if (rem === 0) return '🔫 Weapons revealed';
                 return `🔫 Weapons reveal in ${rem} round${rem === 1 ? '' : 's'}`;
+            }
+
+            function getHiddenWeaponLabel() {
+                const wr = state?.weaponRevealRound === undefined ? 3 : state.weaponRevealRound;
+                return wr > 0 ? `🗡️ Hidden (Round ${wr})` : '🗡️ Hidden (Private)';
             }
 
             function getItemCountdownText() {
@@ -4648,6 +4865,7 @@
                     return;
                 }
                 const m = view.match;
+                const cfg = view.config || {};
                 state = {
                     round: m.round || view.round || 1,
                     players: m.players || [],
@@ -4656,9 +4874,11 @@
                     rolePickFinishing: !!m.rolePickFinishing,
                     roleDeck: Array.isArray(m.roleDeck) ? m.roleDeck : [],
                     coverings: m.coverings || { hat: true, sunglasses: true, mask: true },
-                    itemVoteCountdown: m.itemVoteCountdown ?? 1,
+                    itemVoteCountdown: m.itemVoteCountdown ?? (cfg.disguiseVoteIntervalRounds || 2),
                     itemVoteBonusBank: m.itemVoteBonusBank ?? 0,
                     itemVoteDoneRound: m.itemVoteDoneRound ?? 0,
+                    disguiseVoteIntervalRounds: cfg.disguiseVoteIntervalRounds ?? 2,
+                    weaponRevealRound: cfg.weaponRevealRound === undefined ? 3 : cfg.weaponRevealRound,
                     clues: m.clues || [],
                     detectiveHistory: m.detectiveHistory || [],
                     detectiveLatestInspection: m.detectiveLatestInspection || null,
@@ -4708,7 +4928,8 @@
                 }
                 const weaponHud = $('hud-weapon-countdown');
                 if (weaponHud) {
-                    const unlocked = (state.round || 1) >= 3;
+                    const targetWeaponRound = state.weaponRevealRound === undefined ? 3 : state.weaponRevealRound;
+                    const unlocked = targetWeaponRound > 0 && (state.round || 1) >= targetWeaponRound;
                     weaponHud.textContent = getWeaponCountdownText();
                     weaponHud.className = unlocked
                         ? 'text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 tabular'
@@ -7760,7 +7981,7 @@
                                     ${esc(p.name)}${p.isMe ? ' (You)' : ''}
                                 </div>
                                 <div class="text-xs sm:text-sm text-zinc-200 truncate w-full shrink-0">
-                                    ${p.weapon ? `${p.weapon.icon} ${esc(p.weapon.label)}` : '<span class="text-zinc-400">🗡️ Hidden (Round 3)</span>'}
+                                    ${p.weapon ? `${p.weapon.icon} ${esc(p.weapon.label)}` : `<span class="text-zinc-400">${getHiddenWeaponLabel()}</span>`}
                                 </div>
                                 ${inspectBadge}
                                 ${proposalBadge}
@@ -8025,7 +8246,7 @@
                             ${esc(p.name)}${p.isMe ? ' (You)' : ''} ${offlineTag}
                         </div>
                         <div class="text-xs sm:text-sm text-zinc-200 truncate w-full shrink-0">
-                            ${p.weapon ? `${p.weapon.icon} ${esc(p.weapon.label)}` : '<span class="text-zinc-400">🗡️ Hidden (Round 3)</span>'}
+                            ${p.weapon ? `${p.weapon.icon} ${esc(p.weapon.label)}` : `<span class="text-zinc-400">${getHiddenWeaponLabel()}</span>`}
                         </div>
                         <div class="min-h-[2.1rem] flex items-center justify-center text-xs sm:text-sm font-medium text-amber-300/95 leading-tight w-full shrink-0">
                             ${esc(getVisibleTraitsText(p))}
@@ -8347,8 +8568,7 @@
                 $('gameover-roles-list').innerHTML = state.players.map((p, idx) => `
                     <div class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-2 min-w-0">
                         <span class="font-semibold text-white flex items-center gap-2 min-w-0 flex-1">
-                            ${p.avatar ? renderAvatarSVG(p.avatar, 'w-7 h-8 shrink-0', 'none', { hat: false, sunglasses: false, mask: false }) : ''}
-                            <span class="shrink-0">${esc(p.avatarEmoji || ['🦊', '🐼', '🦁', '🐯', '🐸', '🐙', '🦄', '🐢'][idx % 8])}</span>
+                            <span class="shrink-0 text-lg leading-none">${esc(p.avatarEmoji || ['🦊', '🐼', '🦁', '🐯', '🐸', '🐙', '🦄', '🐢'][idx % 8])}</span>
                             <span class="truncate">${esc(p.name)}${p.isMe ? ' (You)' : ''}</span>
                             ${p.alive ? '' : '<span class="text-[11px] text-zinc-400 shrink-0">(Out)</span>'}
                         </span>
@@ -8372,6 +8592,7 @@
                 clearTimeout(nightAutoTimer);
                 clearTimeout(cardDealTimer);
                 clearTimeout(cardDealSubTimer);
+                clearRolePickIntroTimers();
                 uiState.rolePickShuffling = false;
                 uiState.rolePickPendingCardIndex = null;
                 uiState.rolePickAlert = '';
@@ -8399,12 +8620,44 @@
             let htpRoleIdx = 0;
             let htpAutoTimer = null;
 
+            function syncAdvancedTogglesUI() {
+                const setupPanel = $('setup-advanced-panel');
+                const setupBtn = $('btn-setup-advanced');
+                const setupChev = $('setup-advanced-chevron');
+                if (setupPanel) setupPanel.classList.toggle('hidden', !uiState.setupAdvancedOpen);
+                if (setupBtn) setupBtn.setAttribute('aria-expanded', uiState.setupAdvancedOpen ? 'true' : 'false');
+                if (setupChev) setupChev.textContent = uiState.setupAdvancedOpen ? '▴ Hide' : '▾ Show';
+
+                const lobbyPanel = $('lobby-advanced-panel');
+                const lobbyBtn = $('btn-lobby-advanced');
+                const lobbyChev = $('lobby-advanced-chevron');
+                if (lobbyPanel) lobbyPanel.classList.toggle('hidden', !uiState.lobbyAdvancedOpen);
+                if (lobbyBtn) lobbyBtn.setAttribute('aria-expanded', uiState.lobbyAdvancedOpen ? 'true' : 'false');
+                if (lobbyChev) lobbyChev.textContent = uiState.lobbyAdvancedOpen ? '▴ Hide' : '▾ Show';
+            }
+
+            function formatDisguiseIntervalLabel(intervalRounds) {
+                const n = Math.max(1, Math.min(6, parseInt(intervalRounds, 10) || 2));
+                return n === 1 ? 'Every Round' : `Every ${n}R`;
+            }
+
+            function formatWeaponRevealLabel(weaponRevealRound) {
+                const r = (weaponRevealRound === undefined || weaponRevealRound === null || weaponRevealRound === '')
+                    ? 3
+                    : parseInt(weaponRevealRound, 10);
+                if (Number.isFinite(r) && r <= 0) return 'Never';
+                const clamped = Number.isFinite(r) ? Math.max(1, Math.min(10, r)) : 3;
+                return `Round ${clamped}`;
+            }
+
             function syncConfigInputs() {
                 const gundaEl = $('input-gunda-count');
                 const detEl = $('input-detective-count');
                 const medEl = $('input-medic-count');
                 const timeoutEl = $('input-night-timeout');
                 const discEl = $('input-discussion-timeout');
+                const disguiseEl = $('input-disguise-interval');
+                const weaponRevealEl = $('input-weapon-reveal-round');
                 const summaryEl = $('setup-squad-summary');
                 if (!gundaEl || !detEl || !medEl) return;
 
@@ -8413,6 +8666,9 @@
                 const m = Math.max(0, Math.min(3, parseInt(medEl.value, 10) || 0));
                 const t = timeoutEl ? (parseInt(timeoutEl.value, 10) || 60) : 60;
                 const dtMin = Math.round((discEl ? (parseInt(discEl.value, 10) || 240) : 240) / 60);
+                const disguiseInt = disguiseEl ? (Math.max(1, Math.min(6, parseInt(disguiseEl.value, 10) || 2))) : 2;
+                const wrRaw = weaponRevealEl ? parseInt(weaponRevealEl.value, 10) : 3;
+                const weaponRev = Number.isFinite(wrRaw) ? wrRaw : 3;
                 gundaEl.value = String(g);
                 detEl.value = String(d);
                 medEl.value = String(m);
@@ -8455,11 +8711,18 @@
                     `;
                 }
 
-                if (summaryEl) {
-                    summaryEl.textContent = isBots
-                        ? `${totalPlayers} total seats (AI bots fill empty slots; friends can still join via invite!) • ${t}s night • ${dtMin}m discussion`
-                        : `Requires ${minPlayers}+ human players (max 12) • ${t}s night • ${dtMin}m discussion (No bots).`;
+                if ($('setup-advanced-summary')) {
+                    const wrShort = weaponRev <= 0 ? 'Never' : `R${weaponRev}`;
+                    $('setup-advanced-summary').textContent = `${t}s Night • ${dtMin}m Day • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrShort}`;
                 }
+
+                if (summaryEl) {
+                    const wrTxt = formatWeaponRevealLabel(weaponRev);
+                    summaryEl.textContent = isBots
+                        ? `${totalPlayers} total seats (AI bots fill empty slots; friends can still join via invite!) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
+                        : `Requires ${minPlayers}+ human players (max 12) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}.`;
+                }
+                syncAdvancedTogglesUI();
             }
 
             document.querySelectorAll('[data-step-target]').forEach(btn => {
@@ -8476,7 +8739,16 @@
                 });
             });
 
-            ['input-gunda-count', 'input-detective-count', 'input-medic-count', 'input-night-timeout', 'input-discussion-timeout'].forEach(id => {
+            $('btn-setup-advanced')?.addEventListener('click', () => {
+                uiState.setupAdvancedOpen = !uiState.setupAdvancedOpen;
+                syncAdvancedTogglesUI();
+            });
+            $('btn-lobby-advanced')?.addEventListener('click', () => {
+                uiState.lobbyAdvancedOpen = !uiState.lobbyAdvancedOpen;
+                syncAdvancedTogglesUI();
+            });
+
+            ['input-gunda-count', 'input-detective-count', 'input-medic-count', 'input-night-timeout', 'input-discussion-timeout', 'input-disguise-interval', 'input-weapon-reveal-round'].forEach(id => {
                 $(id)?.addEventListener('input', syncConfigInputs);
                 $(id)?.addEventListener('change', syncConfigInputs);
             });
@@ -8894,11 +9166,31 @@
                 const m = cfg.medicCount ?? 2;
                 const t = cfg.nightTimeoutSec ?? 60;
                 const dtMin = Math.round((cfg.discussionTimeoutSec ?? 240) / 60);
+                const disguiseInt = cfg.disguiseVoteIntervalRounds ?? 2;
+                const weaponRev = cfg.weaponRevealRound === undefined ? 3 : cfg.weaponRevealRound;
                 if ($('lobby-val-gunda')) $('lobby-val-gunda').textContent = String(g);
                 if ($('lobby-val-detective')) $('lobby-val-detective').textContent = String(d);
                 if ($('lobby-val-medic')) $('lobby-val-medic').textContent = String(m);
                 if ($('lobby-val-timeout')) $('lobby-val-timeout').textContent = `${t}s`;
                 if ($('lobby-val-disc-timeout')) $('lobby-val-disc-timeout').textContent = `${dtMin}m`;
+                if ($('lobby-val-disguise-interval')) $('lobby-val-disguise-interval').textContent = formatDisguiseIntervalLabel(disguiseInt);
+                if ($('lobby-val-weapon-reveal')) $('lobby-val-weapon-reveal').textContent = formatWeaponRevealLabel(weaponRev);
+                if ($('lobby-weapon-reveal-select')) {
+                    const wrStr = String(weaponRev);
+                    const selEl = $('lobby-weapon-reveal-select');
+                    if (!Array.from(selEl.options).some(o => o.value === wrStr)) {
+                        const opt = document.createElement('option');
+                        opt.value = wrStr;
+                        opt.textContent = weaponRev <= 0 ? 'Never' : `R${weaponRev}`;
+                        selEl.appendChild(opt);
+                    }
+                    selEl.value = wrStr;
+                }
+                if ($('lobby-advanced-summary')) {
+                    const wrShort = weaponRev <= 0 ? 'Never' : `R${weaponRev}`;
+                    $('lobby-advanced-summary').textContent = `${t}s Night • ${dtMin}m Day • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrShort}`;
+                }
+                syncAdvancedTogglesUI();
                 if ($('lobby-val-narration')) {
                     const nOn = cfg.aiNarrationEnabled !== false;
                     $('lobby-val-narration').textContent = nOn ? 'ON (Host Mic)' : 'OFF';
@@ -8923,6 +9215,7 @@
                 }
                 if ($('lobby-val-total-players')) $('lobby-val-total-players').textContent = String(cfg.totalPlayers || (view.lobby || []).length || 6);
                 if ($('lobby-human-role-select') && cfg.humanRole) $('lobby-human-role-select').value = cfg.humanRole;
+                syncRoleDropdownUI('lobby-human-role-select');
 
                 document.querySelectorAll('.host-only-ctrl').forEach(el => {
                     el.classList.toggle('hidden', !view.isHost);
@@ -9775,7 +10068,7 @@
                                 </div>
                                 <div class="htp-pop-soft p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" style="animation-delay:0.16s">
                                     <div class="font-extrabold text-white">3️⃣ Weapons Show in Round 3</div>
-                                    <div class="text-zinc-300 mt-1">Wait until Round 3 to see everyone’s Bat, Pistol, or RPG!</div>
+                                    <div class="text-zinc-300 mt-1">By default everyone’s Bat, Pistol, or RPG unlocks in Round 3 (or custom round / Never in Advanced Settings)!</div>
                                 </div>
                             </div>
                         </div>
@@ -10132,6 +10425,8 @@
                     const mParsed = parseInt($('input-medic-count')?.value, 10);
                     const tParsed = parseInt($('input-night-timeout')?.value, 10);
                     const dtParsed = parseInt($('input-discussion-timeout')?.value, 10);
+                    const dvParsed = parseInt($('input-disguise-interval')?.value, 10);
+                    const wrParsed = parseInt($('input-weapon-reveal-round')?.value, 10);
                     const isBots = !!$('input-bot-mode')?.checked;
                     const totalParsed = parseInt($('input-total-players')?.value, 10);
                     const humanRole = $('input-human-role')?.value || 'random';
@@ -10146,6 +10441,8 @@
                                 medicCount: Number.isFinite(mParsed) ? mParsed : 2,
                                 nightTimeoutSec: Number.isFinite(tParsed) ? tParsed : 60,
                                 discussionTimeoutSec: Number.isFinite(dtParsed) ? dtParsed : 240,
+                                disguiseVoteIntervalRounds: Number.isFinite(dvParsed) ? dvParsed : 2,
+                                weaponRevealRound: Number.isFinite(wrParsed) ? wrParsed : 3,
                                 aiNarrationEnabled,
                                 botMode: isBots,
                                 totalPlayers: Number.isFinite(totalParsed) ? totalParsed : 6,
@@ -10342,6 +10639,113 @@
                 SoundEngine.unlock();
                 setSetupStep('name', 'join');
             });
+            const HUMAN_ROLE_DROPDOWN_ITEMS = [
+                { value: 'random', label: 'Random Role', shortLabel: 'Random', iconHtml: '<span>🎲</span>' },
+                { value: 'detective', label: 'Detective', shortLabel: 'Detective', iconHtml: '<span>🕵️</span>' },
+                { value: 'medic', label: 'Medic', shortLabel: 'Medic', iconHtml: '<span>🩺</span>' },
+                { value: 'gunda', label: 'Gunda', shortLabel: 'Gunda', iconHtml: () => renderGundaCrestSVG('w-4 h-4 sm:w-5 sm:h-5 shrink-0 inline-block') },
+                { value: 'citizen', label: 'Citizen', shortLabel: 'Citizen', iconHtml: '<span>🏘️</span>' }
+            ];
+
+            let openRoleDropdownMenu = null;
+            let openRoleDropdownBtn = null;
+
+            function closeOpenRoleDropdown() {
+                if (openRoleDropdownMenu) {
+                    openRoleDropdownMenu.classList.add('hidden');
+                }
+                if (openRoleDropdownBtn) {
+                    openRoleDropdownBtn.setAttribute('aria-expanded', 'false');
+                }
+                openRoleDropdownMenu = null;
+                openRoleDropdownBtn = null;
+            }
+
+            function syncRoleDropdownUI(selectId) {
+                const sel = $(selectId);
+                const btn = $(`${selectId}-btn`);
+                const labelEl = $(`${selectId}-btn-label`);
+                if (!sel || !btn || !labelEl) return;
+                const val = sel.value || 'random';
+                const item = HUMAN_ROLE_DROPDOWN_ITEMS.find(x => x.value === val) || HUMAN_ROLE_DROPDOWN_ITEMS[0];
+                const isLobby = selectId.startsWith('lobby');
+                const icon = typeof item.iconHtml === 'function' ? item.iconHtml() : item.iconHtml;
+                labelEl.innerHTML = `${icon} <span>${esc(isLobby ? item.shortLabel : item.label)}</span>`;
+                btn.disabled = !!sel.disabled;
+            }
+
+            function initCustomRoleDropdown(selectId) {
+                const sel = $(selectId);
+                const btn = $(`${selectId}-btn`);
+                if (!sel || !btn) return;
+                const isLobby = selectId.startsWith('lobby');
+
+                const menu = document.createElement('div');
+                menu.id = `${selectId}-menu`;
+                menu.setAttribute('role', 'listbox');
+                menu.className = 'hidden fixed z-[95] rounded-xl bg-zinc-950 border border-white/20 shadow-[0_18px_42px_rgba(0,0,0,0.88)] py-1 backdrop-blur-xl';
+                menu.innerHTML = HUMAN_ROLE_DROPDOWN_ITEMS.map(item => {
+                    const icon = typeof item.iconHtml === 'function' ? item.iconHtml() : item.iconHtml;
+                    return `
+                        <button type="button" data-role-opt="${item.value}"
+                            class="w-full px-3 py-2 text-left text-xs sm:text-sm font-extrabold text-white hover:bg-white/10 flex items-center gap-2 transition cursor-pointer">
+                            ${icon}
+                            <span>${esc(isLobby ? item.shortLabel : item.label)}</span>
+                        </button>
+                    `;
+                }).join('');
+                document.body.appendChild(menu);
+
+                menu.addEventListener('click', (e) => {
+                    const optBtn = e.target.closest('[data-role-opt]');
+                    if (!optBtn) return;
+                    const nextVal = optBtn.getAttribute('data-role-opt') || 'random';
+                    if (sel.value !== nextVal) {
+                        sel.value = nextVal;
+                        sel.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    syncRoleDropdownUI(selectId);
+                    closeOpenRoleDropdown();
+                });
+
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (btn.disabled || sel.disabled) return;
+                    const alreadyOpen = openRoleDropdownMenu === menu && !menu.classList.contains('hidden');
+                    closeOpenRoleDropdown();
+                    if (alreadyOpen) return;
+
+                    const rect = btn.getBoundingClientRect();
+                    menu.style.minWidth = `${Math.max(150, rect.width)}px`;
+                    menu.style.left = `${Math.max(8, Math.min(window.innerWidth - rect.width - 8, rect.left))}px`;
+                    menu.classList.remove('hidden');
+                    const mRect = menu.getBoundingClientRect();
+                    const spaceBelow = window.innerHeight - rect.bottom - 8;
+                    if (spaceBelow < mRect.height && rect.top > mRect.height + 8) {
+                        menu.style.top = `${Math.max(8, rect.top - mRect.height - 6)}px`;
+                    } else {
+                        menu.style.top = `${Math.min(window.innerHeight - mRect.height - 8, rect.bottom + 6)}px`;
+                    }
+                    btn.setAttribute('aria-expanded', 'true');
+                    openRoleDropdownMenu = menu;
+                    openRoleDropdownBtn = btn;
+                });
+
+                sel.addEventListener('change', () => syncRoleDropdownUI(selectId));
+                syncRoleDropdownUI(selectId);
+            }
+
+            initCustomRoleDropdown('input-human-role');
+            initCustomRoleDropdown('lobby-human-role-select');
+            document.addEventListener('click', (e) => {
+                if (openRoleDropdownMenu && !openRoleDropdownMenu.contains(e.target) && e.target !== openRoleDropdownBtn && !openRoleDropdownBtn?.contains(e.target)) {
+                    closeOpenRoleDropdown();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeOpenRoleDropdown();
+            });
+
             $('input-bot-mode')?.addEventListener('change', syncConfigInputs);
             $('input-total-players')?.addEventListener('change', syncConfigInputs);
             $('input-human-role')?.addEventListener('change', syncConfigInputs);
@@ -10540,9 +10944,17 @@
                     const key = btn.getAttribute('data-lobby-cfg');
                     const delta = parseInt(btn.getAttribute('data-delta'), 10) || 0;
                     const nextCfg = Object.assign({}, serverView.config || {});
-                    nextCfg[key] = (nextCfg[key] ?? 0) + delta;
+                    const fallbackVal = key === 'disguiseVoteIntervalRounds' ? 2 : 0;
+                    nextCfg[key] = (nextCfg[key] ?? fallbackVal) + delta;
                     wsSend({ type: 'update_config', config: nextCfg });
                 });
+            });
+            $('lobby-weapon-reveal-select')?.addEventListener('change', (e) => {
+                if (!serverView || !serverView.isHost) return;
+                const nextCfg = Object.assign({}, serverView.config || {});
+                const val = parseInt(e.target.value, 10);
+                nextCfg.weaponRevealRound = Number.isFinite(val) ? val : 3;
+                wsSend({ type: 'update_config', config: nextCfg });
             });
             $('btn-lobby-toggle-bots')?.addEventListener('click', () => {
                 if (!serverView || !serverView.isHost) return;
@@ -10804,7 +11216,7 @@
                         isHost: true,
                         lobbyChat: [],
                         lobby: [],
-                        config: { gundaCount: 2, detectiveCount: 1, medicCount: 1, nightTimeoutSec: 60, discussionTimeoutSec: 240 },
+                        config: { gundaCount: 2, detectiveCount: 1, medicCount: 1, nightTimeoutSec: 60, discussionTimeoutSec: 240, disguiseVoteIntervalRounds: 2, weaponRevealRound: 3 },
                         match: {
                             round,
                             me,

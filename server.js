@@ -30,7 +30,7 @@ try {
 
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 const BACKEND_VERSION = (() => {
-    try { return require('./package.json').version || '1.11.0'; } catch (_) { return '1.11.0'; }
+    try { return require('./package.json').version || '1.12.0'; } catch (_) { return '1.12.0'; }
 })();
 
 const WEAPONS = [
@@ -149,6 +149,14 @@ function normalizeConfig(raw = {}) {
     const nightTimeoutSec = Math.max(20, Math.min(300, parseInt(raw.nightTimeoutSec, 10) || 60));
     const discussionTimeoutSec = Math.max(240, Math.min(600, parseInt(raw.discussionTimeoutSec, 10) || 240));
     const itemVoteTimeoutSec = Math.max(20, Math.min(120, parseInt(raw.itemVoteTimeoutSec, 10) || 45));
+    const rawDisguiseInt = parseInt(raw.disguiseVoteIntervalRounds, 10);
+    const disguiseVoteIntervalRounds = Number.isFinite(rawDisguiseInt) ? Math.max(1, Math.min(6, rawDisguiseInt)) : 2;
+    const rawWeaponRound = (raw.weaponRevealRound === undefined || raw.weaponRevealRound === null || raw.weaponRevealRound === '')
+        ? 3
+        : parseInt(raw.weaponRevealRound, 10);
+    const weaponRevealRound = Number.isFinite(rawWeaponRound)
+        ? (rawWeaponRound <= 0 ? 0 : Math.max(1, Math.min(10, rawWeaponRound)))
+        : 3;
     const aiNarrationEnabled = raw.aiNarrationEnabled === undefined ? true : Boolean(raw.aiNarrationEnabled);
     const botMode = Boolean(raw.botMode);
     const humanRole = ['random', 'citizen', 'detective', 'medic', 'gunda'].includes(raw.humanRole) ? raw.humanRole : 'random';
@@ -166,6 +174,8 @@ function normalizeConfig(raw = {}) {
         nightTimeoutSec,
         discussionTimeoutSec,
         itemVoteTimeoutSec,
+        disguiseVoteIntervalRounds,
+        weaponRevealRound,
         aiNarrationEnabled,
         botMode,
         totalPlayers,
@@ -428,12 +438,15 @@ function buildSanitizedView(room, viewerId) {
     const isDetectiveViewer = !!(viewer && viewer.role === 'detective');
     const isMedicViewer = !!(viewer && viewer.role === 'medic');
     const detHistoryById = new Map((match.detectiveHistory || []).map(h => [h.id, h]));
+    const rawWeaponRound = room.config?.weaponRevealRound;
+    const weaponRevealRound = (rawWeaponRound === undefined || rawWeaponRound === null) ? 3 : rawWeaponRound;
+    const weaponsUnlocked = weaponRevealRound > 0 && room.round >= weaponRevealRound;
 
     const sanitizedPlayers = match.players.map((p, idx) => {
         const isSelf = p.id === viewerId;
         const detKnownGunda = isDetectiveViewer && detHistoryById.has(p.id) && detHistoryById.get(p.id).isGunda;
         const revealAllTraits = isGameOver || isSelf || detKnownGunda;
-        const revealWeapon = isGameOver || isSelf || (room.round >= 3) || (p.revealedRolePublic === true);
+        const revealWeapon = isGameOver || isSelf || weaponsUnlocked || (p.revealedRolePublic === true);
         const showRole = isGameOver || isSelf || (!isRolePickPhase && isGundaViewer && p.role === 'gunda') || (p.revealedRolePublic === true);
 
         const visibleTraits = [];
@@ -976,7 +989,7 @@ function startMatchInRoom(room) {
         roleDeck,
         rolePickFinishing: false,
         coverings: { hat: true, sunglasses: true, mask: true },
-        itemVoteCountdown: 1,
+        itemVoteCountdown: cfg.disguiseVoteIntervalRounds || 2,
         itemVoteBonusBank: 0,
         itemVoteDoneRound: 0,
         clues: [],
@@ -1285,7 +1298,7 @@ function resolveItemVote(room) {
 
     match.coverings[winningKey] = false;
     match.itemVoteDoneRound = room.round;
-    match.itemVoteCountdown = 1;
+    match.itemVoteCountdown = Math.max(1, Math.min(6, parseInt(room.config?.disguiseVoteIntervalRounds, 10) || 2));
     match.itemVoteBonusBank = 0;
     match.lastItemVoteResult = {
         winningKey,
