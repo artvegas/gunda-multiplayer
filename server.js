@@ -1,0 +1,1510 @@
+'use strict';
+
+const http = require('http');
+const path = require('path');
+const crypto = require('crypto');
+const express = require('express');
+const { WebSocketServer } = require('ws');
+const db = require('./db');
+
+const PORT = parseInt(process.env.PORT, 10) || 3000;
+
+const WEAPONS = [
+    { key: 'cricket_bat', label: 'Cricket Bat', icon: '🏏' },
+    { key: 'baseball_bat', label: 'Baseball Bat', icon: '⚾' },
+    { key: 'pistol', label: 'Pistol', icon: '🔫' },
+    { key: 'knife', label: 'Knife', icon: '🔪' },
+    { key: 'rpg', label: 'RPG', icon: '🚀' }
+];
+const HAIR_OPTIONS = [
+    { key: 'black', hex: '#18181b', label: 'Black Hair', bald: false },
+    { key: 'brown', hex: '#713f12', label: 'Brown Hair', bald: false },
+    { key: 'auburn', hex: '#b91c1c', label: 'Auburn Hair', bald: false },
+    { key: 'bald', hex: null, label: 'Bald', bald: true }
+];
+const EYE_COLORS = [
+    { key: 'blue', hex: '#3b82f6', label: 'Blue Eyes' },
+    { key: 'green', hex: '#22c55e', label: 'Green Eyes' },
+    { key: 'brown', hex: '#92400e', label: 'Brown Eyes' }
+];
+const BEARDS = [
+    { key: 'full', label: 'Full Beard' },
+    { key: 'mustache', label: 'Mustache' },
+    { key: 'none', label: 'No Beard' }
+];
+const COVERING_KEYS = ['hat', 'sunglasses', 'mask'];
+const SHIRTS = ['#e11d48', '#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#65a30d', '#ea580c', '#0d9488', '#9333ea'];
+const PANTS = ['#18181b', '#1e293b', '#27272a', '#172554', '#1f2937', '#292524'];
+const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+const rooms = new Map();       // roomCode -> room object
+const roomTimers = new Map();  // roomCode -> timeout handle
+const roomSockets = new Map(); // roomCode -> Map<playerId, Set<WebSocket>>
+
+function shuffle(list) {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = crypto.randomInt(i + 1);
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+function pickRandom(arr) {
+    if (!arr || !arr.length) return null;
+    return arr[crypto.randomInt(arr.length)];
+}
+
+function generateRoomCode() {
+    for (let attempt = 0; attempt < 40; attempt++) {
+        let code = '';
+        for (let i = 0; i < 6; i++) {
+            code += ROOM_ALPHABET[crypto.randomInt(ROOM_ALPHABET.length)];
+        }
+        if (!rooms.has(code)) return code;
+    }
+    return crypto.randomBytes(3).toString('hex').toUpperCase();
+}
+
+function getClientIp(req) {
+    const xff = req.headers['x-forwarded-for'];
+    let ip = '';
+    if (typeof xff === 'string' && xff.trim()) {
+        ip = xff.split(',')[0].trim();
+    } else if (Array.isArray(xff) && xff.length) {
+        ip = String(xff[0]).trim();
+    } else {
+        ip = req.ip || (req.socket && req.socket.remoteAddress) || 'unknown';
+    }
+    return ip.replace(/^::ffff:/, '');
+}
+
+function parseCookies(cookieHeader) {
+    const out = {};
+    if (!cookieHeader || typeof cookieHeader !== 'string') return out;
+    cookieHeader.split(';').forEach(part => {
+        const idx = part.indexOf('=');
+        if (idx === -1) return;
+        const key = part.slice(0, idx).trim();
+        const val = decodeURIComponent(part.slice(idx + 1).trim());
+        out[key] = val;
+    });
+    return out;
+}
+
+function extractSessionToken(req) {
+    const headerTok = req.headers['x-session-token'];
+    if (typeof headerTok === 'string' && headerTok.trim()) return headerTok.trim();
+    const cookies = parseCookies(req.headers.cookie);
+    if (cookies.gunda_token) return cookies.gunda_token;
+    return '';
+}
+
+function setSessionCookie(res, token) {
+    res.setHeader(
+        'Set-Cookie',
+        `gunda_token=${encodeURIComponent(token)}; Path=/; Max-Age=2592000; SameSite=Lax`
+    );
+}
+
+function normalizeConfig(raw = {}) {
+    const gundaCount = Math.max(1, Math.min(4, parseInt(raw.gundaCount, 10) || 1));
+    const detectiveCount = Math.max(0, Math.min(4, raw.detectiveCount === undefined ? 1 : (parseInt(raw.detectiveCount, 10) || 0)));
+    const medicCount = Math.max(0, Math.min(4, raw.medicCount === undefined ? 1 : (parseInt(raw.medicCount, 10) || 0)));
+    const nightTimeoutSec = Math.max(20, Math.min(300, parseInt(raw.nightTimeoutSec, 10) || 60));
+    const discussionTimeoutSec = Math.max(45, Math.min(480, parseInt(raw.discussionTimeoutSec, 10) || 240));
+    const itemVoteTimeoutSec = Math.max(20, Math.min(120, parseInt(raw.itemVoteTimeoutSec, 10) || 45));
+    return {
+        gundaCount,
+        detectiveCount,
+        medicCount,
+        nightTimeoutSec,
+        discussionTimeoutSec,
+        itemVoteTimeoutSec
+    };
+}
+
+function validateRoomStart(room) {
+    const cfg = room.config;
+    const count = room.lobby.length;
+    const specialRoles = cfg.gundaCount + cfg.detectiveCount + cfg.medicCount;
+    const minPlayers = Math.max(4, specialRoles, cfg.gundaCount * 2 + 1);
+    const citizenCount = Math.max(0, count - specialRoles);
+
+    if (count > 12) {
+        return { ok: false, minPlayers, citizenCount, reason: 'Maximum 12 players allowed per room.' };
+    }
+    if (count < minPlayers) {
+        const need = minPlayers - count;
+        return {
+            ok: false,
+            minPlayers,
+            citizenCount,
+            reason: `Need at least ${minPlayers} human players to start (${need} more needed; no AI bots allowed).`
+        };
+    }
+    if (cfg.gundaCount >= count - cfg.gundaCount) {
+        return {
+            ok: false,
+            minPlayers,
+            citizenCount,
+            reason: 'Mafia (Gunda) count must be strictly less than Town players.'
+        };
+    }
+    return { ok: true, minPlayers, citizenCount, reason: 'Ready to launch match!' };
+}
+
+function clearRoomTimer(roomCode) {
+    const existing = roomTimers.get(roomCode);
+    if (existing) {
+        clearTimeout(existing);
+        roomTimers.delete(roomCode);
+    }
+}
+
+function schedulePhaseTimer(room, durationMs, handler) {
+    clearRoomTimer(room.roomCode);
+    const now = Date.now();
+    room.phaseStartedAt = now;
+    room.phaseEndsAt = durationMs ? (now + durationMs) : null;
+    if (durationMs && durationMs > 0) {
+        const tid = setTimeout(() => {
+            roomTimers.delete(room.roomCode);
+            const liveRoom = rooms.get(room.roomCode);
+            if (!liveRoom) return;
+            handler(liveRoom);
+        }, durationMs);
+        roomTimers.set(room.roomCode, tid);
+    }
+}
+
+function isPlayerConnected(roomCode, playerId) {
+    const byPlayer = roomSockets.get(roomCode);
+    if (!byPlayer) return false;
+    const set = byPlayer.get(playerId);
+    if (!set || set.size === 0) return false;
+    for (const ws of set) {
+        if (ws.readyState === 1) return true;
+    }
+    return false;
+}
+
+function getRemainingCoverings(coverings) {
+    return COVERING_KEYS.filter(k => coverings && coverings[k]);
+}
+
+function getPlayerTraits(player) {
+    return [
+        player.isBald
+            ? { key: 'bald', label: 'Bald' }
+            : { key: `hair:${player.hairKey}`, label: player.avatar.hairLabel },
+        { key: `eye:${player.eyeKey}`, label: player.avatar.eyeLabel },
+        { key: `beard:${player.beardKey}`, label: player.avatar.beardLabel }
+    ];
+}
+
+function buildPublicVisibleTraitsText(player, coverings, revealAll) {
+    const visible = [];
+    if (revealAll || !coverings.hat) {
+        visible.push(player.isBald ? 'Bald' : player.avatar.hairLabel);
+    }
+    if (revealAll || !coverings.sunglasses) {
+        visible.push(player.avatar.eyeLabel);
+    }
+    if (revealAll || !coverings.mask) {
+        visible.push(player.avatar.beardLabel);
+    }
+    return visible.length ? visible.join(' • ') : 'Disguised';
+}
+
+function sanitizeAvatarForViewer(targetPlayer, coverings, revealAll) {
+    const av = targetPlayer.avatar || {};
+    return {
+        shirt: av.shirt,
+        pants: av.pants,
+        isBald: (revealAll || !coverings.hat) ? !!av.isBald : false,
+        hairColor: (revealAll || !coverings.hat) ? av.hairColor : '#18181b',
+        hairLabel: (revealAll || !coverings.hat) ? av.hairLabel : 'Hidden',
+        eyeColor: (revealAll || !coverings.sunglasses) ? av.eyeColor : '#18181b',
+        eyeLabel: (revealAll || !coverings.sunglasses) ? av.eyeLabel : 'Hidden',
+        beard: (revealAll || !coverings.mask) ? av.beard : 'none',
+        beardLabel: (revealAll || !coverings.mask) ? av.beardLabel : 'Hidden'
+    };
+}
+
+function mutateGundaRandomTrait(gundaPlayer) {
+    if (!gundaPlayer || gundaPlayer.usedTraitSwap) return null;
+    const category = pickRandom(['hair', 'eye', 'beard']);
+    let categoryLabel = '';
+    let beforeText = '';
+    let afterText = '';
+
+    if (category === 'hair') {
+        categoryLabel = 'Hair';
+        beforeText = gundaPlayer.isBald ? 'Bald' : gundaPlayer.avatar.hairLabel;
+        const choices = HAIR_OPTIONS.filter(h => (gundaPlayer.isBald ? !h.bald : h.label !== gundaPlayer.avatar.hairLabel));
+        const nextOpt = pickRandom(choices);
+        gundaPlayer.isBald = !!nextOpt.bald;
+        gundaPlayer.hairKey = nextOpt.key;
+        gundaPlayer.avatar.isBald = !!nextOpt.bald;
+        gundaPlayer.avatar.hairColor = nextOpt.hex || '#18181b';
+        gundaPlayer.avatar.hairLabel = nextOpt.label;
+        afterText = nextOpt.label;
+    } else if (category === 'eye') {
+        categoryLabel = 'Eye Color';
+        beforeText = gundaPlayer.avatar.eyeLabel;
+        const choices = EYE_COLORS.filter(e => e.label !== gundaPlayer.avatar.eyeLabel);
+        const nextOpt = pickRandom(choices);
+        gundaPlayer.eyeKey = nextOpt.key;
+        gundaPlayer.avatar.eyeColor = nextOpt.hex;
+        gundaPlayer.avatar.eyeLabel = nextOpt.label;
+        afterText = nextOpt.label;
+    } else {
+        categoryLabel = 'Facial Hair';
+        beforeText = gundaPlayer.avatar.beardLabel;
+        const choices = BEARDS.filter(b => b.key !== gundaPlayer.avatar.beard);
+        const nextOpt = pickRandom(choices);
+        gundaPlayer.beardKey = nextOpt.key;
+        gundaPlayer.avatar.beard = nextOpt.key;
+        gundaPlayer.avatar.beardLabel = nextOpt.label;
+        afterText = nextOpt.label;
+    }
+
+    gundaPlayer.traits = getPlayerTraits(gundaPlayer);
+    gundaPlayer.usedTraitSwap = true;
+    return { category, categoryLabel, beforeText, afterText };
+}
+
+function buildSanitizedView(room, viewerId) {
+    const startCheck = validateRoomStart(room);
+    const lobbyMembers = room.lobby.map((m, idx) => ({
+        id: m.id,
+        name: m.name,
+        seatIndex: idx,
+        isHost: m.id === room.hostPlayerId,
+        isConnected: isPlayerConnected(room.roomCode, m.id),
+        isMe: m.id === viewerId
+    }));
+
+    const base = {
+        roomCode: room.roomCode,
+        hostPlayerId: room.hostPlayerId,
+        isHost: room.hostPlayerId === viewerId,
+        status: room.status,
+        phase: room.phase,
+        round: room.round || 1,
+        phaseStartedAt: room.phaseStartedAt || Date.now(),
+        phaseEndsAt: room.phaseEndsAt || null,
+        serverNow: Date.now(),
+        config: room.config,
+        startValidation: startCheck,
+        lobby: lobbyMembers,
+        meId: viewerId
+    };
+
+    if (!room.match) {
+        return { ...base, match: null };
+    }
+
+    const match = room.match;
+    const viewer = match.players.find(p => p.id === viewerId) || null;
+    const isGameOver = room.phase === 'gameover';
+    const isGundaViewer = !!(viewer && viewer.role === 'gunda');
+    const isDetectiveViewer = !!(viewer && viewer.role === 'detective');
+    const isMedicViewer = !!(viewer && viewer.role === 'medic');
+    const detHistoryById = new Map((match.detectiveHistory || []).map(h => [h.id, h]));
+
+    const sanitizedPlayers = match.players.map((p, idx) => {
+        const isSelf = p.id === viewerId;
+        const detKnownGunda = isDetectiveViewer && detHistoryById.has(p.id) && detHistoryById.get(p.id).isGunda;
+        const revealAllTraits = isGameOver || isSelf || detKnownGunda;
+        const showRole = isGameOver || isSelf || (isGundaViewer && p.role === 'gunda') || (p.revealedRolePublic === true);
+
+        const visibleTraits = [];
+        if (revealAllTraits) {
+            p.traits.forEach(t => visibleTraits.push(t.key));
+        } else {
+            if (!match.coverings.hat) visibleTraits.push(p.isBald ? 'bald' : `hair:${p.hairKey}`);
+            if (!match.coverings.sunglasses) visibleTraits.push(`eye:${p.eyeKey}`);
+            if (!match.coverings.mask) visibleTraits.push(`beard:${p.beardKey}`);
+        }
+
+        return {
+            id: p.id,
+            name: p.name,
+            seatIndex: idx,
+            isHuman: true,
+            isMe: isSelf,
+            isHost: p.id === room.hostPlayerId,
+            isConnected: isPlayerConnected(room.roomCode, p.id),
+            alive: p.alive,
+            role: showRole ? p.role : null,
+            weapon: p.weapon,
+            avatar: sanitizeAvatarForViewer(p, match.coverings, revealAllTraits),
+            visibleTraitsText: p.alive ? buildPublicVisibleTraitsText(p, match.coverings, revealAllTraits) : 'Eliminated',
+            visibleTraitKeys: visibleTraits
+        };
+    });
+
+    // Unanimous faction state ONLY for the viewer's own secret role during night_actions
+    let myFactionNight = null;
+    if (viewer && viewer.alive && ['gunda', 'detective', 'medic'].includes(viewer.role)) {
+        const role = viewer.role;
+        const teammates = match.players.filter(p => p.alive && p.role === role);
+        const proposals = match.nightVotes[role] || {};
+        myFactionNight = {
+            role,
+            teammateIds: teammates.map(t => t.id),
+            proposals,
+            myPickId: proposals[viewerId] || null,
+            unanimousTargetId: match.nightResolvedTargets[role] || null,
+            isUnanimous: !!match.nightResolvedTargets[role],
+            usedTraitSwap: !!viewer.usedTraitSwap,
+            lastTraitSwapResult: (match.gundaSwapResults && match.gundaSwapResults[viewerId]) || null,
+            swapDecided: !!(match.gundaSwapDecided && match.gundaSwapDecided[viewerId]),
+            lastSavedId: role === 'medic' ? match.lastSavedId : null
+        };
+    }
+
+    const alivePlayers = match.players.filter(p => p.alive);
+    const lockedVoterIds = alivePlayers.filter(p => Boolean(match.lockedVotes[p.id])).map(p => p.id);
+    const itemVotedIds = alivePlayers
+        .filter(p => ['citizen', 'detective', 'medic'].includes(p.role) && Boolean(match.itemVotes[p.id]))
+        .map(p => p.id);
+
+    return {
+        ...base,
+        match: {
+            round: room.round,
+            coverings: match.coverings,
+            itemVoteCountdown: match.itemVoteCountdown,
+            itemVoteBonusBank: match.itemVoteBonusBank,
+            itemVoteDoneRound: match.itemVoteDoneRound,
+            clues: match.clues,
+            morningIcon: match.morningIcon,
+            morningText: match.morningText,
+            me: viewer ? {
+                id: viewer.id,
+                name: viewer.name,
+                role: viewer.role,
+                alive: viewer.alive,
+                weapon: viewer.weapon,
+                avatar: viewer.avatar,
+                isBald: viewer.isBald,
+                traits: viewer.traits,
+                usedTraitSwap: !!viewer.usedTraitSwap
+            } : null,
+            knownGundaIds: (isGundaViewer || isGameOver)
+                ? match.players.filter(p => p.role === 'gunda').map(p => p.id)
+                : [],
+            partyTeammates: (viewer && ['gunda', 'detective', 'medic'].includes(viewer.role))
+                ? match.players.filter(p => p.role === viewer.role && p.id !== viewerId).map(p => ({ id: p.id, name: p.name, alive: p.alive }))
+                : [],
+            detectiveHistory: isDetectiveViewer ? (match.detectiveHistory || []) : [],
+            detectiveLatestInspection: isDetectiveViewer ? (match.detectiveLatestInspection || null) : null,
+            players: sanitizedPlayers,
+            night: myFactionNight,
+            readyPlayerIds: Object.keys(match.readyMap || {}),
+            itemVote: {
+                votedTownIds: itemVotedIds,
+                myVoteKey: match.itemVotes[viewerId] || null,
+                lastResult: match.lastItemVoteResult || null
+            },
+            discussion: {
+                lockedVoterIds,
+                myLockedChoice: match.lockedVotes[viewerId] || null,
+                lastVoteResult: match.lastVoteResult || null
+            },
+            morningReveal: match.lastMorningEvents || null,
+            gameover: match.gameover || null
+        }
+    };
+}
+
+function broadcastRoom(room) {
+    if (!room) return;
+    const byPlayer = roomSockets.get(room.roomCode);
+    if (byPlayer) {
+        for (const [playerId, wsSet] of byPlayer.entries()) {
+            const payload = JSON.stringify({
+                type: 'state',
+                data: buildSanitizedView(room, playerId)
+            });
+            for (const ws of wsSet) {
+                if (ws.readyState === 1) {
+                    ws.send(payload);
+                }
+            }
+        }
+    }
+    db.saveRoom(room).catch(err => console.error('[room] persist error:', err));
+}
+
+function broadcastToast(room, message, tone = 'info') {
+    const byPlayer = roomSockets.get(room.roomCode);
+    if (!byPlayer) return;
+    const payload = JSON.stringify({ type: 'toast', message, tone });
+    for (const wsSet of byPlayer.values()) {
+        for (const ws of wsSet) {
+            if (ws.readyState === 1) ws.send(payload);
+        }
+    }
+}
+
+function startMatchInRoom(room) {
+    const check = validateRoomStart(room);
+    if (!check.ok) return { error: check.reason };
+
+    const cfg = room.config;
+    const rolesPool = [];
+    for (let i = 0; i < cfg.gundaCount; i++) rolesPool.push('gunda');
+    for (let i = 0; i < cfg.detectiveCount; i++) rolesPool.push('detective');
+    for (let i = 0; i < cfg.medicCount; i++) rolesPool.push('medic');
+    while (rolesPool.length < room.lobby.length) rolesPool.push('citizen');
+    const shuffledRoles = shuffle(rolesPool);
+
+    const total = room.lobby.length;
+    const baseWeapons = shuffle(WEAPONS).slice(0, Math.max(2, Math.ceil(total / 2)));
+    const weaponPool = [];
+    for (let i = 0; i < total; i++) weaponPool.push(baseWeapons[i % baseWeapons.length]);
+    const shuffledWeapons = shuffle(weaponPool);
+
+    const players = room.lobby.map((member, i) => {
+        const hairOpt = pickRandom(HAIR_OPTIONS);
+        const eyeOpt = pickRandom(EYE_COLORS);
+        const beardOpt = pickRandom(BEARDS);
+        const isBald = !!hairOpt.bald;
+        const p = {
+            id: member.id,
+            name: member.name,
+            role: shuffledRoles[i],
+            alive: true,
+            revealedRolePublic: false,
+            weapon: shuffledWeapons[i],
+            isBald,
+            hairKey: hairOpt.key,
+            eyeKey: eyeOpt.key,
+            beardKey: beardOpt.key,
+            usedTraitSwap: false,
+            avatar: {
+                shirt: SHIRTS[i % SHIRTS.length],
+                pants: PANTS[i % PANTS.length],
+                isBald,
+                hairColor: hairOpt.hex || '#18181b',
+                hairLabel: hairOpt.label,
+                eyeColor: eyeOpt.hex,
+                eyeLabel: eyeOpt.label,
+                beard: beardOpt.key,
+                beardLabel: beardOpt.label
+            }
+        };
+        p.traits = getPlayerTraits(p);
+        return p;
+    });
+
+    room.status = 'active';
+    room.round = 1;
+    room.match = {
+        players,
+        coverings: { hat: true, sunglasses: true, mask: true },
+        itemVoteCountdown: 2,
+        itemVoteBonusBank: 0,
+        itemVoteDoneRound: 0,
+        clues: [],
+        detectiveHistory: [],
+        detectiveLatestInspection: null,
+        lastSavedId: null,
+        nightVotes: { gunda: {}, detective: {}, medic: {} },
+        nightResolvedTargets: { gunda: null, detective: null, medic: null },
+        nightTimeoutPicked: { gunda: false, detective: false, medic: false },
+        gundaSwapResults: {},
+        gundaSwapDecided: {},
+        itemVotes: {},
+        lastItemVoteResult: null,
+        lockedVotes: {},
+        lastVoteResult: null,
+        lastMorningEvents: null,
+        readyMap: {},
+        morningIcon: '📰',
+        morningText: '',
+        gameover: null
+    };
+
+    room.phase = 'intro';
+    schedulePhaseTimer(room, 7300, enterBriefingPhase);
+    broadcastRoom(room);
+    return { ok: true };
+}
+
+function enterBriefingPhase(room) {
+    if (!room || !room.match) return;
+    room.phase = 'briefing';
+    room.match.readyMap = {};
+    schedulePhaseTimer(room, 25000, enterCoverUpPhase);
+    broadcastRoom(room);
+}
+
+function enterCoverUpPhase(room) {
+    if (!room || !room.match) return;
+    room.phase = 'coverup';
+    room.match.readyMap = {};
+    schedulePhaseTimer(room, 2350, enterNightfallPhase);
+    broadcastRoom(room);
+}
+
+function enterNightfallPhase(room) {
+    if (!room || !room.match) return;
+    room.phase = 'nightfall';
+    const match = room.match;
+    match.nightVotes = { gunda: {}, detective: {}, medic: {} };
+    match.nightResolvedTargets = { gunda: null, detective: null, medic: null };
+    match.nightTimeoutPicked = { gunda: false, detective: false, medic: false };
+    match.gundaSwapResults = {};
+    match.gundaSwapDecided = {};
+    match.detectiveLatestInspection = null;
+    match.itemVotes = {};
+    match.readyMap = {};
+
+    const needItemVote = match.itemVoteCountdown <= 0 &&
+        getRemainingCoverings(match.coverings).length > 0 &&
+        match.itemVoteDoneRound !== room.round;
+
+    schedulePhaseTimer(room, 2100, (r) => {
+        if (needItemVote) {
+            enterItemVotePhase(r);
+        } else {
+            enterNightActionsPhase(r);
+        }
+    });
+    broadcastRoom(room);
+}
+
+function enterItemVotePhase(room) {
+    if (!room || !room.match) return;
+    const remaining = getRemainingCoverings(room.match.coverings);
+    if (!remaining.length) {
+        enterNightActionsPhase(room);
+        return;
+    }
+    room.phase = 'item_vote';
+    room.match.itemVotes = {};
+    const timeoutMs = (room.config.itemVoteTimeoutSec || 45) * 1000;
+    schedulePhaseTimer(room, timeoutMs, resolveItemVote);
+    broadcastRoom(room);
+}
+
+function resolveItemVote(room) {
+    if (!room || !room.match || room.phase !== 'item_vote') return;
+    const match = room.match;
+    const remaining = getRemainingCoverings(match.coverings);
+    if (!remaining.length) {
+        enterNightActionsPhase(room);
+        return;
+    }
+
+    const counts = {};
+    remaining.forEach(k => { counts[k] = 0; });
+    Object.values(match.itemVotes).forEach(k => {
+        if (counts[k] !== undefined) counts[k] += 1;
+    });
+
+    let maxVotes = -1;
+    remaining.forEach(k => {
+        if (counts[k] > maxVotes) maxVotes = counts[k];
+    });
+    const tiedTop = remaining.filter(k => counts[k] === maxVotes);
+    const winningKey = pickRandom(tiedTop);
+
+    match.coverings[winningKey] = false;
+    match.itemVoteDoneRound = room.round;
+    match.itemVoteCountdown = Math.max(1, 2 - (match.itemVoteBonusBank || 0));
+    match.itemVoteBonusBank = 0;
+    match.lastItemVoteResult = {
+        winningKey,
+        counts,
+        round: room.round
+    };
+
+    room.phase = 'item_strip_reveal';
+    schedulePhaseTimer(room, 3300, enterNightActionsPhase);
+    broadcastRoom(room);
+}
+
+function getEligibleNightTargets(match, role) {
+    const alive = match.players.filter(p => p.alive);
+    if (role === 'gunda') {
+        return alive.filter(p => p.role !== 'gunda');
+    }
+    if (role === 'detective') {
+        const nonDet = alive.filter(p => p.role !== 'detective');
+        return nonDet.length ? nonDet : alive;
+    }
+    if (role === 'medic') {
+        const notLast = alive.filter(p => p.id !== match.lastSavedId);
+        return notLast.length ? notLast : alive;
+    }
+    return [];
+}
+
+function checkNightFactionsComplete(room) {
+    if (!room || !room.match || room.phase !== 'night_actions') return;
+    const match = room.match;
+    const activeRoles = ['gunda', 'detective', 'medic'].filter(role =>
+        match.players.some(p => p.alive && p.role === role)
+    );
+    const allUnanimous = activeRoles.every(role => Boolean(match.nightResolvedTargets[role]));
+    if (!allUnanimous) return;
+
+    // Check if any alive Gunda still has their 1-time swap unused and hasn't clicked Keep/Mutate
+    const pendingSwapGundas = match.players.filter(
+        p => p.alive && p.role === 'gunda' && !p.usedTraitSwap && !match.gundaSwapDecided[p.id]
+    );
+    if (pendingSwapGundas.length === 0) {
+        resolveNightActions(room);
+    } else if (!room.match._swapGraceScheduled) {
+        // Give Gundas up to 10s to click Mutate or Keep Traits once night votes finish
+        room.match._swapGraceScheduled = true;
+        schedulePhaseTimer(room, 10000, resolveNightActions);
+        broadcastRoom(room);
+    }
+}
+
+function enterNightActionsPhase(room) {
+    if (!room || !room.match) return;
+    const match = room.match;
+    match._swapGraceScheduled = false;
+    room.phase = 'night_actions';
+    const nightMs = (room.config.nightTimeoutSec || 60) * 1000;
+    schedulePhaseTimer(room, nightMs, resolveNightActionsOnTimeout);
+    broadcastRoom(room);
+}
+
+function resolveNightActionsOnTimeout(room) {
+    if (!room || !room.match || room.phase !== 'night_actions') return;
+    const match = room.match;
+    ['gunda', 'detective', 'medic'].forEach(role => {
+        const aliveFaction = match.players.filter(p => p.alive && p.role === role);
+        if (!aliveFaction.length) return;
+        if (!match.nightResolvedTargets[role]) {
+            const eligible = getEligibleNightTargets(match, role);
+            const fallback = pickRandom(eligible);
+            if (fallback) {
+                match.nightResolvedTargets[role] = fallback.id;
+                match.nightTimeoutPicked[role] = true;
+            }
+        }
+    });
+    resolveNightActions(room);
+}
+
+function checkWinConditions(room) {
+    const match = room.match;
+    if (!match) return null;
+    const alive = match.players.filter(p => p.alive);
+    const aliveGundas = alive.filter(p => p.role === 'gunda');
+    const aliveOthers = alive.filter(p => p.role !== 'gunda');
+
+    if (aliveGundas.length === 0) {
+        return {
+            side: 'town',
+            iconKind: 'trophy',
+            badge: 'TOWN VICTORY',
+            title: 'Town Wins!',
+            desc: 'All Gundas have been eliminated from the forest cabin.',
+            winnersIds: match.players.filter(p => p.role !== 'gunda').map(p => p.id)
+        };
+    }
+    if (aliveGundas.length >= aliveOthers.length) {
+        return {
+            side: 'gunda',
+            iconKind: 'skull',
+            badge: 'GUNDA TAKEOVER',
+            title: 'Gundas Win!',
+            desc: 'Gundas now equal or outnumber the remaining survivors.',
+            winnersIds: match.players.filter(p => p.role === 'gunda').map(p => p.id)
+        };
+    }
+    return null;
+}
+
+function finishMatch(room, outcome) {
+    room.status = 'finished';
+    room.phase = 'gameover';
+    room.match.gameover = outcome;
+    room.match.players.forEach(p => { p.revealedRolePublic = true; });
+    clearRoomTimer(room.roomCode);
+    room.phaseStartedAt = Date.now();
+    room.phaseEndsAt = null;
+    db.incrementPlayerStats(
+        room.match.players.map(p => p.id),
+        outcome.winnersIds || []
+    ).catch(err => console.error('[stats] error:', err));
+    broadcastRoom(room);
+}
+
+function resolveNightActions(room) {
+    if (!room || !room.match || room.phase !== 'night_actions') return;
+    const match = room.match;
+    match._swapGraceScheduled = false;
+
+    const gundaTargetId = match.nightResolvedTargets.gunda;
+    const detTargetId = match.nightResolvedTargets.detective;
+    const medTargetId = match.nightResolvedTargets.medic;
+
+    const gundaTarget = gundaTargetId ? match.players.find(p => p.id === gundaTargetId && p.alive) : null;
+    const savedPlayer = medTargetId ? match.players.find(p => p.id === medTargetId && p.alive) : null;
+    match.lastSavedId = savedPlayer ? savedPlayer.id : null;
+
+    // Detective inspection result (shared across Detective team)
+    let leakedClue = null;
+    let leakedWeapon = null;
+    let detectiveLatest = null;
+    if (detTargetId) {
+        const inspected = match.players.find(p => p.id === detTargetId && p.alive) || null;
+        if (inspected) {
+            const existing = match.detectiveHistory.find(h => h.id === inspected.id);
+            if (existing) {
+                if (!existing.rounds.includes(room.round)) existing.rounds.push(room.round);
+            } else {
+                match.detectiveHistory.push({
+                    id: inspected.id,
+                    name: inspected.name,
+                    rounds: [room.round],
+                    isGunda: inspected.role === 'gunda',
+                    hairText: inspected.isBald ? 'Bald' : inspected.avatar.hairLabel,
+                    eyeText: inspected.avatar.eyeLabel,
+                    beardText: inspected.avatar.beardLabel
+                });
+            }
+            detectiveLatest = {
+                targetId: inspected.id,
+                targetName: inspected.name,
+                isGunda: inspected.role === 'gunda',
+                weapon: inspected.weapon,
+                hairText: inspected.isBald ? 'Bald (No Hair)' : inspected.avatar.hairLabel,
+                eyeText: inspected.avatar.eyeLabel,
+                beardText: inspected.avatar.beardLabel,
+                wasTimeout: !!match.nightTimeoutPicked.detective
+            };
+            if (inspected.role === 'gunda') {
+                const key = `weapon:${inspected.weapon.key}`;
+                if (!match.clues.some(c => c.key === key)) {
+                    leakedWeapon = inspected.weapon;
+                    leakedClue = { key, label: `Weapon: ${inspected.weapon.icon} ${inspected.weapon.label}` };
+                    match.clues.push(leakedClue);
+                }
+            }
+        }
+    }
+    match.detectiveLatestInspection = detectiveLatest;
+
+    // Resolve kill vs save
+    let killedPlayer = null;
+    let witnessClue = null;
+    if (gundaTarget) {
+        if (savedPlayer && savedPlayer.id === gundaTarget.id) {
+            const aliveGundas = match.players.filter(p => p.alive && p.role === 'gunda');
+            const gundaForClue = pickRandom(aliveGundas);
+            if (gundaForClue) {
+                const trait = pickRandom(gundaForClue.traits);
+                if (trait && !match.clues.some(c => c.key === trait.key)) {
+                    witnessClue = trait;
+                    match.clues.push({ key: trait.key, label: `Witness: ${trait.label}` });
+                }
+            }
+            match.morningIcon = '🩺';
+            match.morningText = `${gundaTarget.name} was attacked in the night, but a Medic saved them!${witnessClue ? ` Witness clue: ${witnessClue.label}.` : ''}${leakedClue ? ` ${leakedClue.label} leaked!` : ''}`;
+        } else {
+            killedPlayer = gundaTarget;
+            killedPlayer.alive = false;
+            match.morningIcon = '🗡️';
+            match.morningText = `${killedPlayer.name} was eliminated during the night.${leakedClue ? ` ${leakedClue.label} leaked!` : ''}`;
+        }
+    } else {
+        match.morningIcon = '🌙';
+        match.morningText = `A quiet night passed with no attacks.${leakedClue ? ` ${leakedClue.label} leaked!` : ''}`;
+    }
+
+    match.lastMorningEvents = {
+        round: room.round,
+        killedId: killedPlayer ? killedPlayer.id : null,
+        killedName: killedPlayer ? killedPlayer.name : null,
+        savedId: (!killedPlayer && gundaTarget && savedPlayer && savedPlayer.id === gundaTarget.id) ? savedPlayer.id : null,
+        savedName: (!killedPlayer && gundaTarget && savedPlayer && savedPlayer.id === gundaTarget.id) ? savedPlayer.name : null,
+        leakedWeapon,
+        witnessClue,
+        gundaTimeoutPicked: !!match.nightTimeoutPicked.gunda,
+        medicTimeoutPicked: !!match.nightTimeoutPicked.medic
+    };
+
+    const winOutcome = checkWinConditions(room);
+
+    const stepDawn = (r) => {
+        r.phase = 'dawn_sunrise';
+        schedulePhaseTimer(r, 3150, (r2) => {
+            if (killedPlayer) {
+                r2.phase = 'morning_eliminated';
+                schedulePhaseTimer(r2, 1950, (r3) => {
+                    if (winOutcome) {
+                        finishMatch(r3, winOutcome);
+                    } else if (leakedWeapon) {
+                        enterMorningWeaponClue(r3, witnessClue);
+                    } else if (witnessClue) {
+                        enterMorningTraitClue(r3);
+                    } else {
+                        enterDiscussionPhase(r3);
+                    }
+                });
+                broadcastRoom(r2);
+            } else if (match.lastMorningEvents.savedId) {
+                r2.phase = 'morning_saved';
+                schedulePhaseTimer(r2, 2250, (r3) => {
+                    if (leakedWeapon) {
+                        enterMorningWeaponClue(r3, witnessClue);
+                    } else if (witnessClue) {
+                        enterMorningTraitClue(r3);
+                    } else {
+                        enterDiscussionPhase(r3);
+                    }
+                });
+                broadcastRoom(r2);
+            } else {
+                if (leakedWeapon) {
+                    enterMorningWeaponClue(r2, witnessClue);
+                } else if (witnessClue) {
+                    enterMorningTraitClue(r2);
+                } else {
+                    enterDiscussionPhase(r2);
+                }
+            }
+        });
+        broadcastRoom(r);
+    };
+
+    if (detectiveLatest) {
+        room.phase = 'detective_inspect';
+        const inspectMs = detectiveLatest.isGunda ? 4600 : 3750;
+        schedulePhaseTimer(room, inspectMs, stepDawn);
+        broadcastRoom(room);
+    } else {
+        stepDawn(room);
+    }
+}
+
+function enterMorningWeaponClue(room, witnessClue) {
+    room.phase = 'morning_weapon_clue';
+    schedulePhaseTimer(room, 4350, (r) => {
+        if (witnessClue) {
+            enterMorningTraitClue(r);
+        } else {
+            enterDiscussionPhase(r);
+        }
+    });
+    broadcastRoom(room);
+}
+
+function enterMorningTraitClue(room) {
+    room.phase = 'morning_trait_clue';
+    schedulePhaseTimer(room, 4200, enterDiscussionPhase);
+    broadcastRoom(room);
+}
+
+function enterDiscussionPhase(room) {
+    if (!room || !room.match) return;
+    room.phase = 'discussion';
+    room.match.lockedVotes = {};
+    room.match.readyMap = {};
+    const discMs = (room.config.discussionTimeoutSec || 240) * 1000;
+    schedulePhaseTimer(room, discMs, resolveDiscussionVotes);
+    broadcastRoom(room);
+}
+
+function resolveDiscussionVotes(room) {
+    if (!room || !room.match || room.phase !== 'discussion') return;
+    const match = room.match;
+    const alive = match.players.filter(p => p.alive);
+
+    const tallies = { abstain: 0 };
+    const votersByTarget = { abstain: [] };
+    alive.forEach(p => {
+        tallies[p.id] = 0;
+        votersByTarget[p.id] = [];
+    });
+
+    alive.forEach(voter => {
+        const key = match.lockedVotes[voter.id] || 'abstain';
+        const normalizedKey = (key !== 'abstain' && alive.some(p => p.id === key)) ? key : 'abstain';
+        tallies[normalizedKey] = (tallies[normalizedKey] || 0) + 1;
+        votersByTarget[normalizedKey].push({ id: voter.id, name: voter.name });
+    });
+
+    const needed = Math.floor(alive.length / 2) + 1;
+    let executedPlayer = null;
+    for (const p of alive) {
+        if ((tallies[p.id] || 0) >= needed) {
+            executedPlayer = p;
+            break;
+        }
+    }
+
+    const isGundaExecuted = !!(executedPlayer && executedPlayer.role === 'gunda');
+    if (executedPlayer) {
+        executedPlayer.alive = false;
+        executedPlayer.revealedRolePublic = true;
+    }
+
+    // Disguise Item Removal countdown update
+    const remainingBefore = getRemainingCoverings(match.coverings);
+    let showItemBonusAnim = false;
+    let bonusCutFrom = 0;
+    let bonusCutTo = 0;
+    let bonusTriggersNow = false;
+
+    if (remainingBefore.length > 0) {
+        match.itemVoteCountdown = Math.max(0, match.itemVoteCountdown - 1);
+        if (isGundaExecuted) {
+            showItemBonusAnim = true;
+            if (match.itemVoteCountdown > 0) {
+                bonusCutFrom = match.itemVoteCountdown;
+                match.itemVoteCountdown = Math.max(0, match.itemVoteCountdown - 1);
+                bonusCutTo = match.itemVoteCountdown;
+                bonusTriggersNow = match.itemVoteCountdown === 0;
+            } else {
+                match.itemVoteBonusBank = 1;
+                bonusCutFrom = 2;
+                bonusCutTo = 1;
+                bonusTriggersNow = true;
+            }
+        }
+    }
+
+    match.lastVoteResult = {
+        round: room.round,
+        needed,
+        totalAlive: alive.length,
+        executedId: executedPlayer ? executedPlayer.id : null,
+        executedName: executedPlayer ? executedPlayer.name : null,
+        isGundaExecuted,
+        executedWeapon: executedPlayer ? executedPlayer.weapon : null,
+        tallies,
+        votersByTarget,
+        showItemBonusAnim,
+        bonusCutFrom,
+        bonusCutTo,
+        bonusTriggersNow
+    };
+
+    const winOutcome = checkWinConditions(room);
+
+    room.phase = 'ballot_count';
+    schedulePhaseTimer(room, 2100, (r) => {
+        if (!executedPlayer) {
+            enterVoteResultPhase(r);
+            return;
+        }
+        r.phase = 'exec_impact';
+        schedulePhaseTimer(r, 1850, (r2) => {
+            if (isGundaExecuted) {
+                r2.phase = 'gunda_killed';
+                schedulePhaseTimer(r2, 2250, (r3) => {
+                    if (winOutcome) {
+                        finishMatch(r3, winOutcome);
+                    } else if (showItemBonusAnim) {
+                        r3.phase = 'item_accel';
+                        schedulePhaseTimer(r3, 2550, enterVoteResultPhase);
+                        broadcastRoom(r3);
+                    } else {
+                        enterVoteResultPhase(r3);
+                    }
+                });
+                broadcastRoom(r2);
+            } else {
+                r2.phase = 'innocent_executed';
+                schedulePhaseTimer(r2, 2250, (r3) => {
+                    if (winOutcome) {
+                        finishMatch(r3, winOutcome);
+                    } else {
+                        enterVoteResultPhase(r3);
+                    }
+                });
+                broadcastRoom(r2);
+            }
+        });
+        broadcastRoom(r);
+    });
+    broadcastRoom(room);
+}
+
+function enterVoteResultPhase(room) {
+    if (!room || !room.match) return;
+    room.round += 1;
+    room.phase = 'vote_result';
+    room.match.readyMap = {};
+    schedulePhaseTimer(room, 20000, enterNightfallPhase);
+    broadcastRoom(room);
+}
+
+function handleWsAction(room, playerId, msg) {
+    if (!room || !msg || typeof msg !== 'object') return;
+    const type = msg.type;
+
+    if (room.phase === 'lobby' && type === 'update_config') {
+        if (room.hostPlayerId !== playerId) return;
+        room.config = normalizeConfig(msg.config || {});
+        broadcastRoom(room);
+        return;
+    }
+
+    if (room.phase === 'lobby' && type === 'start_match') {
+        if (room.hostPlayerId !== playerId) return;
+        const result = startMatchInRoom(room);
+        if (result.error) {
+            broadcastToast(room, result.error, 'error');
+        }
+        return;
+    }
+
+    if (room.phase === 'gameover' && type === 'play_again') {
+        if (room.hostPlayerId !== playerId) return;
+        clearRoomTimer(room.roomCode);
+        room.status = 'lobby';
+        room.phase = 'lobby';
+        room.round = 1;
+        room.match = null;
+        room.phaseStartedAt = Date.now();
+        room.phaseEndsAt = null;
+        broadcastRoom(room);
+        return;
+    }
+
+    if (!room.match) return;
+    const match = room.match;
+    const player = match.players.find(p => p.id === playerId);
+    if (!player) return;
+
+    if (room.phase === 'briefing' && type === 'ready_for_night') {
+        match.readyMap[playerId] = true;
+        const connectedPlayers = match.players.filter(p => isPlayerConnected(room.roomCode, p.id));
+        const checkList = connectedPlayers.length ? connectedPlayers : match.players;
+        if (checkList.every(p => match.readyMap[p.id])) {
+            enterCoverUpPhase(room);
+        } else {
+            broadcastRoom(room);
+        }
+        return;
+    }
+
+    if (room.phase === 'item_vote' && type === 'cast_item_vote') {
+        if (!player.alive || !['citizen', 'detective', 'medic'].includes(player.role)) return;
+        const remaining = getRemainingCoverings(match.coverings);
+        if (!remaining.includes(msg.itemKey)) return;
+        match.itemVotes[playerId] = msg.itemKey;
+
+        const aliveTown = match.players.filter(p => p.alive && ['citizen', 'detective', 'medic'].includes(p.role));
+        if (aliveTown.length > 0 && aliveTown.every(p => Boolean(match.itemVotes[p.id]))) {
+            resolveItemVote(room);
+        } else {
+            broadcastRoom(room);
+        }
+        return;
+    }
+
+    if (room.phase === 'night_actions' && type === 'cast_night_vote') {
+        if (!player.alive || !['gunda', 'detective', 'medic'].includes(player.role)) return;
+        const eligible = getEligibleNightTargets(match, player.role);
+        if (!eligible.some(t => t.id === msg.targetId)) return;
+
+        const role = player.role;
+        if (!match.nightVotes[role]) match.nightVotes[role] = {};
+        match.nightVotes[role][playerId] = msg.targetId;
+
+        const aliveFaction = match.players.filter(p => p.alive && p.role === role);
+        const picks = aliveFaction.map(p => match.nightVotes[role][p.id]).filter(Boolean);
+        if (picks.length === aliveFaction.length && new Set(picks).size === 1) {
+            match.nightResolvedTargets[role] = picks[0];
+        } else {
+            match.nightResolvedTargets[role] = null;
+        }
+        broadcastRoom(room);
+        checkNightFactionsComplete(room);
+        return;
+    }
+
+    if (room.phase === 'night_actions' && type === 'gunda_trait_swap') {
+        if (!player.alive || player.role !== 'gunda') return;
+        if (!match.nightResolvedTargets.gunda) return; // after unanimous kill vote
+        if (msg.mutate && !player.usedTraitSwap) {
+            const mut = mutateGundaRandomTrait(player);
+            if (!match.gundaSwapResults) match.gundaSwapResults = {};
+            match.gundaSwapResults[playerId] = mut;
+        }
+        match.gundaSwapDecided[playerId] = true;
+        broadcastRoom(room);
+        checkNightFactionsComplete(room);
+        return;
+    }
+
+    if (room.phase === 'discussion' && type === 'lock_vote') {
+        if (!player.alive || match.lockedVotes[playerId]) return;
+        const targetId = msg.targetId === 'abstain' ? 'abstain' : String(msg.targetId || 'abstain');
+        if (targetId !== 'abstain' && !match.players.some(p => p.alive && p.id === targetId)) return;
+
+        match.lockedVotes[playerId] = targetId;
+        const alive = match.players.filter(p => p.alive);
+        if (alive.every(p => Boolean(match.lockedVotes[p.id]))) {
+            resolveDiscussionVotes(room);
+        } else {
+            broadcastRoom(room);
+        }
+        return;
+    }
+
+    if (room.phase === 'vote_result' && type === 'ready_next_night') {
+        if (!player.alive) return;
+        match.readyMap[playerId] = true;
+        const aliveConnected = match.players.filter(p => p.alive && isPlayerConnected(room.roomCode, p.id));
+        const checkList = aliveConnected.length ? aliveConnected : match.players.filter(p => p.alive);
+        if (room.hostPlayerId === playerId && msg.forceHost) {
+            enterNightfallPhase(room);
+        } else if (checkList.every(p => match.readyMap[p.id])) {
+            enterNightfallPhase(room);
+        } else {
+            broadcastRoom(room);
+        }
+    }
+}
+
+function resumeRecoveredRoomTimers(room) {
+    if (!room || room.status !== 'active' || !room.match) return;
+    const now = Date.now();
+    const remainingMs = room.phaseEndsAt ? Math.max(500, room.phaseEndsAt - now) : 2500;
+    const phase = room.phase;
+
+    if (phase === 'intro') schedulePhaseTimer(room, remainingMs, enterBriefingPhase);
+    else if (phase === 'briefing') schedulePhaseTimer(room, remainingMs, enterCoverUpPhase);
+    else if (phase === 'coverup') schedulePhaseTimer(room, remainingMs, enterNightfallPhase);
+    else if (phase === 'nightfall') {
+        const needItemVote = room.match.itemVoteCountdown <= 0 &&
+            getRemainingCoverings(room.match.coverings).length > 0 &&
+            room.match.itemVoteDoneRound !== room.round;
+        schedulePhaseTimer(room, remainingMs, (r) => needItemVote ? enterItemVotePhase(r) : enterNightActionsPhase(r));
+    } else if (phase === 'item_vote') schedulePhaseTimer(room, remainingMs, resolveItemVote);
+    else if (phase === 'item_strip_reveal') schedulePhaseTimer(room, remainingMs, enterNightActionsPhase);
+    else if (phase === 'night_actions') schedulePhaseTimer(room, remainingMs, resolveNightActionsOnTimeout);
+    else if (phase === 'detective_inspect' || phase === 'dawn_sunrise' || phase === 'morning_eliminated' || phase === 'morning_saved' || phase === 'morning_weapon_clue' || phase === 'morning_trait_clue') {
+        schedulePhaseTimer(room, 1000, enterDiscussionPhase);
+    } else if (phase === 'discussion') schedulePhaseTimer(room, remainingMs, resolveDiscussionVotes);
+    else if (phase === 'ballot_count' || phase === 'exec_impact' || phase === 'gunda_killed' || phase === 'innocent_executed' || phase === 'item_accel') {
+        schedulePhaseTimer(room, 1000, enterVoteResultPhase);
+    } else if (phase === 'vote_result') schedulePhaseTimer(room, remainingMs, enterNightfallPhase);
+}
+
+async function startServer() {
+    await db.initDb();
+    const recovered = await db.loadAllRecentRooms();
+    recovered.forEach(r => {
+        rooms.set(r.roomCode, r);
+        resumeRecoveredRoomTimers(r);
+    });
+    if (recovered.length) {
+        console.log(`[server] Recovered ${recovered.length} recent room(s) from database`);
+    }
+
+    setInterval(() => {
+        db.cleanupExpiredRooms().catch(() => {});
+        const cutoff = Date.now() - 1000 * 60 * 60 * 12;
+        for (const [code, room] of rooms.entries()) {
+            if ((room.updatedAt || 0) < cutoff) {
+                clearRoomTimer(code);
+                rooms.delete(code);
+            }
+        }
+    }, 1000 * 60 * 30).unref();
+
+    const app = express();
+    app.set('trust proxy', 1);
+    app.use(express.json({ limit: '64kb' }));
+
+    app.get('/healthz', (req, res) => {
+        res.json({ ok: true, db: db.getDbMode(), activeRooms: rooms.size });
+    });
+
+    app.get(['/', '/join/:roomCode'], (req, res) => {
+        res.sendFile(path.join(__dirname, 'index.html'));
+    });
+
+    app.get('/api/identity', async (req, res) => {
+        try {
+            const player = await db.resolveOrCreatePlayer({
+                sessionToken: extractSessionToken(req),
+                ipAddress: getClientIp(req),
+                preferredName: req.query.name
+            });
+            setSessionCookie(res, player.sessionToken);
+            res.json({
+                playerId: player.id,
+                displayName: player.displayName,
+                ipAddress: player.ipAddress,
+                sessionToken: player.sessionToken,
+                gamesPlayed: player.gamesPlayed,
+                wins: player.wins
+            });
+        } catch (err) {
+            console.error('[api] /api/identity error:', err);
+            res.status(500).json({ error: 'Failed to resolve player identity' });
+        }
+    });
+
+    app.post('/api/identity/name', async (req, res) => {
+        try {
+            const player = await db.resolveOrCreatePlayer({
+                sessionToken: extractSessionToken(req),
+                ipAddress: getClientIp(req),
+                preferredName: req.body && req.body.displayName
+            });
+            const displayName = await db.updatePlayerName(player.id, req.body && req.body.displayName);
+            setSessionCookie(res, player.sessionToken);
+
+            // Sync updated name in any waiting lobby
+            for (const room of rooms.values()) {
+                if (room.phase === 'lobby') {
+                    const member = room.lobby.find(m => m.id === player.id);
+                    if (member) {
+                        member.name = displayName;
+                        broadcastRoom(room);
+                    }
+                }
+            }
+
+            res.json({
+                playerId: player.id,
+                displayName,
+                ipAddress: player.ipAddress,
+                sessionToken: player.sessionToken
+            });
+        } catch (err) {
+            console.error('[api] /api/identity/name error:', err);
+            res.status(500).json({ error: 'Failed to update display name' });
+        }
+    });
+
+    app.post('/api/rooms', async (req, res) => {
+        try {
+            const body = req.body || {};
+            const player = await db.resolveOrCreatePlayer({
+                sessionToken: extractSessionToken(req),
+                ipAddress: getClientIp(req),
+                preferredName: body.displayName
+            });
+            setSessionCookie(res, player.sessionToken);
+
+            const roomCode = generateRoomCode();
+            const config = normalizeConfig(body.config || body);
+            const room = {
+                roomCode,
+                hostPlayerId: player.id,
+                status: 'lobby',
+                phase: 'lobby',
+                round: 1,
+                config,
+                lobby: [{ id: player.id, name: player.displayName, joinedAt: Date.now() }],
+                match: null,
+                phaseStartedAt: Date.now(),
+                phaseEndsAt: null,
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+            };
+
+            rooms.set(roomCode, room);
+            await db.saveRoom(room);
+            res.status(201).json({
+                roomCode,
+                invitePath: `/?room=${roomCode}`,
+                playerId: player.id,
+                sessionToken: player.sessionToken,
+                displayName: player.displayName
+            });
+        } catch (err) {
+            console.error('[api] POST /api/rooms error:', err);
+            res.status(500).json({ error: 'Could not create room' });
+        }
+    });
+
+    app.post('/api/rooms/:code/join', async (req, res) => {
+        try {
+            const code = String(req.params.code || '').trim().toUpperCase();
+            const room = rooms.get(code);
+            if (!room) {
+                return res.status(404).json({ error: 'Game room not found. Check the Room ID and try again.' });
+            }
+
+            const body = req.body || {};
+            const player = await db.resolveOrCreatePlayer({
+                sessionToken: extractSessionToken(req),
+                ipAddress: getClientIp(req),
+                preferredName: body.displayName
+            });
+            setSessionCookie(res, player.sessionToken);
+
+            const existingLobbyMember = room.lobby.find(m => m.id === player.id);
+            const existingMatchMember = room.match && room.match.players.find(p => p.id === player.id);
+
+            if (room.status !== 'lobby') {
+                if (existingMatchMember) {
+                    return res.json({
+                        roomCode: code,
+                        reconnected: true,
+                        playerId: player.id,
+                        sessionToken: player.sessionToken,
+                        displayName: existingMatchMember.name
+                    });
+                }
+                return res.status(409).json({ error: 'Match already in progress in this room.' });
+            }
+
+            if (existingLobbyMember) {
+                if (body.displayName) {
+                    existingLobbyMember.name = db.sanitizeDisplayName(body.displayName, existingLobbyMember.name);
+                }
+            } else {
+                if (room.lobby.length >= 12) {
+                    return res.status(409).json({ error: 'Room is full (max 12 players).' });
+                }
+                // Disambiguate identical display names cleanly within the room
+                let assignedName = player.displayName;
+                const usedLower = new Set(room.lobby.map(m => m.name.toLowerCase()));
+                if (usedLower.has(assignedName.toLowerCase())) {
+                    let suffix = 2;
+                    while (usedLower.has(`${assignedName} (${suffix})`.toLowerCase())) suffix += 1;
+                    assignedName = `${assignedName.slice(0, 14)} (${suffix})`;
+                }
+                room.lobby.push({
+                    id: player.id,
+                    name: assignedName,
+                    joinedAt: Date.now()
+                });
+            }
+
+            await db.saveRoom(room);
+            broadcastRoom(room);
+
+            return res.json({
+                roomCode: code,
+                playerId: player.id,
+                sessionToken: player.sessionToken,
+                displayName: player.displayName
+            });
+        } catch (err) {
+            console.error('[api] POST /api/rooms/:code/join error:', err);
+            res.status(500).json({ error: 'Could not join room' });
+        }
+    });
+
+    app.post('/api/rooms/:code/leave', async (req, res) => {
+        try {
+            const code = String(req.params.code || '').trim().toUpperCase();
+            const room = rooms.get(code);
+            if (!room) return res.json({ ok: true });
+
+            const token = extractSessionToken(req);
+            const player = await db.getPlayerByToken(token);
+            if (!player) return res.json({ ok: true });
+
+            if (room.phase === 'lobby') {
+                room.lobby = room.lobby.filter(m => m.id !== player.id);
+                if (room.lobby.length === 0) {
+                    clearRoomTimer(code);
+                    rooms.delete(code);
+                    return res.json({ ok: true, closed: true });
+                }
+                if (room.hostPlayerId === player.id) {
+                    room.hostPlayerId = room.lobby[0].id;
+                }
+                await db.saveRoom(room);
+                broadcastRoom(room);
+            }
+            res.json({ ok: true });
+        } catch (err) {
+            res.status(500).json({ error: 'Failed to leave room' });
+        }
+    });
+
+    const server = http.createServer(app);
+    const wss = new WebSocketServer({ server, path: '/ws' });
+
+    wss.on('connection', async (ws, req) => {
+        let boundRoomCode = null;
+        let boundPlayerId = null;
+
+        try {
+            const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+            const roomCode = (url.searchParams.get('room') || '').trim().toUpperCase();
+            const token = (url.searchParams.get('token') || extractSessionToken(req) || '').trim();
+            const player = await db.getPlayerByToken(token);
+            const room = rooms.get(roomCode);
+
+            if (!player || !room) {
+                ws.send(JSON.stringify({ type: 'error', error: 'Invalid room or session' }));
+                ws.close(4001, 'Invalid session');
+                return;
+            }
+
+            const inRoom = room.lobby.some(m => m.id === player.id) ||
+                (room.match && room.match.players.some(p => p.id === player.id));
+            if (!inRoom) {
+                ws.send(JSON.stringify({ type: 'error', error: 'You are not a member of this room' }));
+                ws.close(4003, 'Not in room');
+                return;
+            }
+
+            boundRoomCode = roomCode;
+            boundPlayerId = player.id;
+
+            if (!roomSockets.has(roomCode)) roomSockets.set(roomCode, new Map());
+            const byPlayer = roomSockets.get(roomCode);
+            if (!byPlayer.has(player.id)) byPlayer.set(player.id, new Set());
+            byPlayer.get(player.id).add(ws);
+
+            broadcastRoom(room);
+        } catch (err) {
+            console.error('[ws] connect error:', err);
+            ws.close(1011, 'Server error');
+            return;
+        }
+
+        ws.on('message', (raw) => {
+            try {
+                const msg = JSON.parse(String(raw || '{}'));
+                if (msg.type === 'ping') {
+                    ws.send(JSON.stringify({ type: 'pong', serverNow: Date.now() }));
+                    return;
+                }
+                const room = rooms.get(boundRoomCode);
+                if (!room) return;
+                handleWsAction(room, boundPlayerId, msg);
+            } catch (_) {}
+        });
+
+        ws.on('close', () => {
+            if (!boundRoomCode || !boundPlayerId) return;
+            const byPlayer = roomSockets.get(boundRoomCode);
+            if (byPlayer && byPlayer.has(boundPlayerId)) {
+                const set = byPlayer.get(boundPlayerId);
+                set.delete(ws);
+                if (set.size === 0) byPlayer.delete(boundPlayerId);
+                if (byPlayer.size === 0) roomSockets.delete(boundRoomCode);
+            }
+            const room = rooms.get(boundRoomCode);
+            if (room) broadcastRoom(room);
+        });
+    });
+
+    server.listen(PORT, () => {
+        console.log(`[server] Gunda multiplayer listening on http://localhost:${PORT} (DB: ${db.getDbMode()})`);
+    });
+}
+
+startServer().catch(err => {
+    console.error('Fatal startup error:', err);
+    process.exit(1);
+});
