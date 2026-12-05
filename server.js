@@ -395,6 +395,100 @@ function applyGundaWeaponChange(gundaPlayer, weaponKey) {
     };
 }
 
+function assignFactionSpecialists(match) {
+    if (!match || !Array.isArray(match.players)) return;
+    const gundas = match.players.filter(p => p.role === 'gunda');
+    if (!gundas.length) {
+        match.gundaAbilityHolderId = null;
+        match.gundaReverseScannerId = null;
+        return;
+    }
+    const humanGundas = gundas.filter(g => !g.isBot);
+    const holder = humanGundas.length ? pickRandom(humanGundas) : pickRandom(gundas);
+    match.gundaAbilityHolderId = holder.id;
+    if (humanGundas.length >= 2) {
+        const secondHuman = humanGundas.find(g => g.id !== holder.id);
+        match.gundaReverseScannerId = secondHuman ? secondHuman.id : holder.id;
+    } else if (humanGundas.length === 1) {
+        match.gundaReverseScannerId = holder.id;
+    } else {
+        const secondBot = gundas.find(g => g.id !== holder.id);
+        match.gundaReverseScannerId = secondBot ? secondBot.id : holder.id;
+    }
+}
+
+function isDoubleStrikeRound(round, match) {
+    if (!match || !(round > 0 && round % 3 === 0)) return false;
+    return getEligibleNightTargets(match, 'gunda').length >= 2;
+}
+
+function getRequiredGundaKills(round, match) {
+    return isDoubleStrikeRound(round, match) ? 2 : 1;
+}
+
+function hasUnusedNightGundaOption(match, player, round) {
+    if (!match || !player || !player.alive || player.role !== 'gunda') return false;
+    const isHolder = match.gundaAbilityHolderId === player.id;
+    const isScanner = match.gundaReverseScannerId === player.id;
+    const scannedThisNight = match.gundaReverseScanThisNightBy === player.id;
+    const swappedThisNight = !!(match.gundaSwappedThisNight && match.gundaSwappedThisNight[player.id]);
+
+    const canSwap = isHolder && !scannedThisNight && (!player.usedTraitSwap || !player.usedWeaponSwap);
+    const canJam = isHolder && !match.usedJammer;
+    const scannedSet = new Set((match.reverseScanHistory || []).map(h => h.id));
+    const hasScanTargets = match.players.some(p => p.alive && p.role !== 'gunda' && !scannedSet.has(p.id));
+    const canScan = isScanner && !swappedThisNight && (round >= (match.reverseScanNextRound || 2)) && !match.gundaReverseScanThisNightBy && hasScanTargets;
+    return canSwap || canJam || canScan;
+}
+
+function resolveFactionNightUnanimity(room, role) {
+    if (!room || !room.match) return false;
+    const match = room.match;
+    const aliveFaction = match.players.filter(p => p.alive && p.role === role);
+    if (!aliveFaction.length) return false;
+
+    if (role === 'gunda' && isDoubleStrikeRound(room.round, match)) {
+        const eligibleIds = new Set(getEligibleNightTargets(match, 'gunda').map(e => e.id));
+        const pairKeys = [];
+        let firstPair = null;
+        for (const p of aliveFaction) {
+            const p1 = match.nightVotes.gunda?.[p.id];
+            const p2 = match.nightVotes.gunda2?.[p.id];
+            if (!p1 || !p2 || p1 === p2 || !eligibleIds.has(p1) || !eligibleIds.has(p2)) {
+                const changed = !!(match.nightResolvedTargets.gunda || match.nightResolvedTargets.gunda2);
+                match.nightResolvedTargets.gunda = null;
+                match.nightResolvedTargets.gunda2 = null;
+                return changed;
+            }
+            const sorted = [p1, p2].sort();
+            pairKeys.push(sorted.join('|'));
+            if (!firstPair) firstPair = [p1, p2];
+        }
+        if (new Set(pairKeys).size === 1 && firstPair) {
+            const changed = match.nightResolvedTargets.gunda !== firstPair[0] || match.nightResolvedTargets.gunda2 !== firstPair[1];
+            match.nightResolvedTargets.gunda = firstPair[0];
+            match.nightResolvedTargets.gunda2 = firstPair[1];
+            return changed;
+        }
+        const changed = !!(match.nightResolvedTargets.gunda || match.nightResolvedTargets.gunda2);
+        match.nightResolvedTargets.gunda = null;
+        match.nightResolvedTargets.gunda2 = null;
+        return changed;
+    }
+
+    const picks = aliveFaction.map(p => match.nightVotes[role]?.[p.id]).filter(Boolean);
+    if (picks.length === aliveFaction.length && new Set(picks).size === 1) {
+        const changed = match.nightResolvedTargets[role] !== picks[0] || (role === 'gunda' && match.nightResolvedTargets.gunda2 !== null);
+        match.nightResolvedTargets[role] = picks[0];
+        if (role === 'gunda') match.nightResolvedTargets.gunda2 = null;
+        return changed;
+    }
+    const changed = !!(match.nightResolvedTargets[role] || (role === 'gunda' && match.nightResolvedTargets.gunda2));
+    match.nightResolvedTargets[role] = null;
+    if (role === 'gunda') match.nightResolvedTargets.gunda2 = null;
+    return changed;
+}
+
 function buildSanitizedView(room, viewerId) {
     const startCheck = validateRoomStart(room);
     const lobbyMembers = room.lobby.map((m, idx) => ({
@@ -438,6 +532,8 @@ function buildSanitizedView(room, viewerId) {
     const isDetectiveViewer = !!(viewer && viewer.role === 'detective');
     const isMedicViewer = !!(viewer && viewer.role === 'medic');
     const detHistoryById = new Map((match.detectiveHistory || []).map(h => [h.id, h]));
+    const reverseScannedSet = new Set((match.reverseScanHistory || []).map(h => h.id));
+    const aliveGundasCount = match.players.filter(p => p.alive && p.role === 'gunda').length;
     const rawWeaponRound = room.config?.weaponRevealRound;
     const weaponRevealRound = (rawWeaponRound === undefined || rawWeaponRound === null) ? 3 : rawWeaponRound;
     const weaponsUnlocked = weaponRevealRound > 0 && room.round >= weaponRevealRound;
@@ -445,9 +541,11 @@ function buildSanitizedView(room, viewerId) {
     const sanitizedPlayers = match.players.map((p, idx) => {
         const isSelf = p.id === viewerId;
         const detKnownGunda = isDetectiveViewer && detHistoryById.has(p.id) && detHistoryById.get(p.id).isGunda;
-        const revealAllTraits = isGameOver || isSelf || detKnownGunda;
+        const medicGodModeKnown = !isRolePickPhase && isMedicViewer && !!match.godModeActivated && p.id === match.godModeExposedGundaId;
+        const gundaReverseScanned = !isRolePickPhase && isGundaViewer && reverseScannedSet.has(p.id);
+        const revealAllTraits = isGameOver || isSelf || detKnownGunda || medicGodModeKnown;
         const revealWeapon = isGameOver || isSelf || weaponsUnlocked || (p.revealedRolePublic === true);
-        const showRole = isGameOver || isSelf || (!isRolePickPhase && isGundaViewer && p.role === 'gunda') || (p.revealedRolePublic === true);
+        const showRole = isGameOver || isSelf || (!isRolePickPhase && isGundaViewer && (p.role === 'gunda' || gundaReverseScanned)) || medicGodModeKnown || (p.revealedRolePublic === true);
 
         const visibleTraits = [];
         if (revealAllTraits) {
@@ -483,18 +581,43 @@ function buildSanitizedView(room, viewerId) {
         const role = viewer.role;
         const teammates = match.players.filter(p => p.alive && p.role === role);
         const proposals = match.nightVotes[role] || {};
+        const proposals2 = role === 'gunda' ? (match.nightVotes.gunda2 || {}) : {};
+        const isDoubleStrike = role === 'gunda' && isDoubleStrikeRound(room.round, match);
+        const isUnanimousNow = role === 'gunda' && isDoubleStrike
+            ? Boolean(match.nightResolvedTargets.gunda && match.nightResolvedTargets.gunda2)
+            : Boolean(match.nightResolvedTargets[role]);
+        const myPick2Id = role === 'gunda' ? (proposals2[viewerId] || null) : null;
         myFactionNight = {
             role,
             teammateIds: teammates.map(t => t.id),
             proposals,
+            proposals2,
+            isDoubleStrike,
             myPickId: proposals[viewerId] || null,
+            myPick2Id,
             unanimousTargetId: match.nightResolvedTargets[role] || null,
-            isUnanimous: !!match.nightResolvedTargets[role],
+            unanimousTarget2Id: role === 'gunda' ? (match.nightResolvedTargets.gunda2 || null) : null,
+            isUnanimous: isUnanimousNow,
             usedTraitSwap: !!viewer.usedTraitSwap,
             lastTraitSwapResult: (match.gundaSwapResults && match.gundaSwapResults[viewerId]) || null,
             usedWeaponSwap: !!viewer.usedWeaponSwap,
             lastWeaponSwapResult: (match.gundaWeaponSwapResults && match.gundaWeaponSwapResults[viewerId]) || null,
             swapDecided: !!(match.gundaSwapDecided && match.gundaSwapDecided[viewerId]),
+            isGundaAbilityHolder: role === 'gunda' && match.gundaAbilityHolderId === viewerId,
+            gundaAbilityHolderId: role === 'gunda' ? match.gundaAbilityHolderId : null,
+            isGundaReverseScanner: role === 'gunda' && match.gundaReverseScannerId === viewerId,
+            gundaReverseScannerId: role === 'gunda' ? match.gundaReverseScannerId : null,
+            usedJammer: role === 'gunda' ? !!match.usedJammer : false,
+            jammedRound: role === 'gunda' ? (match.jammedRound || 0) : 0,
+            reverseScanNextRound: role === 'gunda' ? (match.reverseScanNextRound || 2) : 2,
+            reverseScanHistory: role === 'gunda' ? (match.reverseScanHistory || []) : [],
+            gundaReverseScanThisNightBy: role === 'gunda' ? (match.gundaReverseScanThisNightBy || null) : null,
+            gundaSwappedThisNight: role === 'gunda' ? !!(match.gundaSwappedThisNight && match.gundaSwappedThisNight[viewerId]) : false,
+            lastReverseScanResult: role === 'gunda' ? (match.gundaLastReverseScanResult || null) : null,
+            medicSaveCount: role === 'medic' ? (match.medicSaveCount || 0) : 0,
+            aliveGundasCount,
+            godModeActivated: !!match.godModeActivated,
+            godModeExposedGundaId: role === 'medic' ? (match.godModeExposedGundaId || null) : null,
             lastSavedId: role === 'medic' ? match.lastSavedId : null
         };
     }
@@ -553,6 +676,31 @@ function buildSanitizedView(room, viewerId) {
                 : [],
             detectiveHistory: isDetectiveViewer ? (match.detectiveHistory || []) : [],
             detectiveLatestInspection: isDetectiveViewer ? (match.detectiveLatestInspection || null) : null,
+            detectiveJammedRounds: isDetectiveViewer ? (match.detectiveJammedRounds || []) : [],
+            doubleStrikeRound: isDoubleStrikeRound(room.round, match),
+            abilities: {
+                gunda: isGundaViewer ? {
+                    abilityHolderId: match.gundaAbilityHolderId || null,
+                    reverseScannerId: match.gundaReverseScannerId || null,
+                    usedJammer: !!match.usedJammer,
+                    jammedRound: match.jammedRound || 0,
+                    reverseScanNextRound: match.reverseScanNextRound || 2,
+                    reverseScanHistory: match.reverseScanHistory || [],
+                    doubleStrikeRound: isDoubleStrikeRound(room.round, match)
+                } : null,
+                godMode: {
+                    activated: !!match.godModeActivated,
+                    noticeRound: match.godModeNoticeRound || 0,
+                    saveCount: isMedicViewer ? (match.medicSaveCount || 0) : null,
+                    aliveGundasCount,
+                    exposedGundaId: isMedicViewer ? (match.godModeExposedGundaId || null) : null
+                },
+                citizen: {
+                    doubleVoteUsedRound: match.doubleVoteUsedRound || 0,
+                    roundDoubleVote: match.roundDoubleVote || null,
+                    myUsedDoubleVote: !!(viewer && viewer.usedDoubleVote)
+                }
+            },
             players: sanitizedPlayers,
             night: myFactionNight,
             readyPlayerIds: Object.keys(match.readyMap || {}),
@@ -564,13 +712,20 @@ function buildSanitizedView(room, viewerId) {
             discussion: {
                 lockedVoterIds,
                 myLockedChoice: match.lockedVotes[viewerId] || null,
-                lastVoteResult: match.lastVoteResult || null
+                lastVoteResult: match.lastVoteResult || null,
+                roundDoubleVote: match.roundDoubleVote || null
             },
             morningReveal: match.lastMorningEvents || null,
             gameover: match.gameover || null,
             chat: {
                 aliveMessages: match.aliveChat || [],
                 deadMessages: ((viewer && !viewer.alive) || isGameOver) ? (match.deadChat || []) : [],
+                teamMessages: (viewer && viewer.alive && !isRolePickPhase && ['gunda', 'detective', 'medic'].includes(viewer.role) && !isGameOver)
+                    ? ((match.factionChat && match.factionChat[viewer.role]) || [])
+                    : [],
+                teamRole: (viewer && viewer.alive && !isRolePickPhase && ['gunda', 'detective', 'medic'].includes(viewer.role) && !isGameOver)
+                    ? viewer.role
+                    : null,
                 isDeadOnly: !!(viewer && !viewer.alive && !isGameOver)
             }
         }
@@ -594,9 +749,13 @@ function broadcastChatMessage(room, entry) {
     if (!byPlayer) return;
     const payload = JSON.stringify({ type: 'chat_message', message: entry });
     for (const [playerId, wsSet] of byPlayer.entries()) {
-        if (room.status === 'active' && entry.channel === 'dead' && room.match) {
+        if (room.status === 'active' && room.match) {
             const target = room.match.players.find(p => p.id === playerId);
-            if (!target || target.alive) continue;
+            if (entry.channel === 'dead') {
+                if (!target || target.alive) continue;
+            } else if (entry.channel === 'team') {
+                if (!target || !target.alive || target.role !== entry.faction) continue;
+            }
         }
         for (const ws of wsSet) {
             if (ws.readyState === 1) ws.send(payload);
@@ -723,6 +882,44 @@ function runBotTurn(room) {
             const eligible = getEligibleNightTargets(match, role);
             if (!eligible.length) return;
 
+            if (role === 'gunda' && isDoubleStrikeRound(room.round, match)) {
+                if (!match.nightVotes.gunda) match.nightVotes.gunda = {};
+                if (!match.nightVotes.gunda2) match.nightVotes.gunda2 = {};
+                let pick1 = null;
+                let pick2 = null;
+                if (roleHumans.length > 0) {
+                    const humanPairs = roleHumans
+                        .map(h => [match.nightVotes.gunda?.[h.id], match.nightVotes.gunda2?.[h.id]])
+                        .filter(([a, b]) => a && b && a !== b && eligible.some(e => e.id === a) && eligible.some(e => e.id === b));
+                    if (humanPairs.length === roleHumans.length && new Set(humanPairs.map(pr => [...pr].sort().join('|'))).size === 1) {
+                        [pick1, pick2] = humanPairs[0];
+                    } else if (humanPairs.length === 0 && elapsedMs >= 4500) {
+                        const existing1 = roleBots.map(b => match.nightVotes.gunda?.[b.id]).find(v => eligible.some(e => e.id === v));
+                        const existing2 = roleBots.map(b => match.nightVotes.gunda2?.[b.id]).find(v => v && v !== existing1 && eligible.some(e => e.id === v));
+                        pick1 = existing1 || pickRandom(eligible).id;
+                        const rest = eligible.filter(e => e.id !== pick1);
+                        pick2 = existing2 || (rest.length ? pickRandom(rest).id : null);
+                    } else {
+                        if (humanPairs.length === 0 && elapsedMs < 4500) needDelayedSuggestion = true;
+                        return;
+                    }
+                } else {
+                    const existing1 = roleBots.map(b => match.nightVotes.gunda?.[b.id]).find(v => eligible.some(e => e.id === v));
+                    const existing2 = roleBots.map(b => match.nightVotes.gunda2?.[b.id]).find(v => v && v !== existing1 && eligible.some(e => e.id === v));
+                    pick1 = existing1 || pickRandom(eligible).id;
+                    const rest = eligible.filter(e => e.id !== pick1);
+                    pick2 = existing2 || (rest.length ? pickRandom(rest).id : null);
+                }
+                if (pick1 && pick2) {
+                    roleBots.forEach(b => {
+                        if (match.nightVotes.gunda[b.id] !== pick1) { match.nightVotes.gunda[b.id] = pick1; changed = true; }
+                        if (match.nightVotes.gunda2[b.id] !== pick2) { match.nightVotes.gunda2[b.id] = pick2; changed = true; }
+                    });
+                    if (resolveFactionNightUnanimity(room, 'gunda')) changed = true;
+                }
+                return;
+            }
+
             let targetId = null;
             if (roleHumans.length > 0) {
                 const humanVotes = roleHumans.map(h => match.nightVotes[role]?.[h.id]).filter(v => v && eligible.some(e => e.id === v));
@@ -749,17 +946,7 @@ function runBotTurn(room) {
                     changed = true;
                 }
             });
-            const aliveFaction = match.players.filter(p => p.alive && p.role === role);
-            const picks = aliveFaction.map(p => match.nightVotes[role][p.id]).filter(Boolean);
-            if (picks.length === aliveFaction.length && new Set(picks).size === 1) {
-                if (match.nightResolvedTargets[role] !== picks[0]) {
-                    match.nightResolvedTargets[role] = picks[0];
-                    changed = true;
-                }
-            } else if (match.nightResolvedTargets[role]) {
-                match.nightResolvedTargets[role] = null;
-                changed = true;
-            }
+            if (resolveFactionNightUnanimity(room, role)) changed = true;
         });
 
         // Gunda bots finalize optional power-up once target is locked
@@ -964,6 +1151,7 @@ function startMatchInRoom(room) {
             beardKey: beardOpt.key,
             usedTraitSwap: false,
             usedWeaponSwap: false,
+            usedDoubleVote: false,
             avatar: {
                 shirt: SHIRTS[i % SHIRTS.length],
                 pants: PANTS[i % PANTS.length],
@@ -999,9 +1187,26 @@ function startMatchInRoom(room) {
         usedQuietStoryIds: [],
         detectiveHistory: [],
         detectiveLatestInspection: null,
+        detectiveJammedRounds: [],
         lastSavedId: null,
-        nightVotes: { gunda: {}, detective: {}, medic: {} },
-        nightResolvedTargets: { gunda: null, detective: null, medic: null },
+        medicSaveCount: 0,
+        godModeActivated: false,
+        godModeRound: 0,
+        godModeExposedGundaId: null,
+        godModeNoticeRound: 0,
+        gundaAbilityHolderId: null,
+        gundaReverseScannerId: null,
+        usedJammer: false,
+        jammedRound: 0,
+        reverseScanNextRound: 2,
+        reverseScanHistory: [],
+        gundaSwappedThisNight: {},
+        gundaReverseScanThisNightBy: null,
+        gundaLastReverseScanResult: null,
+        doubleVoteUsedRound: 0,
+        roundDoubleVote: null,
+        nightVotes: { gunda: {}, gunda2: {}, detective: {}, medic: {} },
+        nightResolvedTargets: { gunda: null, gunda2: null, detective: null, medic: null },
         nightTimeoutPicked: { gunda: false, detective: false, medic: false },
         gundaSwapResults: {},
         gundaWeaponSwapResults: {},
@@ -1016,8 +1221,12 @@ function startMatchInRoom(room) {
         morningText: '',
         aliveChat: [],
         deadChat: [],
+        factionChat: { gunda: [], detective: [], medic: [] },
         gameover: null
     };
+    if (!roleDeckEnabled) {
+        assignFactionSpecialists(room.match);
+    }
 
     room.phase = 'intro';
     schedulePhaseTimer(room, 7300, (r) => r.match?.roleDeckEnabled ? enterRolePickPhase(r) : enterBriefingPhase(r));
@@ -1169,6 +1378,7 @@ function finalizeRolePickToBriefing(room) {
     if (!room || !room.match || room.phase !== 'role_pick') return;
     assignRemainingRoleCards(room);
     rebalanceTownCoverForMatch(room.match);
+    assignFactionSpecialists(room.match);
     room.match.rolePickFinishing = false;
     enterBriefingPhase(room);
 }
@@ -1236,12 +1446,16 @@ function enterNightfallPhase(room) {
     if (!room || !room.match) return;
     room.phase = 'nightfall';
     const match = room.match;
-    match.nightVotes = { gunda: {}, detective: {}, medic: {} };
-    match.nightResolvedTargets = { gunda: null, detective: null, medic: null };
+    match.nightVotes = { gunda: {}, gunda2: {}, detective: {}, medic: {} };
+    match.nightResolvedTargets = { gunda: null, gunda2: null, detective: null, medic: null };
     match.nightTimeoutPicked = { gunda: false, detective: false, medic: false };
     match.gundaSwapResults = {};
     match.gundaWeaponSwapResults = {};
     match.gundaSwapDecided = {};
+    match.gundaSwappedThisNight = {};
+    match.gundaReverseScanThisNightBy = null;
+    match.gundaLastReverseScanResult = null;
+    match.roundDoubleVote = null;
     match.detectiveLatestInspection = null;
     match.itemVotes = {};
     match.readyMap = {};
@@ -1335,17 +1549,19 @@ function checkNightFactionsComplete(room) {
         match.players.some(p => p.alive && p.role === role) &&
         getEligibleNightTargets(match, role).length > 0
     );
-    const allUnanimous = activeRoles.every(role => Boolean(match.nightResolvedTargets[role]));
+    const isGundaUnanimous = isDoubleStrikeRound(room.round, match)
+        ? Boolean(match.nightResolvedTargets.gunda && match.nightResolvedTargets.gunda2)
+        : Boolean(match.nightResolvedTargets.gunda);
+    const allUnanimous = activeRoles.every(role => role === 'gunda' ? isGundaUnanimous : Boolean(match.nightResolvedTargets[role]));
     if (!allUnanimous) return;
 
-    // Check if any alive Gunda still has either 1-time power-up unused and hasn't clicked Done
+    // Pause up to 25s if any alive Gunda still has Shapeshift / Jammer / Reverse Scan available this night
     const pendingSwapGundas = match.players.filter(
-        p => p.alive && p.role === 'gunda' && (!p.usedTraitSwap || !p.usedWeaponSwap) && !match.gundaSwapDecided[p.id]
+        p => p.alive && p.role === 'gunda' && hasUnusedNightGundaOption(match, p, room.round) && !match.gundaSwapDecided[p.id]
     );
     if (pendingSwapGundas.length === 0) {
         resolveNightActions(room);
     } else if (!room.match._swapGraceScheduled) {
-        // Give Gundas up to 25s to pick a trait/weapon change or Continue once night votes finish
         room.match._swapGraceScheduled = true;
         schedulePhaseTimer(room, 25000, resolveNightActions);
         broadcastRoom(room);
@@ -1369,10 +1585,30 @@ function resolveNightActionsOnTimeout(room) {
     ['gunda', 'detective', 'medic'].forEach(role => {
         const aliveFaction = match.players.filter(p => p.alive && p.role === role);
         if (!aliveFaction.length) return;
+        const eligible = getEligibleNightTargets(match, role);
+        if (!eligible.length) return;
+        const eligibleIds = new Set(eligible.map(e => e.id));
+
+        if (role === 'gunda' && isDoubleStrikeRound(room.round, match)) {
+            if (!match.nightResolvedTargets.gunda || !match.nightResolvedTargets.gunda2) {
+                const human1 = aliveFaction.filter(p => !p.isBot).map(p => match.nightVotes.gunda?.[p.id]).find(v => v && eligibleIds.has(v));
+                const any1 = aliveFaction.map(p => match.nightVotes.gunda?.[p.id]).find(v => v && eligibleIds.has(v));
+                const firstId = match.nightResolvedTargets.gunda || human1 || any1 || (pickRandom(eligible)?.id || null);
+
+                const human2 = aliveFaction.filter(p => !p.isBot).map(p => match.nightVotes.gunda2?.[p.id]).find(v => v && v !== firstId && eligibleIds.has(v));
+                const any2 = aliveFaction.map(p => match.nightVotes.gunda2?.[p.id]).find(v => v && v !== firstId && eligibleIds.has(v));
+                const restEligible = eligible.filter(e => e.id !== firstId);
+                const secondId = (match.nightResolvedTargets.gunda2 && match.nightResolvedTargets.gunda2 !== firstId)
+                    ? match.nightResolvedTargets.gunda2
+                    : (human2 || any2 || (restEligible.length ? pickRandom(restEligible).id : null));
+                if (firstId) match.nightResolvedTargets.gunda = firstId;
+                if (secondId) match.nightResolvedTargets.gunda2 = secondId;
+                match.nightTimeoutPicked.gunda = true;
+            }
+            return;
+        }
+
         if (!match.nightResolvedTargets[role]) {
-            const eligible = getEligibleNightTargets(match, role);
-            const eligibleIds = new Set(eligible.map(e => e.id));
-            // Prefer any human proposal first, then any bot/partner proposal, else random eligible
             const humanVote = aliveFaction
                 .filter(p => !p.isBot)
                 .map(p => match.nightVotes[role]?.[p.id])
@@ -1445,110 +1681,166 @@ function resolveNightActions(room) {
     match._swapGraceScheduled = false;
 
     const gundaTargetId = match.nightResolvedTargets.gunda;
+    const gundaTarget2Id = isDoubleStrikeRound(room.round, match) ? match.nightResolvedTargets.gunda2 : null;
     const detTargetId = match.nightResolvedTargets.detective;
     const medTargetId = match.nightResolvedTargets.medic;
 
     const gundaTarget = gundaTargetId ? match.players.find(p => p.id === gundaTargetId && p.alive) : null;
+    const gundaTarget2 = (gundaTarget2Id && gundaTarget2Id !== gundaTargetId) ? match.players.find(p => p.id === gundaTarget2Id && p.alive) : null;
     const savedPlayer = medTargetId ? match.players.find(p => p.id === medTargetId && p.alive) : null;
     match.lastSavedId = savedPlayer ? savedPlayer.id : null;
 
-    // Detective inspection result (shared across Detective team)
+    // Detective inspection result (shared across Detective team) — can be scrambled by Gunda Jammer!
     let leakedClue = null;
     let leakedWeapon = null;
     let detectiveLatest = null;
+    const isJammedTonight = match.jammedRound === room.round;
     if (detTargetId) {
         const inspected = match.players.find(p => p.id === detTargetId && p.alive) || null;
         if (inspected) {
-            const existing = match.detectiveHistory.find(h => h.id === inspected.id);
-            const histHairText = inspected.isBald ? 'Bald' : inspected.avatar.hairLabel;
-            if (existing) {
-                if (!existing.rounds.includes(room.round)) existing.rounds.push(room.round);
-                existing.hairText = histHairText;
-                existing.eyeText = inspected.avatar.eyeLabel;
-                existing.beardText = inspected.avatar.beardLabel;
+            if (isJammedTonight) {
+                if (!Array.isArray(match.detectiveJammedRounds)) match.detectiveJammedRounds = [];
+                if (!match.detectiveJammedRounds.includes(room.round)) match.detectiveJammedRounds.push(room.round);
+                detectiveLatest = {
+                    jammed: true,
+                    round: room.round,
+                    targetId: inspected.id,
+                    targetName: inspected.name,
+                    wasTimeout: !!match.nightTimeoutPicked.detective
+                };
             } else {
-                match.detectiveHistory.push({
-                    id: inspected.id,
-                    name: inspected.name,
-                    rounds: [room.round],
+                const existing = match.detectiveHistory.find(h => h.id === inspected.id);
+                const histHairText = inspected.isBald ? 'Bald' : inspected.avatar.hairLabel;
+                if (existing) {
+                    if (!existing.rounds.includes(room.round)) existing.rounds.push(room.round);
+                    existing.hairText = histHairText;
+                    existing.eyeText = inspected.avatar.eyeLabel;
+                    existing.beardText = inspected.avatar.beardLabel;
+                } else {
+                    match.detectiveHistory.push({
+                        id: inspected.id,
+                        name: inspected.name,
+                        rounds: [room.round],
+                        isGunda: inspected.role === 'gunda',
+                        hairText: histHairText,
+                        eyeText: inspected.avatar.eyeLabel,
+                        beardText: inspected.avatar.beardLabel
+                    });
+                }
+                detectiveLatest = {
+                    jammed: false,
+                    targetId: inspected.id,
+                    targetName: inspected.name,
                     isGunda: inspected.role === 'gunda',
-                    hairText: histHairText,
+                    weapon: {
+                        key: `weapon_cat:${inspected.weapon.categoryKey || 'blunt'}`,
+                        categoryKey: inspected.weapon.categoryKey || 'blunt',
+                        label: inspected.weapon.categoryLabel || 'Blunt Object',
+                        icon: inspected.weapon.categoryIcon || '🪵'
+                    },
+                    hairText: inspected.isBald ? 'Bald (No Hair)' : inspected.avatar.hairLabel,
                     eyeText: inspected.avatar.eyeLabel,
-                    beardText: inspected.avatar.beardLabel
-                });
-            }
-            detectiveLatest = {
-                targetId: inspected.id,
-                targetName: inspected.name,
-                isGunda: inspected.role === 'gunda',
-                weapon: {
-                    key: `weapon_cat:${inspected.weapon.categoryKey || 'blunt'}`,
-                    categoryKey: inspected.weapon.categoryKey || 'blunt',
-                    label: inspected.weapon.categoryLabel || 'Blunt Object',
-                    icon: inspected.weapon.categoryIcon || '🪵'
-                },
-                hairText: inspected.isBald ? 'Bald (No Hair)' : inspected.avatar.hairLabel,
-                eyeText: inspected.avatar.eyeLabel,
-                beardText: inspected.avatar.beardLabel,
-                wasTimeout: !!match.nightTimeoutPicked.detective
-            };
-            if (inspected.role === 'gunda') {
-                const catKey = inspected.weapon.categoryKey || ((inspected.weapon.key === 'pistol' || inspected.weapon.key === 'rpg') ? 'explosive' : 'blunt');
-                const catLabel = catKey === 'explosive' ? 'Explosive Weapon' : 'Blunt Object';
-                const catIcon = catKey === 'explosive' ? '💥' : '🪵';
-                const key = `weapon_cat:${catKey}`;
-                if (!match.clues.some(c => c.key === key)) {
-                    leakedWeapon = { key, categoryKey: catKey, label: catLabel, icon: catIcon };
-                    leakedClue = { key, label: `Weapon Type: ${catIcon} ${catLabel}`, round: room.round };
-                    match.clues.push(leakedClue);
+                    beardText: inspected.avatar.beardLabel,
+                    wasTimeout: !!match.nightTimeoutPicked.detective
+                };
+                if (inspected.role === 'gunda') {
+                    const catKey = inspected.weapon.categoryKey || ((inspected.weapon.key === 'pistol' || inspected.weapon.key === 'rpg') ? 'explosive' : 'blunt');
+                    const catLabel = catKey === 'explosive' ? 'Explosive Weapon' : 'Blunt Object';
+                    const catIcon = catKey === 'explosive' ? '💥' : '🪵';
+                    const key = `weapon_cat:${catKey}`;
+                    if (!match.clues.some(c => c.key === key)) {
+                        leakedWeapon = { key, categoryKey: catKey, label: catLabel, icon: catIcon };
+                        leakedClue = { key, label: `Weapon Type: ${catIcon} ${catLabel}`, round: room.round };
+                        match.clues.push(leakedClue);
+                    }
                 }
             }
         }
     }
     match.detectiveLatestInspection = detectiveLatest;
 
-    // Resolve kill vs save
-    let killedPlayer = null;
+    // Resolve kill(s) vs save (supports normal 1 strike OR Double Strike every 3rd round)
+    const strikeTargets = [gundaTarget, gundaTarget2].filter(Boolean);
+    const savedTargets = [];
+    const killedPlayers = [];
+    strikeTargets.forEach(t => {
+        if (savedPlayer && savedPlayer.id === t.id) {
+            savedTargets.push(t);
+        } else {
+            t.alive = false;
+            killedPlayers.push(t);
+        }
+    });
+
+    if (savedTargets.length > 0) {
+        match.medicSaveCount = (match.medicSaveCount || 0) + savedTargets.length;
+    }
+
+    const killedPlayer = killedPlayers[0] || null;
+    const savedTarget = savedTargets[0] || null;
     let witnessClue = null;
     let morningStory = '';
     let baseMorningText = '';
-    if (gundaTarget) {
-        if (savedPlayer && savedPlayer.id === gundaTarget.id) {
-            const aliveGundas = match.players.filter(p => p.alive && p.role === 'gunda');
-            const gundaForClue = pickRandom(aliveGundas);
-            if (gundaForClue) {
-                const unrevealedOnPicked = gundaForClue.traits.filter(t => !match.clues.some(c => c.key === t.key));
-                const allUnrevealed = aliveGundas.flatMap(g => g.traits).filter(t => !match.clues.some(c => c.key === t.key));
-                const trait = pickRandom(unrevealedOnPicked) || pickRandom(allUnrevealed);
-                if (trait && !match.clues.some(c => c.key === trait.key)) {
-                    witnessClue = trait;
-                    match.clues.push({ key: trait.key, label: `Witness: ${trait.label}`, round: room.round });
-                }
+
+    if (savedTarget) {
+        const aliveGundas = match.players.filter(p => p.alive && p.role === 'gunda');
+        const gundaForClue = pickRandom(aliveGundas);
+        if (gundaForClue) {
+            const unrevealedOnPicked = gundaForClue.traits.filter(t => !match.clues.some(c => c.key === t.key));
+            const allUnrevealed = aliveGundas.flatMap(g => g.traits).filter(t => !match.clues.some(c => c.key === t.key));
+            const trait = pickRandom(unrevealedOnPicked) || pickRandom(allUnrevealed);
+            if (trait && !match.clues.some(c => c.key === trait.key)) {
+                witnessClue = trait;
+                match.clues.push({ key: trait.key, label: `Witness: ${trait.label}`, round: room.round });
             }
-            morningStory = synthesizeNightStory({
-                type: 'saved',
-                targetName: gundaTarget.name,
-                round: room.round,
-                leakedWeapon,
-                witnessClue,
-                match
-            });
-            match.morningIcon = '🩺';
-            baseMorningText = `Medic saved ${gundaTarget.name}! Everyone survived the night.`;
-        } else {
-            killedPlayer = gundaTarget;
-            killedPlayer.alive = false;
-            morningStory = synthesizeNightStory({
-                type: 'killed',
-                targetName: killedPlayer.name,
-                round: room.round,
-                leakedWeapon,
-                witnessClue: null,
-                match
-            });
-            match.morningIcon = '💀';
-            baseMorningText = `${killedPlayer.name} died overnight.`;
         }
+    }
+
+    if (killedPlayers.length >= 2) {
+        const namesCombo = `${killedPlayers[0].name} & ${killedPlayers[1].name}`;
+        morningStory = synthesizeNightStory({
+            type: 'killed',
+            targetName: namesCombo,
+            round: room.round,
+            leakedWeapon,
+            witnessClue: null,
+            match
+        });
+        match.morningIcon = '💀';
+        baseMorningText = `Double Strike! ${namesCombo} both died overnight.`;
+    } else if (killedPlayer && savedTarget) {
+        morningStory = synthesizeNightStory({
+            type: 'killed',
+            targetName: killedPlayer.name,
+            round: room.round,
+            leakedWeapon,
+            witnessClue,
+            match
+        });
+        match.morningIcon = '💀';
+        baseMorningText = `${killedPlayer.name} died overnight — and the Medic saved ${savedTarget.name}!`;
+    } else if (killedPlayer) {
+        morningStory = synthesizeNightStory({
+            type: 'killed',
+            targetName: killedPlayer.name,
+            round: room.round,
+            leakedWeapon,
+            witnessClue: null,
+            match
+        });
+        match.morningIcon = '💀';
+        baseMorningText = `${killedPlayer.name} died overnight.`;
+    } else if (savedTarget) {
+        morningStory = synthesizeNightStory({
+            type: 'saved',
+            targetName: savedTarget.name,
+            round: room.round,
+            leakedWeapon,
+            witnessClue,
+            match
+        });
+        match.morningIcon = '🩺';
+        baseMorningText = `Medic saved ${savedTarget.name}! Everyone survived the night.`;
     } else {
         morningStory = synthesizeNightStory({
             type: 'quiet',
@@ -1561,10 +1853,13 @@ function resolveNightActions(room) {
         match.morningIcon = '🌙';
         baseMorningText = `Quiet night — everyone survived.`;
     }
+    const godModeAlertText = (match.godModeActivated && match.godModeNoticeRound === room.round)
+        ? ' ⚡ GOD MODE ACTIVATED! Medics have unmasked a Gunda!'
+        : '';
     if (!match.roundKillSummaries) match.roundKillSummaries = {};
     match.roundKillSummaries[room.round] = {
         ...(match.roundKillSummaries[room.round] || {}),
-        nightKilledName: killedPlayer ? killedPlayer.name : null
+        nightKilledName: killedPlayers.length ? killedPlayers.map(p => p.name).join(' & ') : null
     };
     let prevRoundKillNote = '';
     if (room.round > 1) {
@@ -1577,14 +1872,18 @@ function resolveNightActions(room) {
             ? ` Previous round (R${prevRound}): ${prevParts.join(', ')}.`
             : ` Previous round (R${prevRound}): No one killed.`;
     }
-    match.morningText = `${baseMorningText}${prevRoundKillNote}`;
+    match.morningText = `${baseMorningText}${godModeAlertText}${prevRoundKillNote}`;
 
     match.lastMorningEvents = {
         round: room.round,
         killedId: killedPlayer ? killedPlayer.id : null,
         killedName: killedPlayer ? killedPlayer.name : null,
-        savedId: (!killedPlayer && gundaTarget && savedPlayer && savedPlayer.id === gundaTarget.id) ? savedPlayer.id : null,
-        savedName: (!killedPlayer && gundaTarget && savedPlayer && savedPlayer.id === gundaTarget.id) ? savedPlayer.name : null,
+        killedIds: killedPlayers.map(p => p.id),
+        killedNames: killedPlayers.map(p => p.name),
+        savedId: (!killedPlayer && savedTarget) ? savedTarget.id : null,
+        savedName: savedTarget ? savedTarget.name : null,
+        doubleStrike: killedPlayers.length >= 2 || (strikeTargets.length >= 2),
+        godModeActivatedThisRound: !!(match.godModeActivated && match.godModeNoticeRound === room.round),
         leakedWeapon,
         witnessClue,
         story: morningStory,
@@ -1710,8 +2009,9 @@ function resolveDiscussionVotes(room) {
     alive.forEach(voter => {
         const key = match.lockedVotes[voter.id] || 'abstain';
         const normalizedKey = (key !== 'abstain' && alive.some(p => p.id === key)) ? key : 'abstain';
-        tallies[normalizedKey] = (tallies[normalizedKey] || 0) + 1;
-        votersByTarget[normalizedKey].push({ id: voter.id, name: voter.name });
+        const bonus = (match.roundDoubleVote && match.roundDoubleVote.round === room.round && match.roundDoubleVote.voterId === voter.id) ? 1 : 0;
+        tallies[normalizedKey] = (tallies[normalizedKey] || 0) + 1 + bonus;
+        votersByTarget[normalizedKey].push({ id: voter.id, name: voter.name, bonusVote: bonus });
     });
 
     const needed = Math.floor(alive.length / 2) + 1;
@@ -1852,6 +2152,29 @@ function handleWsAction(room, playerId, msg) {
         if (!chatPlayer) return;
         if (!Array.isArray(room.match.aliveChat)) room.match.aliveChat = [];
         if (!Array.isArray(room.match.deadChat)) room.match.deadChat = [];
+        if (!room.match.factionChat) room.match.factionChat = { gunda: [], detective: [], medic: [] };
+
+        const reqChannel = msg.channel === 'team' ? 'team' : 'alive';
+        if (chatPlayer.alive && reqChannel === 'team' && ['gunda', 'detective', 'medic'].includes(chatPlayer.role) && room.phase !== 'role_pick') {
+            const roleKey = chatPlayer.role;
+            if (!Array.isArray(room.match.factionChat[roleKey])) room.match.factionChat[roleKey] = [];
+            const entry = {
+                id,
+                senderId: playerId,
+                senderName: chatPlayer.name,
+                senderIcon: chatPlayer.avatarEmoji || '🦊',
+                text: cleanText,
+                channel: 'team',
+                faction: roleKey,
+                createdAt: now
+            };
+            room.match.factionChat[roleKey].push(entry);
+            if (room.match.factionChat[roleKey].length > 80) {
+                room.match.factionChat[roleKey].splice(0, room.match.factionChat[roleKey].length - 80);
+            }
+            broadcastChatMessage(room, entry);
+            return;
+        }
 
         if (chatPlayer.alive) {
             const entry = {
@@ -1993,19 +2316,31 @@ function handleWsAction(room, playerId, msg) {
     if (room.phase === 'night_actions' && type === 'cast_night_vote') {
         if (!player.alive || !['gunda', 'detective', 'medic'].includes(player.role)) return;
         const eligible = getEligibleNightTargets(match, player.role);
-        if (!eligible.some(t => t.id === msg.targetId)) return;
-
         const role = player.role;
+
+        if (role === 'gunda' && isDoubleStrikeRound(room.round, match)) {
+            const rawIds = Array.isArray(msg.targetIds)
+                ? msg.targetIds
+                : [msg.targetId, msg.target2Id].filter(Boolean);
+            const cleanIds = [];
+            rawIds.forEach(id => {
+                if (id && !cleanIds.includes(id) && eligible.some(t => t.id === id)) cleanIds.push(id);
+            });
+            if (!cleanIds.length) return;
+            if (!match.nightVotes.gunda) match.nightVotes.gunda = {};
+            if (!match.nightVotes.gunda2) match.nightVotes.gunda2 = {};
+            match.nightVotes.gunda[playerId] = cleanIds[0] || null;
+            match.nightVotes.gunda2[playerId] = cleanIds[1] || null;
+            resolveFactionNightUnanimity(room, 'gunda');
+            broadcastRoom(room);
+            checkNightFactionsComplete(room);
+            return;
+        }
+
+        if (!eligible.some(t => t.id === msg.targetId)) return;
         if (!match.nightVotes[role]) match.nightVotes[role] = {};
         match.nightVotes[role][playerId] = msg.targetId;
-
-        const aliveFaction = match.players.filter(p => p.alive && p.role === role);
-        const picks = aliveFaction.map(p => match.nightVotes[role][p.id]).filter(Boolean);
-        if (picks.length === aliveFaction.length && new Set(picks).size === 1) {
-            match.nightResolvedTargets[role] = picks[0];
-        } else {
-            match.nightResolvedTargets[role] = null;
-        }
+        resolveFactionNightUnanimity(room, role);
         broadcastRoom(room);
         checkNightFactionsComplete(room);
         return;
@@ -2013,17 +2348,27 @@ function handleWsAction(room, playerId, msg) {
 
     if (room.phase === 'night_actions' && type === 'gunda_trait_swap') {
         if (!player.alive || player.role !== 'gunda') return;
-        if (!match.nightResolvedTargets.gunda) return; // after unanimous kill vote
+        if (match.gundaAbilityHolderId && match.gundaAbilityHolderId !== playerId) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Shapeshift is assigned to your Gunda partner!', tone: 'error' });
+            return;
+        }
+        if (match.gundaReverseScanThisNightBy === playerId) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Shapeshift is disabled tonight because you used Reverse Scan!', tone: 'error' });
+            return;
+        }
+        if (!match.nightResolvedTargets.gunda) return;
         if (msg.mutate && !player.usedTraitSwap) {
             const mut = applyGundaTraitChange(player, msg.traitType, msg.traitValue);
             if (mut) {
                 if (!match.gundaSwapResults) match.gundaSwapResults = {};
+                if (!match.gundaSwappedThisNight) match.gundaSwappedThisNight = {};
                 match.gundaSwapResults[playerId] = mut;
+                match.gundaSwappedThisNight[playerId] = true;
             }
         } else if (msg.mutate === false || msg.done === true) {
             match.gundaSwapDecided[playerId] = true;
         }
-        if (player.usedTraitSwap && player.usedWeaponSwap) {
+        if (!hasUnusedNightGundaOption(match, player, room.round)) {
             match.gundaSwapDecided[playerId] = true;
         }
         broadcastRoom(room);
@@ -2033,19 +2378,109 @@ function handleWsAction(room, playerId, msg) {
 
     if (room.phase === 'night_actions' && type === 'gunda_weapon_swap') {
         if (!player.alive || player.role !== 'gunda') return;
+        if (match.gundaAbilityHolderId && match.gundaAbilityHolderId !== playerId) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Shapeshift is assigned to your Gunda partner!', tone: 'error' });
+            return;
+        }
+        if (match.gundaReverseScanThisNightBy === playerId) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Shapeshift is disabled tonight because you used Reverse Scan!', tone: 'error' });
+            return;
+        }
         if (!match.nightResolvedTargets.gunda) return;
         if (!player.usedWeaponSwap) {
             const wSwap = applyGundaWeaponChange(player, msg.weaponKey);
             if (wSwap) {
                 if (!match.gundaWeaponSwapResults) match.gundaWeaponSwapResults = {};
+                if (!match.gundaSwappedThisNight) match.gundaSwappedThisNight = {};
                 match.gundaWeaponSwapResults[playerId] = wSwap;
+                match.gundaSwappedThisNight[playerId] = true;
             }
         }
-        if (player.usedTraitSwap && player.usedWeaponSwap) {
+        if (!hasUnusedNightGundaOption(match, player, room.round)) {
             match.gundaSwapDecided[playerId] = true;
         }
         broadcastRoom(room);
         checkNightFactionsComplete(room);
+        return;
+    }
+
+    if (room.phase === 'night_actions' && type === 'gunda_use_jammer') {
+        if (!player.alive || player.role !== 'gunda') return;
+        if (match.gundaAbilityHolderId !== playerId) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Jammer is assigned to your Gunda partner!', tone: 'error' });
+            return;
+        }
+        if (!match.nightResolvedTargets.gunda) return;
+        if (match.usedJammer) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Jammer was already used this match (1/game)!', tone: 'error' });
+            return;
+        }
+        match.usedJammer = true;
+        match.jammedRound = room.round;
+        if (!hasUnusedNightGundaOption(match, player, room.round)) {
+            match.gundaSwapDecided[playerId] = true;
+        }
+        broadcastRoom(room);
+        checkNightFactionsComplete(room);
+        return;
+    }
+
+    if (room.phase === 'night_actions' && type === 'gunda_reverse_scan') {
+        if (!player.alive || player.role !== 'gunda') return;
+        if (match.gundaReverseScannerId !== playerId) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Reverse Scan is assigned to your Gunda partner!', tone: 'error' });
+            return;
+        }
+        if (!match.nightResolvedTargets.gunda) return;
+        if (match.gundaSwappedThisNight && match.gundaSwappedThisNight[playerId]) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Reverse Scan is disabled tonight because you used Shapeshift!', tone: 'error' });
+            return;
+        }
+        if (room.round < (match.reverseScanNextRound || 2)) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: `Reverse Scan unlocks in Round ${match.reverseScanNextRound || 2}!`, tone: 'error' });
+            return;
+        }
+        if (match.gundaReverseScanThisNightBy) return;
+        const target = match.players.find(p => p.id === msg.targetId && p.alive && p.role !== 'gunda');
+        if (!target) return;
+        if (!Array.isArray(match.reverseScanHistory)) match.reverseScanHistory = [];
+        if (match.reverseScanHistory.some(h => h.id === target.id)) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: `${target.name} has already been scanned!`, tone: 'error' });
+            return;
+        }
+        const rec = { id: target.id, name: target.name, role: target.role, round: room.round };
+        match.reverseScanHistory.push(rec);
+        match.reverseScanNextRound = room.round + 2;
+        match.gundaReverseScanThisNightBy = playerId;
+        match.gundaLastReverseScanResult = rec;
+        if (!hasUnusedNightGundaOption(match, player, room.round)) {
+            match.gundaSwapDecided[playerId] = true;
+        }
+        broadcastRoom(room);
+        checkNightFactionsComplete(room);
+        return;
+    }
+
+    if (room.phase === 'night_actions' && type === 'medic_activate_god_mode') {
+        if (!player.alive || player.role !== 'medic') return;
+        const aliveGundas = match.players.filter(p => p.alive && p.role === 'gunda');
+        if (aliveGundas.length < 2) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'God Mode requires at least 2 Gundas alive!', tone: 'error' });
+            return;
+        }
+        if ((match.medicSaveCount || 0) < 2) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: `God Mode unlocks after 2 Medic saves (${match.medicSaveCount || 0}/2).`, tone: 'error' });
+            return;
+        }
+        if (match.godModeActivated) return;
+        const exposed = pickRandom(aliveGundas);
+        if (!exposed) return;
+        match.godModeActivated = true;
+        match.godModeRound = room.round;
+        match.godModeNoticeRound = room.round;
+        match.godModeExposedGundaId = exposed.id;
+        broadcastToast(room, '⚡ GOD MODE ACTIVATED! Medics have exposed a Gunda!', 'warn');
+        broadcastRoom(room);
         return;
     }
 
@@ -2055,6 +2490,37 @@ function handleWsAction(room, playerId, msg) {
         match.gundaSwapDecided[playerId] = true;
         broadcastRoom(room);
         checkNightFactionsComplete(room);
+        return;
+    }
+
+    if (room.phase === 'discussion' && type === 'citizen_double_vote') {
+        if (!player.alive || player.role !== 'citizen') return;
+        const targetId = String(msg.targetId || '');
+        const target = match.players.find(p => p.alive && p.id === targetId);
+        if (!target || match.lockedVotes[playerId]) return;
+        if (player.usedDoubleVote) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'You already used your 1/game +1 Jury Slam!', tone: 'error' });
+            return;
+        }
+        if (match.doubleVoteUsedRound === room.round) {
+            sendToPlayer(room.roomCode, playerId, {
+                type: 'toast',
+                message: `Jury +1 Slam was already claimed this round by ${match.roundDoubleVote?.voterName || 'another Citizen'}!`,
+                tone: 'error'
+            });
+            return;
+        }
+        player.usedDoubleVote = true;
+        match.doubleVoteUsedRound = room.round;
+        match.roundDoubleVote = { round: room.round, voterId: player.id, voterName: player.name, targetId: target.id };
+        match.lockedVotes[playerId] = target.id;
+        broadcastToast(room, `⚖️ JURY SLAM! ${player.name} added +1 extra vote on ${target.name}!`, 'warn');
+        const alive = match.players.filter(p => p.alive);
+        if (alive.every(p => Boolean(match.lockedVotes[p.id]))) {
+            resolveDiscussionVotes(room);
+        } else {
+            broadcastRoom(room);
+        }
         return;
     }
 

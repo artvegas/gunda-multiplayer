@@ -2196,6 +2196,7 @@
                     <div id="night-unanimous-banner" class="hidden max-w-2xl mx-auto mt-1.5 px-3.5 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 text-xs sm:text-sm font-semibold text-zinc-200"></div>
                 </div>
 
+                <div id="night-abilities-bar" class="hidden shrink-0 pb-2"></div>
                 <div id="detective-history-panel" class="hidden shrink-0 pb-2"></div>
 
                 <div id="night-target-grid" class="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(152px,1fr))] gap-2.5 sm:gap-3.5 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 py-1.5 content-start"></div>
@@ -2217,20 +2218,58 @@
                     <h2 id="night-waiting-title" class="text-2xl sm:text-4xl font-black text-white">Night Actions in Progress…</h2>
                     <p id="night-waiting-sub" class="text-sm sm:text-base text-zinc-300">Gundas, Detectives &amp; Medics are reaching unanimous decisions in the dark.</p>
                 </div>
+                <div id="night-waiting-ability-box" class="hidden max-w-md w-full"></div>
                 <span id="night-waiting-timer" class="text-lg sm:text-2xl font-black px-5 py-2 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/35 tabular">⏱ 01:00</span>
             </div>
 
-            <!-- Gunda 1-Time Characteristic & Weapon Choice Power-Ups (Offered After Locking Night Kill Vote) -->
+            <!-- Gunda Abilities & Disguise Lab (Offered After Locking Night Kill Vote) -->
             <div id="gunda-swap-panel" class="hidden flex-1 flex flex-col justify-between text-center py-2 sm:py-3 min-h-0 max-w-4xl w-full mx-auto">
                 <div class="shrink-0 space-y-1 pb-2">
                     <div class="inline-block text-[11px] sm:text-xs font-bold uppercase tracking-widest px-3.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30">
-                        GUNDA DISGUISE LAB • 1 TRAIT + 1 WEAPON SWAP PER MATCH
+                        GUNDA TACTICAL LAB • SPECIAL ABILITIES &amp; COVER
                     </div>
-                    <h2 class="text-xl sm:text-3xl font-black text-white">Customize Your Cover Before Dawn?</h2>
+                    <h2 class="text-xl sm:text-3xl font-black text-white">Use Abilities or Customize Cover?</h2>
                     <p id="gunda-swap-sub" class="text-xs sm:text-sm text-zinc-300"></p>
                 </div>
 
                 <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 px-1 py-1">
+                    <!-- Jammer (1/Game) & Reverse Scan (Every 2R) Tactical Abilities -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
+                        <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-sky-500/30 space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-sky-300">📡 Jammer</span>
+                                    <span id="gunda-jammer-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">1 Use Left</span>
+                                </div>
+                                <p id="gunda-jammer-desc" class="text-xs text-zinc-300 leading-relaxed">
+                                    Scramble the Detective’s scanner tonight so their inspection returns <span class="font-bold text-rose-300">“Jammed scanner failure!”</span>
+                                </p>
+                            </div>
+                            <button type="button" id="btn-gunda-use-jammer"
+                                class="min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(2,132,199,0.35)] transition cursor-pointer">
+                                📡 Activate Jammer Tonight
+                            </button>
+                        </div>
+
+                        <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-purple-500/30 space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-purple-300">🔍 Reverse Scan</span>
+                                    <span id="gunda-rscan-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-300 border border-white/15">Unlocks R2</span>
+                                </div>
+                                <p id="gunda-rscan-desc" class="text-xs text-zinc-300 leading-snug">
+                                    Every 2 rounds, reveal 1 non-Gunda’s secret role forever to all Gundas. <span class="text-amber-300 font-semibold">Disables Shapeshift tonight!</span>
+                                </p>
+                                <div id="gunda-rscan-targets" class="flex flex-wrap gap-1.5"></div>
+                                <div id="gunda-rscan-result" class="hidden px-3 py-2 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-100 text-xs sm:text-sm font-bold"></div>
+                            </div>
+                            <button type="button" id="btn-gunda-reverse-scan"
+                                class="min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(147,51,234,0.35)] transition cursor-pointer">
+                                🔍 Scan Selected Role
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Current Identity + Live Proposed Preview + Leaked Clues Warning -->
                     <div class="p-3 sm:p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col sm:flex-row items-center gap-3 text-left">
                         <div id="gunda-swap-avatar" class="shrink-0 flex items-center justify-center"></div>
@@ -2305,6 +2344,7 @@
                         <div id="party-members-bar" class="hidden flex items-center gap-2 text-xs sm:text-sm"></div>
                     </div>
                 </div>
+                <div id="discussion-alerts-bar" class="hidden flex flex-wrap items-center gap-2"></div>
             </div>
 
             <!-- Scrollable Larger Avatar Grid -->
@@ -2322,13 +2362,17 @@
                     </span>
                 </div>
 
-                <div class="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:ml-auto">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:ml-auto">
+                    <button type="button" id="btn-citizen-slam"
+                        class="hidden min-h-[46px] flex-1 sm:flex-initial px-3.5 sm:px-4 py-2.5 rounded-2xl bg-amber-600/90 hover:bg-amber-500 border border-amber-300/45 text-xs sm:text-sm font-extrabold text-white transition cursor-pointer whitespace-nowrap">
+                        ⚖️ +1 Jury Slam
+                    </button>
                     <button type="button" id="btn-skip-lock"
-                        class="min-h-[46px] px-4 sm:px-5 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-sm sm:text-base font-bold text-zinc-100 transition cursor-pointer">
+                        class="min-h-[46px] flex-1 sm:flex-initial px-4 sm:px-5 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-sm sm:text-base font-bold text-zinc-100 transition cursor-pointer">
                         Skip Vote
                     </button>
                     <button type="button" id="btn-lock-vote" disabled
-                        class="min-h-[46px] px-4 sm:px-9 py-3 rounded-2xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-lg transition cursor-pointer truncate">
+                        class="min-h-[46px] flex-1 sm:flex-initial px-4 sm:px-9 py-3 rounded-2xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-lg transition cursor-pointer truncate">
                         🔒 Lock Vote
                     </button>
                 </div>
@@ -2573,6 +2617,24 @@
             </div>
         </div>
 
+        <!-- LOCKED / DISABLED SPECIAL ABILITY EXPLANATION MODAL -->
+        <div id="ability-lock-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+            <div class="max-w-md w-full rounded-3xl bg-zinc-950/95 border border-white/15 p-5 sm:p-6 shadow-2xl space-y-4 text-center">
+                <div class="flex items-center justify-center gap-2">
+                    <span id="ability-modal-icon" class="text-3xl">🔒</span>
+                    <span id="ability-modal-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-400/35">Locked</span>
+                </div>
+                <div class="space-y-1.5">
+                    <h3 id="ability-modal-title" class="text-xl sm:text-2xl font-black text-white">Special Ability</h3>
+                    <p id="ability-modal-desc" class="text-xs sm:text-sm text-zinc-200 leading-relaxed"></p>
+                </div>
+                <button type="button" id="btn-close-ability-modal"
+                    class="w-full min-h-[44px] py-2.5 px-5 rounded-2xl depth-btn-primary text-sm font-extrabold text-white cursor-pointer">
+                    Got It
+                </button>
+            </div>
+        </div>
+
     </main>
 
     <!-- MOBILE BOTTOM CHAT LAUNCHER BAR (ONLY SHOWN IN-GAME WHEN CHAT COLLAPSED ON < 768PX) -->
@@ -2597,6 +2659,17 @@
             <button type="button" id="btn-close-ingame-chat" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-600/30 text-xs font-bold text-zinc-200 cursor-pointer shrink-0">
                 <span class="md:hidden">⌄ Hide</span>
                 <span class="hidden md:inline">Hide »</span>
+            </button>
+        </div>
+        <div id="ingame-chat-tabs" class="hidden px-3 py-1.5 border-b border-white/10 bg-zinc-900/75 grid grid-cols-2 gap-1.5 shrink-0">
+            <button type="button" id="btn-chat-tab-all"
+                class="py-1.5 px-2.5 rounded-xl text-xs font-extrabold bg-indigo-600/35 border border-indigo-400/45 text-white transition cursor-pointer truncate">
+                💬 Cabin (All)
+            </button>
+            <button type="button" id="btn-chat-tab-team"
+                class="py-1.5 px-2.5 rounded-xl text-xs font-bold bg-white/[0.04] border border-white/10 text-zinc-300 hover:bg-white/[0.08] transition cursor-pointer inline-flex items-center justify-center gap-1 truncate">
+                <span id="team-chat-tab-label" class="truncate">🔒 Team</span>
+                <span id="team-chat-unread" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black tabular">0</span>
             </button>
         </div>
         <div id="ingame-chat-channel-banner" class="px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-indigo-500/15 text-indigo-200 border-b border-white/10 shrink-0">
@@ -2701,6 +2774,8 @@
                 selectedVoteId: null,
                 activeClueFilter: null,
                 nightDraftTargetId: null,
+                nightDraftTarget2Id: null,
+                gundaReverseScanTargetId: null,
                 selectedItemVoteKey: null,
                 gundaSwapJustMutated: false,
                 gundaTraitCategory: 'hair',
@@ -2716,9 +2791,12 @@
                 lobbyChatMessages: [],
                 aliveChatMessages: [],
                 deadChatMessages: [],
+                teamChatMessages: [],
+                activeChatTab: 'all',
                 chatDrawerOpen: false,
                 chatUserToggled: false,
                 chatUnreadCount: 0,
+                chatTeamUnreadCount: 0,
                 chatSeenIds: new Set(),
                 setupAdvancedOpen: false,
                 lobbyAdvancedOpen: false
@@ -4882,6 +4960,9 @@
                     clues: m.clues || [],
                     detectiveHistory: m.detectiveHistory || [],
                     detectiveLatestInspection: m.detectiveLatestInspection || null,
+                    detectiveJammedRounds: m.detectiveJammedRounds || [],
+                    doubleStrikeRound: !!m.doubleStrikeRound,
+                    abilities: m.abilities || {},
                     knownGundaIds: m.knownGundaIds || [],
                     partyTeammates: m.partyTeammates || [],
                     morningIcon: m.morningIcon || '💀',
@@ -4892,7 +4973,7 @@
                     morningReveal: m.morningReveal || null,
                     gameover: m.gameover || null,
                     lobbyChat: view.lobbyChat || [],
-                    chat: m.chat || { aliveMessages: [], deadMessages: [], isDeadOnly: false },
+                    chat: m.chat || { aliveMessages: [], deadMessages: [], teamMessages: [], teamRole: null, isDeadOnly: false },
                     activeClueFilter: uiState.activeClueFilter,
                     selectedVoteId: uiState.selectedVoteId,
                     selectedItemVoteKey: uiState.selectedItemVoteKey
@@ -6956,16 +7037,75 @@
                 `;
             }
 
-            function renderDetectiveInspectionScene(target) {
+            function openAbilityLockModal({ icon = '🔒', badge = 'Locked', title = 'Ability Locked', desc = '' }) {
+                const modal = $('ability-lock-modal');
+                if (!modal) return;
+                if ($('ability-modal-icon')) $('ability-modal-icon').textContent = icon;
+                if ($('ability-modal-badge')) $('ability-modal-badge').textContent = badge;
+                if ($('ability-modal-title')) $('ability-modal-title').textContent = title;
+                if ($('ability-modal-desc')) $('ability-modal-desc').textContent = desc;
+                modal.classList.remove('hidden');
+            }
+
+            let inGameToastTimer = null;
+            function showInGameToast(message, tone = 'info') {
+                if (!message) return;
+                showSetupError(message);
+                let el = $('ingame-floating-toast');
+                if (!el) {
+                    el = document.createElement('div');
+                    el.id = 'ingame-floating-toast';
+                    document.body.appendChild(el);
+                }
+                const toneCls = tone === 'error'
+                    ? 'bg-rose-950/95 border-rose-400/60 text-rose-100'
+                    : tone === 'warn'
+                        ? 'bg-amber-950/95 border-amber-400/65 text-amber-100'
+                        : 'bg-indigo-950/95 border-indigo-400/55 text-indigo-100';
+                el.className = `fixed top-16 left-1/2 -translate-x-1/2 z-[90] max-w-md w-[92vw] px-4 py-2.5 rounded-2xl border shadow-2xl text-xs sm:text-sm font-extrabold text-center backdrop-blur-md pointer-events-none transition-opacity duration-200 ${toneCls}`;
+                el.textContent = message;
+                el.classList.remove('hidden');
+                el.style.opacity = '1';
+                clearTimeout(inGameToastTimer);
+                inGameToastTimer = setTimeout(() => {
+                    el.style.opacity = '0';
+                    setTimeout(() => el.classList.add('hidden'), 220);
+                }, 3600);
+            }
+
+            function renderDetectiveInspectionScene(target, isJammed = false) {
                 if (!target) return '';
                 const roundVal = state ? state.round : 1;
-                const isGunda = target.role === 'gunda';
+                const isGunda = !isJammed && target.role === 'gunda';
                 const av = target.avatar || {};
                 const hairText = target.isBald ? 'Bald (No Hair)' : (av.hairLabel || 'Unknown Hair');
                 const eyeText = av.eyeLabel || 'Unknown Eyes';
                 const beardText = av.beardLabel || 'Clean Shaven';
 
-                const resultLayer = isGunda
+                const resultLayer = isJammed
+                    ? `
+                        <div class="det-result-layer-clear absolute inset-0 flex flex-col items-center justify-between p-6 sm:p-10"
+                             style="background: radial-gradient(circle at 50% 45%, rgba(245,158,11,0.24) 0%, rgba(127,29,29,0.22) 45%, rgba(9,9,11,0.98) 78%);">
+                            <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-amber-300/95">Scanner Interference • Round ${roundVal}</div>
+
+                            <div class="flex flex-col items-center text-center space-y-4 my-auto max-w-lg w-full">
+                                <div class="w-24 h-24 rounded-3xl bg-rose-500/20 border-2 border-amber-400/60 flex items-center justify-center text-5xl shadow-[0_0_32px_rgba(245,158,11,0.35)]">
+                                    📡
+                                </div>
+                                <div class="space-y-1.5">
+                                    <div class="text-3xl sm:text-5xl font-black text-amber-300 drop-shadow-[0_6px_22px_rgba(245,158,11,0.45)]">
+                                        Jammed scanner failure!
+                                    </div>
+                                    <p class="text-sm sm:text-base text-zinc-200 leading-relaxed">
+                                        A Gunda Jammer scrambled your inspection on <span class="font-extrabold text-white">${esc(target.name)}</span>. Their role was <span class="font-bold text-rose-300">not revealed</span> — you may re-scan them in a future round.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="text-sm sm:text-base text-amber-200/90">Returning to the cabin before dawn…</div>
+                        </div>
+                    `
+                    : (isGunda
                     ? `
                         <div class="det-result-layer-gunda absolute inset-0 flex flex-col items-center justify-between p-6 sm:p-10"
                              style="background: radial-gradient(circle at 50% 42%, rgba(225,29,72,0.32) 0%, rgba(127,29,29,0.16) 40%, rgba(9,9,11,0.98) 76%);">
@@ -7053,7 +7193,7 @@
 
                             <div class="text-sm sm:text-base text-emerald-200/90">Returning to the cabin before dawn…</div>
                         </div>
-                    `;
+                    `);
 
                 return `
                     <div class="relative w-full h-full flex-1 overflow-hidden">
@@ -7536,11 +7676,29 @@
                 return [];
             }
 
+            function hasUnusedGundaTacticalOptions(night, roundNum) {
+                if (!night || night.role !== 'gunda') return false;
+                const meId = state?.me?.id;
+                const isHolder = !!night.isGundaAbilityHolder;
+                const isScanner = !!night.isGundaReverseScanner;
+                const scannedThisNight = night.gundaReverseScanThisNightBy === meId;
+                const swappedThisNight = !!night.gundaSwappedThisNight;
+
+                const canSwap = isHolder && !scannedThisNight && (!night.usedTraitSwap || !night.usedWeaponSwap);
+                const canJam = isHolder && !night.usedJammer;
+                const scannedIds = new Set((night.reverseScanHistory || []).map(h => h.id));
+                const hasScanTargets = (state?.players || []).some(p => p.alive && p.role !== 'gunda' && !scannedIds.has(p.id));
+                const canScan = isScanner && !swappedThisNight && (roundNum >= (night.reverseScanNextRound || 2)) && !night.gundaReverseScanThisNightBy && hasScanTargets;
+                return canSwap || canJam || canScan;
+            }
+
             function renderNightActionsScreen(view, isNewPhase) {
                 if (!state) return;
                 if (isNewPhase) {
                     hidePhaseOverlay();
                     uiState.nightDraftTargetId = state.night?.myPickId || null;
+                    uiState.nightDraftTarget2Id = state.night?.myPick2Id || null;
+                    uiState.gundaReverseScanTargetId = null;
                     uiState.gundaSwapJustMutated = false;
                     uiState.gundaWeaponJustChanged = false;
                     uiState.gundaTraitValue = null;
@@ -7556,6 +7714,7 @@
                 const swapPanel = $('gunda-swap-panel');
                 const waitingPanel = $('night-waiting-panel');
                 const unanimousBanner = $('night-unanimous-banner');
+                const waitAbilityBox = $('night-waiting-ability-box');
 
                 if (!night || !me || !me.alive) {
                     if (activeView) activeView.classList.add('hidden');
@@ -7565,19 +7724,149 @@
                         $('night-waiting-badge').textContent = me && !me.alive ? 'Spectator Mode' : 'Cabin Sleeps';
                         $('night-waiting-title').textContent = me && !me.alive ? 'Watching From the Shadows…' : 'Night Actions in Progress…';
                         $('night-waiting-sub').textContent = 'Gundas, Detectives & Medics must each reach unanimous agreement before timeout.';
+                        if (waitAbilityBox) {
+                            if (me && me.alive && me.role === 'citizen') {
+                                const used = !!state.abilities?.citizen?.myUsedDoubleVote;
+                                waitAbilityBox.classList.remove('hidden');
+                                waitAbilityBox.innerHTML = `
+                                    <button type="button" data-ability-lock-id="citizen_slam"
+                                        class="w-full px-4 py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border ${used ? 'border-white/15 opacity-70' : 'border-amber-400/40'} text-xs sm:text-sm font-bold text-amber-100 transition cursor-pointer">
+                                        ${used ? '🔒 ⚖️ +1 Jury Slam (Used 1/1 this match)' : '⚖️ +1 Jury Slam Ready (Available During Day Discussion — Tap for Rules)'}
+                                    </button>
+                                `;
+                            } else {
+                                waitAbilityBox.classList.add('hidden');
+                                waitAbilityBox.innerHTML = '';
+                            }
+                        }
                     }
                     updatePhaseCountdowns();
                     return;
                 }
+                if (waitAbilityBox) {
+                    waitAbilityBox.classList.add('hidden');
+                    waitAbilityBox.innerHTML = '';
+                }
 
-                // Gunda 1-Time Characteristic + Weapon Choice Power-Ups (Right after unanimous kill lock)
-                const hasUnusedPowerup = !night.usedTraitSwap || !night.usedWeaponSwap;
-                if (me.role === 'gunda' && night.isUnanimous && ((hasUnusedPowerup && !night.swapDecided) || uiState.gundaSwapJustMutated || uiState.gundaWeaponJustChanged)) {
+                // Gunda Tactical Abilities & Shapeshift Lab (Right after unanimous kill lock)
+                const roundNum = state.round || 1;
+                const hasUnusedPowerup = hasUnusedGundaTacticalOptions(night, roundNum);
+                const gundaLabActive = me.role === 'gunda' && night.isUnanimous && ((hasUnusedPowerup && !night.swapDecided) || uiState.gundaSwapJustMutated || uiState.gundaWeaponJustChanged || !!night.jammedRound && night.jammedRound === roundNum || night.gundaReverseScanThisNightBy === me.id) && !night.swapDecided;
+                if (me.role === 'gunda' && night.isUnanimous && (gundaLabActive || uiState.gundaSwapJustMutated || uiState.gundaWeaponJustChanged)) {
                     if (activeView) activeView.classList.add('hidden');
                     if (waitingPanel) waitingPanel.classList.add('hidden');
                     if (swapPanel) swapPanel.classList.remove('hidden');
 
                     const target = state.players.find(p => p.id === night.unanimousTargetId);
+                    const target2 = night.unanimousTarget2Id ? state.players.find(p => p.id === night.unanimousTarget2Id) : null;
+                    const holderPlayer = night.gundaAbilityHolderId ? state.players.find(p => p.id === night.gundaAbilityHolderId) : null;
+                    const scannerPlayer = night.gundaReverseScannerId ? state.players.find(p => p.id === night.gundaReverseScannerId) : null;
+                    const scannedTonightByMe = night.gundaReverseScanThisNightBy === me.id;
+                    const swappedTonight = !!night.gundaSwappedThisNight;
+                    const swapBlockedByScan = scannedTonightByMe;
+                    const isHolder = !!night.isGundaAbilityHolder;
+                    const isScanner = !!night.isGundaReverseScanner;
+
+                    const jammerPill = $('gunda-jammer-status-pill');
+                    const jammerBtn = $('btn-gunda-use-jammer');
+                    if (jammerPill && jammerBtn) {
+                        if (!isHolder) {
+                            jammerPill.textContent = `Held by ${holderPlayer?.name || 'Partner'}`;
+                            jammerPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-300 border border-white/15';
+                            jammerBtn.setAttribute('aria-disabled', 'true');
+                            jammerBtn.setAttribute('data-ability-lock-id', 'gunda_jammer_partner');
+                            jammerBtn.className = 'min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-zinc-800/80 border border-dashed border-white/20 text-zinc-300 font-bold text-xs sm:text-sm opacity-65 cursor-pointer';
+                            jammerBtn.textContent = `🔒 Assigned to ${holderPlayer?.name || 'Partner'}`;
+                        } else if (night.usedJammer) {
+                            const usedThisRound = night.jammedRound === roundNum;
+                            jammerPill.textContent = usedThisRound ? 'Active Tonight!' : `Used R${night.jammedRound || '?'}`;
+                            jammerPill.className = usedThisRound
+                                ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/40'
+                                : 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-400 border border-zinc-700';
+                            jammerBtn.setAttribute('aria-disabled', 'true');
+                            jammerBtn.setAttribute('data-ability-lock-id', 'gunda_jammer_used');
+                            jammerBtn.className = 'min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-zinc-800/80 border border-dashed border-white/20 text-zinc-300 font-bold text-xs sm:text-sm opacity-65 cursor-pointer';
+                            jammerBtn.textContent = usedThisRound ? '📡 Jammer Active Tonight!' : '🔒 Jammer Used (1/1)';
+                        } else {
+                            jammerPill.textContent = '1 Use Left';
+                            jammerPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35';
+                            jammerBtn.removeAttribute('aria-disabled');
+                            jammerBtn.removeAttribute('data-ability-lock-id');
+                            jammerBtn.className = 'min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(2,132,199,0.35)] transition cursor-pointer';
+                            jammerBtn.textContent = '📡 Activate Jammer Tonight';
+                        }
+                    }
+
+                    const scannedIds = new Set((night.reverseScanHistory || []).map(h => h.id));
+                    const rscanEligible = state.players.filter(p => p.alive && p.role !== 'gunda' && !scannedIds.has(p.id));
+                    if (uiState.gundaReverseScanTargetId && !rscanEligible.some(p => p.id === uiState.gundaReverseScanTargetId)) {
+                        uiState.gundaReverseScanTargetId = null;
+                    }
+                    const nextScanRound = night.reverseScanNextRound || 2;
+                    const rscanReady = isScanner && !swappedTonight && !night.gundaReverseScanThisNightBy && roundNum >= nextScanRound && rscanEligible.length > 0;
+                    const rscanPill = $('gunda-rscan-status-pill');
+                    const rscanTargetsEl = $('gunda-rscan-targets');
+                    const rscanResultEl = $('gunda-rscan-result');
+                    const rscanBtn = $('btn-gunda-reverse-scan');
+                    if (rscanPill && rscanTargetsEl && rscanBtn) {
+                        if (rscanReady) {
+                            rscanPill.textContent = 'Ready Tonight';
+                            rscanPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35';
+                            rscanTargetsEl.innerHTML = rscanEligible.map(p => {
+                                const isSel = uiState.gundaReverseScanTargetId === p.id;
+                                return `
+                                    <button type="button" data-reverse-scan-id="${p.id}"
+                                        class="px-2.5 py-1 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                                            isSel
+                                                ? 'bg-purple-500/35 border-purple-300 text-white shadow'
+                                                : 'bg-white/[0.05] border-white/10 text-zinc-200 hover:bg-white/[0.1]'
+                                        }">
+                                        ${esc(p.name)}
+                                    </button>
+                                `;
+                            }).join('');
+                            rscanBtn.removeAttribute('aria-disabled');
+                            rscanBtn.removeAttribute('data-ability-lock-id');
+                            rscanBtn.className = 'min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(147,51,234,0.35)] transition cursor-pointer';
+                            const selP = rscanEligible.find(p => p.id === uiState.gundaReverseScanTargetId);
+                            rscanBtn.textContent = selP ? `🔍 Scan ${selP.name}'s Role` : '🔍 Select a Target Above';
+                        } else {
+                            rscanTargetsEl.innerHTML = '';
+                            let pillTxt = `Unlocks R${nextScanRound}`;
+                            let lockKey = 'gunda_rscan_cooldown';
+                            if (!isScanner) {
+                                pillTxt = `Held by ${scannerPlayer?.name || 'Partner'}`;
+                                lockKey = 'gunda_rscan_partner';
+                            } else if (swappedTonight) {
+                                pillTxt = 'Locked (Shapeshifted)';
+                                lockKey = 'gunda_rscan_swapped';
+                            } else if (night.gundaReverseScanThisNightBy) {
+                                pillTxt = 'Scanned Tonight!';
+                                lockKey = 'gunda_rscan_done_night';
+                            } else if (rscanEligible.length === 0) {
+                                pillTxt = 'All Scanned';
+                                lockKey = 'gunda_rscan_none';
+                            }
+                            rscanPill.textContent = pillTxt;
+                            rscanPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-300 border border-white/15';
+                            rscanBtn.setAttribute('aria-disabled', 'true');
+                            rscanBtn.setAttribute('data-ability-lock-id', lockKey);
+                            rscanBtn.className = 'min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-zinc-800/80 border border-dashed border-white/20 text-zinc-300 font-bold text-xs sm:text-sm opacity-65 cursor-pointer';
+                            rscanBtn.textContent = `🔒 ${pillTxt}`;
+                        }
+                        if (rscanResultEl) {
+                            const lastScan = night.lastReverseScanResult;
+                            if (lastScan) {
+                                const rm = ROLE_META[lastScan.role] || { label: lastScan.role, icon: '❓' };
+                                rscanResultEl.classList.remove('hidden');
+                                rscanResultEl.textContent = `🔍 Reverse Scan Result: ${lastScan.name} is ${rm.icon || ''} ${rm.label}! (Permanent for all Gundas)`;
+                            } else {
+                                rscanResultEl.classList.add('hidden');
+                                rscanResultEl.textContent = '';
+                            }
+                        }
+                    }
+
                     const hairText = me.isBald ? 'Bald' : (me.avatar?.hairLabel || 'Hair');
                     const cat = uiState.gundaTraitCategory || 'hair';
                     const myTraitKeys = new Set((me.traits || []).map(t => t.key));
@@ -7643,7 +7932,10 @@
                         );
                     }
                     if ($('gunda-swap-sub')) {
-                        $('gunda-swap-sub').textContent = `Kill locked on ${target ? target.name : 'target'}. Pick a characteristic or weapon below to preview changes live, then Apply.`;
+                        const killLabel = target2
+                            ? `${target ? target.name : 'target 1'} & ${target2.name}`
+                            : `${target ? target.name : 'target'}`;
+                        $('gunda-swap-sub').textContent = `Kill locked on ${killLabel}. ${isHolder ? 'Use abilities or Shapeshift below before dawn.' : 'Waiting on abilities or Continue.'}`;
                     }
                     if ($('gunda-swap-traits')) {
                         const hairPill = (proposedTraitOpt && cat === 'hair')
@@ -7682,10 +7974,15 @@
                     }
 
                     // 1. Characteristic Category Tabs + Options
+                    const traitLocked = !isHolder || !!night.usedTraitSwap || swapBlockedByScan;
                     const traitStatus = $('gunda-trait-status-pill');
                     if (traitStatus) {
-                        traitStatus.textContent = night.usedTraitSwap ? 'Used' : '1 Use Left';
-                        traitStatus.className = night.usedTraitSwap
+                        traitStatus.textContent = !isHolder
+                            ? `Held by ${holderPlayer?.name || 'Partner'}`
+                            : swapBlockedByScan
+                                ? 'Locked (Reverse Scanned)'
+                                : (night.usedTraitSwap ? 'Used' : '1 Use Left');
+                        traitStatus.className = traitLocked
                             ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-400 border border-zinc-700'
                             : 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35';
                     }
@@ -7696,7 +7993,7 @@
                     ];
                     if ($('gunda-trait-category-tabs')) {
                         $('gunda-trait-category-tabs').innerHTML = cats.map(c => `
-                            <button type="button" data-gunda-cat="${c.key}" ${night.usedTraitSwap ? 'disabled' : ''}
+                            <button type="button" data-gunda-cat="${c.key}" ${traitLocked ? 'disabled' : ''}
                                 class="min-h-[36px] px-2 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer disabled:opacity-45 ${
                                     uiState.gundaTraitCategory === c.key
                                         ? 'bg-rose-500/25 border-rose-400 text-white'
@@ -7709,10 +8006,10 @@
                     if ($('gunda-trait-options')) {
                         $('gunda-trait-options').innerHTML = rawOpts.map(o => {
                             const isCurrent = myTraitKeys.has(o.clueKey);
-                            const isSel = !night.usedTraitSwap && !isCurrent && uiState.gundaTraitValue === o.key;
+                            const isSel = !traitLocked && !isCurrent && uiState.gundaTraitValue === o.key;
                             const isLeaked = clueKeys.has(o.clueKey);
                             return `
-                                <button type="button" data-gunda-trait-val="${o.key}" ${(night.usedTraitSwap || isCurrent) ? 'disabled' : ''}
+                                <button type="button" data-gunda-trait-val="${o.key}" ${(traitLocked || isCurrent) ? 'disabled' : ''}
                                     class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border text-left flex items-center justify-between gap-1 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                                         isSel
                                             ? 'bg-rose-500/30 border-rose-400 text-white shadow'
@@ -7736,28 +8033,57 @@
                     }
                     const traitApplyBtn = $('btn-gunda-swap-trait');
                     if (traitApplyBtn) {
-                        traitApplyBtn.disabled = !!night.usedTraitSwap || !uiState.gundaTraitValue || uiState.gundaSwapJustMutated;
-                        const pickedTrait = rawOpts.find(o => o.key === uiState.gundaTraitValue);
-                        traitApplyBtn.textContent = night.usedTraitSwap
-                            ? '✓ Characteristic Swap Used'
-                            : (pickedTrait ? `🧬 Switch to ${pickedTrait.label}` : '🧬 Select Characteristic');
+                        if (traitLocked || !uiState.gundaTraitValue || uiState.gundaSwapJustMutated) {
+                            if (swapBlockedByScan) {
+                                traitApplyBtn.disabled = false;
+                                traitApplyBtn.setAttribute('aria-disabled', 'true');
+                                traitApplyBtn.setAttribute('data-ability-lock-id', 'gunda_swap_blocked_by_scan');
+                                traitApplyBtn.textContent = '🔒 Locked Tonight (Used Reverse Scan)';
+                            } else if (!isHolder) {
+                                traitApplyBtn.disabled = false;
+                                traitApplyBtn.setAttribute('aria-disabled', 'true');
+                                traitApplyBtn.setAttribute('data-ability-lock-id', 'gunda_swap_partner');
+                                traitApplyBtn.textContent = `🔒 Assigned to ${holderPlayer?.name || 'Partner'}`;
+                            } else if (night.usedTraitSwap) {
+                                traitApplyBtn.disabled = false;
+                                traitApplyBtn.setAttribute('aria-disabled', 'true');
+                                traitApplyBtn.setAttribute('data-ability-lock-id', 'gunda_swap_used');
+                                traitApplyBtn.textContent = '🔒 Characteristic Swap Used (1/1)';
+                            } else {
+                                traitApplyBtn.disabled = true;
+                                traitApplyBtn.removeAttribute('aria-disabled');
+                                traitApplyBtn.removeAttribute('data-ability-lock-id');
+                                traitApplyBtn.textContent = '🧬 Select Characteristic';
+                            }
+                        } else {
+                            traitApplyBtn.disabled = false;
+                            traitApplyBtn.removeAttribute('aria-disabled');
+                            traitApplyBtn.removeAttribute('data-ability-lock-id');
+                            const pickedTrait = rawOpts.find(o => o.key === uiState.gundaTraitValue);
+                            traitApplyBtn.textContent = pickedTrait ? `🧬 Switch to ${pickedTrait.label}` : '🧬 Select Characteristic';
+                        }
                     }
 
                     // 2. Weapon Selector
+                    const weaponLocked = !isHolder || !!night.usedWeaponSwap || swapBlockedByScan;
                     const weaponStatus = $('gunda-weapon-status-pill');
                     if (weaponStatus) {
-                        weaponStatus.textContent = night.usedWeaponSwap ? 'Used' : '1 Use Left';
-                        weaponStatus.className = night.usedWeaponSwap
+                        weaponStatus.textContent = !isHolder
+                            ? `Held by ${holderPlayer?.name || 'Partner'}`
+                            : swapBlockedByScan
+                                ? 'Locked (Reverse Scanned)'
+                                : (night.usedWeaponSwap ? 'Used' : '1 Use Left');
+                        weaponStatus.className = weaponLocked
                             ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-400 border border-zinc-700'
                             : 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35';
                     }
                     if ($('gunda-weapon-options')) {
                         $('gunda-weapon-options').innerHTML = WEAPONS.map(w => {
                             const isCurrent = w.key === currentWKey;
-                            const isSel = !night.usedWeaponSwap && !isCurrent && uiState.gundaWeaponKey === w.key;
+                            const isSel = !weaponLocked && !isCurrent && uiState.gundaWeaponKey === w.key;
                             const isLeaked = clueKeys.has(`weapon:${w.key}`) || clueKeys.has(`weapon_cat:${w.categoryKey}`);
                             return `
-                                <button type="button" data-gunda-weapon-val="${w.key}" ${(night.usedWeaponSwap || isCurrent) ? 'disabled' : ''}
+                                <button type="button" data-gunda-weapon-val="${w.key}" ${(weaponLocked || isCurrent) ? 'disabled' : ''}
                                     class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border text-left flex items-center justify-between gap-1 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                                         isSel
                                             ? 'bg-amber-500/30 border-amber-400 text-white shadow'
@@ -7781,11 +8107,35 @@
                     }
                     const weaponApplyBtn = $('btn-gunda-swap-weapon');
                     if (weaponApplyBtn) {
-                        weaponApplyBtn.disabled = !!night.usedWeaponSwap || !uiState.gundaWeaponKey || uiState.gundaWeaponJustChanged;
-                        const pickedW = WEAPONS.find(w => w.key === uiState.gundaWeaponKey);
-                        weaponApplyBtn.textContent = night.usedWeaponSwap
-                            ? '✓ Weapon Swap Used'
-                            : (pickedW ? `🗡️ Switch to ${pickedW.icon} ${pickedW.label}` : '🗡️ Select Weapon');
+                        if (weaponLocked || !uiState.gundaWeaponKey || uiState.gundaWeaponJustChanged) {
+                            if (swapBlockedByScan) {
+                                weaponApplyBtn.disabled = false;
+                                weaponApplyBtn.setAttribute('aria-disabled', 'true');
+                                weaponApplyBtn.setAttribute('data-ability-lock-id', 'gunda_swap_blocked_by_scan');
+                                weaponApplyBtn.textContent = '🔒 Locked Tonight (Used Reverse Scan)';
+                            } else if (!isHolder) {
+                                weaponApplyBtn.disabled = false;
+                                weaponApplyBtn.setAttribute('aria-disabled', 'true');
+                                weaponApplyBtn.setAttribute('data-ability-lock-id', 'gunda_swap_partner');
+                                weaponApplyBtn.textContent = `🔒 Assigned to ${holderPlayer?.name || 'Partner'}`;
+                            } else if (night.usedWeaponSwap) {
+                                weaponApplyBtn.disabled = false;
+                                weaponApplyBtn.setAttribute('aria-disabled', 'true');
+                                weaponApplyBtn.setAttribute('data-ability-lock-id', 'gunda_swap_used');
+                                weaponApplyBtn.textContent = '🔒 Weapon Swap Used (1/1)';
+                            } else {
+                                weaponApplyBtn.disabled = true;
+                                weaponApplyBtn.removeAttribute('aria-disabled');
+                                weaponApplyBtn.removeAttribute('data-ability-lock-id');
+                                weaponApplyBtn.textContent = '🗡️ Select Weapon';
+                            }
+                        } else {
+                            weaponApplyBtn.disabled = false;
+                            weaponApplyBtn.removeAttribute('aria-disabled');
+                            weaponApplyBtn.removeAttribute('data-ability-lock-id');
+                            const pickedW = WEAPONS.find(w => w.key === uiState.gundaWeaponKey);
+                            weaponApplyBtn.textContent = pickedW ? `🗡️ Switch to ${pickedW.icon} ${pickedW.label}` : '🗡️ Select Weapon';
+                        }
                     }
 
                     if ($('btn-gunda-skip-swap')) $('btn-gunda-skip-swap').disabled = uiState.gundaSwapJustMutated || uiState.gundaWeaponJustChanged;
@@ -7818,11 +8168,16 @@
                 const candidates = getEligibleNightCandidates(night);
 
                 if (night.role === 'gunda') {
-                    $('night-action-badge').textContent = teammates.length > 1 ? 'UNANIMOUS GUNDA HIT' : 'GUNDA HIT';
-                    $('night-action-title').textContent = 'Select a Target to Eliminate';
-                    $('night-action-sub').textContent = otherTeammates.length
-                        ? `Unanimous agreement required with ${otherTeammates.map(t => t.name).join(', ')} (or random pick on timeout).`
-                        : `Select a target before night timeout.${me.usedTraitSwap ? '' : ' Optional 1-time trait mutation follows.'}`;
+                    const isDS = !!night.isDoubleStrike;
+                    $('night-action-badge').textContent = isDS
+                        ? '🔥 DOUBLE STRIKE NIGHT • PICK 2 TARGETS'
+                        : (teammates.length > 1 ? 'UNANIMOUS GUNDA HIT' : 'GUNDA HIT');
+                    $('night-action-title').textContent = isDS ? 'Select 2 Targets to Eliminate' : 'Select a Target to Eliminate';
+                    $('night-action-sub').textContent = isDS
+                        ? `Every 3rd round is a Double Strike! Pick 2 distinct targets${otherTeammates.length ? ` with ${otherTeammates.map(t => t.name).join(', ')}` : ''}. Abilities follow kill lock.`
+                        : (otherTeammates.length
+                            ? `Unanimous agreement required with ${otherTeammates.map(t => t.name).join(', ')} (or random pick on timeout).`
+                            : 'Select a target before night timeout. Special abilities & Shapeshift follow kill lock.');
                 } else if (night.role === 'medic') {
                     $('night-action-badge').textContent = teammates.length > 1 ? 'UNANIMOUS MEDIC SAVE' : 'MEDIC PROTECTION';
                     $('night-action-title').textContent = 'Select a Player to Save';
@@ -7839,6 +8194,81 @@
                             : 'Select an uninspected suspect. Previously inspected suspects cannot be re-inspected.');
                 }
 
+                // Night Abilities Bar (Gunda specialist previews & Medic God Mode trigger)
+                const abilitiesBar = $('night-abilities-bar');
+                if (abilitiesBar) {
+                    if (night.role === 'gunda') {
+                        const isHolder = !!night.isGundaAbilityHolder;
+                        const isScanner = !!night.isGundaReverseScanner;
+                        const holderName = (night.gundaAbilityHolderId && state.players.find(p => p.id === night.gundaAbilityHolderId)?.name) || 'Partner';
+                        const scannerName = (night.gundaReverseScannerId && state.players.find(p => p.id === night.gundaReverseScannerId)?.name) || 'Partner';
+                        const nextScanR = night.reverseScanNextRound || 2;
+                        const jamLocked = !isHolder || !!night.usedJammer;
+                        const jamLockId = !isHolder ? 'gunda_jammer_partner' : (night.usedJammer ? 'gunda_jammer_used' : 'gunda_jammer_after_kill');
+                        const swapUsedAll = !!(night.usedTraitSwap && night.usedWeaponSwap);
+                        const swapLockId = !isHolder ? 'gunda_swap_partner' : (swapUsedAll ? 'gunda_swap_used' : 'gunda_swap_after_kill');
+                        const scanReady = isScanner && (state.round || 1) >= nextScanR;
+                        const scanLockId = !isScanner ? 'gunda_rscan_partner' : ((state.round || 1) < nextScanR ? 'gunda_rscan_cooldown' : 'gunda_rscan_after_kill');
+                        abilitiesBar.classList.remove('hidden');
+                        abilitiesBar.innerHTML = `
+                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                <button type="button" data-ability-lock-id="${jamLockId}"
+                                    class="px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
+                                        jamLocked ? 'bg-zinc-900/80 border-dashed border-white/20 text-zinc-400 opacity-75' : 'bg-sky-500/20 border-sky-400/40 text-sky-200 hover:bg-sky-500/30'
+                                    }">
+                                    ${night.usedJammer ? '🔒 📡 Jammer Used' : (isHolder ? '📡 Jammer Ready (After Kill)' : `🔒 📡 Jammer (${esc(holderName)})`)}
+                                </button>
+                                <button type="button" data-ability-lock-id="${swapLockId}"
+                                    class="px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
+                                        (!isHolder || swapUsedAll) ? 'bg-zinc-900/80 border-dashed border-white/20 text-zinc-400 opacity-75' : 'bg-rose-500/20 border-rose-400/40 text-rose-200 hover:bg-rose-500/30'
+                                    }">
+                                    ${swapUsedAll ? '🔒 🧬 Shapeshift Used' : (isHolder ? '🧬 Shapeshift Ready (After Kill)' : `🔒 🧬 Shapeshift (${esc(holderName)})`)}
+                                </button>
+                                <button type="button" data-ability-lock-id="${scanLockId}"
+                                    class="px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
+                                        !scanReady ? 'bg-zinc-900/80 border-dashed border-white/20 text-zinc-400 opacity-75' : 'bg-purple-500/20 border-purple-400/40 text-purple-200 hover:bg-purple-500/30'
+                                    }">
+                                    ${!isScanner ? `🔒 🔍 Reverse Scan (${esc(scannerName)})` : ((state.round || 1) < nextScanR ? `🔒 🔍 Reverse Scan (R${nextScanR})` : '🔍 Reverse Scan Ready (After Kill)')}
+                                </button>
+                            </div>
+                        `;
+                    } else if (night.role === 'medic') {
+                        const saves = night.medicSaveCount || 0;
+                        const aliveG = night.aliveGundasCount || 0;
+                        const godOn = !!night.godModeActivated;
+                        const godUnlocked = !godOn && aliveG >= 2 && saves >= 2;
+                        const godLockId = godOn
+                            ? 'medic_god_active'
+                            : (aliveG < 2 ? 'medic_god_need_gundas' : 'medic_god_need_saves');
+                        const exposedP = night.godModeExposedGundaId ? state.players.find(p => p.id === night.godModeExposedGundaId) : null;
+                        abilitiesBar.classList.remove('hidden');
+                        abilitiesBar.innerHTML = `
+                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                ${godUnlocked ? `
+                                    <button type="button" id="btn-medic-god-mode"
+                                        class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-black bg-gradient-to-r from-amber-500 to-emerald-500 text-zinc-950 shadow-[0_0_20px_rgba(251,191,36,0.45)] hover:brightness-110 transition cursor-pointer">
+                                        ⚡ Activate God Mode (Unmask 1 Gunda!)
+                                    </button>
+                                ` : `
+                                    <button type="button" data-ability-lock-id="${godLockId}"
+                                        class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
+                                            godOn
+                                                ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                                                : 'bg-zinc-900/80 border-dashed border-white/20 text-zinc-300 opacity-80'
+                                        }">
+                                        ${godOn
+                                            ? `⚡ God Mode Active • ${esc(exposedP?.name || 'Gunda')} Unmasked`
+                                            : `🔒 ⚡ God Mode (${saves}/2 Saves${aliveG < 2 ? ' • Need 2+ Gundas' : ''})`}
+                                    </button>
+                                `}
+                            </div>
+                        `;
+                    } else {
+                        abilitiesBar.classList.add('hidden');
+                        abilitiesBar.innerHTML = '';
+                    }
+                }
+
                 // Teammate Consensus Status Banner (Gundas, Detectives & Medics)
                 if (unanimousBanner) {
                     if (night.role === 'detective' && !candidates.length) {
@@ -7848,8 +8278,12 @@
                         unanimousBanner.classList.remove('hidden');
                         const partnerPills = teammates.map(tm => {
                             const pickId = night.proposals ? night.proposals[tm.id] : null;
+                            const pick2Id = (night.isDoubleStrike && night.proposals2) ? night.proposals2[tm.id] : null;
                             const pickPlayer = pickId ? state.players.find(p => p.id === pickId) : null;
-                            const label = pickPlayer ? `→ ${esc(pickPlayer.name)}` : 'Choosing…';
+                            const pick2Player = pick2Id ? state.players.find(p => p.id === pick2Id) : null;
+                            const label = night.isDoubleStrike
+                                ? ((pickPlayer && pick2Player) ? `→ ${esc(pickPlayer.name)} & ${esc(pick2Player.name)}` : (pickPlayer ? `→ ${esc(pickPlayer.name)} + ?` : 'Choosing 2…'))
+                                : (pickPlayer ? `→ ${esc(pickPlayer.name)}` : 'Choosing…');
                             return `
                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                     pickPlayer ? 'bg-indigo-500/25 text-indigo-100 border border-indigo-400/35' : 'bg-white/10 text-zinc-300'
@@ -7862,8 +8296,8 @@
                         const statusText = night.isUnanimous
                             ? '<span class="text-emerald-300 font-extrabold">✓ Unanimous Agreement Reached!</span>'
                             : teammates.length > 1
-                                ? '<span class="text-amber-300 font-bold">⚠️ All alive partners must agree on the same player before timeout.</span>'
-                                : '<span class="text-zinc-300">Pick a player and lock your action before timeout.</span>';
+                                ? `<span class="text-amber-300 font-bold">⚠️ All alive partners must agree on the same ${night.isDoubleStrike ? '2 targets' : 'player'} before timeout.</span>`
+                                : `<span class="text-zinc-300">Pick ${night.isDoubleStrike ? '2 targets' : 'a player'} and lock your action before timeout.</span>`;
                         unanimousBanner.innerHTML = `
                             <div class="flex flex-col items-center gap-1.5">
                                 <div>${statusText}</div>
@@ -7879,7 +8313,9 @@
                 if (historyPanel) {
                     if (me.role === 'detective') {
                         historyPanel.classList.remove('hidden');
-                        if (!state.detectiveHistory.length) {
+                        const jammedRounds = state.detectiveJammedRounds || [];
+                        const jammedPills = jammedRounds.map(r => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">📡 R${r} Jammed Failure</span>`).join('');
+                        if (!state.detectiveHistory.length && !jammedRounds.length) {
                             historyPanel.innerHTML = `
                                 <div class="flex items-center justify-center gap-2 text-xs sm:text-sm text-zinc-300">
                                     <span class="font-bold uppercase tracking-wider text-sky-300/95">🕵️ Inspected So Far:</span>
@@ -7893,6 +8329,7 @@
                                         🕵️ Inspected So Far (${state.detectiveHistory.length})
                                     </div>
                                     <div class="flex flex-wrap items-center justify-center gap-2 max-h-24 overflow-y-auto px-1">
+                                        ${jammedPills}
                                         ${state.detectiveHistory.map(entry => {
                                             const player = state.players.find(pl => pl.id === entry.id);
                                             const isDead = player && !player.alive;
@@ -7928,13 +8365,21 @@
                 }
 
                 const detectiveHistoryById = new Map((state.detectiveHistory || []).map(h => [h.id, h]));
+                const reverseScanById = new Map(((night.role === 'gunda' ? night.reverseScanHistory : []) || []).map(h => [h.id, h]));
+                const godExposedId = me.role === 'medic' ? (state.abilities?.godMode?.exposedGundaId || night.godModeExposedGundaId || null) : null;
                 const eligibleIdSet = new Set(candidates.map(c => c.id));
                 if (uiState.nightDraftTargetId && !eligibleIdSet.has(uiState.nightDraftTargetId)) {
                     uiState.nightDraftTargetId = null;
                 }
+                if (uiState.nightDraftTarget2Id && (!eligibleIdSet.has(uiState.nightDraftTarget2Id) || uiState.nightDraftTarget2Id === uiState.nightDraftTargetId)) {
+                    uiState.nightDraftTarget2Id = null;
+                }
                 const activeDraftId = (uiState.nightDraftTargetId && eligibleIdSet.has(uiState.nightDraftTargetId))
                     ? uiState.nightDraftTargetId
                     : (night.myPickId && eligibleIdSet.has(night.myPickId) ? night.myPickId : null);
+                const activeDraft2Id = (night.isDoubleStrike && uiState.nightDraftTarget2Id && eligibleIdSet.has(uiState.nightDraftTarget2Id) && uiState.nightDraftTarget2Id !== activeDraftId)
+                    ? uiState.nightDraftTarget2Id
+                    : ((night.isDoubleStrike && night.myPick2Id && eligibleIdSet.has(night.myPick2Id) && night.myPick2Id !== activeDraftId) ? night.myPick2Id : null);
 
                 // Detectives keep already-inspected suspects visible as locked/disabled cards so it's clear they cannot be re-inspected
                 const displayPlayers = night.role === 'detective'
@@ -7945,9 +8390,13 @@
                 if (grid) {
                     grid.innerHTML = displayPlayers.map(p => {
                         const prevInspect = me.role === 'detective' ? detectiveHistoryById.get(p.id) : null;
+                        const revScanned = me.role === 'gunda' ? reverseScanById.get(p.id) : null;
+                        const isGodUnmasked = me.role === 'medic' && godExposedId === p.id;
                         const isLockedInspected = night.role === 'detective' && !!prevInspect;
-                        const isSelected = !isLockedInspected && activeDraftId === p.id;
-                        const partnerVotesOnCard = teammates.filter(tm => night.proposals && night.proposals[tm.id] === p.id);
+                        const isPrimarySel = !isLockedInspected && activeDraftId === p.id;
+                        const isSecondarySel = !isLockedInspected && !!night.isDoubleStrike && activeDraft2Id === p.id;
+                        const isSelected = isPrimarySel || isSecondarySel;
+                        const partnerVotesOnCard = teammates.filter(tm => (night.proposals && night.proposals[tm.id] === p.id) || (night.isDoubleStrike && night.proposals2 && night.proposals2[tm.id] === p.id));
 
                         const cardTone = isLockedInspected
                             ? (prevInspect.isGunda
@@ -7955,19 +8404,28 @@
                                 : 'bg-emerald-500/[0.05] border-emerald-400/25 opacity-55 cursor-not-allowed')
                             : (isSelected
                                 ? 'card-illuminated cursor-pointer'
-                                : 'bg-white/[0.03] border-transparent cursor-pointer');
+                                : (isGodUnmasked ? 'bg-rose-500/12 border-rose-400/50 cursor-pointer' : 'bg-white/[0.03] border-transparent cursor-pointer'));
 
-                        const avatarCovers = prevInspect && prevInspect.isGunda
+                        const avatarCovers = ((prevInspect && prevInspect.isGunda) || isGodUnmasked)
                             ? { hat: false, sunglasses: false, mask: false }
                             : null;
                         const roundTag = prevInspect ? (prevInspect.rounds || []).map(r => `R${r}`).join('/') : '';
-                        const inspectBadge = prevInspect
+                        let inspectBadge = prevInspect
                             ? (prevInspect.isGunda
                                 ? `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs leading-tight font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/40 max-w-full shrink-0">☠️ Gunda • ${roundTag}</div>`
                                 : `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs leading-tight font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 max-w-full shrink-0">✓ Not a Gunda • ${roundTag}</div>`)
                             : (me.role === 'detective' && state.detectiveHistory.length > 0
                                 ? `<div class="mt-0.5 text-xs font-semibold text-zinc-400 shrink-0">Not inspected</div>`
                                 : '');
+                        if (isGodUnmasked) {
+                            inspectBadge = `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] leading-tight font-extrabold bg-amber-500/25 text-amber-200 border border-amber-400/50 max-w-full shrink-0">⚡ GOD MODE: ☠️ Gunda</div>`;
+                        } else if (revScanned) {
+                            const rm = ROLE_META[revScanned.role] || { label: revScanned.role, icon: '❓' };
+                            inspectBadge = `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] leading-tight font-extrabold bg-purple-500/25 text-purple-200 border border-purple-400/45 max-w-full shrink-0">🔍 ${rm.icon || ''} ${esc(rm.label)}</div>`;
+                        }
+                        const slotPill = night.isDoubleStrike && isSelected
+                            ? `<div class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600/85 text-white uppercase tracking-wider shrink-0">${isPrimarySel ? '🎯 Target #1' : '🎯 Target #2'}</div>`
+                            : '';
 
                         const proposalBadge = partnerVotesOnCard.length > 0
                             ? `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/25 text-indigo-100 border border-indigo-400/40 truncate max-w-full shrink-0">${partnerVotesOnCard.map(tm => esc(tm.name)).join(', ')}</div>`
@@ -7983,6 +8441,7 @@
                                 <div class="text-xs sm:text-sm text-zinc-200 truncate w-full shrink-0">
                                     ${p.weapon ? `${p.weapon.icon} ${esc(p.weapon.label)}` : `<span class="text-zinc-400">${getHiddenWeaponLabel()}</span>`}
                                 </div>
+                                ${slotPill}
                                 ${inspectBadge}
                                 ${proposalBadge}
                             </button>
@@ -7993,9 +8452,32 @@
                 const confirmBtn = $('btn-confirm-night');
                 if (confirmBtn) {
                     const draftPlayer = activeDraftId ? candidates.find(c => c.id === activeDraftId) : null;
+                    const draftPlayer2 = activeDraft2Id ? candidates.find(c => c.id === activeDraft2Id) : null;
                     if (night.role === 'detective' && !candidates.length) {
                         confirmBtn.disabled = true;
                         confirmBtn.textContent = 'All Remaining Suspects Inspected';
+                    } else if (night.role === 'gunda' && night.isDoubleStrike) {
+                        const myPairMatches = night.myPickId && night.myPick2Id && draftPlayer && draftPlayer2 &&
+                            new Set([night.myPickId, night.myPick2Id]).has(draftPlayer.id) &&
+                            new Set([night.myPickId, night.myPick2Id]).has(draftPlayer2.id);
+                        const unanPairMatches = night.isUnanimous && night.unanimousTargetId && night.unanimousTarget2Id && draftPlayer && draftPlayer2 &&
+                            new Set([night.unanimousTargetId, night.unanimousTarget2Id]).has(draftPlayer.id) &&
+                            new Set([night.unanimousTargetId, night.unanimousTarget2Id]).has(draftPlayer2.id);
+                        if (!draftPlayer || !draftPlayer2) {
+                            confirmBtn.disabled = true;
+                            confirmBtn.textContent = `Pick 2 Targets (${draftPlayer ? '1' : '0'}/2 Selected)`;
+                        } else if (unanPairMatches) {
+                            confirmBtn.disabled = true;
+                            confirmBtn.textContent = `✓ Unanimous: ${draftPlayer.name} & ${draftPlayer2.name}`;
+                        } else if (myPairMatches) {
+                            confirmBtn.disabled = true;
+                            confirmBtn.textContent = `✓ Proposed: ${draftPlayer.name} & ${draftPlayer2.name} (Waiting…)`;
+                        } else {
+                            confirmBtn.disabled = false;
+                            confirmBtn.textContent = teammates.length > 1
+                                ? `🔥 Propose Double Strike: ${draftPlayer.name} & ${draftPlayer2.name}`
+                                : `🔥 Confirm Double Strike: ${draftPlayer.name} & ${draftPlayer2.name}`;
+                        }
                     } else if (!draftPlayer) {
                         confirmBtn.disabled = true;
                         confirmBtn.textContent = teammates.length > 1 ? 'Propose Night Action' : 'Confirm Night Action';
@@ -8032,9 +8514,43 @@
                         : 'text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-white/10 text-zinc-200 tabular';
                 }
 
+                const slamBtn = $('btn-citizen-slam');
                 const skipBtn = $('btn-skip-lock');
                 const lockBtn = $('btn-lock-vote');
                 if (!lockBtn || !skipBtn) return;
+
+                if (slamBtn) {
+                    if (human && human.alive && human.role === 'citizen' && !myLockedChoice) {
+                        const cit = state.abilities?.citizen || {};
+                        const myUsed = !!cit.myUsedDoubleVote;
+                        const roundUsed = cit.doubleVoteUsedRound === (state.round || 1);
+                        const sel = uiState.selectedVoteId ? alive.find(p => p.id === uiState.selectedVoteId) : null;
+                        slamBtn.classList.remove('hidden');
+                        if (myUsed) {
+                            slamBtn.setAttribute('aria-disabled', 'true');
+                            slamBtn.setAttribute('data-ability-lock-id', 'citizen_slam_used');
+                            slamBtn.className = 'min-h-[46px] flex-1 sm:flex-initial px-3.5 py-2.5 rounded-2xl bg-zinc-900 border border-dashed border-white/20 text-xs sm:text-sm font-bold text-zinc-400 opacity-75 cursor-pointer whitespace-nowrap';
+                            slamBtn.textContent = '🔒 ⚖️ Slam Used (0/1)';
+                        } else if (roundUsed) {
+                            slamBtn.setAttribute('aria-disabled', 'true');
+                            slamBtn.setAttribute('data-ability-lock-id', 'citizen_slam_claimed_round');
+                            slamBtn.className = 'min-h-[46px] flex-1 sm:flex-initial px-3.5 py-2.5 rounded-2xl bg-zinc-900 border border-dashed border-amber-400/35 text-xs sm:text-sm font-bold text-amber-300/80 opacity-85 cursor-pointer whitespace-nowrap';
+                            slamBtn.textContent = '🔒 ⚖️ Claimed This Round';
+                        } else if (!sel) {
+                            slamBtn.setAttribute('aria-disabled', 'true');
+                            slamBtn.setAttribute('data-ability-lock-id', 'citizen_slam_need_target');
+                            slamBtn.className = 'min-h-[46px] flex-1 sm:flex-initial px-3.5 py-2.5 rounded-2xl bg-amber-500/15 border border-dashed border-amber-400/45 text-xs sm:text-sm font-extrabold text-amber-200 cursor-pointer whitespace-nowrap';
+                            slamBtn.textContent = '⚖️ +1 Slam (Pick Suspect)';
+                        } else {
+                            slamBtn.removeAttribute('aria-disabled');
+                            slamBtn.removeAttribute('data-ability-lock-id');
+                            slamBtn.className = 'min-h-[46px] flex-1 sm:flex-initial px-3.5 sm:px-4 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-500 border border-amber-300/55 shadow-[0_0_16px_rgba(245,158,11,0.35)] text-xs sm:text-sm font-black text-white transition cursor-pointer whitespace-nowrap';
+                            slamBtn.textContent = `⚖️ +1 Slam: ${sel.name}`;
+                        }
+                    } else {
+                        slamBtn.classList.add('hidden');
+                    }
+                }
 
                 if (!human || !human.alive) {
                     skipBtn.classList.add('hidden');
@@ -8067,6 +8583,27 @@
             }
 
             function refreshDiscussionRoster() {
+                const alertsBar = $('discussion-alerts-bar');
+                if (alertsBar) {
+                    const alertPills = [];
+                    const god = state.abilities?.godMode;
+                    if (god?.activated && god.noticeRound === state.round) {
+                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-100 text-xs sm:text-sm font-extrabold">⚡ GOD MODE ACTIVATED! Medics exposed one of the Gundas!</span>`);
+                    }
+                    const dv = state.discussion?.roundDoubleVote;
+                    if (dv && dv.round === state.round) {
+                        const tName = state.players.find(p => p.id === dv.targetId)?.name || 'a suspect';
+                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-600/25 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-extrabold">⚖️ JURY SLAM: ${esc(dv.voterName)} dropped +1 extra vote on ${esc(tName)}!</span>`);
+                    }
+                    if (alertPills.length) {
+                        alertsBar.classList.remove('hidden');
+                        alertsBar.innerHTML = alertPills.join('');
+                    } else {
+                        alertsBar.classList.add('hidden');
+                        alertsBar.innerHTML = '';
+                    }
+                }
+
                 const roster = $('roster-grid');
                 if (!roster || !state || !state.me) return;
                 const human = state.me;
@@ -8102,6 +8639,13 @@
 
                     const badgeBox = card.querySelector('[data-roster-badges]');
                     if (badgeBox) {
+                        const isGodUnmasked = !!(human && human.role === 'medic' && state.abilities?.godMode?.activated && state.abilities.godMode.exposedGundaId === p.id);
+                        const isReverseScanned = !!(human && human.role === 'gunda' && state.abilities?.gunda?.reverseScanHistory?.some(h => h.id === p.id));
+                        const forceRoleBadge = isGodUnmasked
+                            ? `<div class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500/25 text-amber-200 border border-amber-400/45">⚡ GOD MODE: ☠️ Gunda</div>`
+                            : (isReverseScanned && p.role
+                                ? `<div class="px-2 py-0.5 rounded-full text-[11px] font-black bg-purple-500/25 text-purple-200 border border-purple-400/45">🔍 ${(ROLE_META[p.role]?.icon || '')} ${esc(ROLE_META[p.role]?.label || p.role)}</div>`
+                                : '');
                         const lockStatusPill = !p.alive
                             ? ''
                             : isYourLockedTarget
@@ -8112,7 +8656,7 @@
                         const voterLockedBadge = p.alive && hasLockedVote
                             ? `<span class="px-2 py-0.5 rounded-full text-xs leading-tight font-bold bg-emerald-500/18 text-emerald-300 border border-emerald-400/30">🔒 Vote Locked</span>`
                             : '';
-                        badgeBox.innerHTML = `${lockStatusPill}${voterLockedBadge}`;
+                        badgeBox.innerHTML = `${forceRoleBadge}${lockStatusPill}${voterLockedBadge}`;
                     }
                 });
                 updateDiscussionVoteBar();
@@ -8194,6 +8738,27 @@
                     partyBar.innerHTML = '';
                 }
 
+                const alertsBar = $('discussion-alerts-bar');
+                if (alertsBar) {
+                    const alertPills = [];
+                    const god = state.abilities?.godMode;
+                    if (god?.activated && god.noticeRound === state.round) {
+                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-100 text-xs sm:text-sm font-extrabold">⚡ GOD MODE ACTIVATED! Medics exposed one of the Gundas!</span>`);
+                    }
+                    const dv = state.discussion?.roundDoubleVote;
+                    if (dv && dv.round === state.round) {
+                        const tName = state.players.find(p => p.id === dv.targetId)?.name || 'a suspect';
+                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-600/25 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-extrabold">⚖️ JURY SLAM: ${esc(dv.voterName)} dropped +1 extra vote on ${esc(tName)}!</span>`);
+                    }
+                    if (alertPills.length) {
+                        alertsBar.classList.remove('hidden');
+                        alertsBar.innerHTML = alertPills.join('');
+                    } else {
+                        alertsBar.classList.add('hidden');
+                        alertsBar.innerHTML = '';
+                    }
+                }
+
                 const roster = $('roster-grid');
                 if (!roster) return;
                 roster.innerHTML = renderRosterGrid();
@@ -8237,10 +8802,18 @@
                     const offlineTag = p.alive && p.isConnected === false
                         ? '<span class="text-[11px] font-semibold text-zinc-400">(Offline)</span>'
                         : '';
+                    const isGodUnmasked = !!(human && human.role === 'medic' && state.abilities?.godMode?.activated && state.abilities.godMode.exposedGundaId === p.id);
+                    const isReverseScanned = !!(human && human.role === 'gunda' && state.abilities?.gunda?.reverseScanHistory?.some(h => h.id === p.id));
+                    const forceRoleBadge = isGodUnmasked
+                        ? `<div class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500/25 text-amber-200 border border-amber-400/45">⚡ GOD MODE: ☠️ Gunda</div>`
+                        : (isReverseScanned && p.role
+                            ? `<div class="px-2 py-0.5 rounded-full text-[11px] font-black bg-purple-500/25 text-purple-200 border border-purple-400/45">🔍 ${(ROLE_META[p.role]?.icon || '')} ${esc(ROLE_META[p.role]?.label || p.role)}</div>`
+                            : '');
+                    const avOverride = isGodUnmasked ? { hat: false, sunglasses: false, mask: false } : null;
 
                     const innerContent = `
                         <div class="w-20 h-24 sm:w-28 sm:h-32 shrink-0 flex items-center justify-center overflow-hidden rounded-xl pointer-events-none select-none">
-                            ${renderAvatarSVG(p.avatar, 'w-16 h-20 sm:w-24 sm:h-28', p.weapon ? p.weapon.key : 'none')}
+                            ${renderAvatarSVG(p.avatar, 'w-16 h-20 sm:w-24 sm:h-28', p.weapon ? p.weapon.key : 'none', avOverride)}
                         </div>
                         <div class="text-sm sm:text-base font-extrabold text-white truncate w-full mt-0.5 shrink-0">
                             ${esc(p.name)}${p.isMe ? ' (You)' : ''} ${offlineTag}
@@ -8252,6 +8825,7 @@
                             ${esc(getVisibleTraitsText(p))}
                         </div>
                         <div data-roster-badges class="min-h-[44px] sm:h-[52px] w-full shrink-0 flex flex-col items-center justify-start gap-1 overflow-hidden">
+                            ${forceRoleBadge}
                             ${lockStatusPill}
                             ${voterLockedBadge}
                         </div>
@@ -8444,23 +9018,24 @@
 
                 const cardsHtml = candidates.map(p => {
                     const voters = (res.votersByTarget && res.votersByTarget[p.id]) || [];
-                    const voteCount = voters.length;
+                    const voteCount = res.tallies?.[p.id] ?? voters.length;
                     const isExecuted = res.executedId === p.id;
                     const cardTone = isExecuted
                         ? 'bg-rose-500/12 ring-1 ring-rose-400/35'
                         : voteCount > 0
                             ? 'bg-white/[0.045]'
                             : 'bg-white/[0.025]';
-                    const voterBadges = voteCount > 0
+                    const voterBadges = voters.length > 0
                         ? voters.map(v => `
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                                v.bonusVote ? 'bg-amber-500/30 text-amber-100 border border-amber-400/50' :
                                 v.id === state.me?.id
                                     ? 'bg-amber-400/20 text-amber-200'
                                     : isExecuted
                                         ? 'bg-rose-500/25 text-rose-100'
                                         : 'bg-white/10 text-zinc-200'
                             }">
-                                ${esc(v.name)}${v.id === state.me?.id ? ' (You)' : ''}
+                                ${esc(v.name)}${v.id === state.me?.id ? ' (You)' : ''}${v.bonusVote ? ' ⚖️+1' : ''}
                             </span>
                         `).join('')
                         : `<span class="text-xs italic text-zinc-400">No votes</span>`;
@@ -9317,10 +9892,21 @@
             function renderChatBubbleHtml(msg) {
                 const isSelf = msg.senderId && msg.senderId === identity.playerId;
                 const isDeadMsg = msg.channel === 'dead';
+                const isTeamMsg = msg.channel === 'team';
                 const pIcon = getPlayerChatIcon(msg);
-                const badge = isDeadMsg ? '<span class="px-1.5 py-0.2 rounded bg-purple-500/25 text-purple-200 text-[10px] font-black mr-1">DEAD</span>' : '';
+                const teamTone = msg.faction === 'gunda'
+                    ? 'bg-rose-500/25 text-rose-200'
+                    : (msg.faction === 'detective' ? 'bg-sky-500/25 text-sky-200' : 'bg-emerald-500/25 text-emerald-200');
+                const badge = isDeadMsg
+                    ? '<span class="px-1.5 py-0.2 rounded bg-purple-500/25 text-purple-200 text-[10px] font-black mr-1">DEAD</span>'
+                    : (isTeamMsg ? `<span class="px-1.5 py-0.2 rounded ${teamTone} text-[10px] font-black mr-1">🔒 TEAM</span>` : '');
+                const boxTone = isDeadMsg
+                    ? 'bg-purple-950/55 border border-purple-400/25'
+                    : (isTeamMsg
+                        ? (msg.faction === 'gunda' ? 'bg-rose-950/45 border border-rose-400/30' : (msg.faction === 'detective' ? 'bg-sky-950/45 border border-sky-400/30' : 'bg-emerald-950/45 border border-emerald-400/30'))
+                        : (isSelf ? 'bg-indigo-600/25 border border-indigo-400/30' : 'bg-white/[0.06] border border-white/10'));
                 return `
-                    <div class="px-2.5 py-1.5 rounded-xl ${isDeadMsg ? 'bg-purple-950/55 border border-purple-400/25' : (isSelf ? 'bg-indigo-600/25 border border-indigo-400/30' : 'bg-white/[0.06] border border-white/10')} break-words">
+                    <div class="px-2.5 py-1.5 rounded-xl ${boxTone} break-words">
                         <div class="flex items-center gap-1.5 text-[11px] font-bold ${isSelf ? 'text-indigo-200' : (isDeadMsg ? 'text-purple-200' : 'text-amber-200')}">
                             <span class="text-sm leading-none shrink-0" aria-hidden="true">${esc(pIcon)}</span>
                             ${badge}<span class="truncate">${esc(msg.senderName || 'Player')}${isSelf ? ' (You)' : ''}</span>
@@ -9345,12 +9931,52 @@
             function updateIngameChatHeader() {
                 const isDeadInActiveMatch = !!(state && state.me && !state.me.alive && serverView?.phase !== 'gameover');
                 const isGameOver = serverView?.phase === 'gameover';
+                const teamRole = !isDeadInActiveMatch && !isGameOver ? (state?.chat?.teamRole || null) : null;
+                if (!teamRole && uiState.activeChatTab === 'team') uiState.activeChatTab = 'all';
+                const isTeamActive = !!(teamRole && uiState.activeChatTab === 'team');
+                const teamNames = { gunda: 'Gunda Team', detective: 'Detective Team', medic: 'Medic Team' };
                 const btn = $('btn-ingame-chat');
                 const unreadBadge = $('ingame-chat-unread');
                 const iconEl = $('ingame-chat-icon');
                 const titleEl = $('ingame-chat-title');
+                const tabsEl = $('ingame-chat-tabs');
                 const bannerEl = $('ingame-chat-channel-banner');
                 const inputEl = $('ingame-chat-input');
+
+                const totalUnread = (uiState.chatUnreadCount || 0) + (uiState.chatTeamUnreadCount || 0);
+                if (tabsEl) {
+                    if (teamRole) {
+                        tabsEl.classList.remove('hidden');
+                        const allBtn = $('btn-chat-tab-all');
+                        const teamBtn = $('btn-chat-tab-team');
+                        const teamLbl = $('team-chat-tab-label');
+                        const teamUnread = $('team-chat-unread');
+                        if (teamLbl) teamLbl.textContent = `🔒 ${teamNames[teamRole] || 'Team'}`;
+                        if (allBtn) {
+                            allBtn.className = !isTeamActive
+                                ? 'py-1.5 px-2.5 rounded-xl text-xs font-extrabold bg-indigo-600/35 border border-indigo-400/45 text-white transition cursor-pointer truncate'
+                                : 'py-1.5 px-2.5 rounded-xl text-xs font-bold bg-white/[0.04] border border-white/10 text-zinc-300 hover:bg-white/[0.08] transition cursor-pointer truncate';
+                        }
+                        if (teamBtn) {
+                            const activeTone = teamRole === 'gunda'
+                                ? 'bg-rose-600/35 border-rose-400/50 text-rose-100'
+                                : (teamRole === 'detective' ? 'bg-sky-600/35 border-sky-400/50 text-sky-100' : 'bg-emerald-600/35 border-emerald-400/50 text-emerald-100');
+                            teamBtn.className = isTeamActive
+                                ? `py-1.5 px-2.5 rounded-xl text-xs font-extrabold border ${activeTone} transition cursor-pointer inline-flex items-center justify-center gap-1 truncate`
+                                : 'py-1.5 px-2.5 rounded-xl text-xs font-bold bg-white/[0.04] border border-white/10 text-zinc-300 hover:bg-white/[0.08] transition cursor-pointer inline-flex items-center justify-center gap-1 truncate';
+                        }
+                        if (teamUnread) {
+                            if (uiState.chatTeamUnreadCount > 0 && !isTeamActive) {
+                                teamUnread.textContent = uiState.chatTeamUnreadCount > 99 ? '99+' : String(uiState.chatTeamUnreadCount);
+                                teamUnread.classList.remove('hidden');
+                            } else {
+                                teamUnread.classList.add('hidden');
+                            }
+                        }
+                    } else {
+                        tabsEl.classList.add('hidden');
+                    }
+                }
 
                 if (btn) {
                     const isOpen = !!uiState.chatDrawerOpen;
@@ -9371,19 +9997,28 @@
                     btn.setAttribute('aria-pressed', isOpen ? 'true' : 'false');
                 }
                 if (unreadBadge) {
-                    if (uiState.chatUnreadCount > 0 && !uiState.chatDrawerOpen) {
-                        unreadBadge.textContent = uiState.chatUnreadCount > 99 ? '99+' : String(uiState.chatUnreadCount);
+                    if (totalUnread > 0 && !uiState.chatDrawerOpen) {
+                        unreadBadge.textContent = totalUnread > 99 ? '99+' : String(totalUnread);
                         unreadBadge.classList.remove('hidden');
                     } else {
                         unreadBadge.classList.add('hidden');
                     }
                 }
-                if (iconEl) iconEl.textContent = isDeadInActiveMatch ? '👻' : '💬';
-                if (titleEl) titleEl.textContent = isDeadInActiveMatch ? 'Dead Lounge (Ghosts Only)' : (isGameOver ? 'Post-Match Chat' : 'Cabin Chat');
+                if (iconEl) iconEl.textContent = isDeadInActiveMatch ? '👻' : (isTeamActive ? '🔒' : '💬');
+                if (titleEl) titleEl.textContent = isDeadInActiveMatch
+                    ? 'Dead Lounge (Ghosts Only)'
+                    : (isTeamActive ? `${teamNames[teamRole] || 'Team'} Whisper` : (isGameOver ? 'Post-Match Chat' : 'Cabin Chat'));
                 if (bannerEl) {
                     if (isDeadInActiveMatch) {
                         bannerEl.className = 'px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-purple-500/20 text-purple-200 border-b border-purple-400/25 shrink-0';
                         bannerEl.textContent = '👻 Dead-only chat — alive players cannot see or hear messages here.';
+                    } else if (isTeamActive) {
+                        bannerEl.className = teamRole === 'gunda'
+                            ? 'px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-rose-500/20 text-rose-200 border-b border-rose-400/25 shrink-0'
+                            : (teamRole === 'detective'
+                                ? 'px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-sky-500/20 text-sky-200 border-b border-sky-400/25 shrink-0'
+                                : 'px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-emerald-500/20 text-emerald-200 border-b border-emerald-400/25 shrink-0');
+                        bannerEl.textContent = `🔒 Private ${teamNames[teamRole] || 'Team'} channel — ONLY alive partners in your role see this.`;
                     } else if (isGameOver) {
                         bannerEl.className = 'px-3.5 py-1.5 text-[11px] sm:text-xs font-bold bg-emerald-500/15 text-emerald-200 border-b border-white/10 shrink-0';
                         bannerEl.textContent = 'Match over — everyone in the cabin can read & reply here.';
@@ -9393,7 +10028,9 @@
                     }
                 }
                 if (inputEl) {
-                    inputEl.placeholder = isDeadInActiveMatch ? 'Talk with dead players…' : 'Say something to the cabin…';
+                    inputEl.placeholder = isDeadInActiveMatch
+                        ? 'Talk with dead players…'
+                        : (isTeamActive ? `Whisper to ${teamNames[teamRole] || 'team'}…` : 'Say something to the cabin…');
                 }
             }
 
@@ -9402,18 +10039,22 @@
                 const list = $('ingame-chat-messages');
                 if (!list) return;
                 const isDeadInActiveMatch = !!(state && state.me && !state.me.alive && serverView?.phase !== 'gameover');
-                const msgs = isDeadInActiveMatch ? (uiState.deadChatMessages || []) : (uiState.aliveChatMessages || []);
+                const isTeamActive = !!(!isDeadInActiveMatch && serverView?.phase !== 'gameover' && state?.chat?.teamRole && uiState.activeChatTab === 'team');
+                const msgs = isDeadInActiveMatch
+                    ? (uiState.deadChatMessages || [])
+                    : (isTeamActive ? (uiState.teamChatMessages || []) : (uiState.aliveChatMessages || []));
                 const mobPrev = $('mobile-chat-preview');
                 const mobUnread = $('mobile-chat-unread');
+                const totalUnread = (uiState.chatUnreadCount || 0) + (uiState.chatTeamUnreadCount || 0);
                 if (mobPrev) {
                     const last = msgs[msgs.length - 1];
                     mobPrev.textContent = last
                         ? `${last.senderName || 'Player'}: ${last.text || ''}`
-                        : (isDeadInActiveMatch ? '👻 Ghost Chat • Tap to view' : 'Cabin Chat • Tap to view messages');
+                        : (isDeadInActiveMatch ? '👻 Ghost Chat • Tap to view' : (isTeamActive ? '🔒 Team Whisper • Tap to view' : 'Cabin Chat • Tap to view messages'));
                 }
                 if (mobUnread) {
-                    if (uiState.chatUnreadCount > 0 && !uiState.chatDrawerOpen) {
-                        mobUnread.textContent = uiState.chatUnreadCount > 99 ? '99+' : String(uiState.chatUnreadCount);
+                    if (totalUnread > 0 && !uiState.chatDrawerOpen) {
+                        mobUnread.textContent = totalUnread > 99 ? '99+' : String(totalUnread);
                         mobUnread.classList.remove('hidden');
                     } else {
                         mobUnread.classList.add('hidden');
@@ -9422,7 +10063,9 @@
                 if (msgs.length === 0) {
                     list.innerHTML = isDeadInActiveMatch
                         ? '<div class="text-xs text-purple-300/80 italic py-4 text-center px-2">👻 Welcome to the Dead Lounge. Only eliminated players can chat here — alive players never see this!</div>'
-                        : '<div class="text-xs text-zinc-500 italic py-4 text-center px-2">No cabin messages yet.</div>';
+                        : (isTeamActive
+                            ? '<div class="text-xs text-zinc-400 italic py-4 text-center px-2">🔒 Private team chat — coordinate strategy silently with your partners.</div>'
+                            : '<div class="text-xs text-zinc-500 italic py-4 text-center px-2">No cabin messages yet.</div>');
                     return;
                 }
                 list.innerHTML = msgs.map(renderChatBubbleHtml).join('');
@@ -9491,10 +10134,16 @@
                     if (Array.isArray(view.match.chat.deadMessages)) {
                         addUnique(uiState.deadChatMessages, view.match.chat.deadMessages);
                     }
+                    if (Array.isArray(view.match.chat.teamMessages)) {
+                        addUnique(uiState.teamChatMessages, view.match.chat.teamMessages);
+                    }
                 } else if (view?.phase === 'lobby') {
                     uiState.aliveChatMessages = [];
                     uiState.deadChatMessages = [];
+                    uiState.teamChatMessages = [];
+                    uiState.activeChatTab = 'all';
                     uiState.chatUnreadCount = 0;
+                    uiState.chatTeamUnreadCount = 0;
                 }
             }
 
@@ -9512,15 +10161,25 @@
                 if (msg.channel === 'dead') {
                     uiState.deadChatMessages.push(msg);
                     if (uiState.deadChatMessages.length > 100) uiState.deadChatMessages.shift();
+                } else if (msg.channel === 'team') {
+                    uiState.teamChatMessages.push(msg);
+                    if (uiState.teamChatMessages.length > 100) uiState.teamChatMessages.shift();
                 } else {
                     uiState.aliveChatMessages.push(msg);
                     if (uiState.aliveChatMessages.length > 100) uiState.aliveChatMessages.shift();
                 }
 
                 const isDeadInActiveMatch = !!(state && state.me && !state.me.alive && serverView?.phase !== 'gameover');
-                const relevantChannel = isDeadInActiveMatch ? 'dead' : 'alive';
-                if (msg.channel === relevantChannel && msg.senderId !== identity.playerId && !uiState.chatDrawerOpen) {
-                    uiState.chatUnreadCount += 1;
+                if (msg.senderId !== identity.playerId) {
+                    if (msg.channel === 'team' && !isDeadInActiveMatch) {
+                        if (!uiState.chatDrawerOpen || uiState.activeChatTab !== 'team') {
+                            uiState.chatTeamUnreadCount += 1;
+                        }
+                    } else if ((isDeadInActiveMatch && msg.channel === 'dead') || (!isDeadInActiveMatch && msg.channel === 'alive')) {
+                        if (!uiState.chatDrawerOpen || uiState.activeChatTab !== 'all') {
+                            uiState.chatUnreadCount += 1;
+                        }
+                    }
                 }
                 renderIngameChat();
             }
@@ -9698,8 +10357,8 @@
                                 weapon: insp.weapon || targetPlayer.weapon
                             });
                             SoundEngine.playSfx('inspect_scan');
-                            SoundEngine.playSfxDelayed(insp.isGunda ? 'inspect_gunda' : 'inspect_clear', 1620);
-                            showPhaseOverlay(renderDetectiveInspectionScene(inspTarget), 'scene-hold-anim', 15000, !!(state?.me?.alive && state?.me?.role === 'detective'));
+                            SoundEngine.playSfxDelayed(insp.jammed ? 'card_deny' : (insp.isGunda ? 'inspect_gunda' : 'inspect_clear'), 1620);
+                            showPhaseOverlay(renderDetectiveInspectionScene(inspTarget, !!insp.jammed), 'scene-hold-anim', 15000, !!(state?.me?.alive && state?.me?.role === 'detective'));
                         } else {
                             showPhaseOverlay(renderMorningApproachingScene(round, 'Detective is checking their lead before morning breaks…'), 'scene-hold-anim', 15000, false);
                         }
@@ -9727,16 +10386,19 @@
                         const victim = state.players.find(p => p.id === state.morningReveal.killedId);
                         if (victim) {
                             const story = state.morningReveal.story || `Ayoo somebody check on ${victim.name} bro, they did NOT make it through the night!`;
+                            const deadNames = Array.isArray(state.morningReveal.killedNames) && state.morningReveal.killedNames.length >= 2
+                                ? state.morningReveal.killedNames.join(' & ')
+                                : victim.name;
                             SoundEngine.playSfx('knife_slice');
                             SoundEngine.playSfxDelayed('gavel', 320);
                             showPhaseOverlay(
                                 renderComicImpactScene(
                                     'eliminated',
                                     victim,
-                                    'Night Report',
+                                    state.morningReveal.doubleStrike ? 'Double Strike Night Report' : 'Night Report',
                                     'DEAD',
-                                    `${victim.name} Eliminated!!`,
-                                    `<div class="px-4 py-2 rounded-2xl bg-black/60 border border-rose-400/40 text-sm sm:text-base text-rose-100 font-bold">${esc(victim.name)} was eliminated during the night.</div>`,
+                                    `${deadNames} Eliminated!!`,
+                                    `<div class="px-4 py-2 rounded-2xl bg-black/60 border border-rose-400/40 text-sm sm:text-base text-rose-100 font-bold">${esc(deadNames)} ${Array.isArray(state.morningReveal.killedNames) && state.morningReveal.killedNames.length >= 2 ? 'were eliminated during the Double Strike night.' : 'was eliminated during the night.'}</div>`,
                                     story
                                 ),
                                 'scene-hold-anim'
@@ -9934,9 +10596,9 @@
                         } else if (msg.type === 'chat_message' && msg.message) {
                             handleIncomingChatMessage(msg.message);
                         } else if (msg.type === 'toast' && msg.message) {
-                            showSetupError(msg.message);
+                            showInGameToast(msg.message, msg.tone || 'info');
                         } else if (msg.type === 'error' && msg.error) {
-                            showSetupError(msg.error);
+                            showInGameToast(msg.error, 'error');
                         }
                     } catch (_) {}
                 });
@@ -10399,9 +11061,12 @@
                 uiState.lobbyChatMessages = [];
                 uiState.aliveChatMessages = [];
                 uiState.deadChatMessages = [];
+                uiState.teamChatMessages = [];
+                uiState.activeChatTab = 'all';
                 uiState.chatDrawerOpen = false;
                 uiState.chatUserToggled = false;
                 uiState.chatUnreadCount = 0;
+                uiState.chatTeamUnreadCount = 0;
                 uiState.chatSeenIds.clear();
                 syncInGameChatShell();
                 clearTimeout(wsReconnectTimer);
@@ -11054,16 +11719,200 @@
                 updateHud();
             });
 
+            function getAbilityLockInfoById(lockId) {
+                const roundNum = state?.round || 1;
+                const night = state?.night || {};
+                const cit = state?.abilities?.citizen || {};
+                const nextR = night.reverseScanNextRound || 2;
+                const map = {
+                    gunda_jammer_partner: {
+                        icon: '📡', badge: 'Partner Ability', title: 'Jammer (1 Use / Match)',
+                        desc: 'Assigned to a single Gunda player per match. Once per game after locking your night kill, they can scramble the Detective’s scanner so it returns "Jammed scanner failure!"'
+                    },
+                    gunda_jammer_used: {
+                        icon: '🔒', badge: 'Used (1/1)', title: 'Jammer Already Used',
+                        desc: `The Gunda team already activated Jammer in Round ${night.jammedRound || '?'}. Jammer can only be used once per game.`
+                    },
+                    gunda_jammer_after_kill: {
+                        icon: '📡', badge: 'Ready After Kill Lock', title: 'Jammer (1 Use / Match)',
+                        desc: 'Lock your unanimous kill target below first — Jammer becomes clickable immediately afterward in the Gunda Tactical Lab (1 use per game).'
+                    },
+                    gunda_swap_partner: {
+                        icon: '🧬', badge: 'Partner Ability', title: 'Shapeshift (1 Trait + 1 Weapon / Match)',
+                        desc: 'Assigned to a single Gunda player per match. Lets them alter 1 characteristic and 1 weapon once per game after locking the kill target.'
+                    },
+                    gunda_swap_used: {
+                        icon: '🔒', badge: 'Used', title: 'Shapeshift Already Used',
+                        desc: 'That Shapeshift charge has already been used this match (1 Trait swap + 1 Weapon swap allowed once per match).'
+                    },
+                    gunda_swap_after_kill: {
+                        icon: '🧬', badge: 'Ready After Kill Lock', title: 'Shapeshift (1 Use / Match)',
+                        desc: 'Lock your unanimous night kill target first — Shapeshift options unlock right afterward (cannot be used on the same night as Reverse Scan).'
+                    },
+                    gunda_swap_blocked_by_scan: {
+                        icon: '⚠️', badge: 'Offense vs Defense Lock', title: 'Shapeshift Disabled Tonight',
+                        desc: 'You used Reverse Scan tonight! Using Reverse Scan disables Shapeshift for that same night so you must choose offense vs. defense. Shapeshift unlocks again next round.'
+                    },
+                    gunda_rscan_partner: {
+                        icon: '🔍', badge: 'Partner Ability', title: 'Reverse Scan (Every 2 Rounds)',
+                        desc: 'Assigned to a single Gunda player. Lets them scan 1 non-Gunda player once to permanently reveal that player’s role to all Gundas.'
+                    },
+                    gunda_rscan_cooldown: {
+                        icon: '⏳', badge: `Unlocks Round ${nextR}`, title: 'Reverse Scan on Cooldown',
+                        desc: `Reverse Scan unlocks every 2 rounds (next ready in Round ${nextR}, currently Round ${roundNum}). Each non-Gunda can be scanned once; using it disables Shapeshift that night.`
+                    },
+                    gunda_rscan_after_kill: {
+                        icon: '🔍', badge: 'Ready After Kill Lock', title: 'Reverse Scan Ready Tonight',
+                        desc: 'Lock your unanimous kill target below first — Reverse Scan becomes clickable immediately afterward in the Gunda Tactical Lab.'
+                    },
+                    gunda_rscan_swapped: {
+                        icon: '⚠️', badge: 'Offense vs Defense Lock', title: 'Reverse Scan Disabled Tonight',
+                        desc: 'You already used Shapeshift tonight! Choosing defense locks Reverse Scan for the rest of this night.'
+                    },
+                    gunda_rscan_done_night: {
+                        icon: '✓', badge: 'Used Tonight', title: 'Reverse Scan Used This Round',
+                        desc: `You already scanned a player tonight. Next Reverse Scan unlocks in Round ${nextR} (every 2 rounds).`
+                    },
+                    gunda_rscan_none: {
+                        icon: '✓', badge: 'Complete', title: 'No Unscanned Targets Left',
+                        desc: 'All remaining living non-Gunda players have already been Reverse Scanned.'
+                    },
+                    medic_god_need_gundas: {
+                        icon: '⚡', badge: 'Condition Not Met', title: 'Medic God Mode Locked',
+                        desc: `God Mode is only enabled when at least 2 Gundas are still alive in the cabin (currently ${night.aliveGundasCount || 0} alive).`
+                    },
+                    medic_god_need_saves: {
+                        icon: '🩺', badge: `Progress: ${night.medicSaveCount || 0}/2 Saves`, title: 'Medic God Mode Locked',
+                        desc: `Successfully save 2 players from Gunda attacks to unlock God Mode (${night.medicSaveCount || 0}/2 so far, requires 2+ Gundas alive). Once activated (1/match), all Medics forever see 1 unmasked Gunda, and the whole cabin receives an alert.`
+                    },
+                    medic_god_active: {
+                        icon: '⚡', badge: 'Activated (1/1)', title: 'God Mode Active',
+                        desc: 'God Mode has already been activated this match — the exposed Gunda remains visible to all Medics with masks/disguises off.'
+                    },
+                    citizen_slam: {
+                        icon: '⚖️', badge: cit.myUsedDoubleVote ? 'Used (1/1)' : 'Day Ability (1/Game)', title: 'Reckless Jury +1 Slam',
+                        desc: 'Once per match during Day Discussion, select a suspect and hit ⚖️ +1 Jury Slam to add +1 extra ballot weight onto them (max 1 Slam per round across Town). Your identity is publicly revealed!'
+                    },
+                    citizen_slam_used: {
+                        icon: '🔒', badge: 'Used (1/1)', title: 'Jury +1 Slam Used',
+                        desc: 'You already used your once-per-game ⚖️ +1 Jury Slam earlier this match.'
+                    },
+                    citizen_slam_claimed_round: {
+                        icon: '⏳', badge: '1 Per Round Limit', title: 'Jury Slam Already Claimed',
+                        desc: `${cit.roundDoubleVote?.voterName || 'Another Citizen'} already slammed a +1 Jury Vote this round! Only 1 Citizen Slam can be active per Discussion round (your 1/game charge is still saved).`
+                    },
+                    citizen_slam_need_target: {
+                        icon: '⚖️', badge: 'Select a Suspect', title: 'Pick a Suspect First',
+                        desc: 'Click any living player card first, then tap ⚖️ +1 Jury Slam to lock your vote with double vote weight (once per game; max 1 per round across Town; reveals your name).'
+                    }
+                };
+                return map[lockId] || { icon: '🔒', badge: 'Locked', title: 'Ability Unavailable', desc: 'Conditions for this special ability are not currently met.' };
+            }
+
+            document.addEventListener('click', (e) => {
+                const lockBtn = e.target.closest('[data-ability-lock-id]');
+                if (lockBtn) {
+                    const id = lockBtn.getAttribute('data-ability-lock-id');
+                    openAbilityLockModal(getAbilityLockInfoById(id));
+                    return;
+                }
+                const godBtn = e.target.closest('#btn-medic-god-mode');
+                if (godBtn && state?.night?.role === 'medic') {
+                    SoundEngine.playSfx('lock');
+                    wsSend({ type: 'medic_activate_god_mode' });
+                }
+            });
+
+            $('btn-close-ability-modal')?.addEventListener('click', () => {
+                $('ability-lock-modal')?.classList.add('hidden');
+            });
+            $('ability-lock-modal')?.addEventListener('click', (e) => {
+                if (e.target === $('ability-lock-modal')) {
+                    $('ability-lock-modal').classList.add('hidden');
+                }
+            });
+
+            $('btn-citizen-slam')?.addEventListener('click', () => {
+                const btn = $('btn-citizen-slam');
+                if (!btn || btn.hasAttribute('data-ability-lock-id')) return;
+                if (!state || !uiState.selectedVoteId || state.discussion?.myLockedChoice) return;
+                SoundEngine.playSfx('lock');
+                wsSend({ type: 'citizen_double_vote', targetId: uiState.selectedVoteId });
+            });
+
+            $('btn-gunda-use-jammer')?.addEventListener('click', () => {
+                const btn = $('btn-gunda-use-jammer');
+                if (!btn || btn.hasAttribute('data-ability-lock-id') || !state?.night) return;
+                SoundEngine.playSfx('lock');
+                wsSend({ type: 'gunda_use_jammer' });
+            });
+
+            $('gunda-rscan-targets')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-reverse-scan-id]');
+                if (!btn || !state?.night) return;
+                SoundEngine.playSfx('select');
+                uiState.gundaReverseScanTargetId = btn.getAttribute('data-reverse-scan-id');
+                renderNightActionsScreen(serverView, false);
+            });
+
+            $('btn-gunda-reverse-scan')?.addEventListener('click', () => {
+                const btn = $('btn-gunda-reverse-scan');
+                if (!btn || btn.hasAttribute('data-ability-lock-id') || !state?.night) return;
+                if (!uiState.gundaReverseScanTargetId) {
+                    openAbilityLockModal({ icon: '🔍', badge: 'Select Target', title: 'Choose a Player to Reverse Scan', desc: 'Pick one of the living non-Gunda players listed above, then click Scan Role. (Disables Shapeshift for tonight!)' });
+                    return;
+                }
+                SoundEngine.playSfx('inspect_scan');
+                wsSend({ type: 'gunda_reverse_scan', targetId: uiState.gundaReverseScanTargetId });
+            });
+
+            $('btn-chat-tab-all')?.addEventListener('click', () => {
+                uiState.activeChatTab = 'all';
+                uiState.chatUnreadCount = 0;
+                renderIngameChat();
+            });
+            $('btn-chat-tab-team')?.addEventListener('click', () => {
+                if (!state?.chat?.teamRole) return;
+                uiState.activeChatTab = 'team';
+                uiState.chatTeamUnreadCount = 0;
+                renderIngameChat();
+            });
+
             $('night-target-grid')?.addEventListener('click', (e) => {
                 const btn = e.target.closest('[data-night-id]');
                 if (!btn || btn.disabled || !state?.night) return;
+                const pickedId = btn.getAttribute('data-night-id');
                 SoundEngine.playSfx('select');
-                uiState.nightDraftTargetId = btn.getAttribute('data-night-id');
+                if (state.night.role === 'gunda' && state.night.isDoubleStrike) {
+                    if (uiState.nightDraftTargetId === pickedId) {
+                        uiState.nightDraftTargetId = uiState.nightDraftTarget2Id;
+                        uiState.nightDraftTarget2Id = null;
+                    } else if (uiState.nightDraftTarget2Id === pickedId) {
+                        uiState.nightDraftTarget2Id = null;
+                    } else if (!uiState.nightDraftTargetId) {
+                        uiState.nightDraftTargetId = pickedId;
+                    } else if (!uiState.nightDraftTarget2Id) {
+                        uiState.nightDraftTarget2Id = pickedId;
+                    } else {
+                        uiState.nightDraftTargetId = uiState.nightDraftTarget2Id;
+                        uiState.nightDraftTarget2Id = pickedId;
+                    }
+                } else {
+                    uiState.nightDraftTargetId = pickedId;
+                }
                 renderNightActionsScreen(serverView, false);
             });
 
             $('btn-confirm-night')?.addEventListener('click', () => {
                 if (!state?.night) return;
+                if (state.night.role === 'gunda' && state.night.isDoubleStrike) {
+                    const t1 = uiState.nightDraftTargetId || state.night.myPickId;
+                    const t2 = uiState.nightDraftTarget2Id || state.night.myPick2Id;
+                    if (!t1 || !t2 || t1 === t2) return;
+                    SoundEngine.playSfx('lock');
+                    wsSend({ type: 'cast_night_vote', targetIds: [t1, t2] });
+                    return;
+                }
                 const targetId = uiState.nightDraftTargetId || state.night.myPickId;
                 if (!targetId) return;
                 SoundEngine.playSfx('lock');
@@ -11095,6 +11944,8 @@
             });
 
             $('btn-gunda-swap-trait')?.addEventListener('click', () => {
+                const btn = $('btn-gunda-swap-trait');
+                if (!btn || btn.hasAttribute('data-ability-lock-id')) return;
                 if (!state?.night || state.night.usedTraitSwap || uiState.gundaSwapJustMutated || !uiState.gundaTraitValue) return;
                 SoundEngine.playSfx('swap');
                 uiState.gundaSwapJustMutated = true;
@@ -11111,6 +11962,8 @@
             });
 
             $('btn-gunda-swap-weapon')?.addEventListener('click', () => {
+                const btn = $('btn-gunda-swap-weapon');
+                if (!btn || btn.hasAttribute('data-ability-lock-id')) return;
                 if (!state?.night || state.night.usedWeaponSwap || uiState.gundaWeaponJustChanged || !uiState.gundaWeaponKey) return;
                 SoundEngine.playSfx('swap');
                 uiState.gundaWeaponJustChanged = true;
@@ -11138,10 +11991,19 @@
             });
 
             $('btn-ingame-chat')?.addEventListener('click', () => {
-                setIngameChatOpen(!uiState.chatDrawerOpen, true);
+                const nextOpen = !uiState.chatDrawerOpen;
+                setIngameChatOpen(nextOpen, true);
+                if (nextOpen) {
+                    if (uiState.activeChatTab === 'team') uiState.chatTeamUnreadCount = 0;
+                    else uiState.chatUnreadCount = 0;
+                    renderIngameChat();
+                }
             });
             $('btn-mobile-chat-open')?.addEventListener('click', () => {
                 setIngameChatOpen(true, true);
+                if (uiState.activeChatTab === 'team') uiState.chatTeamUnreadCount = 0;
+                else uiState.chatUnreadCount = 0;
+                renderIngameChat();
             });
             $('btn-close-ingame-chat')?.addEventListener('click', () => {
                 setIngameChatOpen(false, true);
@@ -11162,7 +12024,11 @@
                 if (!input) return;
                 const text = input.value.trim();
                 if (!text) return;
-                if (wsSend({ type: 'chat_message', text })) {
+                const isDeadInActiveMatch = !!(state && state.me && !state.me.alive && serverView?.phase !== 'gameover');
+                const sendChannel = (!isDeadInActiveMatch && serverView?.phase !== 'gameover' && state?.chat?.teamRole && uiState.activeChatTab === 'team')
+                    ? 'team'
+                    : 'alive';
+                if (wsSend({ type: 'chat_message', text, channel: sendChannel })) {
                     input.value = '';
                 }
             });
