@@ -166,10 +166,11 @@ function syncBotsInLobby(room) {
     room.lobby = (room.lobby || []).filter(m => !m.isBot);
     if (!room.config || !room.config.botMode) return;
 
-    const targetTotal = Math.max(4, Math.min(12, room.config.totalPlayers || 6));
+    const minNeeded = Math.max(4, (room.config.gundaCount || 1) + (room.config.detectiveCount || 0) + (room.config.medicCount || 0) + (room.lobby.length <= 1 && room.config.humanRole === 'citizen' ? 1 : 0), (room.config.gundaCount || 1) * 2 + 1);
+    const targetTotal = Math.max(room.lobby.length, minNeeded, Math.min(12, room.config.totalPlayers || 6));
     const takenNames = new Set(room.lobby.map(m => m.name.toLowerCase()));
     let poolIdx = 0;
-    while (room.lobby.length < targetTotal) {
+    while (room.lobby.length < targetTotal && room.lobby.length < 12) {
         let baseName = BOT_NAMES[poolIdx % BOT_NAMES.length];
         if (poolIdx >= BOT_NAMES.length) baseName = `${baseName} ${Math.floor(poolIdx / BOT_NAMES.length) + 1}`;
         poolIdx += 1;
@@ -735,7 +736,8 @@ function startMatchInRoom(room) {
     while (rolesPool.length < room.lobby.length) rolesPool.push('citizen');
     const shuffledRoles = shuffle(rolesPool);
 
-    if (cfg.botMode && cfg.humanRole && cfg.humanRole !== 'random') {
+    const humanCount = room.lobby.filter(m => !m.isBot).length;
+    if (humanCount <= 1 && cfg.botMode && cfg.humanRole && cfg.humanRole !== 'random') {
         const hostIdx = room.lobby.findIndex(m => m.id === room.hostPlayerId);
         const matchRoleIdx = shuffledRoles.indexOf(cfg.humanRole);
         if (hostIdx !== -1 && matchRoleIdx !== -1) {
@@ -1236,7 +1238,7 @@ function resolveNightActions(room) {
                 witnessClue
             });
             match.morningIcon = '🩺';
-            match.morningText = `${morningStory}${leakedClue ? ` Forensic clue: ${leakedClue.label}.` : ''}${witnessClue ? ` Witness clue: ${witnessClue.label}.` : ''}`;
+            match.morningText = `🩺 Medic saved ${gundaTarget.name}! Everyone survived the night.${leakedClue ? ` Clue: ${leakedClue.label}.` : ''}${witnessClue ? ` Clue: ${witnessClue.label}.` : ''}`;
         } else {
             killedPlayer = gundaTarget;
             killedPlayer.alive = false;
@@ -1248,7 +1250,7 @@ function resolveNightActions(room) {
                 witnessClue: null
             });
             match.morningIcon = '💀';
-            match.morningText = `${morningStory}${leakedClue ? ` Forensic clue: ${leakedClue.label}.` : ''}`;
+            match.morningText = `💀 ${killedPlayer.name} died overnight.${leakedClue ? ` Clue: ${leakedClue.label}.` : ''}`;
         }
     } else {
         morningStory = synthesizeNightStory({
@@ -1259,7 +1261,7 @@ function resolveNightActions(room) {
             witnessClue: null
         });
         match.morningIcon = '🌙';
-        match.morningText = `${morningStory}${leakedClue ? ` Forensic clue: ${leakedClue.label}.` : ''}`;
+        match.morningText = `🌙 Quiet night — everyone survived.${leakedClue ? ` Clue: ${leakedClue.label}.` : ''}`;
     }
 
     match.lastMorningEvents = {
@@ -1833,11 +1835,17 @@ async function startServer() {
         res.json({ ok: true, db: db.getDbMode(), activeRooms: rooms.size });
     });
 
+    let serverElevenQuotaUntil = 0;
+
     app.get('/api/tts/status', (req, res) => {
-        const provider = process.env.ELEVENLABS_API_KEY ? 'elevenlabs' : (process.env.OPENAI_API_KEY ? 'openai' : 'browser');
+        const elConfigured = !!process.env.ELEVENLABS_API_KEY;
+        const elHealthy = elConfigured && Date.now() >= serverElevenQuotaUntil;
+        const provider = elHealthy ? 'elevenlabs' : (process.env.OPENAI_API_KEY ? 'openai' : 'browser');
         res.json({
             neuralEnabled: provider !== 'browser',
             provider,
+            quotaExhausted: elConfigured && !elHealthy,
+            fallbackProvider: 'free_default_ai',
             voice: provider === 'openai' ? (process.env.OPENAI_TTS_VOICE || 'onyx') : (provider === 'elevenlabs' ? (process.env.ELEVENLABS_VOICE_ID || 'TX3LPaxmHKxFdv7VOQHJ') : null)
         });
     });
@@ -1887,18 +1895,19 @@ async function startServer() {
 
             const clientElevenKey = String(req.headers['x-elevenlabs-key'] || '').trim();
             const clientOpenAiKey = String(req.headers['x-openai-key'] || '').trim();
-            const elevenKey = String(process.env.ELEVENLABS_API_KEY || clientElevenKey || '').trim();
+            const serverElevenKey = (Date.now() >= serverElevenQuotaUntil) ? String(process.env.ELEVENLABS_API_KEY || '').trim() : '';
+            const elevenKey = String(clientElevenKey || serverElevenKey || '').trim();
             const openAiKey = String(process.env.OPENAI_API_KEY || clientOpenAiKey || '').trim();
 
             if (!elevenKey && !openAiKey) {
-                return res.status(501).json({ fallback: true, error: 'Neural TTS key not configured.' });
+                return res.json({ fallback: true, quotaExhausted: Date.now() < serverElevenQuotaUntil, provider: 'free_default_ai' });
             }
 
             const voiceId = String(req.body?.voiceId || process.env.ELEVENLABS_VOICE_ID || 'TX3LPaxmHKxFdv7VOQHJ').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || 'TX3LPaxmHKxFdv7VOQHJ';
             const openAiVoice = String(req.body?.voice || process.env.OPENAI_TTS_VOICE || 'onyx').replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || 'onyx';
             const openAiModel = String(process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts').trim();
-            const useEleven = !!clientElevenKey || (!clientOpenAiKey && !!elevenKey);
-            const cacheKey = useEleven
+            let useEleven = !!clientElevenKey || (!clientOpenAiKey && !!elevenKey);
+            let cacheKey = useEleven
                 ? `el:${voiceId}:${rawText}`
                 : `oa:${openAiModel}:${openAiVoice}:${rawText}`;
 
@@ -1926,10 +1935,21 @@ async function startServer() {
                 });
                 if (!elRes.ok) {
                     const errTxt = await elRes.text().catch(() => '');
-                    return res.status(502).json({ fallback: true, error: `ElevenLabs error ${elRes.status}: ${errTxt.slice(0, 120)}` });
+                    const isQuotaOrLimit = [401, 402, 429].includes(elRes.status) || /quota|credit|limit|exceeded/i.test(errTxt);
+                    if (isQuotaOrLimit && !clientElevenKey) {
+                        serverElevenQuotaUntil = Date.now() + 10 * 60 * 1000;
+                    }
+                    if (openAiKey) {
+                        useEleven = false;
+                        cacheKey = `oa:${openAiModel}:${openAiVoice}:${rawText}`;
+                    } else {
+                        return res.json({ fallback: true, quotaExhausted: isQuotaOrLimit, provider: 'free_default_ai', error: `ElevenLabs error ${elRes.status}: ${errTxt.slice(0, 120)}` });
+                    }
+                } else {
+                    audioBuf = Buffer.from(await elRes.arrayBuffer());
                 }
-                audioBuf = Buffer.from(await elRes.arrayBuffer());
-            } else {
+            }
+            if (!audioBuf && openAiKey) {
                 const body = {
                     model: openAiModel,
                     voice: openAiVoice,
@@ -1949,9 +1969,12 @@ async function startServer() {
                 });
                 if (!oaRes.ok) {
                     const errTxt = await oaRes.text().catch(() => '');
-                    return res.status(502).json({ fallback: true, error: `OpenAI TTS error ${oaRes.status}: ${errTxt.slice(0, 120)}` });
+                    return res.json({ fallback: true, provider: 'free_default_ai', error: `OpenAI TTS error ${oaRes.status}: ${errTxt.slice(0, 120)}` });
                 }
                 audioBuf = Buffer.from(await oaRes.arrayBuffer());
+            }
+            if (!audioBuf) {
+                return res.json({ fallback: true, quotaExhausted: true, provider: 'free_default_ai' });
             }
 
             if (ttsAudioCache.size >= 50) {
@@ -2103,16 +2126,17 @@ async function startServer() {
                     error: 'A match has already started in this room.'
                 });
             }
-            if (room.lobby.length >= 12 && !isMember) {
+            const humanCount = room.lobby.filter(m => !m.isBot).length;
+            if (humanCount >= 12 && !isMember) {
                 return res.json({
                     exists: true,
                     joinable: false,
                     reason: 'full',
                     roomCode: code,
                     status: room.status,
-                    playerCount: room.lobby.length,
+                    playerCount: humanCount,
                     maxPlayers: 12,
-                    error: 'This room is full (12 / 12 players).'
+                    error: 'This room is full (12 / 12 human players).'
                 });
             }
             return res.json({
@@ -2168,8 +2192,9 @@ async function startServer() {
                     existingLobbyMember.name = db.sanitizeDisplayName(body.displayName, existingLobbyMember.name);
                 }
             } else {
-                if (room.lobby.length >= 12) {
-                    return res.status(409).json({ error: 'Room is full (max 12 players).' });
+                const humanCount = room.lobby.filter(m => !m.isBot).length;
+                if (humanCount >= 12) {
+                    return res.status(409).json({ error: 'Room is full (max 12 human players).' });
                 }
                 // Disambiguate identical display names cleanly within the room
                 let assignedName = player.displayName;
@@ -2182,8 +2207,10 @@ async function startServer() {
                 room.lobby.push({
                     id: player.id,
                     name: assignedName,
+                    isBot: false,
                     joinedAt: Date.now()
                 });
+                syncBotsInLobby(room);
             }
 
             await db.saveRoom(room);
@@ -2213,14 +2240,16 @@ async function startServer() {
 
             if (room.phase === 'lobby') {
                 room.lobby = room.lobby.filter(m => m.id !== player.id);
-                if (room.lobby.length === 0) {
+                const remainingHumans = room.lobby.filter(m => !m.isBot);
+                if (remainingHumans.length === 0) {
                     clearRoomTimer(code);
                     rooms.delete(code);
                     return res.json({ ok: true, closed: true });
                 }
                 if (room.hostPlayerId === player.id) {
-                    room.hostPlayerId = room.lobby[0].id;
+                    room.hostPlayerId = remainingHumans[0].id;
                 }
+                syncBotsInLobby(room);
                 await db.saveRoom(room);
                 broadcastRoom(room);
             }
