@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Gunda Debugger &amp; Scenario Lab</title>
+    <style>
+        :root {
+            --bg: #09090b;
+            --panel: #111115;
+            --panel2: #18181f;
+            --border: rgba(255, 255, 255, 0.11);
+            --text: #f4f4f5;
+            --muted: #a1a1aa;
+            --accent: #f43f5e;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --sky: #38bdf8;
+            --indigo: #818cf8;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top right, rgba(225, 29, 72, 0.14), transparent 36%), var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .hidden { display: none !important; }
+        button, input, select, textarea { font: inherit; color: inherit; }
+        button { cursor: pointer; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+        /* Lock screen */
+        .lock-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .lock-card {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(17, 17, 22, 0.96);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+        .lock-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(244, 63, 94, 0.15);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            color: #fda4af;
+        }
+        .input {
+            width: 100%;
+            background: #09090d;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        .input:focus { border-color: rgba(244, 63, 94, 0.65); }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--panel2);
+            color: var(--text);
+            padding: 8px 13px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+        .btn:hover { background: #22222c; border-color: rgba(255, 255, 255, 0.22); }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-primary {
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            border-color: rgba(251, 113, 133, 0.5);
+            color: #fff;
+        }
+        .btn-primary:hover { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+        .btn-emerald {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(16, 185, 129, 0.45);
+            color: #a7f3d0;
+        }
+        .btn-amber {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: rgba(245, 158, 11, 0.45);
+            color: #fde68a;
+        }
+        .btn-sky {
+            background: rgba(56, 189, 248, 0.16);
+            border-color: rgba(56, 189, 248, 0.4);
+            color: #bae6fd;
+        }
+        .btn-active {
+            background: rgba(244, 63, 94, 0.22);
+            border-color: rgba(251, 113, 133, 0.65);
+            color: #fecdd3;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 18px;
+            background: rgba(11, 11, 15, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .tabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            border: 1px solid var(--border);
+            background: #15151c;
+            color: var(--muted);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.25), rgba(99, 102, 241, 0.2));
+            border-color: rgba(251, 113, 133, 0.55);
+            color: #fff;
+        }
+
+        /* Layout */
+        .app-body { padding: 14px 16px 32px; max-width: 1780px; margin: 0 auto; }
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+        .section-title {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin: 0 0 10px;
+        }
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 8px;
+        }
+        .preset-card {
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #16161e;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .preset-card:hover { border-color: rgba(251, 113, 133, 0.55); background: #1d1b27; }
+        .preset-card.selected {
+            border-color: rgba(244, 63, 94, 0.8);
+            background: rgba(244, 63, 94, 0.12);
+        }
+        .preset-name { font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 3px; }
+        .preset-desc { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+        .controls-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .pill-checks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .check-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #171720;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+        .check-pill input { accent-color: #f43f5e; margin: 0; }
+
+        .live-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 11px 14px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.08));
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border);
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 14px;
+            margin-top: 14px;
+            align-items: start;
+        }
+        @media (max-width: 1180px) {
+            .workspace-grid { grid-template-columns: 1fr; }
+        }
+        .panes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .panes-grid.single-focus { grid-template-columns: 1fr; }
+        @media (max-width: 860px) {
+            .panes-grid { grid-template-columns: 1fr; }
+        }
+        .pane-box {
+            background: #0c0c10;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .pane-box.role-gunda { border-color: rgba(244, 63, 94, 0.45); }
+        .pane-box.role-detective { border-color: rgba(56, 189, 248, 0.45); }
+        .pane-box.role-medic { border-color: rgba(16, 185, 129, 0.45); }
+        .pane-box.role-citizen { border-color: rgba(245, 158, 11, 0.4); }
+        .pane-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px;
+            background: #15151c;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .pane-iframe {
+            width: 100%;
+            height: 540px;
+            border: 0;
+            background: #070709;
+        }
+        .panes-grid.single-focus .pane-iframe { height: 700px; }
+
+        .inspector-panel {
+            position: sticky;
+            top: 72px;
+            max-height: calc(100vh - 90px);
+            overflow-y: auto;
+        }
+        .kv-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .player-mini {
+            padding: 7px 9px;
+            border-radius: 10px;
+            background: #17171f;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+        .player-mini.dead { opacity: 0.5; }
+        .role-tag {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .tag-gunda { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
+        .tag-detective { background: rgba(56, 189, 248, 0.22); color: #bae6fd; }
+        .tag-medic { background: rgba(16, 185, 129, 0.22); color: #a7f3d0; }
+        .tag-citizen { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+
+        /* Sandbox Tab */
+        .sandbox-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+        @media (max-width: 1020px) {
+            .sandbox-grid { grid-template-columns: 1fr; }
+        }
+        .sandbox-stage-wrap {
+            background: #0d0d12;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .sandbox-frame-holder {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+            padding: 6px 0;
+        }
+        .sandbox-iframe {
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            background: #070709;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            transition: width 0.2s ease, height 0.2s ease;
+        }
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 90;
+            padding: 10px 15px;
+            border-radius: 12px;
+            background: #18181f;
+            border: 1px solid rgba(251, 113, 133, 0.5);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PASSWORD GATE -->
+    <div id="auth-screen" class="lock-wrap">
+        <form id="auth-form" class="lock-card">
+            <div class="lock-badge">🔐 Restricted Developer Tool</div>
+            <h1 style="margin: 14px 0 6px; font-size: 24px; font-weight: 900;">Gunda Scenario Debugger</h1>
+            <p style="margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.45;">
+                Enter the debugger passcode to launch multi-perspective scenarios, test special abilities, and preview death/save scenes.
+            </p>
+            <div class="field" style="margin-bottom: 14px;">
+                <label for="dbg-password">Passcode</label>
+                <input id="dbg-password" class="input" type="password" placeholder="Enter password…" autocomplete="current-password" required autofocus>
+            </div>
+            <div id="auth-error" class="hidden" style="margin-bottom: 12px; font-size: 12px; font-weight: 700; color: #fda4af;"></div>
+            <button type="submit" id="btn-auth-submit" class="btn btn-primary" style="width: 100%; padding: 11px;">
+                Unlock Debugger
+            </button>
+        </form>
+    </div>
+
+    <!-- MAIN DEBUGGER WORKSPACE -->
+    <div id="main-app" class="hidden">
+        <header>
+            <div class="brand">
+                <span style="font-size: 22px;">🧪</span>
+                <div>
+                    <div style="font-size: 15px; font-weight: 900; letter-spacing: 0.02em;">GUNDA DEBUGGER &amp; SCENARIO LAB</div>
+                    <div style="font-size: 11px; color: var(--muted);">Live Multi-Seat Controller + Client Scene &amp; Animation Sandbox</div>
+                </div>
+            </div>
+            <div class="tabs">
+                <button type="button" class="tab-btn active" data-tab="runner">🎮 Live Scenario Runner</button>
+                <button type="button" class="tab-btn" data-tab="sandbox">🎬 Phase &amp; Animation Sandbox</button>
+                <a href="/" target="_blank" rel="noopener" class="btn" style="text-decoration: none;">🏠 Open Main Game</a>
+                <button type="button" id="btn-lock-debugger" class="btn">🔒 Lock</button>
+            </div>
+        </header>
+
+        <div class="app-body">
+            <!-- TAB 1: LIVE SCENARIO RUNNER -->
+            <section id="tab-runner">
+                <div class="card">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                        <h2 class="section-title" style="margin: 0;">1. Choose a Scenario Preset or Customize</h2>
+                        <button type="button" id="btn-launch-scenario" class="btn btn-primary">🚀 Launch Live Scenario</button>
+                    </div>
+
+                    <div id="preset-grid" class="preset-grid"></div>
+
+                    <details id="custom-scenario-details" style="margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px;">
+                        <summary style="cursor: pointer; font-size: 12px; font-weight: 800; color: var(--amber);">
+                            ⚙️ Custom Setup, Forced Roles, Round, Abilities &amp; Coverings
+                        </summary>
+                        <div class="controls-row">
+                            <div class="field">
+                                <label for="sc-total">Total Players</label>
+                                <select id="sc-total" class="input">
+                                    <option value="5">5 Players</option>
+                                    <option value="6" selected>6 Players</option>
+                                    <option value="7">7 Players</option>
+                                    <option value="8">8 Players</option>
+                                    <option value="9">9 Players</option>
+                                    <option value="10">10 Players</option>
+                                    <option value="12">12 Players</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="sc-humans">Human Panes (1-4)</label>
+                                <select id="sc-humans" class="input">
+                                    <option value="1">1 Pane</option>
+                                    <option value="2">2 Panes</option>
+                                    <option value="3">3 Panes</option>
+                                    <option value="4" selected>4 Panes (Gunda/Det/Med/Cit)</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="sc-round">Start Round</label>
+                                <input id="sc-round" class="input" type="number" min="1" max="10" value="1">
+                            </div>
+                            <div class="field">
+                                <label for="sc-phase">Start Phase</label>
+                                <select id="sc-phase" class="input">
+                                    <option value="lobby">Waiting Lobby</option>
+                                    <option value="role_pick">Secret Card Pick</option>
+                                    <option value="briefing">Briefing</option>
+                                    <option value="item_vote">Disguise Removal Vote</option>
+                                    <option value="night_actions" selected>Night Actions</option>
+                                    <option value="discussion">Day Discussion</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="sc-saves">Pre-Set Medic Saves</label>
+                                <select id="sc-saves" class="input">
+                                    <option value="0" selected>0 Saves</option>
+                                    <option value="1">1 Save (Next save = God Mode!)</option>
+                                    <option value="2">2 Saves (God Mode Active Now!)</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="sc-weapon-round">Weapon Reveal Round</label>
+                                <select id="sc-weapon-round" class="input">
+                                    <option value="1">Round 1</option>
+                                    <option value="2">Round 2</option>
+                                    <option value="3" selected>Round 3 (Default)</option>
+                                    <option value="0">Never</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="controls-row">
+                            <div class="field">
+                                <label for="seat-role-0">Seat 1 Role</label>
+                                <select id="seat-role-0" class="input">
+                                    <option value="gunda" selected>🔫 Gunda</option>
+                                    <option value="detective">🕵️ Detective</option>
+                                    <option value="medic">🩺 Medic</option>
+                                    <option value="citizen">🧑 Citizen</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="seat-role-1">Seat 2 Role</label>
+                                <select id="seat-role-1" class="input">
+                                    <option value="gunda">🔫 Gunda</option>
+                                    <option value="detective" selected>🕵️ Detective</option>
+                                    <option value="medic">🩺 Medic</option>
+                                    <option value="citizen">🧑 Citizen</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="seat-role-2">Seat 3 Role</label>
+                                <select id="seat-role-2" class="input">
+                                    <option value="gunda">🔫 Gunda</option>
+                                    <option value="detective">🕵️ Detective</option>
+                                    <option value="medic" selected>🩺 Medic</option>
+                                    <option value="citizen">🧑 Citizen</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="seat-role-3">Seat 4 Role</label>
+                                <select id="seat-role-3" class="input">
+                                    <option value="gunda">🔫 Gunda</option>
+                                    <option value="detective">🕵️ Detective</option>
+                                    <option value="medic">🩺 Medic</option>
+                                    <option value="citizen" selected>🧑 Citizen</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pill-checks">
+                            <label class="check-pill"><input type="checkbox" id="ab-shapeshift" checked> 🎭 Shapeshift</label>
+                            <label class="check-pill"><input type="checkbox" id="ab-jammer" checked> 📡 Jammer</label>
+                            <label class="check-pill"><input type="checkbox" id="ab-reverseScan" checked> 🔮 Reverse Scan</label>
+                            <label class="check-pill"><input type="checkbox" id="ab-doubleStrike" checked> 💀 Double Strike</label>
+                            <label class="check-pill"><input type="checkbox" id="ab-medicGodMode" checked> ⚡ Medic God Mode</label>
+                            <label class="check-pill"><input type="checkbox" id="ab-citizenDoubleVote" checked> ⚖️ Citizen +1 Slam</label>
+                            <label class="check-pill"><input type="checkbox" id="ab-factionChat" checked> 🔒 Team Private Chat</label>
+                        </div>
+
+                        <div class="pill-checks">
+                            <label class="check-pill"><input type="checkbox" id="cov-hat" checked> 🎩 Hat Covered</label>
+                            <label class="check-pill"><input type="checkbox" id="cov-sunglasses" checked> 🕶️ Sunglasses Covered</label>
+                            <label class="check-pill"><input type="checkbox" id="cov-mask" checked> 😷 Mask Covered</label>
+                            <label class="check-pill"><input type="checkbox" id="sc-freeze-timer" checked> ⏸ Freeze Phase Timer</label>
+                            <label class="check-pill"><input type="checkbox" id="sc-mute-panes" checked> 🔇 Mute All Split Panes</label>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- LIVE ROOM BAR -->
+                <div id="live-bar" class="live-bar hidden">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span class="status-chip mono" id="live-room-pill">ROOM ------</span>
+                        <span class="status-chip" id="live-phase-pill">Phase: -</span>
+                        <span class="status-chip" id="live-round-pill">Round 1</span>
+                        <span class="status-chip" id="live-timer-pill">⏸ Frozen</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                        <button type="button" id="btn-toggle-pause" class="btn btn-amber">▶ Resume Timer</button>
+                        <button type="button" id="btn-advance-phase" class="btn btn-emerald">⏭ Advance Phase</button>
+                        <button type="button" id="btn-reset-cooldowns" class="btn btn-sky">🔄 Reset Ability Cooldowns</button>
+                        <button type="button" id="btn-focus-all" class="btn btn-active">⊞ All Panes</button>
+                        <button type="button" id="btn-refresh-inspector" class="btn">↻ Refresh</button>
+                    </div>
+                </div>
+
+                <div id="runner-workspace" class="workspace-grid hidden">
+                    <div id="panes-grid" class="panes-grid"></div>
+
+                    <aside class="card inspector-panel">
+                        <h3 class="section-title">Ground-Truth Server Inspector</h3>
+                        <div id="inspector-body" style="font-size: 12px; color: var(--muted);">
+                            Launch a scenario to inspect real-time server state.
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- TAB 2: PHASE & ANIMATION SANDBOX -->
+            <section id="tab-sandbox" class="hidden">
+                <div class="sandbox-grid">
+                    <div class="card">
+                        <h2 class="section-title">Scene &amp; Animation Controls</h2>
+
+                        <div class="field" style="margin-bottom: 10px;">
+                            <label for="sb-scene">Event / Phase Scene</label>
+                            <select id="sb-scene" class="input">
+                                <option value="morning_eliminated">💀 Morning Eliminated (Kill Story)</option>
+                                <option value="morning_double_strike">💀🔥 Double Strike Night Kill (2 Victims)</option>
+                                <option value="morning_saved">🩺 Morning Medic Rescue (Save Story)</option>
+                                <option value="morning_weapon_clue">🔫 Public Weapon Leak Reveal</option>
+                                <option value="morning_trait_clue">👁️ Public Witness Characteristic Reveal</option>
+                                <option value="detective_gunda">🕵️ Detective Scan — GUNDA MATCH</option>
+                                <option value="detective_clear">🕵️ Detective Scan — CLEARED</option>
+                                <option value="detective_jammed">📡 Detective Scan — JAMMED FAILURE</option>
+                                <option value="discussion_godmode">⚡ Discussion — Medic God Mode Activated</option>
+                                <option value="discussion_doublevote">⚖️ Discussion — Citizen +1 Jury Slam Banner</option>
+                                <option value="item_vote">🎭 Midnight Disguise Removal Vote</option>
+                                <option value="gunda_killed">🎉 Day Tribunal — Gunda Executed</option>
+                                <option value="innocent_executed">😬 Day Tribunal — Innocent Executed</option>
+                                <option value="gameover_town">🏆 Final Victory — Town Wins</option>
+                                <option value="gameover_gunda">☠️ Final Defeat — Gundas Win</option>
+                            </select>
+                        </div>
+
+                        <div class="controls-row" style="margin-top: 0; margin-bottom: 10px;">
+                            <div class="field">
+                                <label for="sb-name">Subject Name</label>
+                                <input id="sb-name" class="input" type="text" value="Aarav" maxlength="18">
+                            </div>
+                            <div class="field">
+                                <label for="sb-round">Round #</label>
+                                <input id="sb-round" class="input" type="number" min="1" max="10" value="2">
+                            </div>
+                        </div>
+
+                        <div class="controls-row" style="margin-top: 0; margin-bottom: 10px;">
+                            <div class="field">
+                                <label for="sb-hair">Hair</label>
+                                <select id="sb-hair" class="input"></select>
+                            </div>
+                            <div class="field">
+                                <label for="sb-eyes">Eyes</label>
+                                <select id="sb-eyes" class="input"></select>
+                            </div>
+                            <div class="field">
+                                <label for="sb-beard">Beard</label>
+                                <select id="sb-beard" class="input"></select>
+                            </div>
+                            <div class="field">
+                                <label for="sb-weapon">Weapon</label>
+                                <select id="sb-weapon" class="input"></select>
+                            </div>
+                        </div>
+
+                        <div class="pill-checks" style="margin-top: 0; margin-bottom: 10px;">
+                            <label class="check-pill"><input type="checkbox" id="sb-cov-hat"> 🎩 Hat On</label>
+                            <label class="check-pill"><input type="checkbox" id="sb-cov-sunglasses"> 🕶️ Shades On</label>
+                            <label class="check-pill"><input type="checkbox" id="sb-cov-mask"> 😷 Mask On</label>
+                            <label class="check-pill"><input type="checkbox" id="sb-audio"> 🔊 Play SFX &amp; Narrator</label>
+                        </div>
+
+                        <div class="field" style="margin-bottom: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <label for="sb-story-idx" style="margin: 0;">Story Script</label>
+                                <button type="button" id="btn-sb-random-story" class="btn" style="padding: 3px 8px; font-size: 11px;">🎲 Randomize</button>
+                            </div>
+                            <select id="sb-story-idx" class="input" style="margin-bottom: 6px;"></select>
+                            <textarea id="sb-story-text" class="input" rows="4" placeholder="Narration script preview..."></textarea>
+                        </div>
+
+                        <button type="button" id="btn-sb-play" class="btn btn-primary" style="width: 100%; padding: 11px;">
+                            ▶ Play / Replay Scene in Real Engine
+                        </button>
+                    </div>
+
+                    <div class="sandbox-stage-wrap">
+                        <div style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="font-size: 13px; font-weight: 800;">Live Game Renderer Preview</div>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" id="btn-vp-desktop" class="btn btn-active">🖥️ Desktop (960×640)</button>
+                                <button type="button" id="btn-vp-mobile" class="btn">📱 iPhone (390×780)</button>
+                            </div>
+                        </div>
+                        <div class="sandbox-frame-holder">
+                            <iframe id="sandbox-iframe" class="sandbox-iframe" style="width: 960px; height: 640px;" src="about:blank"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="dbg-toast" class="toast hidden"></div>
+
+    <script>
+        (() => {
+            const $ = (id) => document.getElementById(id);
+            const TOKEN_KEY = 'gunda_debugger_token';
+            let dbgToken = sessionStorage.getItem(TOKEN_KEY) || '';
+            let catalog = null;
+            let activeRoomCode = '';
+            let currentInspector = null;
+            let focusSeatIdx = null; // null = 4-up, integer = single pane focus
+            let pollTimer = null;
+            let currentPresetKey = 'jammer_vs_detective';
+
+            const PRESETS = [
+                {
+                    key: 'jammer_vs_detective',
+                    name: '📡 Jammer vs Detective (R1)',
+                    desc: '6P • Seat 1 Gunda holds Jammer & Shapeshift, Seat 2 Detective. Test Jammer blocking Scan!',
+                    totalPlayers: 6,
+                    humanSeatCount: 4,
+                    forcedRoles: ['gunda', 'detective', 'medic', 'citizen', 'gunda', 'citizen'],
+                    startRound: 1,
+                    startPhase: 'night_actions',
+                    medicSaveCount: 0,
+                    weaponRevealRound: 3,
+                    abilities: { shapeshift: true, jammer: true, reverseScan: true, doubleStrike: false, medicGodMode: true, citizenDoubleVote: true, factionChat: true }
+                },
+                {
+                    key: 'reverse_scan_r2',
+                    name: '🔮 Reverse Scan vs Shapeshift (R2)',
+                    desc: '8P • Starts Round 2 Night. Verify Reverse Scan unlocks and locks out Shapeshift same night.',
+                    totalPlayers: 8,
+                    humanSeatCount: 4,
+                    forcedRoles: ['gunda', 'detective', 'medic', 'citizen', 'gunda', 'citizen', 'citizen', 'detective'],
+                    startRound: 2,
+                    startPhase: 'night_actions',
+                    medicSaveCount: 0,
+                    weaponRevealRound: 3,
+                    abilities: { shapeshift: true, jammer: true, reverseScan: true, doubleStrike: true, medicGodMode: true, citizenDoubleVote: true, factionChat: true }
+                },
+                {
+                    key: 'double_strike_r3',
+                    name: '💀 Double Strike + Weapon Reveal (R3)',
+                    desc: '8P • Round 3 Night. Gundas pick 2 targets; Weapon Reveal unlocks at R3.',
+                    totalPlayers: 8,
+                    humanSeatCount: 4,
+                    forcedRoles: ['gunda', 'detective', 'medic', 'citizen', 'gunda', 'citizen', 'citizen', 'citizen'],
+                    startRound: 3,
+                    startPhase: 'night_actions',
+                    medicSaveCount: 0,
+                    weaponRevealRound: 3,
+                    abilities: { shapeshift: true, jammer: true, reverseScan: true, doubleStrike: true, medicGodMode: true, citizenDoubleVote: true, factionChat: true }
+                },
+                {
+                    key: 'medic_god_mode',
+                    name: '⚡ Medic God Mode Ready',
+                    desc: '8P • Pre-seeded with 2 saves + 2 Gundas. Inspect exposed Gunda immediately in Medic pane!',
+                    totalPlayers: 8,
+                    humanSeatCount: 4,
+                    forcedRoles: ['gunda', 'detective', 'medic', 'citizen', 'gunda', 'medic', 'citizen', 'citizen'],
+                    startRound: 2,
+                    startPhase: 'night_actions',
+                    medicSaveCount: 2,
+                    weaponRevealRound: 3,
+                    abilities: { shapeshift: true, jammer: true, reverseScan: true, doubleStrike: true, medicGodMode: true, citizenDoubleVote: true, factionChat: true }
+                },
+                {
+                    key: 'citizen_jury_slam',
+                    name: '⚖️ Citizen +1 Jury Slam (Day)',
+                    desc: '6P • Jumps straight to Discussion so Citizen can slam +1 Vote Weight & test 1/round lock.',
+                    totalPlayers: 6,
+                    humanSeatCount: 4,
+                    forcedRoles: ['gunda', 'detective', 'medic', 'citizen', 'citizen', 'gunda'],
+                    startRound: 1,
+                    startPhase: 'discussion',
+                    medicSaveCount: 0,
+                    weaponRevealRound: 3,
+                    abilities: { shapeshift: true, jammer: true, reverseScan: false, doubleStrike: false, medicGodMode: true, citizenDoubleVote: true, factionChat: true }
+                },
+                {
+                    key: 'disguise_vote',
+                    name: '🎭 Disguise Removal Vote',
+                    desc: '6P • Starts in midnight item_vote so Town votes off Hat / Sunglasses / Mask.',
+                    totalPlayers: 6,
+                    humanSeatCount: 4,
+                    forcedRoles: ['gunda', 'detective', 'medic', 'citizen', 'citizen', 'gunda'],
+                    startRound: 2,
+                    startPhase: 'item_vote',
+                    medicSaveCount: 0,
+                    weaponRevealRound: 3,
+                    abilities: { shapeshift: true, jammer: true, reverseScan: false, doubleStrike: false, medicGodMode: true, citizenDoubleVote: true, factionChat: true }
+                }
+            ];
+
+            function esc(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            let toastTimer = null;
+            function showToast(msg) {
+                const el = $('dbg-toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+            }
+
+            async function dbgFetch(url, opts = {}) {
+                const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+                if (dbgToken) headers['X-Debugger-Token'] = dbgToken;
+                const res = await fetch(url, Object.assign({}, opts, { headers }));
+                const data = await res.json().catch(() => ({}));
+                if (res.status === 401) {
+                    dbgToken = '';
+                    sessionStorage.removeItem(TOKEN_KEY);
+                    showAuthScreen();
+                    throw new Error(data.error || 'Authentication required');
+                }
+                if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+                return data;
+            }
+
+            function showAuthScreen() {
+                clearInterval(pollTimer);
+                $('main-app')?.classList.add('hidden');
+                $('auth-screen')?.classList.remove('hidden');
+                setTimeout(() => $('dbg-password')?.focus(), 40);
+            }
+
+            async function showWorkspace() {
+                $('auth-screen')?.classList.add('hidden');
+                $('main-app')?.classList.remove('hidden');
+                await loadCatalog();
+                renderPresets();
+                applyPresetToForm(PRESETS[0]);
+                initSandboxControls();
+            }
+
+            async function checkInitialAuth() {
+                try {
+                    const st = await dbgFetch('/api/debugger/status');
+                    if (st.authenticated) {
+                        await showWorkspace();
+                        return;
+                    }
+                } catch (_) {}
+                showAuthScreen();
+            }
+
+            $('auth-form')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const errEl = $('auth-error');
+                const btn = $('btn-auth-submit');
+                if (errEl) errEl.classList.add('hidden');
+                if (btn) btn.disabled = true;
+                try {
+                    const pw = $('dbg-password')?.value || '';
+                    const res = await fetch('/api/debugger/auth', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ password: pw })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || !data.ok) {
+                        if (errEl) {
+                            errEl.textContent = data.error || 'Invalid password.';
+                            errEl.classList.remove('hidden');
+                        }
+                        return;
+                    }
+                    dbgToken = data.token || '';
+                    if (dbgToken) sessionStorage.setItem(TOKEN_KEY, dbgToken);
+                    if ($('dbg-password')) $('dbg-password').value = '';
+                    await showWorkspace();
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            });
+
+            $('btn-lock-debugger')?.addEventListener('click', async () => {
+                try { await fetch('/api/debugger/logout', { method: 'POST' }); } catch (_) {}
+                dbgToken = '';
+                sessionStorage.removeItem(TOKEN_KEY);
+                showAuthScreen();
+            });
+
+            document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tab = btn.getAttribute('data-tab');
+                    document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+                    $('tab-runner')?.classList.toggle('hidden', tab !== 'runner');
+                    $('tab-sandbox')?.classList.toggle('hidden', tab !== 'sandbox');
+                    if (tab === 'sandbox') ensureSandboxFrameReady();
+                });
+            });
+
+            async function loadCatalog() {
+                catalog = await dbgFetch('/api/debugger/catalog');
+            }
+
+            function renderPresets() {
+                const grid = $('preset-grid');
+                if (!grid) return;
+                grid.innerHTML = PRESETS.map(p => `
+                    <button type="button" class="preset-card ${currentPresetKey === p.key ? 'selected' : ''}" data-preset="${esc(p.key)}">
+                        <div class="preset-name">${esc(p.name)}</div>
+                        <div class="preset-desc">${esc(p.desc)}</div>
+                    </button>
+                `).join('');
+            }
+
+            function applyPresetToForm(p) {
+                if (!p) return;
+                currentPresetKey = p.key;
+                renderPresets();
+                $('sc-total').value = String(p.totalPlayers);
+                $('sc-humans').value = String(p.humanSeatCount);
+                $('sc-round').value = String(p.startRound);
+                $('sc-phase').value = p.startPhase;
+                $('sc-saves').value = String(p.medicSaveCount || 0);
+                $('sc-weapon-round').value = String(p.weaponRevealRound ?? 3);
+                for (let i = 0; i < 4; i++) {
+                    const sel = $(`seat-role-${i}`);
+                    if (sel && p.forcedRoles[i]) sel.value = p.forcedRoles[i];
+                }
+                Object.entries(p.abilities || {}).forEach(([k, val]) => {
+                    const cb = $(`ab-${k}`);
+                    if (cb) cb.checked = Boolean(val);
+                });
+            }
+
+            $('preset-grid')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-preset]');
+                if (!btn) return;
+                const p = PRESETS.find(x => x.key === btn.getAttribute('data-preset'));
+                if (p) applyPresetToForm(p);
+            });
+
+            function collectScenarioPayload() {
+                const totalPlayers = parseInt($('sc-total').value, 10) || 6;
+                const humanSeatCount = Math.min(totalPlayers, parseInt($('sc-humans').value, 10) || 4);
+                const forcedRoles = [];
+                for (let i = 0; i < 4; i++) {
+                    forcedRoles.push($(`seat-role-${i}`)?.value || 'citizen');
+                }
+                const preset = PRESETS.find(x => x.key === currentPresetKey);
+                if (preset && Array.isArray(preset.forcedRoles)) {
+                    for (let i = 4; i < totalPlayers; i++) {
+                        forcedRoles.push(preset.forcedRoles[i] || 'citizen');
+                    }
+                }
+                const abilities = {};
+                const abilityOverrides = {};
+                ['shapeshift', 'jammer', 'reverseScan', 'doubleStrike', 'medicGodMode', 'citizenDoubleVote', 'factionChat'].forEach(k => {
+                    const cb = $(`ab-${k}`);
+                    abilities[k] = cb ? cb.checked : true;
+                    abilityOverrides[k] = true;
+                });
+                return {
+                    presetKey: currentPresetKey,
+                    totalPlayers,
+                    humanSeatCount,
+                    forcedRoles,
+                    startRound: parseInt($('sc-round').value, 10) || 1,
+                    startPhase: $('sc-phase').value || 'night_actions',
+                    medicSaveCount: parseInt($('sc-saves').value, 10) || 0,
+                    weaponRevealRound: parseInt($('sc-weapon-round').value, 10),
+                    abilities,
+                    abilityOverrides,
+                    coverings: {
+                        hat: $('cov-hat').checked,
+                        sunglasses: $('cov-sunglasses').checked,
+                        mask: $('cov-mask').checked
+                    },
+                    pauseTimers: $('sc-freeze-timer').checked,
+                    aiNarrationEnabled: !$('sc-mute-panes').checked
+                };
+            }
+
+            async function launchScenario() {
+                const btn = $('btn-launch-scenario');
+                if (btn) btn.disabled = true;
+                try {
+                    const payload = collectScenarioPayload();
+                    const res = await dbgFetch('/api/debugger/scenario', {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    activeRoomCode = res.roomCode;
+                    currentInspector = res.inspector;
+                    focusSeatIdx = null;
+                    renderLiveWorkspace(res.roomCode, res.seats, res.inspector);
+                    startInspectorPolling();
+                    showToast(`Scenario Room ${res.roomCode} ready!`);
+                } catch (err) {
+                    showToast(err.message || 'Scenario launch failed');
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            }
+
+            function renderLiveWorkspace(roomCode, seats, inspector) {
+                $('live-bar')?.classList.remove('hidden');
+                $('runner-workspace')?.classList.remove('hidden');
+                updateLiveBar(inspector);
+                renderInspector(inspector);
+
+                const grid = $('panes-grid');
+                if (!grid) return;
+                const muteAll = $('sc-mute-panes')?.checked !== false;
+                const humanSeats = (seats || []).filter(s => !s.isBot && s.sessionToken);
+                grid.classList.toggle('single-focus', focusSeatIdx !== null);
+
+                grid.innerHTML = humanSeats.map((seat, idx) => {
+                    const role = seat.role || 'citizen';
+                    const roleEmoji = role === 'gunda' ? '🔫' : role === 'detective' ? '🕵️' : role === 'medic' ? '🩺' : '🧑';
+                    const muteParam = (muteAll || idx > 0) ? '&simMute=1' : '';
+                    const url = `/?simEmbed=1&simRoom=${encodeURIComponent(roomCode)}&simToken=${encodeURIComponent(seat.sessionToken)}${muteParam}`;
+                    return `
+                        <div class="pane-box role-${esc(role)}" data-seat-box="${idx}">
+                            <div class="pane-head">
+                                <span>${roleEmoji} ${esc(seat.name)} (${esc(role.toUpperCase())})</span>
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <button type="button" class="btn" style="padding: 3px 8px; font-size: 11px;" data-focus-seat="${idx}">⛶ Focus</button>
+                                </div>
+                            </div>
+                            <iframe class="pane-iframe" src="${url}" loading="eager"></iframe>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            $('panes-grid')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-focus-seat]');
+                if (!btn) return;
+                const idx = parseInt(btn.getAttribute('data-focus-seat'), 10);
+                focusSeatIdx = (focusSeatIdx === idx) ? null : idx;
+                const grid = $('panes-grid');
+                grid.classList.toggle('single-focus', focusSeatIdx !== null);
+                grid.querySelectorAll('[data-seat-box]').forEach(box => {
+                    const bIdx = parseInt(box.getAttribute('data-seat-box'), 10);
+                    box.classList.toggle('hidden', focusSeatIdx !== null && focusSeatIdx !== bIdx);
+                });
+            });
+
+            $('btn-focus-all')?.addEventListener('click', () => {
+                focusSeatIdx = null;
+                const grid = $('panes-grid');
+                if (!grid) return;
+                grid.classList.remove('single-focus');
+                grid.querySelectorAll('[data-seat-box]').forEach(b => b.classList.remove('hidden'));
+            });
+
+            function updateLiveBar(ins) {
+                if (!ins) return;
+                $('live-room-pill').textContent = `ROOM ${ins.roomCode}`;
+                $('live-phase-pill').textContent = `Phase: ${ins.phase}`;
+                $('live-round-pill').textContent = `Round ${ins.round}`;
+                $('live-timer-pill').textContent = ins.paused ? '⏸ Timer Frozen' : '▶ Timer Running';
+                $('btn-toggle-pause').textContent = ins.paused ? '▶ Resume Timer' : '⏸ Freeze Timer';
+            }
+
+            function renderInspector(ins) {
+                const el = $('inspector-body');
+                if (!el || !ins) return;
+                currentInspector = ins;
+                updateLiveBar(ins);
+                const m = ins.match;
+                if (!m) {
+                    el.innerHTML = `<div class="kv-row"><span>Status</span><span class="mono">${esc(ins.status)} (${ins.lobby.length} in lobby)</span></div>`;
+                    return;
+                }
+                const byId = new Map(m.players.map(p => [p.id, p]));
+                const nameOf = (id) => id ? (byId.get(id)?.name || id) : '—';
+                const enabledAbilities = Object.entries(ins.config?.abilities || {})
+                    .filter(([, v]) => v)
+                    .map(([k]) => k)
+                    .join(', ') || 'None';
+
+                el.innerHTML = `
+                    <div class="kv-row"><span>Round / Phase</span><strong class="mono">R${ins.round} • ${esc(ins.phase)}</strong></div>
+                    <div class="kv-row"><span>Gunda Specialist</span><strong>${esc(nameOf(m.gundaAbilityHolderId))}</strong></div>
+                    <div class="kv-row"><span>Reverse Scanner</span><strong>${esc(nameOf(m.gundaReverseScannerId))} (Next R${m.reverseScanNextRound})</strong></div>
+                    <div class="kv-row"><span>Jammer</span><strong>${m.usedJammer ? `USED (R${m.jammedRound})` : 'Ready'}</strong></div>
+                    <div class="kv-row"><span>Medic Saves / God Mode</span><strong>${m.medicSaveCount}/2 • ${m.godModeActivated ? `ON (Exposed: ${esc(nameOf(m.godModeExposedGundaId))})` : 'Locked'}</strong></div>
+                    <div class="kv-row"><span>Citizen +1 Slam</span><strong>${m.doubleVoteUsedRound ? `Used R${m.doubleVoteUsedRound}` : 'Ready'}</strong></div>
+                    <div class="kv-row"><span>Coverings</span><strong class="mono">Hat:${m.coverings?.hat ? 'ON' : 'OFF'} Shades:${m.coverings?.sunglasses ? 'ON' : 'OFF'} Mask:${m.coverings?.mask ? 'ON' : 'OFF'}</strong></div>
+                    <div class="kv-row"><span>Night Resolved</span><strong class="mono">G:${esc(nameOf(m.nightResolvedTargets?.gunda))}${m.nightResolvedTargets?.gunda2 ? '+' + esc(nameOf(m.nightResolvedTargets.gunda2)) : ''} D:${esc(nameOf(m.nightResolvedTargets?.detective))} M:${esc(nameOf(m.nightResolvedTargets?.medic))}</strong></div>
+                    <div class="kv-row" style="margin-bottom: 8px;"><span>Enabled Abilities</span><span style="text-align:right; color:#e4e4e7;">${esc(enabledAbilities)}</span></div>
+
+                    <h4 class="section-title" style="margin-top: 10px;">True Player Roster (${m.players.length})</h4>
+                    ${m.players.map(p => `
+                        <div class="player-mini ${p.alive ? '' : 'dead'}">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                <strong>${esc(p.avatarEmoji || '')} ${esc(p.name)} ${p.isBot ? '🤖' : (p.connected ? '🟢' : '⚪')}</strong>
+                                <span class="role-tag tag-${esc(p.role)}">${esc(p.role)}${p.alive ? '' : ' • DEAD'}</span>
+                            </div>
+                            <div style="font-size:11px; color:var(--muted); margin-top:3px;">
+                                ${esc(p.weapon?.icon || '')} ${esc(p.weapon?.label || '')} • ${(p.traits || []).map(t => esc(t.label)).join(', ')}
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+            }
+
+            async function refreshInspector() {
+                if (!activeRoomCode) return;
+                try {
+                    const res = await dbgFetch(`/api/debugger/rooms/${encodeURIComponent(activeRoomCode)}/state`);
+                    renderInspector(res.inspector);
+                } catch (_) {}
+            }
+
+            function startInspectorPolling() {
+                clearInterval(pollTimer);
+                pollTimer = setInterval(refreshInspector, 1800);
+            }
+
+            $('btn-launch-scenario')?.addEventListener('click', launchScenario);
+            $('btn-refresh-inspector')?.addEventListener('click', refreshInspector);
+            $('btn-toggle-pause')?.addEventListener('click', async () => {
+                if (!activeRoomCode) return;
+                try {
+                    const res = await dbgFetch(`/api/debugger/rooms/${encodeURIComponent(activeRoomCode)}/pause`, {
+                        method: 'POST',
+                        body: JSON.stringify({})
+                    });
+                    renderInspector(res.inspector);
+                    showToast(res.paused ? 'Phase timer frozen' : 'Phase timer resumed (15s)');
+                } catch (err) {
+                    showToast(err.message);
+                }
+            });
+            $('btn-advance-phase')?.addEventListener('click', async () => {
+                if (!activeRoomCode) return;
+                try {
+                    const res = await dbgFetch(`/api/debugger/rooms/${encodeURIComponent(activeRoomCode)}/advance`, {
+                        method: 'POST',
+                        body: JSON.stringify({})
+                    });
+                    renderInspector(res.inspector);
+                    showToast(`Advanced: ${res.result?.from} → ${res.result?.to}`);
+                } catch (err) {
+                    showToast(err.message);
+                }
+            });
+            $('btn-reset-cooldowns')?.addEventListener('click', async () => {
+                if (!activeRoomCode) return;
+                try {
+                    const res = await dbgFetch(`/api/debugger/rooms/${encodeURIComponent(activeRoomCode)}/mutate`, {
+                        method: 'POST',
+                        body: JSON.stringify({ resetCooldowns: true })
+                    });
+                    renderInspector(res.inspector);
+                    showToast('Ability cooldowns reset for current round!');
+                } catch (err) {
+                    showToast(err.message);
+                }
+            });
+
+            // ---------------- SANDBOX TAB ----------------
+            let sandboxInitialized = false;
+            let sandboxReady = false;
+            let pendingSandboxView = null;
+
+            window.addEventListener('message', (ev) => {
+                if (ev.origin !== window.location.origin) return;
+                if (ev.data?.type === 'sim_embed_ready') {
+                    sandboxReady = true;
+                    const iframe = $('sandbox-iframe');
+                    if (pendingSandboxView && iframe?.contentWindow) {
+                        iframe.contentWindow.postMessage({ type: 'sim_preview_state', view: pendingSandboxView }, window.location.origin);
+                        pendingSandboxView = null;
+                    }
+                }
+            });
+
+            function ensureSandboxFrameReady() {
+                const iframe = $('sandbox-iframe');
+                if (!iframe) return;
+                if (iframe.src === 'about:blank') {
+                    sandboxReady = false;
+                    pendingSandboxView = buildSandboxView();
+                    const wantAudio = Boolean($('sb-audio')?.checked);
+                    iframe.src = `/?simEmbed=1${wantAudio ? '' : '&simMute=1'}`;
+                }
+            }
+
+            function initSandboxControls() {
+                if (sandboxInitialized || !catalog) return;
+                sandboxInitialized = true;
+
+                const fillSelect = (id, list, valFn, labelFn) => {
+                    const sel = $(id);
+                    if (!sel || !Array.isArray(list)) return;
+                    sel.innerHTML = list.map(item => `<option value="${esc(valFn(item))}">${esc(labelFn(item))}</option>`).join('');
+                };
+                fillSelect('sb-hair', catalog.hairOptions, x => x.key, x => x.label);
+                fillSelect('sb-eyes', catalog.eyeColors, x => x.key, x => x.label);
+                fillSelect('sb-beard', catalog.beards, x => x.key, x => x.label);
+                fillSelect('sb-weapon', catalog.weapons, x => x.key, x => `${x.icon} ${x.label}`);
+
+                syncStoryDropdown();
+            }
+
+            function getActiveStoryBank() {
+                if (!catalog) return [];
+                const sc = $('sb-scene')?.value || 'morning_eliminated';
+                if (sc === 'morning_saved') return catalog.saveStories || [];
+                return catalog.killStories || [];
+            }
+
+            function syncStoryDropdown() {
+                const list = getActiveStoryBank();
+                const sel = $('sb-story-idx');
+                if (!sel) return;
+                sel.innerHTML = list.map((txt, idx) => `<option value="${idx}">#${idx + 1}: ${esc(txt.slice(0, 56))}…</option>`).join('');
+                applyStoryToTextarea(0);
+            }
+
+            function applyStoryToTextarea(idx) {
+                const list = getActiveStoryBank();
+                const raw = list[idx] || list[0] || '';
+                const name = ($('sb-name')?.value || 'Aarav').trim() || 'Aarav';
+                const round = parseInt($('sb-round')?.value, 10) || 2;
+                $('sb-story-text').value = raw.replace(/\{name\}/g, name).replace(/\{round\}/g, String(round));
+            }
+
+            $('sb-scene')?.addEventListener('change', syncStoryDropdown);
+            $('sb-story-idx')?.addEventListener('change', (e) => applyStoryToTextarea(parseInt(e.target.value, 10) || 0));
+            $('sb-name')?.addEventListener('input', () => applyStoryToTextarea(parseInt($('sb-story-idx')?.value, 10) || 0));
+            $('btn-sb-random-story')?.addEventListener('click', () => {
+                const list = getActiveStoryBank();
+                if (!list.length) return;
+                const idx = Math.floor(Math.random() * list.length);
+                $('sb-story-idx').value = String(idx);
+                applyStoryToTextarea(idx);
+            });
+
+            $('btn-vp-desktop')?.addEventListener('click', () => {
+                const f = $('sandbox-iframe');
+                f.style.width = '960px';
+                f.style.height = '640px';
+                $('btn-vp-desktop').classList.add('btn-active');
+                $('btn-vp-mobile').classList.remove('btn-active');
+            });
+            $('btn-vp-mobile')?.addEventListener('click', () => {
+                const f = $('sandbox-iframe');
+                f.style.width = '390px';
+                f.style.height = '780px';
+                $('btn-vp-mobile').classList.add('btn-active');
+                $('btn-vp-desktop').classList.remove('btn-active');
+            });
+
+            $('sb-audio')?.addEventListener('change', (e) => {
+                const f = $('sandbox-iframe');
+                if (f?.contentWindow) {
+                    f.contentWindow.postMessage({ type: 'sim_set_mute', muted: !e.target.checked }, window.location.origin);
+                }
+            });
+
+            function buildSandboxView() {
+                const scene = $('sb-scene').value;
+                const subjName = ($('sb-name').value || 'Aarav').trim() || 'Aarav';
+                const round = parseInt($('sb-round').value, 10) || 2;
+                const story = ($('sb-story-text').value || '').trim();
+                const hairOpt = (catalog?.hairOptions || []).find(h => h.key === $('sb-hair').value) || { key: 'black', hex: '#18181b', label: 'Black Hair', bald: false };
+                const eyeOpt = (catalog?.eyeColors || []).find(e => e.key === $('sb-eyes').value) || { key: 'blue', hex: '#3b82f6', label: 'Blue Eyes' };
+                const beardOpt = (catalog?.beards || []).find(b => b.key === $('sb-beard').value) || { key: 'full', label: 'Full Beard' };
+                const weaponOpt = (catalog?.weapons || []).find(w => w.key === $('sb-weapon').value) || { key: 'cricket_bat', label: 'Cricket Bat', icon: '🏏', categoryKey: 'blunt', categoryLabel: 'Blunt Object', categoryIcon: '🪵' };
+
+                const coverings = {
+                    hat: $('sb-cov-hat').checked,
+                    sunglasses: $('sb-cov-sunglasses').checked,
+                    mask: $('sb-cov-mask').checked
+                };
+
+                const subjectPlayer = {
+                    id: 'sb1',
+                    name: subjName,
+                    avatarEmoji: '🦊',
+                    alive: !['morning_eliminated', 'morning_double_strike', 'gunda_killed', 'innocent_executed'].includes(scene),
+                    isBot: false,
+                    isMe: true,
+                    role: scene === 'gunda_killed' ? 'gunda' : (scene === 'detective_gunda' ? 'gunda' : 'citizen'),
+                    revealedRolePublic: ['gunda_killed', 'innocent_executed', 'gameover_town', 'gameover_gunda'].includes(scene),
+                    weaponRevealedPublic: round >= 3 || scene === 'gameover_town' || scene === 'gameover_gunda',
+                    weapon: weaponOpt,
+                    traits: [
+                        hairOpt.bald ? { key: 'bald', label: 'Bald' } : { key: `hair:${hairOpt.key}`, label: hairOpt.label },
+                        { key: `eye:${eyeOpt.key}`, label: eyeOpt.label },
+                        { key: `beard:${beardOpt.key}`, label: beardOpt.label }
+                    ],
+                    avatar: {
+                        shirt: '#e11d48',
+                        pants: '#18181b',
+                        isBald: !!hairOpt.bald,
+                        hairColor: coverings.hat ? '#18181b' : (hairOpt.hex || '#18181b'),
+                        hairLabel: coverings.hat ? 'Hidden' : hairOpt.label,
+                        eyeColor: coverings.sunglasses ? '#18181b' : eyeOpt.hex,
+                        eyeLabel: coverings.sunglasses ? 'Hidden' : eyeOpt.label,
+                        beard: coverings.mask ? 'none' : beardOpt.key,
+                        beardLabel: coverings.mask ? 'Hidden' : beardOpt.label
+                    }
+                };
+
+                const otherPlayers = [
+                    { id: 'sb2', name: 'Maya', avatarEmoji: '🐼', alive: scene !== 'morning_double_strike', role: 'detective', weapon: catalog.weapons[2], avatar: { shirt: '#2563eb', pants: '#1e293b', isBald: false, hairColor: '#713f12', eyeColor: '#22c55e', beard: 'none' }, traits: [] },
+                    { id: 'sb3', name: 'Rohan', avatarEmoji: '🦁', alive: true, role: 'medic', weapon: catalog.weapons[1], avatar: { shirt: '#059669', pants: '#27272a', isBald: false, hairColor: '#18181b', eyeColor: '#92400e', beard: 'mustache' }, traits: [] },
+                    { id: 'sb4', name: 'Kabir', avatarEmoji: '🐯', alive: true, role: 'gunda', godModeExposed: scene === 'discussion_godmode', revealedRolePublic: scene === 'discussion_godmode', weapon: catalog.weapons[3], avatar: { shirt: '#7c3aed', pants: '#172554', isBald: false, hairColor: '#b91c1c', eyeColor: '#3b82f6', beard: 'full' }, traits: [] },
+                    { id: 'sb5', name: 'Nadia', avatarEmoji: '🦉', alive: true, role: 'citizen', weapon: catalog.weapons[0], avatar: { shirt: '#d97706', pants: '#1f2937', isBald: false, hairColor: '#713f12', eyeColor: '#3b82f6', beard: 'none' }, traits: [] },
+                    { id: 'sb6', name: 'Zayn', avatarEmoji: '🐸', alive: true, role: 'gunda', weapon: catalog.weapons[2], avatar: { shirt: '#0891b2', pants: '#292524', isBald: true, hairColor: '#18181b', eyeColor: '#22c55e', beard: 'full' }, traits: [] }
+                ];
+                const players = [subjectPlayer, ...otherPlayers];
+
+                let phase = 'morning_eliminated';
+                let morningReveal = null;
+                let morningText = '';
+                let detectiveLatestInspection = null;
+                let lastVoteResult = null;
+                let gameover = null;
+                let roundDoubleVote = null;
+                let godModeActivated = false;
+                let godModeExposedGundaId = null;
+
+                if (scene === 'morning_eliminated') {
+                    phase = 'morning_eliminated';
+                    morningReveal = { killedId: 'sb1', killedNames: [subjName], story, doubleStrike: false };
+                } else if (scene === 'morning_double_strike') {
+                    phase = 'morning_eliminated';
+                    morningReveal = { killedId: 'sb1', killedNames: [subjName, 'Maya'], story, doubleStrike: true };
+                } else if (scene === 'morning_saved') {
+                    phase = 'morning_saved';
+                    morningReveal = { savedId: 'sb1', story };
+                } else if (scene === 'morning_weapon_clue') {
+                    phase = 'morning_weapon_clue';
+                    morningReveal = { killedId: 'sb1', leakedWeapon: { key: `weapon_cat:${weaponOpt.categoryKey}`, label: weaponOpt.categoryLabel, icon: weaponOpt.categoryIcon, categoryKey: weaponOpt.categoryKey } };
+                } else if (scene === 'morning_trait_clue') {
+                    phase = 'morning_trait_clue';
+                    morningReveal = { savedId: 'sb1', witnessClue: { key: `hair:${hairOpt.key}`, label: hairOpt.label, category: 'Hair Color', type: 'trait' } };
+                } else if (scene === 'detective_gunda' || scene === 'detective_clear' || scene === 'detective_jammed') {
+                    phase = 'detective_inspect';
+                    otherPlayers[0].isMe = true;
+                    subjectPlayer.isMe = false;
+                    detectiveLatestInspection = scene === 'detective_jammed'
+                        ? { targetId: 'sb1', targetName: subjName, id: 'sb1', name: subjName, jammed: true, isGunda: null, message: 'Jammed scanner failure!' }
+                        : { targetId: 'sb1', targetName: subjName, id: 'sb1', name: subjName, jammed: false, isGunda: scene === 'detective_gunda' };
+                } else if (scene === 'discussion_godmode') {
+                    phase = 'discussion';
+                    otherPlayers[1].isMe = true;
+                    subjectPlayer.isMe = false;
+                    godModeActivated = true;
+                    godModeExposedGundaId = 'sb4';
+                    morningText = '⚡ GOD MODE ACTIVATED! Medics have unmasked a Gunda!';
+                } else if (scene === 'discussion_doublevote') {
+                    phase = 'discussion';
+                    roundDoubleVote = { round, voterId: 'sb1', voterName: subjName };
+                    morningText = `⚖️ ${subjName} slammed a +1 Jury Slam (2x vote weight this round)!`;
+                } else if (scene === 'item_vote') {
+                    phase = 'item_vote';
+                } else if (scene === 'gunda_killed' || scene === 'innocent_executed') {
+                    phase = scene;
+                    lastVoteResult = { executedId: 'sb1', executedName: subjName, isGundaExecuted: scene === 'gunda_killed', tallies: { sb1: 4 }, totalAlive: 6 };
+                } else if (scene === 'gameover_town' || scene === 'gameover_gunda') {
+                    phase = 'gameover';
+                    const isTown = scene === 'gameover_town';
+                    gameover = {
+                        side: isTown ? 'town' : 'gunda',
+                        iconKind: isTown ? 'trophy' : 'skull',
+                        badge: isTown ? 'TOWN VICTORY' : 'GUNDA TAKEOVER',
+                        title: isTown ? 'Town Wins!' : 'Gundas Win!',
+                        desc: isTown ? 'All Gundas were exposed and eliminated.' : 'Gundas overwhelmed the forest cabin.',
+                        winnersIds: isTown ? ['sb1', 'sb2', 'sb3', 'sb5'] : ['sb4', 'sb6']
+                    };
+                }
+
+                const me = players.find(p => p.isMe) || subjectPlayer;
+                const now = Date.now();
+                return {
+                    roomCode: 'SANDBX',
+                    phase,
+                    round,
+                    serverNow: now,
+                    phaseEndsAt: now + 60000,
+                    isHost: true,
+                    lobbyChat: [],
+                    lobby: [],
+                    config: {
+                        gundaCount: 2,
+                        detectiveCount: 1,
+                        medicCount: 1,
+                        nightTimeoutSec: 60,
+                        discussionTimeoutSec: 240,
+                        disguiseVoteIntervalRounds: 2,
+                        weaponRevealRound: 3,
+                        aiNarrationEnabled: Boolean($('sb-audio')?.checked)
+                    },
+                    match: {
+                        round,
+                        me,
+                        players,
+                        coverings,
+                        itemVoteCountdown: 1,
+                        itemVoteBonusBank: 0,
+                        itemVoteDoneRound: 0,
+                        clues: [],
+                        detectiveHistory: detectiveLatestInspection ? [detectiveLatestInspection] : [],
+                        detectiveLatestInspection,
+                        knownGundaIds: godModeExposedGundaId ? [godModeExposedGundaId] : [],
+                        godModeActivated,
+                        godModeNoticeRound: godModeActivated ? round : 0,
+                        godModeExposedGundaId,
+                        roundDoubleVote,
+                        partyTeammates: [],
+                        morningIcon: scene === 'morning_saved' ? '🩺' : '💀',
+                        morningText,
+                        morningReveal,
+                        night: { role: me.role, sleeping: false, submittedCount: 0, totalRequired: 3, lockedIn: false, teammateIds: [], candidateIds: [], teamVotes: {} },
+                        itemVote: {},
+                        discussion: { lockedVoterIds: [], voteMap: {}, abstainIds: [], readyNextNightIds: [], lastVoteResult },
+                        chat: { aliveMessages: [], deadMessages: [], isDeadOnly: false },
+                        gameover,
+                        readyPlayerIds: []
+                    }
+                };
+            }
+
+            $('btn-sb-play')?.addEventListener('click', () => {
+                const view = buildSandboxView();
+                pendingSandboxView = view;
+                ensureSandboxFrameReady();
+                const iframe = $('sandbox-iframe');
+                if (sandboxReady && iframe?.contentWindow && iframe.src !== 'about:blank') {
+                    iframe.contentWindow.postMessage({ type: 'sim_preview_state', view }, window.location.origin);
+                    pendingSandboxView = null;
+                }
+            });
+
+            checkInitialAuth();
+        })();
+    </script>
+</body>
+</html>

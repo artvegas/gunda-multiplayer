@@ -2784,13 +2784,19 @@
             const SHIRTS = ['#e11d48', '#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#65a30d', '#ea580c', '#0d9488', '#9333ea'];
             const PANTS = ['#18181b', '#1e293b', '#27272a', '#172554', '#1f2937', '#292524'];
 
+            const _simUrlParams = new URLSearchParams(window.location.search || '');
+            const SIM_TOKEN = (_simUrlParams.get('simToken') || '').trim();
+            const SIM_ROOM = (_simUrlParams.get('simRoom') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const SIM_EMBED = _simUrlParams.get('simEmbed') === '1';
+            const SIM_MUTE = _simUrlParams.get('simMute') === '1';
+
             let state = null;
             let serverView = null;
             let identity = {
                 playerId: null,
                 displayName: '',
                 ipAddress: '',
-                sessionToken: localStorage.getItem('gunda_session_token') || '',
+                sessionToken: SIM_TOKEN || localStorage.getItem('gunda_session_token') || '',
                 gamesPlayed: 0,
                 wins: 0
             };
@@ -3009,7 +3015,7 @@
                 let musicFilter = null;
                 let echoNode = null;
                 let echoFeedback = null;
-                let muted = false;
+                let muted = SIM_MUTE;
                 let currentTheme = 'lobby';
                 let stepIdx = 0;
                 let loopTimer = null;
@@ -3867,7 +3873,7 @@
                     }
                 }
                 try {
-                    voiceMuted = localStorage.getItem('gunda_narrator_muted') === '1';
+                    voiceMuted = SIM_MUTE ? true : (localStorage.getItem('gunda_narrator_muted') === '1');
                     selectedVoiceURI = localStorage.getItem('gunda_narrator_voice') || '';
                     customAiKey = localStorage.getItem('gunda_ai_tts_key') || localStorage.getItem('gunda_openai_key') || '';
                     const storedEleven = localStorage.getItem('gunda_eleven_voice_id');
@@ -9852,7 +9858,9 @@
                 const data = await resp.json().catch(() => ({}));
                 if (data && data.sessionToken) {
                     identity.sessionToken = data.sessionToken;
-                    try { localStorage.setItem('gunda_session_token', data.sessionToken); } catch (_) {}
+                    if (!SIM_TOKEN && !SIM_EMBED) {
+                        try { localStorage.setItem('gunda_session_token', data.sessionToken); } catch (_) {}
+                    }
                 }
                 if (!resp.ok) {
                     throw new Error(data.error || `Request failed (${resp.status})`);
@@ -11531,8 +11539,19 @@
                     }
 
                     let savedRoom = '';
-                    try { savedRoom = (sessionStorage.getItem('gunda_active_room') || '').trim().toUpperCase(); } catch (_) {}
-                    if (savedRoom && (!urlRoom || urlRoom === savedRoom)) {
+                    if (!SIM_EMBED) {
+                        try { savedRoom = (sessionStorage.getItem('gunda_active_room') || '').trim().toUpperCase(); } catch (_) {}
+                    }
+                    if (SIM_EMBED) {
+                        if (SIM_ROOM) {
+                            connectRoomWs(SIM_ROOM);
+                        } else {
+                            setSetupStep('home');
+                        }
+                        if (window.parent && window.parent !== window) {
+                            try { window.parent.postMessage({ type: 'sim_embed_ready' }, window.location.origin); } catch (_) {}
+                        }
+                    } else if (savedRoom && (!urlRoom || urlRoom === savedRoom)) {
                         handleJoinRoomClick(savedRoom, { skipNameInput: true, fromInvite: !!urlRoom });
                     } else if (urlRoom) {
                         const statusInfo = await checkRoomInviteStatus(urlRoom);
@@ -12588,6 +12607,26 @@
                 renderDemoControlBar();
                 setSetupStep('home');
                 showScreen('screen-setup');
+            }
+
+            if (SIM_EMBED) {
+                window.addEventListener('message', (ev) => {
+                    if (ev.origin !== window.location.origin) return;
+                    const msg = ev.data;
+                    if (!msg || typeof msg !== 'object') return;
+                    if (msg.type === 'sim_preview_state' && msg.view) {
+                        NarratorEngine.stop();
+                        SoundEngine.clearDelayedSfx();
+                        uiState.chatUserToggled = false;
+                        setIngameChatOpen(false, false);
+                        hidePhaseOverlay();
+                        lastRenderedPhaseKey = '';
+                        applyServerState(msg.view);
+                    } else if (msg.type === 'sim_set_mute') {
+                        const wantMute = !!msg.muted;
+                        if (SoundEngine.isMuted() !== wantMute) SoundEngine.toggleMute();
+                    }
+                });
             }
 
             initIdentity();

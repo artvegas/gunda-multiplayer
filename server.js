@@ -323,8 +323,13 @@ function clearRoomTimer(roomCode) {
 
 function schedulePhaseTimer(room, durationMs, handler) {
     clearRoomTimer(room.roomCode);
+    room._simPendingHandler = handler;
     const now = Date.now();
     room.phaseStartedAt = now;
+    if (room._simPaused && durationMs && durationMs > 0) {
+        room.phaseEndsAt = now + 99 * 60 * 1000;
+        return;
+    }
     room.phaseEndsAt = durationMs ? (now + durationMs) : null;
     if (durationMs && durationMs > 0) {
         const tid = setTimeout(() => {
@@ -2760,7 +2765,7 @@ async function startServer() {
             res.setHeader('Vary', 'Origin');
             res.setHeader('Access-Control-Allow-Credentials', 'true');
             res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-            res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Session-Token, X-OpenAI-Key, X-ElevenLabs-Key');
+            res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Session-Token, X-Debugger-Token, X-OpenAI-Key, X-ElevenLabs-Key');
         }
         if (req.method === 'OPTIONS') return res.sendStatus(204);
         next();
@@ -2925,6 +2930,61 @@ async function startServer() {
             return res.status(500).json({ fallback: true, error: 'TTS request failed.' });
         }
     });
+
+    try {
+        const registerDebuggerRoutes = require('./debugger-routes');
+        registerDebuggerRoutes({
+            app,
+            path,
+            fs,
+            crypto,
+            rooms,
+            roomTimers,
+            botTimers,
+            roomSockets,
+            db,
+            constants: { WEAPONS, HAIR_OPTIONS, EYE_COLORS, BEARDS, SHIRTS, PANTS, ABILITY_KEYS, COVERING_KEYS },
+            helpers: {
+                normalizeConfig,
+                computeRecommendedAbilities,
+                startMatchInRoom,
+                broadcastRoom,
+                schedulePhaseTimer,
+                clearRoomTimer,
+                enterNightfallPhase,
+                enterItemVotePhase,
+                resolveItemVote,
+                enterNightActionsPhase,
+                resolveNightActions,
+                resolveNightActionsOnTimeout,
+                advanceFromDetectiveInspect,
+                completeMorningOutcome,
+                enterMorningWeaponClue,
+                advanceFromWeaponClue,
+                enterMorningTraitClue,
+                enterDiscussionPhase,
+                resolveDiscussionVotes,
+                enterVoteResultPhase,
+                enterCoverUpPhase,
+                enterRolePickPhase,
+                enterBriefingPhase,
+                finalizeRolePickToBriefing,
+                assignFactionSpecialists,
+                rebalanceTownCoverForMatch,
+                pickUniquePlayerIcon,
+                generateRoomCode,
+                getPlayerTraits,
+                syncBotsInLobby,
+                buildSanitizedView,
+                checkWinConditions,
+                finishMatch,
+                getRemainingCoverings
+            },
+            stories: require('./stories')
+        });
+    } catch (err) {
+        console.warn('[server] Debugger routes not mounted:', err.message);
+    }
 
     app.get(['/', '/join/:roomCode'], (req, res) => {
         res.sendFile(path.join(__dirname, 'index.html'));
