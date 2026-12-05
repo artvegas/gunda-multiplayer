@@ -477,8 +477,9 @@ function startMatchInRoom(room) {
         return shuffle(pool);
     }
 
-    // Weapons: floor(total / 2) distinct weapons guarantees >= 2 suspects share every weapon
-    const weaponPool = buildBalancedPool(WEAPONS, Math.floor(total / 2));
+    // Weapons: floor(total / 3) (min 2) ensures at least 3 players share the same weapon on 6-12 players
+    const desiredWeaponDistinct = total <= 4 ? 2 : Math.max(2, Math.min(WEAPONS.length, Math.floor(total / 3)));
+    const weaponPool = buildBalancedPool(WEAPONS, desiredWeaponDistinct);
 
     // Characteristics: cap distinct values so every chosen Hair, Eye Color, and Beard has >= 2 owners
     // (giving >= 6 duplicated traits across all 3 categories on 4+ players, scaling smoothly to 12 players)
@@ -799,6 +800,59 @@ function finishMatch(room, outcome) {
     broadcastRoom(room);
 }
 
+function synthesizeNightStory({ type, targetName, round, leakedWeapon, witnessClue }) {
+    const settings = [
+        'As thunder shook the pine shutters past midnight',
+        'While freezing rain hammered against the cabin rafters',
+        'Just as the parlor fireplace dwindled to red embers',
+        'Under the pale beam of a flickering hallway lantern',
+        'Minutes after the grandfather clock struck one in the dark',
+        'Beside the creaking staircase leading down to the cellar',
+        'Out on the fog-wrapped veranda overlooking the dark woods',
+        'Near the locked pantry where someone had left a cold mug of tea'
+    ];
+    const murderEvents = [
+        `${targetName} stepped forward to bolt the front latch when a silent silhouette lunged from behind the drapes`,
+        `${targetName} paused to inspect wet bootprints on the oak floorboards before every light snapped out at once`,
+        `${targetName} heard footsteps circling the back porch and turned too late to stop the ambush in the corridor`,
+        `${targetName} reached for a fallen candlestick, never noticing the shadow waiting quietly inside the alcove`,
+        `${targetName} slipped away to double-check the hallway locks and crossed paths with an unseen stalker`,
+        `${targetName} went to investigate a shattered pane of glass and vanished into the black hallway`
+    ];
+    const aftermathClean = [
+        `By daybreak, only overturned chairs, scuff marks across the wood, and a chilly draft remained — ${targetName} did not survive Round ${round}.`,
+        `When survivors gathered at sunrise, a toppled lantern and an eerie hush told the truth — ${targetName} was lost during the night.`,
+        `At dawn, deep drag marks stopped short of the pine threshold — the cabin woke up one survivor fewer without ${targetName}.`
+    ];
+    const saveEvents = [
+        `${targetName} was cornered near the stairwell in the pitch dark, but a vigilant Medic burst through the doorway just in time to drive off the attacker`,
+        `An ambush struck near the hearth as ${targetName} tried to bar the door, yet swift Medic intervention pulled them back from the brink`,
+        `${targetName} was caught off guard outside the bunkroom, only for the Medic to intercept the strike and barricade them safely until sunrise`
+    ];
+    const quietStories = [
+        `Rain pattered softly against the timber roof all night, yet everyone inside the cabin survived Round ${round} untouched.`,
+        `Shadows crept past the windows until dawn broke cleanly across the ridge — no attack claimed anyone last night.`
+    ];
+
+    const setting = pickRandom(settings);
+    if (type === 'killed') {
+        const event = pickRandom(murderEvents);
+        const weaponPhrase = leakedWeapon ? `${leakedWeapon.key === 'rpg' ? 'an' : 'a'} ${leakedWeapon.label} (${leakedWeapon.icon})` : '';
+        const ending = leakedWeapon
+            ? `By dawn, investigators examined the scene and uncovered unmistakable marks left by ${weaponPhrase} — ${targetName} did not survive.`
+            : pickRandom(aftermathClean);
+        return `${setting}, ${event}. ${ending}`;
+    }
+    if (type === 'saved') {
+        const saveBody = pickRandom(saveEvents);
+        const clueTail = witnessClue
+            ? ` In the struggle, a fleeting glimpse revealed a clue: ${witnessClue.label}!`
+            : '';
+        return `${setting}, ${saveBody}.${clueTail}`;
+    }
+    return pickRandom(quietStories);
+}
+
 function resolveNightActions(room) {
     if (!room || !room.match || room.phase !== 'night_actions') return;
     const match = room.match;
@@ -862,6 +916,7 @@ function resolveNightActions(room) {
     // Resolve kill vs save
     let killedPlayer = null;
     let witnessClue = null;
+    let morningStory = '';
     if (gundaTarget) {
         if (savedPlayer && savedPlayer.id === gundaTarget.id) {
             const aliveGundas = match.players.filter(p => p.alive && p.role === 'gunda');
@@ -875,17 +930,38 @@ function resolveNightActions(room) {
                     match.clues.push({ key: trait.key, label: `Witness: ${trait.label}` });
                 }
             }
+            morningStory = synthesizeNightStory({
+                type: 'saved',
+                targetName: gundaTarget.name,
+                round: room.round,
+                leakedWeapon,
+                witnessClue
+            });
             match.morningIcon = '🩺';
-            match.morningText = `${gundaTarget.name} was attacked in the night, but a Medic saved them!${witnessClue ? ` Witness clue: ${witnessClue.label}.` : ''}${leakedClue ? ` ${leakedClue.label} leaked!` : ''}`;
+            match.morningText = `${morningStory}${leakedClue ? ` Forensic clue: ${leakedClue.label}.` : ''}`;
         } else {
             killedPlayer = gundaTarget;
             killedPlayer.alive = false;
+            morningStory = synthesizeNightStory({
+                type: 'killed',
+                targetName: killedPlayer.name,
+                round: room.round,
+                leakedWeapon,
+                witnessClue: null
+            });
             match.morningIcon = '🗡️';
-            match.morningText = `${killedPlayer.name} was eliminated during the night.${leakedClue ? ` ${leakedClue.label} leaked!` : ''}`;
+            match.morningText = `${morningStory}${leakedClue ? ` Forensic clue: ${leakedClue.label}.` : ''}`;
         }
     } else {
+        morningStory = synthesizeNightStory({
+            type: 'quiet',
+            targetName: '',
+            round: room.round,
+            leakedWeapon,
+            witnessClue: null
+        });
         match.morningIcon = '🌙';
-        match.morningText = `A quiet night passed with no attacks.${leakedClue ? ` ${leakedClue.label} leaked!` : ''}`;
+        match.morningText = `${morningStory}${leakedClue ? ` Forensic clue: ${leakedClue.label}.` : ''}`;
     }
 
     match.lastMorningEvents = {
@@ -896,6 +972,7 @@ function resolveNightActions(room) {
         savedName: (!killedPlayer && gundaTarget && savedPlayer && savedPlayer.id === gundaTarget.id) ? savedPlayer.name : null,
         leakedWeapon,
         witnessClue,
+        story: morningStory,
         gundaTimeoutPicked: !!match.nightTimeoutPicked.gunda,
         medicTimeoutPicked: !!match.nightTimeoutPicked.medic
     };
@@ -1468,6 +1545,67 @@ async function startServer() {
         } catch (err) {
             console.error('[api] POST /api/rooms error:', err);
             res.status(500).json({ error: 'Could not create room' });
+        }
+    });
+
+    app.get('/api/rooms/:code', async (req, res) => {
+        try {
+            const code = String(req.params.code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const room = rooms.get(code);
+            if (!room) {
+                return res.status(404).json({
+                    exists: false,
+                    joinable: false,
+                    reason: 'closed',
+                    roomCode: code,
+                    error: 'This room was closed or does not exist.'
+                });
+            }
+
+            const tok = extractSessionToken(req);
+            const player = tok ? await db.getPlayerByToken(tok) : null;
+            const isMember = !!(player && (
+                room.lobby.some(m => m.id === player.id) ||
+                (room.match && room.match.players.some(p => p.id === player.id))
+            ));
+
+            if (room.status !== 'lobby' && !isMember) {
+                return res.json({
+                    exists: true,
+                    joinable: false,
+                    reason: 'started',
+                    roomCode: code,
+                    status: room.status,
+                    playerCount: room.lobby.length,
+                    maxPlayers: 12,
+                    error: 'A match has already started in this room.'
+                });
+            }
+            if (room.lobby.length >= 12 && !isMember) {
+                return res.json({
+                    exists: true,
+                    joinable: false,
+                    reason: 'full',
+                    roomCode: code,
+                    status: room.status,
+                    playerCount: room.lobby.length,
+                    maxPlayers: 12,
+                    error: 'This room is full (12 / 12 players).'
+                });
+            }
+            return res.json({
+                exists: true,
+                joinable: true,
+                reason: isMember ? 'rejoin' : 'open',
+                isMember,
+                roomCode: code,
+                status: room.status,
+                playerCount: room.lobby.length,
+                maxPlayers: 12
+            });
+        } catch (err) {
+            console.error('[api] GET /api/rooms/:code error:', err);
+            res.status(500).json({ exists: false, joinable: false, reason: 'error', error: 'Could not check room status.' });
         }
     });
 
