@@ -1,6 +1,6 @@
 {
   "name": "gunda-multiplayer",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Real-time online multiplayer social deduction game (Gunda) with WebSockets and PostgreSQL/local persistence.",
   "main": "server.js",
   "scripts": {

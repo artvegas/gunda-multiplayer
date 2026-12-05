@@ -1787,7 +1787,7 @@
                 <!-- FOOTER NOTE -->
                 <div class="relative z-10 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 setup-stagger-3 shrink-0 text-xs sm:text-sm text-zinc-300">
                     <span>Zero sign-up — your IP session restores automatically.</span>
-                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.7.0</span>
+                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.8.0</span>
                 </div>
             </div>
         </section>
@@ -2503,7 +2503,7 @@
                 sunglasses: { label: 'Sunglasses', reveals: 'Eye Color' },
                 mask: { label: 'Mouth Masks', reveals: 'Beard / No Beard' }
             };
-            const FRONTEND_VERSION = '1.7.0';
+            const FRONTEND_VERSION = '1.8.0';
             const ROLE_META = {
                 citizen: {
                     label: 'Citizen',
@@ -2884,7 +2884,7 @@
 
                 return {
                     stopVoiceBytes: stopVoiceAudioBuffer,
-                    async playVoiceBytes(arrayBuffer, onEnded, isStaleFn) {
+                    async playVoiceBytes(arrayBuffer, onEnded, isStaleFn, onAudioStart) {
                         const ac = ensureCtx();
                         if (!ac || !arrayBuffer) return false;
                         try {
@@ -2906,7 +2906,11 @@
                                 if (onEnded) onEnded();
                             };
                             activeVoiceSource = src;
+                            const startedAt = ac.currentTime;
                             src.start(0);
+                            if (onAudioStart) {
+                                try { onAudioStart(decoded.duration || 0, startedAt, ac); } catch (_) {}
+                            }
                             return true;
                         } catch (_) {
                             return false;
@@ -3131,6 +3135,153 @@
                         sfxTimers = [];
                     },
                     syncUI: updateButtons
+                };
+            })();
+
+            // Live Word-Synced CCTV Captions for Kill & Medic-Save Narration Scenes
+            const CctvCaptionController = (() => {
+                let words = [];
+                let cumWeights = [];
+                let revealedCount = 0;
+                let syncTimer = null;
+                let active = false;
+
+                function clearSync() {
+                    if (syncTimer) {
+                        clearInterval(syncTimer);
+                        syncTimer = null;
+                    }
+                }
+
+                function computeWeights(wordList) {
+                    let total = 0;
+                    const out = [];
+                    wordList.forEach((w) => {
+                        const cleanLen = w.replace(/[^a-zA-Z0-9]/g, '').length;
+                        const pause = /[.!?]["']?$/.test(w) ? 6 : (/[,;:—]$/.test(w) ? 3 : 1);
+                        total += Math.max(2, cleanLen) + pause;
+                        out.push(total);
+                    });
+                    return out.map(v => total > 0 ? v / total : 1);
+                }
+
+                function renderWords() {
+                    const box = $('cctv-caption-words');
+                    const scroller = $('cctv-caption-scroll');
+                    if (!box) return;
+                    if (!words.length || revealedCount <= 0) {
+                        box.innerHTML = '<span class="text-zinc-400 italic">Receiving cabin audio feed…</span>';
+                        return;
+                    }
+                    const shown = words.slice(0, revealedCount);
+                    box.innerHTML = shown.map((w, idx) =>
+                        idx === shown.length - 1
+                            ? `<span class="text-amber-200 font-bold">${esc(w)}</span>`
+                            : `<span>${esc(w)}</span>`
+                    ).join(' ');
+                    if (scroller) {
+                        scroller.scrollTop = scroller.scrollHeight;
+                    }
+                }
+
+                return {
+                    renderBoxHtml(borderAccent = 'border-emerald-400/30') {
+                        return `
+                            <div id="cctv-caption-box" class="w-full max-w-2xl mx-auto rounded-xl bg-black/85 border ${borderAccent} shadow-[0_10px_28px_rgba(0,0,0,0.8)] backdrop-blur-md px-3.5 py-2.5 text-left">
+                                <div class="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-zinc-400 mb-1">
+                                    <span class="inline-flex items-center gap-1.5 text-rose-300">
+                                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                                        <span>CAM-01 // LIVE AUDIO CC</span>
+                                    </span>
+                                    <span class="text-zinc-500 tabular">CABIN FEED</span>
+                                </div>
+                                <div id="cctv-caption-scroll" class="max-h-[4.6rem] sm:max-h-[5.4rem] overflow-y-auto overscroll-contain font-mono text-xs sm:text-sm leading-relaxed text-zinc-100">
+                                    <span id="cctv-caption-words" class="break-words"></span><span class="inline-block w-1.5 h-3.5 ml-1 align-middle bg-amber-300/90 animate-pulse"></span>
+                                </div>
+                            </div>
+                        `;
+                    },
+                    prepare(text) {
+                        clearSync();
+                        const clean = String(text || '').replace(/\s+/g, ' ').trim();
+                        words = clean ? clean.split(' ') : [];
+                        cumWeights = computeWeights(words);
+                        revealedCount = 0;
+                        active = words.length > 0;
+                        renderWords();
+                    },
+                    setFraction(frac) {
+                        if (!active || !words.length) return;
+                        const clamped = Math.max(0, Math.min(1, frac));
+                        let nextCount = 0;
+                        for (let i = 0; i < cumWeights.length; i++) {
+                            if (clamped >= cumWeights[i] - (i === 0 ? cumWeights[0] * 0.85 : 0.015)) {
+                                nextCount = i + 1;
+                            }
+                        }
+                        if (clamped > 0.01 && nextCount < 1) nextCount = 1;
+                        if (nextCount > revealedCount) {
+                            revealedCount = nextCount;
+                            renderWords();
+                        }
+                    },
+                    setWordCount(count) {
+                        if (!active || !words.length) return;
+                        const next = Math.max(revealedCount, Math.min(words.length, count));
+                        if (next > revealedCount) {
+                            revealedCount = next;
+                            renderWords();
+                        }
+                    },
+                    syncAudioCtx(ac, startedAtCtx, durationSec) {
+                        clearSync();
+                        if (!active || !ac || !durationSec || durationSec <= 0) return;
+                        syncTimer = setInterval(() => {
+                            if (!active) { clearSync(); return; }
+                            const elapsed = Math.max(0, ac.currentTime - startedAtCtx);
+                            this.setFraction(elapsed / durationSec);
+                            if (elapsed >= durationSec) {
+                                this.finish();
+                            }
+                        }, 45);
+                    },
+                    syncHtmlAudio(audioEl) {
+                        clearSync();
+                        if (!active || !audioEl) return;
+                        const tick = () => {
+                            if (!active || !audioEl) { clearSync(); return; }
+                            if (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) {
+                                this.setFraction(audioEl.currentTime / audioEl.duration);
+                            }
+                        };
+                        syncTimer = setInterval(tick, 50);
+                    },
+                    startSilentScroll(durationMs = 8000) {
+                        clearSync();
+                        if (!active || !words.length) return;
+                        const startFrac = cumWeights[Math.max(0, revealedCount - 1)] || 0;
+                        const remainingMs = Math.max(2200, durationMs * (1 - startFrac));
+                        const t0 = Date.now();
+                        syncTimer = setInterval(() => {
+                            if (!active) { clearSync(); return; }
+                            const p = Math.min(1, (Date.now() - t0) / remainingMs);
+                            this.setFraction(startFrac + p * (1 - startFrac));
+                            if (p >= 1) this.finish();
+                        }, 45);
+                    },
+                    finish() {
+                        clearSync();
+                        if (!active) return;
+                        revealedCount = words.length;
+                        renderWords();
+                    },
+                    stop() {
+                        clearSync();
+                        active = false;
+                        words = [];
+                        cumWeights = [];
+                        revealedCount = 0;
+                    }
                 };
             })();
 
@@ -3439,18 +3590,29 @@
                     return parts.length ? parts : [cleaned];
                 }
 
-                function speakBrowserWithCadence(text, seqId) {
+                function speakBrowserWithCadence(text, seqId, useCctv = false) {
                     if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
                     try {
                         window.speechSynthesis.cancel();
                         const beats = splitComedicBeats(text);
                         const voice = pickPreferredVoice();
                         const isNatural = voice && /natural|neural|google/i.test(voice.name || '');
+                        const wordOffsets = [];
+                        let runningWords = 0;
+                        beats.forEach((b) => {
+                            wordOffsets.push(runningWords);
+                            runningWords += b.trim().split(/\s+/).filter(Boolean).length;
+                        });
 
                         let idx = 0;
+                        let beatFallbackTimer = null;
                         const speakNext = () => {
+                            clearInterval(beatFallbackTimer);
                             if (seqId !== playbackSeq || idx >= beats.length) return;
-                            const phrase = beats[idx++];
+                            const beatIdx = idx++;
+                            const phrase = beats[beatIdx];
+                            const beatStartWord = wordOffsets[beatIdx] || 0;
+                            const beatWords = phrase.trim().split(/\s+/).filter(Boolean);
                             const utt = new SpeechSynthesisUtterance(phrase);
                             if (voice) utt.voice = voice;
                             const isHype = /[?!]{1,}$|\b(Ayo|BOOM|WHAT|WAIT|NO|WHY)\b/i.test(phrase);
@@ -3463,16 +3625,48 @@
                                 utt.pitch = isQuestion ? 0.96 : (isHype ? 0.94 : 0.84);
                             }
                             utt.volume = 0.94;
+                            let sawBoundary = false;
+                            if (useCctv) {
+                                CctvCaptionController.setWordCount(beatStartWord + 1);
+                                utt.onboundary = (ev) => {
+                                    if (seqId !== playbackSeq) return;
+                                    if (!ev || ev.name === 'word' || typeof ev.charIndex === 'number') {
+                                        sawBoundary = true;
+                                        const before = phrase.slice(0, Math.max(0, ev.charIndex || 0)).trim();
+                                        const spokenInBeat = before ? before.split(/\s+/).length + 1 : 1;
+                                        CctvCaptionController.setWordCount(beatStartWord + spokenInBeat);
+                                    }
+                                };
+                                const estBeatMs = Math.max(900, phrase.length * 58);
+                                const bStart = Date.now();
+                                beatFallbackTimer = setInterval(() => {
+                                    if (seqId !== playbackSeq) { clearInterval(beatFallbackTimer); return; }
+                                    if (sawBoundary) return;
+                                    const frac = Math.min(1, (Date.now() - bStart) / estBeatMs);
+                                    CctvCaptionController.setWordCount(beatStartWord + Math.max(1, Math.round(frac * beatWords.length)));
+                                }, 70);
+                            }
                             utt.onend = () => {
+                                clearInterval(beatFallbackTimer);
                                 if (seqId === playbackSeq) {
-                                    if (idx >= beats.length) resolveSpeechWaiters();
-                                    else setTimeout(speakNext, 65);
+                                    if (useCctv) CctvCaptionController.setWordCount(beatStartWord + beatWords.length);
+                                    if (idx >= beats.length) {
+                                        if (useCctv) CctvCaptionController.finish();
+                                        resolveSpeechWaiters();
+                                    } else {
+                                        setTimeout(speakNext, 65);
+                                    }
                                 }
                             };
                             utt.onerror = () => {
+                                clearInterval(beatFallbackTimer);
                                 if (seqId === playbackSeq) {
-                                    if (idx >= beats.length) resolveSpeechWaiters();
-                                    else speakNext();
+                                    if (idx >= beats.length) {
+                                        if (useCctv) CctvCaptionController.finish();
+                                        resolveSpeechWaiters();
+                                    } else {
+                                        speakNext();
+                                    }
                                 }
                             };
                             window.speechSynthesis.speak(utt);
@@ -3484,7 +3678,7 @@
                     }
                 }
 
-                async function speakViaNeuralApi(text, seqId) {
+                async function speakViaNeuralApi(text, seqId, useCctv = false) {
                     const headers = { 'Content-Type': 'application/json' };
                     const customProv = detectCustomProvider(customAiKey);
                     if (customAiKey) {
@@ -3518,8 +3712,18 @@
                     if (seqId !== playbackSeq) return;
                     const playedViaCtx = await SoundEngine.playVoiceBytes(
                         cachedEntry.arrayBuf,
-                        () => { if (seqId === playbackSeq) resolveSpeechWaiters(); },
-                        () => seqId !== playbackSeq
+                        () => {
+                            if (seqId === playbackSeq) {
+                                if (useCctv) CctvCaptionController.finish();
+                                resolveSpeechWaiters();
+                            }
+                        },
+                        () => seqId !== playbackSeq,
+                        (durSec, startedAt, ac) => {
+                            if (useCctv && seqId === playbackSeq) {
+                                CctvCaptionController.syncAudioCtx(ac, startedAt, durSec);
+                            }
+                        }
                     );
                     if (playedViaCtx || seqId !== playbackSeq) return;
 
@@ -3533,13 +3737,22 @@
                     audio.playsInline = true;
                     audio.volume = 0.95;
                     audio.onended = () => {
-                        if (seqId === playbackSeq) resolveSpeechWaiters();
+                        if (seqId === playbackSeq) {
+                            if (useCctv) CctvCaptionController.finish();
+                            resolveSpeechWaiters();
+                        }
                     };
                     audio.onerror = () => {
-                        if (seqId === playbackSeq) resolveSpeechWaiters();
+                        if (seqId === playbackSeq) {
+                            if (useCctv) CctvCaptionController.finish();
+                            resolveSpeechWaiters();
+                        }
                     };
                     activeAudio = audio;
                     await audio.play();
+                    if (useCctv && seqId === playbackSeq) {
+                        CctvCaptionController.syncHtmlAudio(audio);
+                    }
                 }
 
                 function stopAudioOnly() {
@@ -3559,15 +3772,19 @@
                     } catch (_) {}
                 }
 
-                async function playInternal(text, ignoreMute = false, keepWaiters = false) {
+                async function playInternal(text, ignoreMute = false, keepWaiters = false, useCctv = false) {
                     const clean = String(text || '').trim();
                     if (!clean) {
                         if (keepWaiters) resolveSpeechWaiters();
                         return false;
                     }
+                    if (useCctv) {
+                        CctvCaptionController.prepare(clean);
+                    }
                     if (!ignoreMute && (serverView?.config?.aiNarrationEnabled === false || voiceMuted || SoundEngine.isMuted())) {
                         if (keepWaiters) resolveSpeechWaiters();
                         thisShowSilentHostFallback();
+                        if (useCctv) CctvCaptionController.startSilentScroll(8200);
                         return false;
                     }
                     stopAudioOnly();
@@ -3585,14 +3802,17 @@
                     }
                     if (serverNeuralInfo.neuralEnabled || customAiKey) {
                         try {
-                            await speakViaNeuralApi(clean, seqId);
+                            await speakViaNeuralApi(clean, seqId, useCctv);
                             return true;
                         } catch (_) {
                             if (seqId !== playbackSeq) return false;
                         }
                     }
-                    const ok = speakBrowserWithCadence(clean, seqId);
-                    if (!ok && seqId === playbackSeq) resolveSpeechWaiters();
+                    const ok = speakBrowserWithCadence(clean, seqId, useCctv);
+                    if (!ok && seqId === playbackSeq) {
+                        if (useCctv) CctvCaptionController.startSilentScroll(8200);
+                        resolveSpeechWaiters();
+                    }
                     return ok;
                 }
 
@@ -3621,12 +3841,17 @@
                 } catch (_) {}
 
                 return {
-                    speak(text) {
-                        playInternal(text, false, false);
+                    speak(text, opts = {}) {
+                        playInternal(text, false, false, !!opts.cctv);
                     },
-                    async speakDelayed(text, delayMs = 1350, phaseGuardFn = null) {
+                    async speakDelayed(text, delayMs = 1350, phaseGuardFn = null, opts = {}) {
+                        const useCctv = !!opts.cctv;
+                        if (useCctv) {
+                            CctvCaptionController.prepare(text);
+                        }
                         if (voiceMuted || SoundEngine.isMuted() || serverView?.config?.aiNarrationEnabled === false) {
                             thisShowSilentHostFallback(10000, '🔇 Narrator Off — Clue screen ready');
+                            if (useCctv) CctvCaptionController.startSilentScroll(8200);
                             return;
                         }
                         const prevWait = speechActive
@@ -3647,7 +3872,7 @@
                             return;
                         }
                         speechActive = true;
-                        playInternal(text, false, true);
+                        playInternal(text, false, true, useCctv);
                     },
                     preview(text) {
                         return playInternal(text, true, false);
@@ -5488,7 +5713,7 @@
                 `;
             }
 
-            function renderComicImpactScene(kind, player, badgeText, actionWord, headlineText, subText) {
+            function renderComicImpactScene(kind, player, badgeText, actionWord, headlineText, subText, cctvStory = null) {
                 const isExec = kind === 'executed';
                 const bgGradient = isExec
                     ? 'radial-gradient(circle at 50% 45%, rgba(225, 29, 72, 0.38) 0%, #1a0b14 55%, #09090b 100%)'
@@ -5576,8 +5801,9 @@
                             </div>
                         </div>
 
-                        <div class="relative z-10 px-4 sm:px-6 text-center space-y-2 max-w-2xl mx-auto">
+                        <div class="relative z-10 px-4 sm:px-6 text-center space-y-2 max-w-2xl mx-auto w-full">
                             <div class="text-sm sm:text-base font-bold text-zinc-100 drop-shadow">${subText}</div>
+                            ${cctvStory ? CctvCaptionController.renderBoxHtml('border-rose-400/35') : ''}
                         </div>
                     </div>
                 `;
@@ -5736,9 +5962,9 @@
                             </div>
                         </div>
 
-                        <div class="relative z-10 px-4 sm:px-6 text-center space-y-1.5 max-w-2xl mx-auto">
+                        <div class="relative z-10 px-4 sm:px-6 text-center space-y-2 max-w-2xl mx-auto w-full">
                             <div class="text-sm sm:text-base font-bold text-emerald-100 drop-shadow">${name} was attacked in the night — saved by a Medic!</div>
-                            ${state?.morningReveal?.story ? `<div class="px-4 py-2 rounded-2xl bg-black/55 border border-emerald-400/30 text-xs sm:text-sm text-emerald-50/95 leading-relaxed">🎙️ ${esc(state.morningReveal.story)}</div>` : ''}
+                            ${state?.morningReveal?.story ? CctvCaptionController.renderBoxHtml('border-emerald-400/35') : ''}
                         </div>
                     </div>
                 `;
@@ -6760,6 +6986,7 @@
                 clearSunriseLoop();
                 clearTimeout(nightAutoTimer);
                 SoundEngine.clearDelayedSfx();
+                if (typeof CctvCaptionController !== 'undefined') CctvCaptionController.stop();
                 const overlay = $('night-ended-overlay');
                 const content = $('night-ended-content');
                 const actions = $('night-ended-actions');
@@ -8852,7 +9079,6 @@
                             const story = state.morningReveal.story || `Ayoo somebody check on ${victim.name} bro, they did NOT make it through the night!`;
                             SoundEngine.playSfx('knife_slice');
                             SoundEngine.playSfxDelayed('gavel', 320);
-                            NarratorEngine.speakDelayed(story, 850, () => lastRenderedPhaseKey === phaseKey);
                             showPhaseOverlay(
                                 renderComicImpactScene(
                                     'eliminated',
@@ -8860,10 +9086,12 @@
                                     'Night Report',
                                     'DEAD',
                                     `${victim.name} Eliminated!!`,
-                                    `<div class="px-4 py-2 rounded-2xl bg-black/60 border border-rose-400/40 text-sm sm:text-base text-rose-100 font-bold">${esc(victim.name)} was eliminated during the night.</div>`
+                                    `<div class="px-4 py-2 rounded-2xl bg-black/60 border border-rose-400/40 text-sm sm:text-base text-rose-100 font-bold">${esc(victim.name)} was eliminated during the night.</div>`,
+                                    story
                                 ),
                                 'scene-hold-anim'
                             );
+                            NarratorEngine.speakDelayed(story, 850, () => lastRenderedPhaseKey === phaseKey, { cctv: true });
                         }
                     }
                     updateRevealContinueBar(phase);
@@ -8877,8 +9105,8 @@
                         if (saved) {
                             const story = state.morningReveal.story || `Medic pulled up clutch as hell and dragged ${saved.name} back from the edge!`;
                             SoundEngine.playSfx('saved');
-                            NarratorEngine.speakDelayed(story, 1380, () => lastRenderedPhaseKey === phaseKey);
                             showPhaseOverlay(renderSavedReviveScene(saved), 'scene-hold-anim');
+                            NarratorEngine.speakDelayed(story, 1380, () => lastRenderedPhaseKey === phaseKey, { cctv: true });
                         }
                     }
                     updateRevealContinueBar(phase);

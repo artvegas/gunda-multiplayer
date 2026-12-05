@@ -29,7 +29,7 @@ try {
 
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 const BACKEND_VERSION = (() => {
-    try { return require('./package.json').version || '1.7.0'; } catch (_) { return '1.7.0'; }
+    try { return require('./package.json').version || '1.8.0'; } catch (_) { return '1.8.0'; }
 })();
 
 const WEAPONS = [
