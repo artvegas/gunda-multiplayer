@@ -936,6 +936,169 @@
             transform-origin: center;
             animation: blessTouchSpark 1.65s ease-out both;
         }
+        /* Pre-Created Story-Matched Avatar Death Stage Animations */
+        @keyframes deadEyesHide {
+            0%, 42% { opacity: 1; }
+            48%, 100% { opacity: 0; }
+        }
+        @keyframes deadXPop {
+            0%, 44% { opacity: 0; transform: scale(0.4); }
+            54% { opacity: 1; transform: scale(1.25); }
+            65%, 100% { opacity: 1; transform: scale(1); }
+        }
+        .dead-eyes-live { animation: deadEyesHide 1.6s ease both; }
+        .dead-eyes-ko {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: deadXPop 1.6s ease both;
+        }
+        @keyframes deathDizzyOrbit {
+            0%, 45% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+            58% { opacity: 1; transform: scale(1.05) rotate(35deg); }
+            100% { opacity: 1; transform: scale(1) rotate(395deg); }
+        }
+        .death-dizzy-stars {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: deathDizzyOrbit 2.4s linear both;
+        }
+        @keyframes deathPropPop {
+            0% { opacity: 0; transform: scale(0.6) translateY(8px); }
+            24% { opacity: 1; transform: scale(1.06) translateY(0px); }
+            100% { opacity: 1; transform: scale(1) translateY(0px); }
+        }
+        .death-prop-anim { animation: deathPropPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+        @keyframes deathSlipFall {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            22% { transform: translate(-18px, -4px) rotate(-11deg); }
+            42% { transform: translate(16px, -18px) rotate(16deg); }
+            62% { transform: translate(22px, 14px) rotate(72deg); }
+            78% { transform: translate(18px, 20px) rotate(88deg) scale(0.95); }
+            100% { transform: translate(16px, 18px) rotate(84deg) scale(0.96); filter: drop-shadow(0 12px 24px rgba(0,0,0,0.8)); }
+        }
+        .death-anim-slip_fall {
+            transform-origin: center 75%;
+            animation: deathSlipFall 1.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes deathKitchenSnack {
+            0% { transform: translate(0, 0) scale(1); filter: brightness(1.08); }
+            30% { transform: translate(-6px, -4px) rotate(-4deg); filter: brightness(1.12); }
+            50% { transform: translate(4px, 0px) rotate(3deg); filter: brightness(0.45); }
+            72% { transform: translate(46px, 12px) rotate(26deg) scale(0.88); filter: brightness(0.95) drop-shadow(0 0 20px rgba(244,63,94,0.65)); }
+            100% { transform: translate(22px, 14px) rotate(20deg) scale(0.92); opacity: 0.92; }
+        }
+        .death-anim-kitchen_snack {
+            transform-origin: center bottom;
+            animation: deathKitchenSnack 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes deathDoorCloset {
+            0% { transform: translate(0, 0) scale(1); }
+            36% { transform: translate(0, -5px) scale(1.05); }
+            56% { transform: translate(-8px, 2px) scale(0.95) rotate(-6deg); }
+            82%, 100% { transform: translate(0px, 12px) scale(0.78) rotate(8deg); filter: brightness(0.78) drop-shadow(0 0 24px rgba(225,29,72,0.75)); }
+        }
+        .death-anim-door_closet {
+            transform-origin: center center;
+            animation: deathDoorCloset 1.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes doorCreepEyes {
+            0%, 15% { opacity: 0; transform: scaleX(0.2); }
+            35%, 72% { opacity: 1; transform: scaleX(1); }
+            100% { opacity: 0.65; transform: scaleX(0.9); }
+        }
+        .door-creep-eyes { transform-box: fill-box; transform-origin: center; animation: doorCreepEyes 1.7s ease both; }
+
+        @keyframes deathTechDistracted {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            35% { transform: translate(0, 2px) rotate(-3deg); filter: drop-shadow(0 0 18px rgba(56,189,248,0.6)); }
+            55% { transform: translate(8px, -6px) rotate(8deg); filter: brightness(1.3); }
+            78%, 100% { transform: translate(6px, 16px) rotate(-24deg) scale(0.94); filter: drop-shadow(0 12px 24px rgba(244,63,94,0.6)); }
+        }
+        .death-anim-tech_distracted {
+            transform-origin: center bottom;
+            animation: deathTechDistracted 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes deathFreezeOut {
+            0% { transform: translate(0, 0); }
+            12% { transform: translate(-4px, 0); }
+            24% { transform: translate(4px, 0); }
+            36% { transform: translate(-4px, 0); filter: saturate(0.8) hue-rotate(155deg) brightness(1.12); }
+            54% { transform: translate(0, -3px) rotate(-8deg); filter: saturate(0.75) hue-rotate(175deg) brightness(1.22) drop-shadow(0 0 22px rgba(56,189,248,0.8)); }
+            82%, 100% { transform: translate(-10px, 20px) rotate(-74deg) scale(0.95); filter: saturate(0.65) hue-rotate(175deg) brightness(1.1) drop-shadow(0 10px 22px rgba(56,189,248,0.65)); }
+        }
+        .death-anim-freeze_out {
+            transform-origin: center 78%;
+            animation: deathFreezeOut 1.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes deathBreakerBlackout {
+            0%, 28% { transform: scale(1); filter: brightness(0.45); }
+            38% { transform: translate(-5px, -6px) scale(1.07); filter: brightness(2.1) contrast(1.4) drop-shadow(0 0 28px rgba(250,204,21,0.95)); }
+            48% { transform: translate(5px, -2px) scale(1.03); filter: brightness(0.35); }
+            60% { transform: translate(-3px, 2px); filter: brightness(1.65) drop-shadow(0 0 22px rgba(244,63,94,0.8)); }
+            82%, 100% { transform: translate(4px, 18px) rotate(18deg) scale(0.92); filter: brightness(0.92) drop-shadow(0 10px 24px rgba(0,0,0,0.9)); }
+        }
+        .death-anim-breaker_blackout {
+            transform-origin: center bottom;
+            animation: deathBreakerBlackout 1.65s ease-out both;
+        }
+
+        @keyframes deathFoldedCouch {
+            0% { transform: translateY(0) scale(1, 1); }
+            28% { transform: translateY(-22px) scale(0.94, 1.08); }
+            54% { transform: translateY(36px) scale(1.38, 0.32) rotate(8deg); filter: drop-shadow(0 0 24px rgba(244,63,94,0.75)); }
+            72% { transform: translateY(26px) scale(1.18, 0.48) rotate(5deg); }
+            100% { transform: translateY(28px) scale(1.24, 0.42) rotate(7deg); filter: drop-shadow(0 12px 22px rgba(0,0,0,0.8)); }
+        }
+        .death-anim-folded_couch {
+            transform-origin: center bottom;
+            animation: deathFoldedCouch 1.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes deathSpotlightExposed {
+            0% { transform: scale(1); filter: brightness(0.75); }
+            30% { transform: translateY(-10px) scale(1.06); filter: brightness(1.35) drop-shadow(0 0 28px rgba(250,204,21,0.9)); }
+            55% { transform: translateY(2px) rotate(-10deg); filter: drop-shadow(0 0 28px rgba(244,63,94,0.9)); }
+            82%, 100% { transform: translateY(16px) rotate(-22deg) scale(0.94); filter: drop-shadow(0 10px 24px rgba(244,63,94,0.65)); }
+        }
+        .death-anim-spotlight_exposed {
+            transform-origin: center bottom;
+            animation: deathSpotlightExposed 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes deathWildlifeChaos {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            26% { transform: translate(0, -32px) rotate(-14deg) scale(1.05); }
+            52% { transform: translate(-14px, 8px) rotate(35deg); }
+            78%, 100% { transform: translate(-16px, 22px) rotate(96deg) scale(0.93); filter: drop-shadow(0 10px 22px rgba(0,0,0,0.85)); }
+        }
+        .death-anim-wildlife_chaos {
+            transform-origin: center 70%;
+            animation: deathWildlifeChaos 1.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes deathTrapBonk {
+            0% { transform: translateY(0) scale(1); }
+            42% { transform: translateY(0) scale(1); }
+            54% { transform: translateY(16px) scale(1.18, 0.72); filter: drop-shadow(0 0 26px rgba(244,63,94,0.9)); }
+            74% { transform: translateY(8px) scale(1.04, 0.9) rotate(11deg); }
+            100% { transform: translateY(10px) scale(1, 0.94) rotate(12deg); }
+        }
+        .death-anim-trap_bonk {
+            transform-origin: center bottom;
+            animation: deathTrapBonk 1.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes bonkWeightDrop {
+            0%, 24% { opacity: 0; transform: translateY(-75px) scale(0.9); }
+            45% { opacity: 1; transform: translateY(-6px) scale(1.05); }
+            56% { opacity: 1; transform: translateY(6px) scale(1.1); }
+            85%, 100% { opacity: 0.78; transform: translateY(-2px) scale(0.96); }
+        }
+        .bonk-weight-anim { transform-box: fill-box; transform-origin: center; animation: bonkWeightDrop 1.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
         /* Idle City Car & Seamless City-to-Cabin Departure */
         @keyframes carEngineIdle {
             0%, 100% { transform: translateY(0px); }
@@ -6481,14 +6644,184 @@
                 `;
             }
 
-            function renderComicImpactScene(kind, player, badgeText, actionWord, headlineText, subText, cctvStory = null) {
+            const DEATH_STAGE_META = {
+                kitchen_snack: {
+                    pill: '🍕 KITCHEN AMBUSH',
+                    animClass: 'death-anim-kitchen_snack',
+                    propHtml: `
+                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                            <polygon points="8,18 148,54 148,156 8,162" fill="rgba(253,224,71,0.14)"/>
+                            <rect x="4" y="22" width="22" height="132" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+                            <text x="140" y="54" font-size="26">🍕</text>
+                            <text x="18" y="48" font-size="22">🧀</text>
+                        </svg>
+                    `
+                },
+                slip_fall: {
+                    pill: '💫 WIPEOUT EXIT',
+                    animClass: 'death-anim-slip_fall',
+                    propHtml: `
+                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                            <ellipse cx="92" cy="154" rx="58" ry="12" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5 4"/>
+                            <g class="death-dizzy-stars">
+                                <text x="42" y="34" font-size="20">💫</text>
+                                <text x="118" y="30" font-size="18">⭐</text>
+                                <text x="82" y="18" font-size="16">✨</text>
+                            </g>
+                        </svg>
+                    `
+                },
+                tech_distracted: {
+                    pill: '📱 DISTRACTED BY TECH',
+                    animClass: 'death-anim-tech_distracted',
+                    propHtml: `
+                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                            <rect x="122" y="72" width="28" height="46" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+                            <rect x="126" y="78" width="20" height="32" rx="2" fill="#38bdf8" opacity="0.55"/>
+                            <path d="M128 84 L144 102 M143 82 L130 98" stroke="#f43f5e" stroke-width="2" stroke-linecap="round"/>
+                            <g class="death-dizzy-stars">
+                                <rect x="14" y="24" width="66" height="22" rx="8" fill="#18181b" stroke="#38bdf8" stroke-width="1.5"/>
+                                <text x="47" y="39" text-anchor="middle" fill="#bae6fd" font-size="10" font-weight="bold">lol word 💬</text>
+                            </g>
+                        </svg>
+                    `
+                },
+                door_closet: {
+                    pill: '🚪 DOORWAY AMBUSH',
+                    animClass: 'death-anim-door_closet',
+                    propHtml: `
+                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                            <rect x="26" y="16" width="128" height="148" rx="8" fill="#09090b" stroke="#71717a" stroke-width="2.5" opacity="0.65"/>
+                            <g class="door-creep-eyes">
+                                <ellipse cx="76" cy="54" rx="6" ry="3.5" fill="#f43f5e"/>
+                                <ellipse cx="104" cy="54" rx="6" ry="3.5" fill="#f43f5e"/>
+                            </g>
+                        </svg>
+                    `
+                },
+                freeze_out: {
+                    pill: '❄️ CAUGHT OUTSIDE',
+                    animClass: 'death-anim-freeze_out',
+                    propHtml: `
+                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                            <circle cx="90" cy="94" r="68" fill="rgba(56,189,248,0.14)"/>
+                            <text x="16" y="38" font-size="20">❄️</text>
+                            <text x="140" y="42" font-size="20">❄️</text>
+                            <text x="22" y="132" font-size="18">🧊</text>
+                            <text x="136" y="136" font-size="18">🌬️</text>
+                        </svg>
+                    `
+                },
+                breaker_blackout: {
+                    pill: '⚡ LIGHTS CUT',
+                    animClass: 'death-anim-breaker_blackout',
+                    propHtml: `
+                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                            <polygon points="16,18 148,142 74,158" fill="rgba(250,204,21,0.14)"/>
+                            <text x="18" y="42" font-size="26">⚡</text>
+                            <text x="134" y="44" font-size="24">⚡</text>
+                            <text x="132" y="136" font-size="22">🔦</text>
+                        </svg>
+                    `
+                },
+                folded_couch: {
+                    pill: '🛋️ FOLDED FLAT',
+                    animClass: 'death-anim-folded_couch',
+                    propHtml: `
+                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                            <path d="M24 148 Q90 132 156 148" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="6 4"/>
+                            <g class="death-dizzy-stars">
+                                <text x="32" y="44" font-size="20">💥</text>
+                                <text x="128" y="44" font-size="20">💫</text>
+                            </g>
+                        </svg>
+                    `
+                },
+                spotlight_exposed: {
+                    pill: '📢 BLEW THEIR COVER',
+                    animClass: 'death-anim-spotlight_exposed',
+                    propHtml: `
+                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                            <polygon points="90,4 166,166 14,166" fill="rgba(250,204,21,0.18)"/>
+                            <text x="18" y="42" font-size="22">🎵</text>
+                            <text x="136" y="38" font-size="22">🚨</text>
+                            <g class="death-dizzy-stars">
+                                <text x="124" y="88" font-size="20">💥</text>
+                            </g>
+                        </svg>
+                    `
+                },
+                wildlife_chaos: {
+                    pill: '🦝 WILDLIFE SETUP',
+                    animClass: 'death-anim-wildlife_chaos',
+                    propHtml: `
+                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                            <text x="18" y="142" font-size="24">🦝</text>
+                            <text x="136" y="140" font-size="22">🦴</text>
+                            <g class="death-dizzy-stars">
+                                <text x="42" y="32" font-size="20">💫</text>
+                                <text x="122" y="34" font-size="18">⭐</text>
+                            </g>
+                        </svg>
+                    `
+                },
+                trap_bonk: {
+                    pill: '💥 LIGHTS OUT HIT',
+                    animClass: 'death-anim-trap_bonk',
+                    propHtml: `
+                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                            <g class="bonk-weight-anim">
+                                <rect x="52" y="8" width="76" height="24" rx="6" fill="#27272a" stroke="#fde047" stroke-width="2.5"/>
+                                <text x="90" y="24" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900">BONK!</text>
+                            </g>
+                            <g class="death-dizzy-stars">
+                                <text x="34" y="54" font-size="20">⭐</text>
+                                <text x="126" y="54" font-size="20">💫</text>
+                            </g>
+                        </svg>
+                    `
+                },
+                executed: {
+                    pill: '⚖️ TRIBUNAL VERDICT',
+                    animClass: 'comic-avatar-slam',
+                    propHtml: `
+                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                            <g class="death-dizzy-stars">
+                                <text x="34" y="42" font-size="20">⚖️</text>
+                                <text x="128" y="42" font-size="20">💫</text>
+                            </g>
+                        </svg>
+                    `
+                }
+            };
+
+            function inferDeathAnimClient(storyText) {
+                const s = String(storyText || '').toLowerCase();
+                if (/raccoon|squeaky dog toy|goldfish/.test(s)) return 'wildlife_chaos';
+                if (/circuit box|hall lamp|hallway bulb|shutting off all the lights|kitchen breaker/.test(s)) return 'breaker_blackout';
+                if (/sectional sofa|recliner|pool table|folding chairs|folded like a laundromat/.test(s)) return 'folded_couch';
+                if (/thirst trap|tiktok|ring light|facetime|airpods|ring doorbell|wi-fi|headphones|earbud|pac-man|beat tag|group chat|reply 'lol/.test(s)) return 'tech_distracted';
+                if (/neon glow-in-the-dark|squeaky basketball|sneezed|snored|singing r&b|whistling|monologue|humming|voice cracked|doritos flavors/.test(s)) return 'spotlight_exposed';
+                if (/mudroom|linen closet|coat closet|shower curtain|attic hatch|bathroom door|wardrobe|bedroom knob|behind the curtains|curtain/.test(s)) return 'door_closet';
+                if (/freezer|fridge|shredded cheese|cheddar|microwav|chicken parm|tupperware|wings|kettle chips|bacon|garlic powder|ice cream|oreos|soup pot|waffles|ramen|snack jar|pantry|cereal/.test(s)) return 'kitchen_snack';
+                if (/porch|driveway|hot tub|balcony|glizzies|smoke break|altima|wet deck|mailbox|dock|rooftop|radiator|hiking boots|window|patio|uber eats/.test(s)) return 'freeze_out';
+                if (/socks on polished oak|spiral staircase|slippers|crocs|bannister|screen door|peloton|creakiest plank|chapstick|tangled|bottom step|extra blankets/.test(s)) return 'slip_fall';
+                return 'trap_bonk';
+            }
+
+            function renderComicImpactScene(kind, playerOrPlayers, badgeText, actionWord, headlineText, subText, cctvStory = null, deathAnimKey = null) {
                 const isExec = kind === 'executed';
+                const victims = Array.isArray(playerOrPlayers) ? playerOrPlayers.filter(Boolean) : [playerOrPlayers].filter(Boolean);
+                const resolvedAnimKey = isExec
+                    ? 'executed'
+                    : (DEATH_STAGE_META[deathAnimKey] ? deathAnimKey : inferDeathAnimClient(cctvStory));
+                const stageMeta = DEATH_STAGE_META[resolvedAnimKey] || DEATH_STAGE_META.trap_bonk;
                 const bgGradient = isExec
                     ? 'radial-gradient(circle at 50% 45%, rgba(225, 29, 72, 0.38) 0%, #1a0b14 55%, #09090b 100%)'
                     : 'radial-gradient(circle at 50% 45%, rgba(244, 63, 94, 0.36) 0%, #0d1124 58%, #05070e 100%)';
 
                 return `
-                    <div class="comic-shake-anim relative w-full h-full flex-1 overflow-hidden flex flex-col justify-between py-6 sm:py-8" style="background: ${bgGradient};">
+                    <div class="comic-shake-anim relative w-full h-full flex-1 overflow-hidden flex flex-col justify-between py-5 sm:py-8" style="background: ${bgGradient};">
                         <!-- Comic Speed Lines + Halftone Backdrop -->
                         <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="comic-speedlines-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
                             <g stroke="#fbbf24" stroke-opacity="0.22" stroke-width="3">
@@ -6520,26 +6853,30 @@
                         <!-- Brief Impact Flash -->
                         <div class="comic-flash-anim absolute inset-0 bg-amber-200/35 pointer-events-none z-20"></div>
 
-                        <div class="relative z-10 px-6 text-xs sm:text-sm font-black uppercase tracking-[0.26em] text-amber-300 drop-shadow">
-                            ${badgeText}
+                        <div class="relative z-10 px-4 sm:px-6 flex flex-wrap items-center justify-center gap-2">
+                            <span class="text-xs sm:text-sm font-black uppercase tracking-[0.26em] text-amber-300 drop-shadow">${badgeText}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-[11px] font-extrabold text-rose-200 tracking-wide">${stageMeta.pill}</span>
                         </div>
 
-                        <!-- Center Stage: Huge Avatar + Comic Starburst BAM!! + Across-Screen Comic Sash -->
+                        <!-- Center Stage: Staged Death Props + Animated Avatar(s) + Comic Starburst BAM!! + Sash -->
                         <div class="relative z-10 my-auto w-full flex flex-col items-center justify-center gap-3">
                             <div class="relative flex items-center justify-center w-full max-w-3xl px-4">
-                                <!-- Giant Avatar -->
-                                <div class="comic-avatar-slam relative z-10">
-                                    ${renderAvatarSVG(player.avatar, 'w-36 h-44 sm:w-48 sm:h-56', player.weapon ? player.weapon.key : 'none')}
+                                <div class="relative flex items-center justify-center gap-1 sm:gap-3 px-4 py-2 rounded-3xl bg-black/25 border border-white/10">
+                                    ${stageMeta.propHtml}
+                                    ${victims.map((v, vIdx) => `
+                                        <div class="${stageMeta.animClass} relative z-10" style="animation-delay: ${vIdx * 120}ms;">
+                                            ${renderAvatarSVG(v.avatar, victims.length >= 2 ? 'w-28 h-36 sm:w-36 sm:h-44' : 'w-36 h-44 sm:w-48 sm:h-56', v.weapon ? v.weapon.key : 'none', null, false, true)}
+                                        </div>
+                                    `).join('')}
                                 </div>
 
                                 <!-- Comic Starburst "DEAD" + Skull Overlapping Beside/Across Avatar -->
                                 <div class="comic-bam-anim relative -ml-6 sm:-ml-10 -mt-12 sm:-mt-16 z-20 shrink-0">
-                                    <svg viewBox="0 0 270 160" class="w-52 h-32 sm:w-72 sm:h-44 drop-shadow-[0_10px_0_#09090b] overflow-visible" aria-hidden="true">
+                                    <svg viewBox="0 0 270 160" class="w-44 h-28 sm:w-64 sm:h-40 drop-shadow-[0_10px_0_#09090b] overflow-visible" aria-hidden="true">
                                         <polygon points="135,6 164,36 216,14 206,56 262,62 222,92 254,128 198,122 192,154 148,130 108,156 100,122 42,136 64,98 10,78 62,56 40,18 96,38"
                                                  fill="#fde047" stroke="#09090b" stroke-width="6" stroke-linejoin="round"/>
                                         <polygon points="135,18 160,44 202,26 194,60 242,66 208,90 234,118 188,114 182,140 146,120 112,142 106,114 58,124 76,94 30,78 76,60 58,30 102,46"
                                                  fill="#dc2626" stroke="#991b1b" stroke-width="3" stroke-linejoin="round" opacity="0.92"/>
-                                        <!-- Comic Skull Icon -->
                                         <g transform="translate(58, 54)">
                                             <path d="M20 0 C8 0, 1 9, 1 19 C1 26, 5 31, 9 34 L9 42 Q20 45 31 42 L31 34 C35 31, 39 26, 39 19 C39 9, 32 0, 20 0 Z"
                                                   fill="#f8fafc" stroke="#09090b" stroke-width="3.2" stroke-linejoin="round"/>
@@ -6550,7 +6887,6 @@
                                             <line x1="20" y1="36" x2="20" y2="43.5" stroke="#09090b" stroke-width="2.4" stroke-linecap="round"/>
                                             <line x1="25" y1="36" x2="25" y2="43" stroke="#09090b" stroke-width="2.4" stroke-linecap="round"/>
                                         </g>
-                                        <!-- "DEAD" Text Next to Skull -->
                                         <text x="164" y="96" text-anchor="middle" fill="#fef08a" stroke="#09090b" stroke-width="8" paint-order="stroke"
                                               font-family="Impact, 'Arial Black', system-ui, sans-serif" font-style="italic" font-weight="900" font-size="44" letter-spacing="2">
                                             ${actionWord}
@@ -6738,7 +7074,7 @@
                 `;
             }
 
-            function renderAvatarHeadSVG(safeAv, skinGradId, coverings, animateCoverOn = false) {
+            function renderAvatarHeadSVG(safeAv, skinGradId, coverings, animateCoverOn = false, deadState = false) {
                 const hairColor = safeAv.hairColor || '#18181b';
                 const eyeColor = safeAv.eyeColor || '#3b82f6';
                 const isBald = !!safeAv.isBald;
@@ -6805,22 +7141,36 @@
                                     <path d="M38 31.8 L43 31.8 L39.5 37 L36.5 37 Z" fill="#ffffff" opacity="0.22"/>
                                     <path d="M58 31.8 L63 31.8 L59.5 37 L56.5 37 Z" fill="#ffffff" opacity="0.22"/>
                                     <line x1="50.5" y1="33.8" x2="55.5" y2="33.8" stroke="#e4e4e7" stroke-width="1.6"/>
+                                    ${deadState ? `
+                                        <g class="dead-eyes-ko" stroke="#f43f5e" stroke-width="2" stroke-linecap="round">
+                                            <line x1="40" y1="32" x2="46" y2="37"/><line x1="46" y1="32" x2="40" y2="37"/>
+                                            <line x1="60" y1="32" x2="66" y2="37"/><line x1="66" y1="32" x2="60" y2="37"/>
+                                        </g>
+                                    ` : ''}
                                 ` : `
-                                    <!-- Eyebrows -->
-                                    <path d="M38 28.5 Q43 26.5 48 28.5" fill="none" stroke="${isBald ? '#3f3f46' : hairColor}" stroke-width="1.8" stroke-linecap="round"/>
-                                    <path d="M58 28.5 Q63 26.5 68 28.5" fill="none" stroke="${isBald ? '#3f3f46' : hairColor}" stroke-width="1.8" stroke-linecap="round"/>
-                                    <!-- Sclera & Iris -->
-                                    <ellipse cx="43" cy="35" rx="5.2" ry="5.5" fill="#ffffff"/>
-                                    <ellipse cx="63" cy="35" rx="5.2" ry="5.5" fill="#ffffff"/>
-                                    <circle cx="43.4" cy="35.3" r="3.4" fill="${eyeColor}"/>
-                                    <circle cx="63.4" cy="35.3" r="3.4" fill="${eyeColor}"/>
-                                    <circle cx="43.5" cy="35.4" r="1.6" fill="#09090b"/>
-                                    <circle cx="63.5" cy="35.4" r="1.6" fill="#09090b"/>
-                                    <!-- Upper Lash Arc & Catchlights -->
-                                    <path d="M37.8 33.5 Q43 29 48.2 33.5" fill="none" stroke="#18181b" stroke-width="1.6" stroke-linecap="round"/>
-                                    <path d="M57.8 33.5 Q63 29 68.2 33.5" fill="none" stroke="#18181b" stroke-width="1.6" stroke-linecap="round"/>
-                                    <circle cx="41.8" cy="33.5" r="1.25" fill="#ffffff"/>
-                                    <circle cx="61.8" cy="33.5" r="1.25" fill="#ffffff"/>
+                                    <g class="${deadState ? 'dead-eyes-live' : ''}">
+                                        <!-- Eyebrows -->
+                                        <path d="M38 28.5 Q43 26.5 48 28.5" fill="none" stroke="${isBald ? '#3f3f46' : hairColor}" stroke-width="1.8" stroke-linecap="round"/>
+                                        <path d="M58 28.5 Q63 26.5 68 28.5" fill="none" stroke="${isBald ? '#3f3f46' : hairColor}" stroke-width="1.8" stroke-linecap="round"/>
+                                        <!-- Sclera & Iris -->
+                                        <ellipse cx="43" cy="35" rx="5.2" ry="5.5" fill="#ffffff"/>
+                                        <ellipse cx="63" cy="35" rx="5.2" ry="5.5" fill="#ffffff"/>
+                                        <circle cx="43.4" cy="35.3" r="3.4" fill="${eyeColor}"/>
+                                        <circle cx="63.4" cy="35.3" r="3.4" fill="${eyeColor}"/>
+                                        <circle cx="43.5" cy="35.4" r="1.6" fill="#09090b"/>
+                                        <circle cx="63.5" cy="35.4" r="1.6" fill="#09090b"/>
+                                        <!-- Upper Lash Arc & Catchlights -->
+                                        <path d="M37.8 33.5 Q43 29 48.2 33.5" fill="none" stroke="#18181b" stroke-width="1.6" stroke-linecap="round"/>
+                                        <path d="M57.8 33.5 Q63 29 68.2 33.5" fill="none" stroke="#18181b" stroke-width="1.6" stroke-linecap="round"/>
+                                        <circle cx="41.8" cy="33.5" r="1.25" fill="#ffffff"/>
+                                        <circle cx="61.8" cy="33.5" r="1.25" fill="#ffffff"/>
+                                    </g>
+                                    ${deadState ? `
+                                        <g class="dead-eyes-ko" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round">
+                                            <line x1="39.5" y1="31.5" x2="46.5" y2="38.5"/><line x1="46.5" y1="31.5" x2="39.5" y2="38.5"/>
+                                            <line x1="59.5" y1="31.5" x2="66.5" y2="38.5"/><line x1="66.5" y1="31.5" x2="59.5" y2="38.5"/>
+                                        </g>
+                                    ` : ''}
                                 `}
                             </g>
                         `}
@@ -6832,12 +7182,12 @@
                         ${(animateCoverOn || !cov.mask) ? `
                             ${beard === 'mustache' ? `
                                 <path d="M44 46.5 Q48.5 43.5 53 45.8 Q57.5 43.5 62 46.5 Q57.5 48 53 46.8 Q48.5 48 44 46.5 Z" fill="${isBald ? '#27272a' : hairColor}"/>
-                                <path d="M49 50 Q53 51.8 57 50" fill="none" stroke="#be123c" stroke-width="1.4" stroke-linecap="round"/>
+                                ${deadState ? `<ellipse cx="53" cy="50.5" rx="3" ry="2.2" fill="#09090b" stroke="#be123c" stroke-width="1"/>` : `<path d="M49 50 Q53 51.8 57 50" fill="none" stroke="#be123c" stroke-width="1.4" stroke-linecap="round"/>`}
                             ` : beard === 'full' ? `
                                 <path d="M35 42 C35 53, 43 57.5, 53 58 C63 57.5, 71 53, 71 42 C67 46.5, 61 48, 53 48 C45 48, 39 46.5, 35 42 Z" fill="${isBald ? '#27272a' : hairColor}"/>
-                                <path d="M48 49.5 Q53 51 58 49.5" fill="none" stroke="#fde6d2" stroke-width="1.4" stroke-linecap="round"/>
+                                ${deadState ? `<ellipse cx="53" cy="50.2" rx="3.1" ry="2.2" fill="#09090b" stroke="#fde6d2" stroke-width="1"/>` : `<path d="M48 49.5 Q53 51 58 49.5" fill="none" stroke="#fde6d2" stroke-width="1.4" stroke-linecap="round"/>`}
                             ` : `
-                                <path d="M48 48.5 Q53 51.5 58.5 48" fill="none" stroke="#be123c" stroke-width="1.6" stroke-linecap="round"/>
+                                ${deadState ? `<ellipse cx="53" cy="49.5" rx="3.2" ry="2.6" fill="#09090b" stroke="#be123c" stroke-width="1.2"/>` : `<path d="M48 48.5 Q53 51.5 58.5 48" fill="none" stroke="#be123c" stroke-width="1.6" stroke-linecap="round"/>`}
                             `}
                         ` : ''}
                         ${cov.mask ? `
@@ -6860,7 +7210,7 @@
 
             let avatarUidCounter = 0;
 
-            function renderAvatarInnerSVG(uid, safeAv, weaponKey = 'none', coverings = null, animateCoverOn = false) {
+            function renderAvatarInnerSVG(uid, safeAv, weaponKey = 'none', coverings = null, animateCoverOn = false, deadState = false) {
                 const shirt = safeAv.shirt || '#e11d48';
                 const pants = safeAv.pants || '#27272a';
                 const resolvedCov = coverings || { hat: true, sunglasses: true, mask: true };
@@ -6913,12 +7263,12 @@
                         <path d="M47 54 Q53 58 59 54" fill="none" stroke="#c2835a" stroke-width="1.3"/>
 
                         <!-- Head Group -->
-                        ${renderAvatarHeadSVG(safeAv, `av-${uid}-skin`, resolvedCov, animateCoverOn)}
+                        ${renderAvatarHeadSVG(safeAv, `av-${uid}-skin`, resolvedCov, animateCoverOn, deadState)}
                     </g>
                 `;
             }
 
-            function renderAvatarSVG(av, sizeClass = 'w-20 h-24', weaponKey = 'none', overrideCoverings = null, animateCoverOn = false) {
+            function renderAvatarSVG(av, sizeClass = 'w-20 h-24', weaponKey = 'none', overrideCoverings = null, animateCoverOn = false, deadState = false) {
                 const uid = ++avatarUidCounter;
                 const safeAv = av || {};
                 const coverings = overrideCoverings
@@ -6929,7 +7279,7 @@
 
                 return `
                     <svg viewBox="0 0 112 126" class="${sizeClass} mx-auto shrink-0 overflow-visible drop-shadow-[0_8px_14px_rgba(0,0,0,0.45)]" aria-hidden="true">
-                        ${renderAvatarInnerSVG(uid, safeAv, weaponKey, coverings, animateCoverOn)}
+                        ${renderAvatarInnerSVG(uid, safeAv, weaponKey, coverings, animateCoverOn, deadState)}
                     </svg>
                 `;
             }
@@ -10669,23 +11019,27 @@
                 if (phase === 'morning_eliminated') {
                     if (isNewPhase && state?.morningReveal?.killedId) {
                         lastMorningHadEvent = true;
-                        const victim = state.players.find(p => p.id === state.morningReveal.killedId);
-                        if (victim) {
-                            const story = state.morningReveal.story || `Ayoo somebody check on ${victim.name} bro, they did NOT make it through the night!`;
+                        const killedIdsList = Array.isArray(state.morningReveal.killedIds) && state.morningReveal.killedIds.length
+                            ? state.morningReveal.killedIds
+                            : [state.morningReveal.killedId];
+                        const victims = killedIdsList.map(id => state.players.find(p => p.id === id)).filter(Boolean);
+                        if (victims.length) {
+                            const story = state.morningReveal.story || `Ayoo somebody check on ${victims[0].name} bro, they did NOT make it through the night!`;
                             const deadNames = Array.isArray(state.morningReveal.killedNames) && state.morningReveal.killedNames.length >= 2
                                 ? state.morningReveal.killedNames.join(' & ')
-                                : victim.name;
+                                : victims.map(v => v.name).join(' & ');
                             SoundEngine.playSfx('knife_slice');
                             SoundEngine.playSfxDelayed('gavel', 320);
                             showPhaseOverlay(
                                 renderComicImpactScene(
                                     'eliminated',
-                                    victim,
+                                    victims,
                                     state.morningReveal.doubleStrike ? 'Double Strike Night Report' : 'Night Report',
                                     'DEAD',
                                     `${deadNames} Eliminated!!`,
-                                    `<div class="px-4 py-2 rounded-2xl bg-black/60 border border-rose-400/40 text-sm sm:text-base text-rose-100 font-bold">${esc(deadNames)} ${Array.isArray(state.morningReveal.killedNames) && state.morningReveal.killedNames.length >= 2 ? 'were eliminated during the Double Strike night.' : 'was eliminated during the night.'}</div>`,
-                                    story
+                                    `<div class="px-4 py-2 rounded-2xl bg-black/60 border border-rose-400/40 text-sm sm:text-base text-rose-100 font-bold">${esc(deadNames)} ${victims.length >= 2 || state.morningReveal.doubleStrike ? 'were eliminated during the Double Strike night.' : 'was eliminated during the night.'}</div>`,
+                                    story,
+                                    state.morningReveal.deathAnim || null
                                 ),
                                 'scene-hold-anim'
                             );

@@ -232,6 +232,86 @@ const QUIET_STORIES = [
     "Word is bond, first quiet dawn at the cabin — nobody snuck out for snacks, nobody got caught slippin, everybody still standing!"
 ];
 
+const KILL_ANIM_CATALOG = {
+    kitchen_snack: {
+        key: 'kitchen_snack',
+        label: 'Kitchen & Snack Raid',
+        badge: '🍕 KITCHEN AMBUSH',
+        sfx: 'knife_slice'
+    },
+    slip_fall: {
+        key: 'slip_fall',
+        label: 'Slip, Trip & Tumble',
+        badge: '💫 WIPEOUT EXIT',
+        sfx: 'card_deny'
+    },
+    tech_distracted: {
+        key: 'tech_distracted',
+        label: 'Phone & Screen Distraction',
+        badge: '📱 DISTRACTED BY TECH',
+        sfx: 'clue'
+    },
+    door_closet: {
+        key: 'door_closet',
+        label: 'Closet, Door & Wardrobe Trap',
+        badge: '🚪 DOORWAY AMBUSH',
+        sfx: 'door_open'
+    },
+    freeze_out: {
+        key: 'freeze_out',
+        label: 'Exposed Outdoors & Chilled',
+        badge: '❄️ CAUGHT OUTSIDE',
+        sfx: 'nightfall'
+    },
+    breaker_blackout: {
+        key: 'breaker_blackout',
+        label: 'Blackout & Circuit Breaker Zap',
+        badge: '⚡ LIGHTS CUT',
+        sfx: 'gavel'
+    },
+    folded_couch: {
+        key: 'folded_couch',
+        label: 'Folded / Furniture Squash',
+        badge: '🛋️ FOLDED FLAT',
+        sfx: 'gavel'
+    },
+    spotlight_exposed: {
+        key: 'spotlight_exposed',
+        label: 'Noise, Neon & Cover Blown',
+        badge: '📢 BLEW THEIR COVER',
+        sfx: 'alert'
+    },
+    wildlife_chaos: {
+        key: 'wildlife_chaos',
+        label: 'Critter & Squeaky Chaos',
+        badge: '🦝 WILDLIFE SETUP',
+        sfx: 'card_deny'
+    },
+    trap_bonk: {
+        key: 'trap_bonk',
+        label: 'Sudden Ambush & Heavy Bonk',
+        badge: '💥 LIGHTS OUT HIT',
+        sfx: 'knife_slice'
+    }
+};
+
+function classifyKillStoryAnim(text) {
+    const s = String(text || '').toLowerCase();
+    if (/raccoon|squeaky dog toy|goldfish/.test(s)) return 'wildlife_chaos';
+    if (/circuit box|hall lamp|hallway bulb|shutting off all the lights|kitchen breaker/.test(s)) return 'breaker_blackout';
+    if (/sectional sofa|recliner|pool table|folding chairs|folded like a laundromat/.test(s)) return 'folded_couch';
+    if (/thirst trap|tiktok|ring light|facetime|airpods|ring doorbell|wi-fi|headphones|earbud|pac-man|beat tag|group chat|reply 'lol/.test(s)) return 'tech_distracted';
+    if (/neon glow-in-the-dark|squeaky basketball|sneezed|snored|singing r&b|whistling|monologue|humming|voice cracked|doritos flavors out loud/.test(s)) return 'spotlight_exposed';
+    if (/mudroom|linen closet|coat closet|shower curtain|attic hatch|bathroom door|wardrobe|bedroom knob|recliner|behind the curtains|curtain/.test(s)) return 'door_closet';
+    if (/freezer|fridge|shredded cheese|cheddar|microwav|chicken parm|tupperware|wings|kettle chips|bacon|garlic powder|ice cream|oreos|soup pot|waffles|ramen|snack jar|pantry|cereal/.test(s)) return 'kitchen_snack';
+    if (/porch|driveway|hot tub|balcony|glizzies|smoke break|altima|wet deck|mailbox|dock|rooftop|radiator|hiking boots|window|patio|uber eats/.test(s)) return 'freeze_out';
+    if (/socks on polished oak|spiral staircase|slippers|crocs|bannister|screen door|peloton|creakiest plank|chapstick|tangled|bottom step|extra blankets/.test(s)) return 'slip_fall';
+    if (/thud|sauna|fantasy football|uno|fireplace|lint-roll|wine cellar|bar cart|scented candle|garage workbench|conservatory|doorway|shadow move/.test(s)) return 'trap_bonk';
+    return 'trap_bonk';
+}
+
+const KILL_STORY_ANIMS = KILL_STORIES.map(classifyKillStoryAnim);
+
 function createShuffledDeck(len, usedArr) {
     const usedSet = Array.isArray(usedArr) ? new Set(usedArr) : null;
     const indices = [];
@@ -271,31 +351,46 @@ function drawIndex(poolLen, globalDeck, usedArr) {
     return idx;
 }
 
-function formatNightStory({ type, targetName, round, match }) {
+function formatNightStoryDetails({ type, targetName, round, match }) {
     const safeName = String(targetName || 'Somebody');
     const safeRound = String(round || 1);
     let template = '';
+    let storyIdx = -1;
+    let deathAnim = null;
     if (type === 'killed') {
         const used = match && (Array.isArray(match.usedKillStoryIds) ? match.usedKillStoryIds : (match.usedKillStoryIds = []));
-        const idx = drawIndex(KILL_STORIES.length, globalKillDeck, used);
-        template = KILL_STORIES[idx];
+        storyIdx = drawIndex(KILL_STORIES.length, globalKillDeck, used);
+        template = KILL_STORIES[storyIdx];
+        deathAnim = KILL_STORY_ANIMS[storyIdx] || classifyKillStoryAnim(template);
     } else if (type === 'saved') {
         const used = match && (Array.isArray(match.usedSaveStoryIds) ? match.usedSaveStoryIds : (match.usedSaveStoryIds = []));
-        const idx = drawIndex(SAVE_STORIES.length, globalSaveDeck, used);
-        template = SAVE_STORIES[idx];
+        storyIdx = drawIndex(SAVE_STORIES.length, globalSaveDeck, used);
+        template = SAVE_STORIES[storyIdx];
     } else {
         const used = match && (Array.isArray(match.usedQuietStoryIds) ? match.usedQuietStoryIds : (match.usedQuietStoryIds = []));
-        const idx = drawIndex(QUIET_STORIES.length, globalQuietDeck, used);
-        template = QUIET_STORIES[idx];
+        storyIdx = drawIndex(QUIET_STORIES.length, globalQuietDeck, used);
+        template = QUIET_STORIES[storyIdx];
     }
-    return template
-        .replace(/\{name\}/g, safeName)
-        .replace(/\{round\}/g, safeRound);
+    return {
+        text: template
+            .replace(/\{name\}/g, safeName)
+            .replace(/\{round\}/g, safeRound),
+        deathAnim,
+        storyIdx
+    };
+}
+
+function formatNightStory(opts) {
+    return formatNightStoryDetails(opts).text;
 }
 
 module.exports = {
     KILL_STORIES,
     SAVE_STORIES,
     QUIET_STORIES,
+    KILL_ANIM_CATALOG,
+    KILL_STORY_ANIMS,
+    classifyKillStoryAnim,
+    formatNightStoryDetails,
     formatNightStory
 };

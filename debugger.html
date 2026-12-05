@@ -647,6 +647,13 @@
                             <label class="check-pill"><input type="checkbox" id="sb-audio"> 🔊 Play SFX &amp; Narrator</label>
                         </div>
 
+                        <div class="field" style="margin-bottom: 10px;">
+                            <label for="sb-death-anim">Death Animation Stage (10 Pre-Built)</label>
+                            <select id="sb-death-anim" class="input">
+                                <option value="auto">✨ Auto-Match Story Script</option>
+                            </select>
+                        </div>
+
                         <div class="field" style="margin-bottom: 8px;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                 <label for="sb-story-idx" style="margin: 0;">Story Script</label>
@@ -1186,6 +1193,14 @@
                 fillSelect('sb-eyes', catalog.eyeColors, x => x.key, x => x.label);
                 fillSelect('sb-beard', catalog.beards, x => x.key, x => x.label);
                 fillSelect('sb-weapon', catalog.weapons, x => x.key, x => `${x.icon} ${x.label}`);
+                const animSel = $('sb-death-anim');
+                if (animSel && catalog.killAnimCatalog) {
+                    const opts = ['<option value="auto">✨ Auto-Match Selected Story</option>'];
+                    Object.values(catalog.killAnimCatalog).forEach(entry => {
+                        opts.push(`<option value="${esc(entry.key)}">${esc(entry.badge)} — ${esc(entry.label)}</option>`);
+                    });
+                    animSel.innerHTML = opts.join('');
+                }
 
                 syncStoryDropdown();
             }
@@ -1201,7 +1216,15 @@
                 const list = getActiveStoryBank();
                 const sel = $('sb-story-idx');
                 if (!sel) return;
-                sel.innerHTML = list.map((txt, idx) => `<option value="${idx}">#${idx + 1}: ${esc(txt.slice(0, 56))}…</option>`).join('');
+                const sc = $('sb-scene')?.value || 'morning_eliminated';
+                const isSave = sc === 'morning_saved';
+                sel.innerHTML = list.map((txt, idx) => {
+                    const animKey = !isSave && catalog?.killStoryAnims?.[idx];
+                    const animBadge = animKey && catalog?.killAnimCatalog?.[animKey]
+                        ? `[${catalog.killAnimCatalog[animKey].badge.split(' ')[0]}] `
+                        : '';
+                    return `<option value="${idx}">#${idx + 1} ${esc(animBadge)}${esc(txt.slice(0, 50))}…</option>`;
+                }).join('');
                 applyStoryToTextarea(0);
             }
 
@@ -1310,12 +1333,18 @@
                 let godModeActivated = false;
                 let godModeExposedGundaId = null;
 
+                const pickedAnimSel = $('sb-death-anim')?.value || 'auto';
+                const storyIdx = parseInt($('sb-story-idx')?.value, 10) || 0;
+                const resolvedDeathAnim = pickedAnimSel === 'auto'
+                    ? (catalog?.killStoryAnims?.[storyIdx] || null)
+                    : pickedAnimSel;
+
                 if (scene === 'morning_eliminated') {
                     phase = 'morning_eliminated';
-                    morningReveal = { killedId: 'sb1', killedNames: [subjName], story, doubleStrike: false };
+                    morningReveal = { killedId: 'sb1', killedIds: ['sb1'], killedNames: [subjName], story, deathAnim: resolvedDeathAnim, doubleStrike: false };
                 } else if (scene === 'morning_double_strike') {
                     phase = 'morning_eliminated';
-                    morningReveal = { killedId: 'sb1', killedNames: [subjName, 'Maya'], story, doubleStrike: true };
+                    morningReveal = { killedId: 'sb1', killedIds: ['sb1', 'sb2'], killedNames: [subjName, 'Maya'], story, deathAnim: resolvedDeathAnim, doubleStrike: true };
                 } else if (scene === 'morning_saved') {
                     phase = 'morning_saved';
                     morningReveal = { savedId: 'sb1', story };

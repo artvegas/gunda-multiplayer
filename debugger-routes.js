@@ -309,6 +309,8 @@ module.exports = function registerDebuggerRoutes(ctx) {
             killStories: stories.KILL_STORIES || [],
             saveStories: stories.SAVE_STORIES || [],
             quietStories: stories.QUIET_STORIES || [],
+            killAnimCatalog: stories.KILL_ANIM_CATALOG || {},
+            killStoryAnims: stories.KILL_STORY_ANIMS || [],
             existingRooms: existingRooms.slice(0, 20)
         });
     });

@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const express = require('express');
 const { WebSocketServer } = require('ws');
 const db = require('./db');
-const { formatNightStory } = require('./stories');
+const { formatNightStory, formatNightStoryDetails } = require('./stories');
 
 // Lightweight zero-dependency .env loader for local runs
 try {
@@ -1750,8 +1750,12 @@ function finishMatch(room, outcome) {
     broadcastRoom(room);
 }
 
-function synthesizeNightStory({ type, targetName, round, leakedWeapon, witnessClue, match }) {
-    return formatNightStory({ type, targetName, round, match });
+function synthesizeNightStoryDetails({ type, targetName, round, leakedWeapon, witnessClue, match }) {
+    return formatNightStoryDetails({ type, targetName, round, match });
+}
+
+function synthesizeNightStory(opts) {
+    return synthesizeNightStoryDetails(opts).text;
 }
 
 function resolveNightActions(room) {
@@ -1859,6 +1863,7 @@ function resolveNightActions(room) {
     const savedTarget = savedTargets[0] || null;
     let witnessClue = null;
     let morningStory = '';
+    let morningStoryMeta = { deathAnim: null, storyIdx: -1 };
     let baseMorningText = '';
 
     if (savedTarget) {
@@ -1877,7 +1882,7 @@ function resolveNightActions(room) {
 
     if (killedPlayers.length >= 2) {
         const namesCombo = `${killedPlayers[0].name} & ${killedPlayers[1].name}`;
-        morningStory = synthesizeNightStory({
+        morningStoryMeta = synthesizeNightStoryDetails({
             type: 'killed',
             targetName: namesCombo,
             round: room.round,
@@ -1885,10 +1890,11 @@ function resolveNightActions(room) {
             witnessClue: null,
             match
         });
+        morningStory = morningStoryMeta.text;
         match.morningIcon = '💀';
         baseMorningText = `Double Strike! ${namesCombo} both died overnight.`;
     } else if (killedPlayer && savedTarget) {
-        morningStory = synthesizeNightStory({
+        morningStoryMeta = synthesizeNightStoryDetails({
             type: 'killed',
             targetName: killedPlayer.name,
             round: room.round,
@@ -1896,10 +1902,11 @@ function resolveNightActions(room) {
             witnessClue,
             match
         });
+        morningStory = morningStoryMeta.text;
         match.morningIcon = '💀';
         baseMorningText = `${killedPlayer.name} died overnight — and the Medic saved ${savedTarget.name}!`;
     } else if (killedPlayer) {
-        morningStory = synthesizeNightStory({
+        morningStoryMeta = synthesizeNightStoryDetails({
             type: 'killed',
             targetName: killedPlayer.name,
             round: room.round,
@@ -1907,6 +1914,7 @@ function resolveNightActions(room) {
             witnessClue: null,
             match
         });
+        morningStory = morningStoryMeta.text;
         match.morningIcon = '💀';
         baseMorningText = `${killedPlayer.name} died overnight.`;
     } else if (savedTarget) {
@@ -1966,6 +1974,8 @@ function resolveNightActions(room) {
         leakedWeapon,
         witnessClue,
         story: morningStory,
+        deathAnim: morningStoryMeta.deathAnim || null,
+        storyIdx: morningStoryMeta.storyIdx ?? -1,
         gundaTimeoutPicked: !!match.nightTimeoutPicked.gunda,
         medicTimeoutPicked: !!match.nightTimeoutPicked.medic
     };
