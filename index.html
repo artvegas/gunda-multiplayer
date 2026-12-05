@@ -1426,11 +1426,18 @@
                                 <span>Join Lobby</span>
                             </button>
                         </div>
-                        <button type="button" id="btn-how-to-play"
-                            class="w-full sm:w-auto px-7 py-2.5 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-amber-200 font-bold text-sm sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-2">
-                            <span>📖</span>
-                            <span>How to Play</span>
-                        </button>
+                        <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
+                            <button type="button" id="btn-how-to-play"
+                                class="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-amber-200 font-bold text-sm sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-2">
+                                <span>📖</span>
+                                <span>How to Play</span>
+                            </button>
+                            <button type="button" id="btn-narrator-examples"
+                                class="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-100 font-bold text-sm sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-2">
+                                <span>🎙️</span>
+                                <span>AI Narrator Examples</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -2110,6 +2117,36 @@
             </form>
         </aside>
 
+        <!-- AI NARRATOR EXAMPLES MODAL (VIEW & HEAR DRUSKI-STYLE NARRATION) -->
+        <div id="narrator-examples-modal" class="hidden absolute inset-0 z-[45] rounded-none sm:rounded-[24px] bg-[#090b12]/[0.98] backdrop-blur-xl flex flex-col justify-between p-3.5 sm:p-8 overflow-hidden border border-white/15">
+            <div class="flex items-center justify-between gap-2.5 pb-2.5 sm:pb-3 border-b border-zinc-800 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-lg sm:text-2xl">🎙️</span>
+                    <h2 class="text-base sm:text-2xl font-black text-white tracking-tight truncate">Druski AI Narrator Samples</h2>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="btn-stop-narrator-sample"
+                        class="min-h-[36px] px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs sm:text-sm font-bold text-zinc-200 transition cursor-pointer">
+                        ⏹ Stop
+                    </button>
+                    <button type="button" id="btn-close-narrator-examples"
+                        class="min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-rose-700 border border-zinc-600 text-xs sm:text-sm font-bold text-zinc-100 hover:text-white transition cursor-pointer">
+                        ✕ Close
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 shrink-0">
+                <p class="text-xs sm:text-sm text-zinc-300">Read sample night/day scripts or click <strong class="text-amber-300">▶ Hear Voice</strong> to preview the live AI narrator.</p>
+                <button type="button" id="btn-reroll-narrator-samples"
+                    class="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs sm:text-sm font-extrabold text-amber-200 transition cursor-pointer">
+                    🎲 Shuffle New Examples
+                </button>
+            </div>
+
+            <div id="narrator-examples-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-2.5 pr-1 py-1"></div>
+        </div>
+
         <!-- ANIMATED HOW-TO-PLAY WALKTHROUGH MODAL -->
         <div id="howtoplay-modal" class="hidden absolute inset-0 z-40 rounded-none sm:rounded-[24px] bg-[#090b12]/[0.98] backdrop-blur-xl flex flex-col justify-between p-3.5 sm:p-8 overflow-hidden border border-white/15">
             <div class="flex items-center justify-between gap-2.5 pb-2.5 sm:pb-3 border-b border-zinc-800 shrink-0">
@@ -2784,6 +2821,24 @@
                             utt.volume = 0.88;
                             window.speechSynthesis.speak(utt);
                         } catch (_) {}
+                    },
+                    preview(text) {
+                        const clean = String(text || '').trim();
+                        if (!clean) return false;
+                        try {
+                            if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
+                            window.speechSynthesis.cancel();
+                            const utt = new SpeechSynthesisUtterance(clean);
+                            const v = pickPreferredVoice();
+                            if (v) utt.voice = v;
+                            utt.rate = 0.98;
+                            utt.pitch = 0.92;
+                            utt.volume = 0.92;
+                            window.speechSynthesis.speak(utt);
+                            return true;
+                        } catch (_) {
+                            return false;
+                        }
                     },
                     stop() {
                         try {
@@ -7970,6 +8025,79 @@
                 $('howtoplay-modal')?.classList.add('hidden');
             }
 
+            const NARRATOR_SAMPLE_BANK = [
+                {
+                    badge: '💀 Night Kill + 💥 Explosive Weapon Leak',
+                    color: 'border-rose-500/45 bg-rose-950/35 text-rose-200',
+                    lines: [
+                        'Ayoo what is going ON in this cabin bro?! Aarav heard one tiny squeak by the snacks, tiptoed downstairs in socks with zero cardio, and got folded like a lawn chair before they could even yell "hello?!" By sunrise, half the dry-wall was blown into the woods — forensics confirmed it was an Explosive Weapon (either a Pistol or RPG), no cap!',
+                        'Man listen — Coulda Been Records does NOT insure cabins like this! Rohan really tried to play main character, walked straight into a pitch-black hallway saying "who\'s there?" like a horror movie rookie, and got written clean outta the script! By sunrise, half the dry-wall was blown into the woods — forensics confirmed it was an Explosive Weapon (either a Pistol or RPG), no cap!'
+                    ]
+                },
+                {
+                    badge: '💀 Night Kill + 🪵 Blunt Object Leak',
+                    color: 'border-amber-500/45 bg-amber-950/35 text-amber-200',
+                    lines: [
+                        'I stood all the way up outta my chair watching this mess! Maya stepped onto the porch talking reckless about "I ain\'t scared of nobody," tripped over they own slides, and got sent straight to the Gulag before breakfast! By sunrise, somebody knocked the chandelier sideways — forensics confirmed a Blunt Object (Cricket Bat or Baseball Bat) sent Maya into next Tuesday!',
+                        'Do NOT play with me right now, I\'m dead serious! Kabir went sniffing around the locked pantry looking for leftover wings and crossed paths with an absolute menace waiting behind the coat rack! By sunrise, somebody knocked the chandelier sideways — forensics confirmed a Blunt Object (Cricket Bat or Baseball Bat) sent Kabir into next Tuesday!'
+                    ]
+                },
+                {
+                    badge: '🩺 Medic Clutch Save + 👁️ Witness Clue',
+                    color: 'border-emerald-500/45 bg-emerald-950/35 text-emerald-200',
+                    lines: [
+                        'Hold on, wait a minute... WHY are y\'all still unlocking doors at midnight?! Somebody swung at Priya in pitch darkness, and the Medic slid across the oak floor like prime D-Wade with the emergency ice pack — straight miracle save! Even wilder — somebody squinted through the smoke and spotted a real clue: Red Hair!',
+                        'Ayoo what is going ON in this cabin bro?! Zayn was two seconds from getting packed up like leftovers by the fireplace, but the Medic kicked the door off the hinges screaming "NOT ON MY WATCH!" and dragged them back to safety! Even wilder — somebody squinted through the smoke and spotted a real clue: Brown Eyes!'
+                    ]
+                },
+                {
+                    badge: '🌙 Quiet Night (Zero Kills)',
+                    color: 'border-indigo-500/45 bg-indigo-950/35 text-indigo-200',
+                    lines: [
+                        'Man listen — Coulda Been Records does NOT insure cabins like this! Hold up... EVERYBODY actually stayed in bed and minded their own business in Round 2?! Coulda Been security finally earned their paycheck tonight!',
+                        'I stood all the way up outta my chair watching this mess! Rain was pouring, thunder was booming, and somehow ZERO fools walked into a dark hallway tonight — everybody woke up alive!'
+                    ]
+                },
+                {
+                    badge: '⚖️ Execution Tribunal Callouts',
+                    color: 'border-sky-500/45 bg-sky-950/35 text-sky-200',
+                    lines: [
+                        'BOOOOM! Pack it up! Nadia was a whole Gunda! Get up outta here!',
+                        'Bro WHAT?! Y\'all really just voted out Aarav and they were innocent?! Come on man, y\'all selling!'
+                    ]
+                }
+            ];
+
+            function renderNarratorExamples() {
+                const list = $('narrator-examples-list');
+                if (!list) return;
+                list.innerHTML = NARRATOR_SAMPLE_BANK.map((group, idx) => {
+                    const line = pickRandom(group.lines) || group.lines[0];
+                    return `
+                        <div class="p-3.5 sm:p-4 rounded-2xl border ${group.color} space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs sm:text-sm font-black tracking-wide">${group.badge}</span>
+                                <button type="button" data-sample-idx="${idx}" data-sample-text="${esc(line)}"
+                                    class="min-h-[34px] px-3.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-extrabold transition cursor-pointer shrink-0">
+                                    ▶ Hear Voice
+                                </button>
+                            </div>
+                            <p class="text-xs sm:text-sm text-zinc-100 leading-relaxed font-medium">🎙️ “${esc(line)}”</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function openNarratorExamples() {
+                renderNarratorExamples();
+                $('narrator-examples-modal')?.classList.remove('hidden');
+            }
+
+            function closeNarratorExamples() {
+                NarratorEngine.stop();
+                $('narrator-examples-modal')?.classList.add('hidden');
+            }
+
             async function leaveCurrentRoom() {
                 const codeToLeave = activeRoomCode;
                 activeRoomCode = '';
@@ -8213,6 +8341,26 @@
             $('btn-lobby-how-to-play')?.addEventListener('click', () => {
                 SoundEngine.unlock();
                 openHowToPlay();
+            });
+            $('btn-narrator-examples')?.addEventListener('click', () => {
+                SoundEngine.unlock();
+                openNarratorExamples();
+            });
+            $('btn-close-narrator-examples')?.addEventListener('click', closeNarratorExamples);
+            $('btn-stop-narrator-sample')?.addEventListener('click', () => NarratorEngine.stop());
+            $('btn-reroll-narrator-samples')?.addEventListener('click', () => {
+                NarratorEngine.stop();
+                renderNarratorExamples();
+            });
+            $('narrator-examples-list')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-sample-text]');
+                if (!btn) return;
+                SoundEngine.unlock();
+                const txt = btn.getAttribute('data-sample-text') || '';
+                const ok = NarratorEngine.preview(txt);
+                if (!ok) {
+                    showSetupError('Your browser does not support Web Speech synthesis on this device — you can still read every script above!');
+                }
             });
             $('btn-close-howtoplay')?.addEventListener('click', closeHowToPlay);
             $('htp-tabs')?.addEventListener('click', (e) => {
