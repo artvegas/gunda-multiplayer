@@ -2910,6 +2910,7 @@
 
                 function prepTtsPhonetics(str) {
                     return String(str || '')
+                        .replace(/\bYOOO+\b/gi, 'Yo!')
                         .replace(/\bAyoo+\b/gi, 'Ayo!')
                         .replace(/\bBOOO+M\b/gi, 'BOOM!')
                         .replace(/\boutta\b/gi, 'out of')
@@ -2942,11 +2943,11 @@
                             const isHype = /[?!]{1,}$|\b(Ayo|BOOM|WHAT|WAIT|NO|WHY)\b/i.test(phrase);
                             const isQuestion = phrase.endsWith('?') || phrase.endsWith('?!');
                             if (isNatural) {
-                                utt.rate = isHype ? 1.07 : 1.01;
-                                utt.pitch = isQuestion ? 1.05 : (isHype ? 1.04 : 0.96);
+                                utt.rate = isHype ? 1.05 : 0.99;
+                                utt.pitch = isQuestion ? 0.96 : (isHype ? 0.95 : 0.87);
                             } else {
-                                utt.rate = isHype ? 1.13 : 1.05;
-                                utt.pitch = isQuestion ? 1.08 : (isHype ? 1.06 : 0.92);
+                                utt.rate = isHype ? 1.11 : 1.03;
+                                utt.pitch = isQuestion ? 0.96 : (isHype ? 0.94 : 0.84);
                             }
                             utt.volume = 0.94;
                             utt.onend = () => {
@@ -8247,40 +8248,40 @@
                     badge: '💀 Night Kill + 💥 Explosive Weapon Leak',
                     color: 'border-rose-500/45 bg-rose-950/35 text-rose-200',
                     lines: [
-                        'Ayoo what is going ON in this cabin bro?! Aarav heard one tiny squeak by the snacks, tiptoed downstairs in socks with zero cardio, and got folded like a lawn chair before they could even yell "hello?!" By sunrise, half the dry-wall was blown into the woods — forensics confirmed it was an Explosive Weapon (either a Pistol or RPG), no cap!',
-                        'Man listen — Coulda Been Records does NOT insure cabins like this! Rohan really tried to play main character, walked straight into a pitch-black hallway saying "who\'s there?" like a horror movie rookie, and got written clean outta the script! By sunrise, half the dry-wall was blown into the woods — forensics confirmed it was an Explosive Weapon (either a Pistol or RPG), no cap!'
+                        'YOOO deadass what is going ON in this cabin my boy?! Aarav heard one tiny squeak by the snacks, tiptoed downstairs in socks thinking they was tough, and got folded like a lawn chair before they could even yell "yo who that?!" By sunrise, half the drywall was blown into the woods — forensics confirmed it was an Explosive Weapon (either a Pistol or RPG), no cap!',
+                        'Nah son — Coulda Been NYC does NOT insure cabins like this! Rohan really tried to play main character, walked straight into a pitch-black hallway talking loud like a rookie, and got written clean outta the tracklist! By sunrise, half the drywall was blown into the woods — forensics confirmed it was an Explosive Weapon (either a Pistol or RPG), no cap!'
                     ]
                 },
                 {
                     badge: '💀 Night Kill + 🪵 Blunt Object Leak',
                     color: 'border-amber-500/45 bg-amber-950/35 text-amber-200',
                     lines: [
-                        'I stood all the way up outta my chair watching this mess! Maya stepped onto the porch talking reckless about "I ain\'t scared of nobody," tripped over they own slides, and got sent straight to the Gulag before breakfast! By sunrise, somebody knocked the chandelier sideways — forensics confirmed a Blunt Object (Cricket Bat or Baseball Bat) sent Maya into next Tuesday!',
-                        'Do NOT play with me right now, I\'m dead serious! Kabir went sniffing around the locked pantry looking for leftover wings and crossed paths with an absolute menace waiting behind the coat rack! By sunrise, somebody knocked the chandelier sideways — forensics confirmed a Blunt Object (Cricket Bat or Baseball Bat) sent Kabir into next Tuesday!'
+                        'Bro I stood straight up outta my chair watching this mess! Maya stepped onto the porch in Timbs talking spicy about "nobody touching me," tripped over they own ego, and got packed straight outta the borough before breakfast! By sunrise, somebody knocked the chandelier sideways — forensics confirmed a Blunt Object (Cricket Bat or Baseball Bat) sent Maya into next Tuesday!',
+                        'Word is bond, do NOT play with me right now, I\'m dead serious! Kabir went lurking around the pantry like it was a 3 AM bodega run and walked straight into a whole menace posted behind the coat rack! By sunrise, somebody knocked the chandelier sideways — forensics confirmed a Blunt Object (Cricket Bat or Baseball Bat) sent Kabir into next Tuesday!'
                     ]
                 },
                 {
                     badge: '🩺 Medic Clutch Save + 👁️ Witness Clue',
                     color: 'border-emerald-500/45 bg-emerald-950/35 text-emerald-200',
                     lines: [
-                        'Hold on, wait a minute... WHY are y\'all still unlocking doors at midnight?! Somebody swung at Priya in pitch darkness, and the Medic slid across the oak floor like prime D-Wade with the emergency ice pack — straight miracle save! Even wilder — somebody squinted through the smoke and spotted a real clue: Red Hair!',
-                        'Ayoo what is going ON in this cabin bro?! Zayn was two seconds from getting packed up like leftovers by the fireplace, but the Medic kicked the door off the hinges screaming "NOT ON MY WATCH!" and dragged them back to safety! Even wilder — somebody squinted through the smoke and spotted a real clue: Brown Eyes!'
+                        'Hold up, pause the beat... WHY are y\'all still unlocking doors at midnight, bro?! Somebody swung at Priya in pitch darkness, and the Medic slid across the oak floor like prime D-Wade with the emergency pack — straight miracle save! Even wilder — somebody squinted through the smoke and spotted a real clue: Red Hair!',
+                        'YOOO deadass what is going ON in this cabin my boy?! Zayn was two seconds from getting packed up like bacon-egg-and-cheese leftovers, when the Medic kicked the door off the hinges screaming "NOT MY MANS!" and dragged them to safety! Even wilder — somebody squinted through the smoke and spotted a real clue: Brown Eyes!'
                     ]
                 },
                 {
                     badge: '🌙 Quiet Night (Zero Kills)',
                     color: 'border-indigo-500/45 bg-indigo-950/35 text-indigo-200',
                     lines: [
-                        'Man listen — Coulda Been Records does NOT insure cabins like this! Hold up... EVERYBODY actually stayed in bed and minded their own business in Round 2?! Coulda Been security finally earned their paycheck tonight!',
-                        'I stood all the way up outta my chair watching this mess! Rain was pouring, thunder was booming, and somehow ZERO fools walked into a dark hallway tonight — everybody woke up alive!'
+                        'Nah son — Coulda Been NYC does NOT insure cabins like this! Hold up... EVERYBODY actually stayed in bed and minded their business in Round 2?! Security finally earned they bread tonight, word!',
+                        'Bro I stood straight up outta my chair watching this mess! Rain pouring, thunder booming, and somehow ZERO fools walked into a dark hallway tonight — whole squad woke up alive!'
                     ]
                 },
                 {
                     badge: '⚖️ Execution Tribunal Callouts',
                     color: 'border-sky-500/45 bg-sky-950/35 text-sky-200',
                     lines: [
-                        'BOOOOM! Pack it up! Nadia was a whole Gunda! Get up outta here!',
-                        'Bro WHAT?! Y\'all really just voted out Aarav and they were innocent?! Come on man, y\'all selling!'
+                        'BOOOOM! Pack it up my boy! Nadia was a whole Gunda! Deadass outta here!',
+                        'Bro WHAT?! Y\'all really just voted out Aarav and they were innocent?! Nah y\'all deadass selling right now!'
                     ]
                 }
             ];

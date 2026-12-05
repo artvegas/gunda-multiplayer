@@ -40,7 +40,7 @@ const rooms = new Map();       // roomCode -> room object
 const roomTimers = new Map();  // roomCode -> timeout handle
 const roomSockets = new Map(); // roomCode -> Map<playerId, Set<WebSocket>>
 const ttsAudioCache = new Map(); // cacheKey -> Buffer (max 50)
-const TTS_DRUSKI_INSTRUCTIONS = 'Speak like an energetic, expressive, hilarious Atlanta comedian and podcast host reacting in real time to chaos: big comedic emphasis, animated surprise on questions and exclamations, crisp natural swagger, occasional chuckling disbelief, and punchy storytelling cadence. Never sound flat or robotic.';
+const TTS_DRUSKI_INSTRUCTIONS = 'Speak with an authentic, charismatic New York City (NYC) hip-hop rapper and street comedy host voice — deep confident chesty cadence, laid-back NYC rhythmic flow, expressive "Yooo" and "Deadass?!" reactions, sharp comedic punchline drops, animated surprise, and natural swagger. Never sound flat or robotic.';
 
 function shuffle(list) {
     const copy = list.slice();
@@ -872,32 +872,32 @@ function finishMatch(room, outcome) {
 
 function synthesizeNightStory({ type, targetName, round, leakedWeapon, witnessClue }) {
     const intros = [
-        'Ayoo what is going ON in this cabin bro?!',
-        'Man listen — Coulda Been Records does NOT insure cabins like this!',
-        'I stood all the way up outta my chair watching this mess!',
-        'Hold on, wait a minute... WHY are y\'all still unlocking doors at midnight?!',
-        'Do NOT play with me right now, I\'m dead serious!'
+        'YOOO deadass what is going ON in this cabin my boy?!',
+        'Nah son — Coulda Been NYC does NOT insure cabins like this!',
+        'Hold up, pause the beat... WHY are y\'all still unlocking doors at midnight, bro?!',
+        'Bro I stood straight up outta my chair watching this mess!',
+        'Word is bond, do NOT play with me right now, I\'m dead serious!'
     ];
     const comedyKills = [
-        `${targetName} heard one tiny squeak by the snacks, tiptoed downstairs in socks with zero cardio, and got folded like a lawn chair before they could even yell "hello?!"`,
-        `${targetName} really tried to play main character, walked straight into a pitch-black hallway saying "who's there?" like a horror movie rookie, and got written clean outta the script!`,
-        `${targetName} stepped onto the porch talking reckless about "I ain't scared of nobody," tripped over they own slides, and got sent straight to the Gulag before breakfast!`,
-        `${targetName} went sniffing around the locked pantry looking for leftover wings and crossed paths with an absolute menace waiting behind the coat rack!`,
-        `${targetName} tried to hit a superhero sprint up the cabin stairs, lost traction on the rug like a cartoon character, and caught a straight comedy L in Round ${round}!`
+        `${targetName} heard one tiny squeak by the snacks, tiptoed downstairs in socks thinking they was tough, and got folded like a lawn chair before they could even yell "yo who that?!"`,
+        `${targetName} really tried to play main character, walked straight into a pitch-black hallway talking loud like a rookie, and got written clean outta the tracklist!`,
+        `${targetName} stepped onto the porch in Timbs talking spicy about "nobody touching me," tripped over they own ego, and got packed straight outta the borough before breakfast!`,
+        `${targetName} went lurking around the pantry like it was a 3 AM bodega run and walked straight into a whole menace posted behind the coat rack!`,
+        `${targetName} tried to hit a superhero sprint up the cabin stairs, slipped on the rug like a cartoon, and took an all-time comedy L in Round ${round}!`
     ];
     const noWeaponEndings = [
-        `By sunrise, all we found was one loose sneaker, spilled ramen, and an empty chair — ${targetName} is officially OUTTA HERE!`,
-        `When everybody woke up, ${targetName}'s pillow was still warm and they fitted cap was upside down by the fridge — straight goofy exit!`,
-        `Dawn hit and the cabin was quiet as church — everybody pretending they didn't hear ${targetName} yelling "WAIT TIME OUT!" at 2 AM!`
+        `By sunrise, all they left behind was one loose Timb, spilled ramen, and an empty chair — ${targetName} is officially OUTTA HERE!`,
+        `When everybody woke up, ${targetName}'s pillow was still warm and they fitted cap was upside down by the fridge — straight goofy exit, deadass!`,
+        `Dawn hit the block and the cabin went quiet as church — everybody pretending they ain't hear ${targetName} yelling "WAIT TIMEOUT!" at 2 AM!`
     ];
     const saveComedy = [
-        `${targetName} was two seconds from getting packed up like leftovers by the fireplace, but the Medic kicked the door off the hinges screaming "NOT ON MY WATCH!" and dragged them back to safety!`,
-        `Somebody swung at ${targetName} in pitch darkness, and the Medic slid across the oak floor like prime D-Wade with the emergency ice pack — straight miracle save!`,
-        `${targetName} got jumped right next to the snack table, only for the Medic to show up like emergency security at the club and escort them right back to bed!`
+        `${targetName} was two seconds from getting packed up like bacon-egg-and-cheese leftovers, when the Medic kicked the door off the hinges screaming "NOT MY MANS!" and dragged them to safety!`,
+        `Somebody swung at ${targetName} in pitch darkness, and the Medic slid across the oak floor like prime D-Wade with the emergency pack — straight miracle save!`,
+        `${targetName} got ambushed right next to the snack table, only for the Medic to pull up like club security and clear the whole room!`
     ];
     const quietComedy = [
-        `Hold up... EVERYBODY actually stayed in bed and minded their own business in Round ${round}?! Coulda Been security finally earned their paycheck tonight!`,
-        `Rain was pouring, thunder was booming, and somehow ZERO fools walked into a dark hallway tonight — everybody woke up alive!`
+        `Hold up... EVERYBODY actually stayed in bed and minded their business in Round ${round}?! Security finally earned they bread tonight, word!`,
+        `Rain pouring, thunder booming, and somehow ZERO fools walked into a dark hallway tonight — whole squad woke up alive!`
     ];
 
     const opener = pickRandom(intros);
@@ -1598,7 +1598,7 @@ async function startServer() {
         res.json({
             neuralEnabled: provider !== 'browser',
             provider,
-            voice: provider === 'openai' ? (process.env.OPENAI_TTS_VOICE || 'ash') : (provider === 'elevenlabs' ? (process.env.ELEVENLABS_VOICE_ID || 'pNInz6obpgDQGcFmaJgB') : null)
+            voice: provider === 'openai' ? (process.env.OPENAI_TTS_VOICE || 'onyx') : (provider === 'elevenlabs' ? (process.env.ELEVENLABS_VOICE_ID || 'pNInz6obpgDQGcFmaJgB') : null)
         });
     });
 
@@ -1616,7 +1616,7 @@ async function startServer() {
             }
 
             const voiceId = String(process.env.ELEVENLABS_VOICE_ID || 'pNInz6obpgDQGcFmaJgB').trim();
-            const openAiVoice = String(process.env.OPENAI_TTS_VOICE || 'ash').trim();
+            const openAiVoice = String(req.body?.voice || process.env.OPENAI_TTS_VOICE || 'onyx').replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || 'onyx';
             const openAiModel = String(process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts').trim();
             const cacheKey = elevenKey
                 ? `el:${voiceId}:${rawText}`
