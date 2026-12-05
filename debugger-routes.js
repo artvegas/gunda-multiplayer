@@ -214,6 +214,8 @@ module.exports = function registerDebuggerRoutes(ctx) {
             helpers.advanceFromDetectiveInspect(room);
         } else if (phase === 'dawn_sunrise' || phase === 'morning_eliminated' || phase === 'morning_saved') {
             helpers.completeMorningOutcome(room);
+        } else if (phase === 'morning_death_scan') {
+            helpers.completePostDeathScan(room);
         } else if (phase === 'morning_weapon_clue') {
             helpers.advanceFromWeaponClue(room);
         } else if (phase === 'morning_trait_clue') {
@@ -263,6 +265,11 @@ module.exports = function registerDebuggerRoutes(ctx) {
     app.get('/debugger', (req, res) => {
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         res.sendFile(path.join(__dirname, 'debugger.html'));
+    });
+
+    app.get('/debugger/mockups', requireDebuggerAuth, (req, res) => {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        res.sendFile(path.join(__dirname, 'death-mockup.html'));
     });
 
     app.get('/api/debugger/status', (req, res) => {

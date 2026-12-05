@@ -594,6 +594,7 @@
                             <select id="sb-scene" class="input">
                                 <option value="morning_eliminated">💀 Morning Eliminated (Kill Story)</option>
                                 <option value="morning_double_strike">💀🔥 Double Strike Night Kill (2 Victims)</option>
+                                <option value="morning_death_scan">🔬 Post-Death Forensic Scan (Strip Disguises → Traits &amp; Weapon)</option>
                                 <option value="morning_saved">🩺 Morning Medic Rescue (Save Story)</option>
                                 <option value="morning_weapon_clue">🔫 Public Weapon Leak Reveal</option>
                                 <option value="morning_trait_clue">👁️ Public Witness Characteristic Reveal</option>
@@ -1285,17 +1286,24 @@
                     mask: $('sb-cov-mask').checked
                 };
 
+                const isScanScene = scene === 'morning_death_scan';
+                const subjectDead = ['morning_eliminated', 'morning_double_strike', 'morning_death_scan', 'gunda_killed', 'innocent_executed'].includes(scene);
+                const subjectPublicRole = ['gunda_killed', 'innocent_executed', 'gameover_town', 'gameover_gunda'].includes(scene);
+                const revealSubjectAllTraits = isScanScene || subjectPublicRole || scene === 'gameover_town' || scene === 'gameover_gunda';
+                const revealSubjectWeapon = isScanScene || round >= 3 || subjectPublicRole;
+
                 const subjectPlayer = {
                     id: 'sb1',
                     name: subjName,
                     avatarEmoji: '🦊',
-                    alive: !['morning_eliminated', 'morning_double_strike', 'gunda_killed', 'innocent_executed'].includes(scene),
+                    alive: !subjectDead,
+                    deadTraitsScanned: isScanScene,
                     isBot: false,
-                    isMe: true,
-                    role: scene === 'gunda_killed' ? 'gunda' : (scene === 'detective_gunda' ? 'gunda' : 'citizen'),
-                    revealedRolePublic: ['gunda_killed', 'innocent_executed', 'gameover_town', 'gameover_gunda'].includes(scene),
-                    weaponRevealedPublic: round >= 3 || scene === 'gameover_town' || scene === 'gameover_gunda',
-                    weapon: weaponOpt,
+                    isMe: !isScanScene,
+                    role: isScanScene ? null : (scene === 'gunda_killed' ? 'gunda' : (scene === 'detective_gunda' ? 'gunda' : 'citizen')),
+                    revealedRolePublic: subjectPublicRole,
+                    weaponRevealedPublic: revealSubjectWeapon,
+                    weapon: revealSubjectWeapon ? weaponOpt : null,
                     traits: [
                         hairOpt.bald ? { key: 'bald', label: 'Bald' } : { key: `hair:${hairOpt.key}`, label: hairOpt.label },
                         { key: `eye:${eyeOpt.key}`, label: eyeOpt.label },
@@ -1304,13 +1312,13 @@
                     avatar: {
                         shirt: '#e11d48',
                         pants: '#18181b',
-                        isBald: !!hairOpt.bald,
-                        hairColor: coverings.hat ? '#18181b' : (hairOpt.hex || '#18181b'),
-                        hairLabel: coverings.hat ? 'Hidden' : hairOpt.label,
-                        eyeColor: coverings.sunglasses ? '#18181b' : eyeOpt.hex,
-                        eyeLabel: coverings.sunglasses ? 'Hidden' : eyeOpt.label,
-                        beard: coverings.mask ? 'none' : beardOpt.key,
-                        beardLabel: coverings.mask ? 'Hidden' : beardOpt.label
+                        isBald: (revealSubjectAllTraits || !coverings.hat) ? !!hairOpt.bald : false,
+                        hairColor: (revealSubjectAllTraits || !coverings.hat) ? (hairOpt.hex || '#18181b') : '#18181b',
+                        hairLabel: (revealSubjectAllTraits || !coverings.hat) ? (hairOpt.bald ? 'Bald' : hairOpt.label) : 'Hidden',
+                        eyeColor: (revealSubjectAllTraits || !coverings.sunglasses) ? eyeOpt.hex : '#18181b',
+                        eyeLabel: (revealSubjectAllTraits || !coverings.sunglasses) ? eyeOpt.label : 'Hidden',
+                        beard: (revealSubjectAllTraits || !coverings.mask) ? beardOpt.key : 'none',
+                        beardLabel: (revealSubjectAllTraits || !coverings.mask) ? beardOpt.label : 'Hidden'
                     }
                 };
 
@@ -1345,6 +1353,10 @@
                 } else if (scene === 'morning_double_strike') {
                     phase = 'morning_eliminated';
                     morningReveal = { killedId: 'sb1', killedIds: ['sb1', 'sb2'], killedNames: [subjName, 'Maya'], story, deathAnim: resolvedDeathAnim, doubleStrike: true };
+                } else if (scene === 'morning_death_scan') {
+                    phase = 'morning_death_scan';
+                    otherPlayers[4].isMe = true;
+                    morningReveal = { killedId: 'sb1', killedIds: ['sb1'], killedNames: [subjName], scanHadCoverings: { ...coverings }, doubleStrike: false };
                 } else if (scene === 'morning_saved') {
                     phase = 'morning_saved';
                     morningReveal = { savedId: 'sb1', story };

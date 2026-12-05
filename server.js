@@ -613,8 +613,8 @@ function buildSanitizedView(room, viewerId) {
         const detKnownGunda = isDetectiveViewer && detHistoryById.has(p.id) && detHistoryById.get(p.id).isGunda;
         const medicGodModeKnown = !isRolePickPhase && isMedicViewer && !!match.godModeActivated && p.id === match.godModeExposedGundaId;
         const gundaReverseScanned = !isRolePickPhase && isGundaViewer && reverseScannedSet.has(p.id);
-        const revealAllTraits = isGameOver || isSelf || detKnownGunda || medicGodModeKnown;
-        const revealWeapon = isGameOver || isSelf || weaponsUnlocked || (p.revealedRolePublic === true);
+        const revealAllTraits = isGameOver || isSelf || detKnownGunda || medicGodModeKnown || (p.deadTraitsScanned === true);
+        const revealWeapon = isGameOver || isSelf || weaponsUnlocked || (p.revealedRolePublic === true) || (p.deadTraitsScanned === true);
         const showRole = isGameOver || isSelf || (!isRolePickPhase && isGundaViewer && (p.role === 'gunda' || gundaReverseScanned)) || medicGodModeKnown || (p.revealedRolePublic === true);
 
         const visibleTraits = [];
@@ -637,10 +637,11 @@ function buildSanitizedView(room, viewerId) {
             isHost: p.id === room.hostPlayerId,
             isConnected: !!p.isBot || isPlayerConnected(room.roomCode, p.id),
             alive: p.alive,
+            deadTraitsScanned: Boolean(p.deadTraitsScanned),
             role: showRole ? p.role : null,
             weapon: revealWeapon ? p.weapon : null,
             avatar: sanitizeAvatarForViewer(p, match.coverings, revealAllTraits),
-            visibleTraitsText: p.alive ? buildPublicVisibleTraitsText(p, match.coverings, revealAllTraits) : 'Eliminated',
+            visibleTraitsText: (p.alive || p.deadTraitsScanned) ? buildPublicVisibleTraitsText(p, match.coverings, revealAllTraits) : 'Eliminated',
             visibleTraitKeys: visibleTraits
         };
     });
@@ -2020,11 +2021,45 @@ function getMorningStoryMs(room) {
     return Math.max(12500, Math.min(22000, Math.round(storyTextLen * 72) + 3500));
 }
 
+function completePostDeathScan(room) {
+    if (!room || !room.match) return;
+    const chain = room.match._revealChain || {};
+    if (chain.winOutcome) {
+        finishMatch(room, chain.winOutcome);
+    } else if (chain.hasLeakedWeapon) {
+        enterMorningWeaponClue(room);
+    } else if (chain.hasWitnessClue) {
+        enterMorningTraitClue(room);
+    } else {
+        enterDiscussionPhase(room);
+    }
+}
+
+function enterMorningDeathScan(room) {
+    if (!room || !room.match) return;
+    const match = room.match;
+    const ev = match.lastMorningEvents || {};
+    const ids = Array.isArray(ev.killedIds) && ev.killedIds.length ? ev.killedIds : (ev.killedId ? [ev.killedId] : []);
+    if (!ids.length) {
+        completePostDeathScan(room);
+        return;
+    }
+    ev.scanHadCoverings = Object.assign({}, match.coverings || { hat: true, sunglasses: true, mask: true });
+    ids.forEach(kid => {
+        const kp = match.players.find(p => p.id === kid);
+        if (kp) kp.deadTraitsScanned = true;
+    });
+    room.phase = 'morning_death_scan';
+    match.readyMap = {};
+    schedulePhaseTimer(room, 14000, completePostDeathScan);
+    broadcastRoom(room);
+}
+
 function completeMorningOutcome(room) {
     if (!room || !room.match) return;
     const chain = room.match._revealChain || {};
-    if (room.phase === 'morning_eliminated' && chain.winOutcome) {
-        finishMatch(room, chain.winOutcome);
+    if (room.phase === 'morning_eliminated') {
+        enterMorningDeathScan(room);
     } else if (chain.hasLeakedWeapon) {
         enterMorningWeaponClue(room);
     } else if (chain.hasWitnessClue) {
@@ -2714,6 +2749,20 @@ function handleWsAction(room, playerId, msg) {
         return;
     }
 
+    if (room.phase === 'morning_death_scan' && type === 'ready_reveal') {
+        if (!player.alive) return;
+        match.readyMap[playerId] = true;
+        const aliveList = match.players.filter(p => p.alive);
+        const connectedAlive = aliveList.filter(p => isPlayerConnected(room.roomCode, p.id));
+        const checkList = connectedAlive.length ? connectedAlive : aliveList;
+        if (checkList.every(p => match.readyMap[p.id])) {
+            completePostDeathScan(room);
+        } else {
+            broadcastRoom(room);
+        }
+        return;
+    }
+
     if (room.phase === 'morning_weapon_clue' && type === 'ready_reveal') {
         if (!player.alive) return;
         match.readyMap[playerId] = true;
@@ -2776,6 +2825,7 @@ function resumeRecoveredRoomTimers(room) {
     else if (phase === 'item_strip_reveal') schedulePhaseTimer(room, remainingMs, enterNightActionsPhase);
     else if (phase === 'night_actions') schedulePhaseTimer(room, remainingMs, resolveNightActionsOnTimeout);
     else if (phase === 'detective_inspect') schedulePhaseTimer(room, remainingMs, advanceFromDetectiveInspect);
+    else if (phase === 'morning_death_scan') schedulePhaseTimer(room, remainingMs, completePostDeathScan);
     else if (phase === 'morning_weapon_clue') schedulePhaseTimer(room, remainingMs, advanceFromWeaponClue);
     else if (phase === 'morning_trait_clue') schedulePhaseTimer(room, remainingMs, enterDiscussionPhase);
     else if (phase === 'dawn_sunrise' || phase === 'morning_eliminated' || phase === 'morning_saved') {
@@ -3012,6 +3062,7 @@ async function startServer() {
                 resolveNightActionsOnTimeout,
                 advanceFromDetectiveInspect,
                 completeMorningOutcome,
+                completePostDeathScan,
                 enterMorningWeaponClue,
                 advanceFromWeaponClue,
                 enterMorningTraitClue,
