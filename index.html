@@ -5277,9 +5277,9 @@
                     return nonLast.length ? nonLast : alive;
                 }
                 if (night.role === 'detective') {
+                    const inspectedIds = new Set((state.detectiveHistory || []).map(h => h.id));
                     const teamSet = new Set([state.me.id, ...(state.partyTeammates || []).map(t => t.id)]);
-                    const nonDet = alive.filter(p => !teamSet.has(p.id) && p.role !== 'detective');
-                    return nonDet.length ? nonDet : alive;
+                    return alive.filter(p => !teamSet.has(p.id) && p.role !== 'detective' && !inspectedIds.has(p.id));
                 }
                 return [];
             }
@@ -5395,15 +5395,20 @@
                         : 'Cannot save the same player two nights in a row.';
                 } else if (night.role === 'detective') {
                     $('night-action-badge').textContent = teammates.length > 1 ? 'UNANIMOUS DETECTIVE INSPECT' : 'DETECTIVE INVESTIGATION';
-                    $('night-action-title').textContent = 'Select a Suspect to Inspect';
-                    $('night-action-sub').textContent = otherTeammates.length
-                        ? `Must unanimously agree with ${otherTeammates.map(t => t.name).join(', ')} on 1 suspect (or random inspect on timeout).`
-                        : 'If they are a Gunda, their weapon leaks publicly at morning.';
+                    $('night-action-title').textContent = candidates.length ? 'Select a New Suspect to Inspect' : 'All Remaining Suspects Inspected';
+                    $('night-action-sub').textContent = !candidates.length
+                        ? 'Every remaining suspect has already been inspected. Waiting for other night roles…'
+                        : (otherTeammates.length
+                            ? `Must unanimously agree with ${otherTeammates.map(t => t.name).join(', ')} on 1 uninspected suspect (previously inspected suspects cannot be re-inspected).`
+                            : 'Select an uninspected suspect. Previously inspected suspects cannot be re-inspected.');
                 }
 
                 // Teammate Consensus Status Banner (Gundas, Detectives & Medics)
                 if (unanimousBanner) {
-                    if (teammates.length > 0) {
+                    if (night.role === 'detective' && !candidates.length) {
+                        unanimousBanner.classList.remove('hidden');
+                        unanimousBanner.innerHTML = `<div class="text-emerald-300 font-bold">✓ All remaining suspects already inspected — no new inspection needed tonight.</div>`;
+                    } else if (teammates.length > 0) {
                         unanimousBanner.classList.remove('hidden');
                         const partnerPills = teammates.map(tm => {
                             const pickId = night.proposals ? night.proposals[tm.id] : null;
@@ -5487,21 +5492,34 @@
                 }
 
                 const detectiveHistoryById = new Map((state.detectiveHistory || []).map(h => [h.id, h]));
-                const activeDraftId = uiState.nightDraftTargetId || night.myPickId;
+                const eligibleIdSet = new Set(candidates.map(c => c.id));
+                if (uiState.nightDraftTargetId && !eligibleIdSet.has(uiState.nightDraftTargetId)) {
+                    uiState.nightDraftTargetId = null;
+                }
+                const activeDraftId = (uiState.nightDraftTargetId && eligibleIdSet.has(uiState.nightDraftTargetId))
+                    ? uiState.nightDraftTargetId
+                    : (night.myPickId && eligibleIdSet.has(night.myPickId) ? night.myPickId : null);
+
+                // Detectives keep already-inspected suspects visible as locked/disabled cards so it's clear they cannot be re-inspected
+                const displayPlayers = night.role === 'detective'
+                    ? state.players.filter(p => p.alive && p.role !== 'detective' && !teammates.some(tm => tm.id === p.id))
+                    : candidates;
+
                 const grid = $('night-target-grid');
                 if (grid) {
-                    grid.innerHTML = candidates.map(p => {
+                    grid.innerHTML = displayPlayers.map(p => {
                         const prevInspect = me.role === 'detective' ? detectiveHistoryById.get(p.id) : null;
-                        const isSelected = activeDraftId === p.id;
+                        const isLockedInspected = night.role === 'detective' && !!prevInspect;
+                        const isSelected = !isLockedInspected && activeDraftId === p.id;
                         const partnerVotesOnCard = teammates.filter(tm => night.proposals && night.proposals[tm.id] === p.id);
 
-                        const cardTone = isSelected
-                            ? 'card-illuminated'
-                            : prevInspect
-                                ? (prevInspect.isGunda
-                                    ? 'bg-rose-500/[0.08] border-rose-400/40'
-                                    : 'bg-emerald-500/[0.06] border-emerald-400/35')
-                                : 'bg-white/[0.03] border-transparent';
+                        const cardTone = isLockedInspected
+                            ? (prevInspect.isGunda
+                                ? 'bg-rose-500/[0.06] border-rose-400/25 opacity-55 cursor-not-allowed'
+                                : 'bg-emerald-500/[0.05] border-emerald-400/25 opacity-55 cursor-not-allowed')
+                            : (isSelected
+                                ? 'card-illuminated cursor-pointer'
+                                : 'bg-white/[0.03] border-transparent cursor-pointer');
 
                         const avatarCovers = prevInspect && prevInspect.isGunda
                             ? { hat: false, sunglasses: false, mask: false }
@@ -5509,8 +5527,8 @@
                         const roundTag = prevInspect ? (prevInspect.rounds || []).map(r => `R${r}`).join('/') : '';
                         const inspectBadge = prevInspect
                             ? (prevInspect.isGunda
-                                ? `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/40 truncate max-w-full">☠️ Gunda • ${roundTag}</div>`
-                                : `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 truncate max-w-full">✓ Not a Gunda • ${roundTag}</div>`)
+                                ? `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/40 truncate max-w-full">☠️ Gunda • ${roundTag} (Inspected)</div>`
+                                : `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 truncate max-w-full">✓ Not a Gunda • ${roundTag} (Inspected)</div>`)
                             : (me.role === 'detective' && state.detectiveHistory.length > 0
                                 ? `<div class="mt-0.5 text-xs font-semibold text-zinc-400">Not inspected</div>`
                                 : '');
@@ -5520,8 +5538,8 @@
                             : '';
 
                         return `
-                            <button type="button" data-night-id="${p.id}"
-                                class="night-choice p-3 rounded-2xl ${cardTone} border flex flex-col items-center text-center gap-1 cursor-pointer transition">
+                            <button type="button" ${isLockedInspected ? 'disabled aria-disabled="true"' : `data-night-id="${p.id}"`}
+                                class="night-choice p-3 rounded-2xl ${cardTone} border flex flex-col items-center text-center gap-1 transition">
                                 ${renderAvatarSVG(p.avatar, 'w-20 h-24 sm:w-24 sm:h-28', p.weapon.key, avatarCovers)}
                                 <div class="text-sm sm:text-base font-extrabold text-white truncate w-full mt-0.5">
                                     ${esc(p.name)}${p.isMe ? ' (You)' : ''}
@@ -5539,7 +5557,10 @@
                 const confirmBtn = $('btn-confirm-night');
                 if (confirmBtn) {
                     const draftPlayer = activeDraftId ? candidates.find(c => c.id === activeDraftId) : null;
-                    if (!draftPlayer) {
+                    if (night.role === 'detective' && !candidates.length) {
+                        confirmBtn.disabled = true;
+                        confirmBtn.textContent = 'All Remaining Suspects Inspected';
+                    } else if (!draftPlayer) {
                         confirmBtn.disabled = true;
                         confirmBtn.textContent = teammates.length > 1 ? 'Propose Night Action' : 'Confirm Night Action';
                     } else if (night.isUnanimous && night.unanimousTargetId === draftPlayer.id) {
@@ -7707,7 +7728,7 @@
 
             $('night-target-grid')?.addEventListener('click', (e) => {
                 const btn = e.target.closest('[data-night-id]');
-                if (!btn || !state?.night) return;
+                if (!btn || btn.disabled || !state?.night) return;
                 SoundEngine.playSfx('select');
                 uiState.nightDraftTargetId = btn.getAttribute('data-night-id');
                 renderNightActionsScreen(serverView, false);

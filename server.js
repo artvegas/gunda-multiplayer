@@ -691,8 +691,9 @@ function getEligibleNightTargets(match, role) {
         return alive.filter(p => p.role !== 'gunda');
     }
     if (role === 'detective') {
+        const inspectedIds = new Set((match.detectiveHistory || []).map(h => h.id));
         const nonDet = alive.filter(p => p.role !== 'detective');
-        return nonDet.length ? nonDet : alive;
+        return nonDet.filter(p => !inspectedIds.has(p.id));
     }
     if (role === 'medic') {
         const notLast = alive.filter(p => p.id !== match.lastSavedId);
@@ -705,7 +706,8 @@ function checkNightFactionsComplete(room) {
     if (!room || !room.match || room.phase !== 'night_actions') return;
     const match = room.match;
     const activeRoles = ['gunda', 'detective', 'medic'].filter(role =>
-        match.players.some(p => p.alive && p.role === role)
+        match.players.some(p => p.alive && p.role === role) &&
+        getEligibleNightTargets(match, role).length > 0
     );
     const allUnanimous = activeRoles.every(role => Boolean(match.nightResolvedTargets[role]));
     if (!allUnanimous) return;
