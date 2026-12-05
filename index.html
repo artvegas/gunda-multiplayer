@@ -1787,7 +1787,7 @@
                 <!-- FOOTER NOTE -->
                 <div class="relative z-10 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 setup-stagger-3 shrink-0 text-xs sm:text-sm text-zinc-300">
                     <span>Zero sign-up — your IP session restores automatically.</span>
-                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.8.0</span>
+                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.9.0</span>
                 </div>
             </div>
         </section>
@@ -2503,7 +2503,7 @@
                 sunglasses: { label: 'Sunglasses', reveals: 'Eye Color' },
                 mask: { label: 'Mouth Masks', reveals: 'Beard / No Beard' }
             };
-            const FRONTEND_VERSION = '1.8.0';
+            const FRONTEND_VERSION = '1.9.0';
             const ROLE_META = {
                 citizen: {
                     label: 'Citizen',
@@ -3290,7 +3290,7 @@
                 let voiceMuted = false;
                 let selectedVoiceURI = '';
                 let customAiKey = '';
-                let selectedElevenVoiceId = 'TX3LPaxmHKxFdv7VOQHJ';
+                let selectedElevenVoiceId = 'pNInz6obpgDQGcFmaJgB';
                 let elevenVoicesList = [];
                 let serverNeuralInfo = { neuralEnabled: false, provider: 'browser', voice: null };
                 let statusReadyPromise = null;
@@ -3435,7 +3435,8 @@
                     voiceMuted = localStorage.getItem('gunda_narrator_muted') === '1';
                     selectedVoiceURI = localStorage.getItem('gunda_narrator_voice') || '';
                     customAiKey = localStorage.getItem('gunda_ai_tts_key') || localStorage.getItem('gunda_openai_key') || '';
-                    selectedElevenVoiceId = localStorage.getItem('gunda_eleven_voice_id') || '';
+                    const storedEleven = localStorage.getItem('gunda_eleven_voice_id');
+                    selectedElevenVoiceId = (storedEleven && storedEleven !== 'TX3LPaxmHKxFdv7VOQHJ') ? storedEleven : 'pNInz6obpgDQGcFmaJgB';
                 } catch (_) {}
 
                 function detectCustomProvider(key) {
@@ -3494,7 +3495,7 @@
                 }
 
                 function getActiveElevenVoiceObj() {
-                    const id = selectedElevenVoiceId || serverNeuralInfo.voice || 'TX3LPaxmHKxFdv7VOQHJ';
+                    const id = selectedElevenVoiceId || serverNeuralInfo.voice || 'pNInz6obpgDQGcFmaJgB';
                     return elevenVoicesList.find(v => v.voiceId === id) || null;
                 }
 
@@ -3522,7 +3523,7 @@
                     const hasCustom = !!customAiKey;
                     const customProv = detectCustomProvider(customAiKey);
                     const elVoiceObj = getActiveElevenVoiceObj();
-                    const elVoiceLabel = elVoiceObj ? elVoiceObj.name : (selectedElevenVoiceId || serverNeuralInfo.voice || 'Liam (TX3LPaxmHKxFdv7VOQHJ)');
+                    const elVoiceLabel = elVoiceObj ? elVoiceObj.name : (selectedElevenVoiceId === 'pNInz6obpgDQGcFmaJgB' || !selectedElevenVoiceId ? 'Adam - Dominant, Firm' : (selectedElevenVoiceId || serverNeuralInfo.voice || 'Adam - Dominant, Firm'));
                     if (badge) {
                         if (hasCustom) {
                             badge.className = 'text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200';
@@ -3921,7 +3922,7 @@
                         } catch (_) {}
                     },
                     setSelectedElevenVoice(id) {
-                        selectedElevenVoiceId = id || 'TX3LPaxmHKxFdv7VOQHJ';
+                        selectedElevenVoiceId = id || 'pNInz6obpgDQGcFmaJgB';
                         audioBlobUrlCache.clear();
                         try { localStorage.setItem('gunda_eleven_voice_id', selectedElevenVoiceId); } catch (_) {}
                         updateEngineStatusUI();
@@ -3945,7 +3946,7 @@
                                 const data = await apiFetch('/api/tts/status');
                                 if (data && typeof data.neuralEnabled === 'boolean') {
                                     serverNeuralInfo = data;
-                                    if (data.voice && !localStorage.getItem('gunda_eleven_voice_id')) {
+                                    if (data.voice && data.voice !== 'TX3LPaxmHKxFdv7VOQHJ' && !localStorage.getItem('gunda_eleven_voice_id')) {
                                         selectedElevenVoiceId = data.voice;
                                     }
                                     updateEngineStatusUI();

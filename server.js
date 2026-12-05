@@ -29,7 +29,7 @@ try {
 
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 const BACKEND_VERSION = (() => {
-    try { return require('./package.json').version || '1.8.0'; } catch (_) { return '1.8.0'; }
+    try { return require('./package.json').version || '1.9.0'; } catch (_) { return '1.9.0'; }
 })();
 
 const WEAPONS = [
@@ -1946,7 +1946,7 @@ async function startServer() {
             provider,
             quotaExhausted: elConfigured && !elHealthy,
             fallbackProvider: 'free_default_ai',
-            voice: provider === 'openai' ? (process.env.OPENAI_TTS_VOICE || 'onyx') : (provider === 'elevenlabs' ? (process.env.ELEVENLABS_VOICE_ID || 'TX3LPaxmHKxFdv7VOQHJ') : null)
+            voice: provider === 'openai' ? (process.env.OPENAI_TTS_VOICE || 'onyx') : (provider === 'elevenlabs' ? (process.env.ELEVENLABS_VOICE_ID || 'pNInz6obpgDQGcFmaJgB') : null)
         });
     });
 
@@ -1963,12 +1963,13 @@ async function startServer() {
             }
             const data = await elRes.json();
             const RECOMMENDED_ORDER = {
-                'TX3LPaxmHKxFdv7VOQHJ': 1, // Liam - Energetic, Social Media Creator
-                'N2lVS1w4EtoT3dr4eOWO': 2, // Callum - Husky Trickster
-                'CwhRBWXzGAHq8TQ4Fs17': 3, // Roger - Laid-Back, Casual, Resonant
-                'iP95p4xoKVk53GoZ742B': 4, // Chris - Charming, Down-to-Earth
-                'nPczCjzI2devNBz1zQrb': 5, // Brian - Deep, Resonant
-                'SOYHLrjzK2X1ezoPC6cr': 6  // Harry - Fierce Warrior
+                'pNInz6obpgDQGcFmaJgB': 1, // Adam - Dominant, Firm
+                'TX3LPaxmHKxFdv7VOQHJ': 2, // Liam - Energetic, Social Media Creator
+                'N2lVS1w4EtoT3dr4eOWO': 3, // Callum - Husky Trickster
+                'CwhRBWXzGAHq8TQ4Fs17': 4, // Roger - Laid-Back, Casual, Resonant
+                'iP95p4xoKVk53GoZ742B': 5, // Chris - Charming, Down-to-Earth
+                'nPczCjzI2devNBz1zQrb': 6, // Brian - Deep, Resonant
+                'SOYHLrjzK2X1ezoPC6cr': 7  // Harry - Fierce Warrior
             };
             const voices = (data.voices || [])
                 .filter(v => (v.category || 'premade') === 'premade')
@@ -2003,7 +2004,7 @@ async function startServer() {
                 return res.json({ fallback: true, quotaExhausted: Date.now() < serverElevenQuotaUntil, provider: 'free_default_ai' });
             }
 
-            const voiceId = String(req.body?.voiceId || process.env.ELEVENLABS_VOICE_ID || 'TX3LPaxmHKxFdv7VOQHJ').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || 'TX3LPaxmHKxFdv7VOQHJ';
+            const voiceId = String(req.body?.voiceId || process.env.ELEVENLABS_VOICE_ID || 'pNInz6obpgDQGcFmaJgB').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || 'pNInz6obpgDQGcFmaJgB';
             const openAiVoice = String(req.body?.voice || process.env.OPENAI_TTS_VOICE || 'onyx').replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || 'onyx';
             const openAiModel = String(process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts').trim();
             let useEleven = !!clientElevenKey || (!clientOpenAiKey && !!elevenKey);

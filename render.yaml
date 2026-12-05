@@ -12,7 +12,7 @@ services:
       - key: ELEVENLABS_API_KEY
         sync: false
       - key: ELEVENLABS_VOICE_ID
-        value: TX3LPaxmHKxFdv7VOQHJ
+        value: pNInz6obpgDQGcFmaJgB
       - key: ELEVENLABS_MODEL_ID
         value: eleven_flash_v2_5
       - key: DATABASE_URL
