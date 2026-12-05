@@ -7809,10 +7809,16 @@
                     if (isNewPhase && state?.morningReveal?.leakedWeapon) {
                         lastMorningHadEvent = true;
                         const victim = state.morningReveal.killedId ? state.players.find(p => p.id === state.morningReveal.killedId) : null;
+                        const leaked = state.morningReveal.leakedWeapon;
+                        const article = /^[aeiou]/i.test(leaked.label || '') ? 'an' : 'a';
                         SoundEngine.playSfx('inspect_scan');
                         SoundEngine.playSfxDelayed('clue', 1580);
-                        NarratorEngine.speak(`WAIT A MINUTE! Forensics pulled up! A Gunda is carrying an ${state.morningReveal.leakedWeapon.label} out here! Coulda Been Records is shaking!`);
-                        showPhaseOverlay(renderPublicWeaponRevealScene(state.morningReveal.leakedWeapon, victim), 'scene-hold-anim', 15000, true);
+                        setTimeout(() => {
+                            if (lastRenderedPhaseKey === phaseKey) {
+                                NarratorEngine.speak(`WAIT A MINUTE! Detective forensics came back! A Gunda is carrying ${article} ${leaked.label} out here! Coulda Been NYC is shaking!`);
+                            }
+                        }, 1350);
+                        showPhaseOverlay(renderPublicWeaponRevealScene(leaked, victim), 'scene-hold-anim', 15000, true);
                     }
                     updateRevealContinueBar(phase);
                     return;
@@ -7821,10 +7827,15 @@
                 if (phase === 'morning_trait_clue') {
                     if (isNewPhase && state?.morningReveal?.witnessClue) {
                         lastMorningHadEvent = true;
+                        const wClue = state.morningReveal.witnessClue;
                         SoundEngine.playSfx('inspect_scan');
                         SoundEngine.playSfxDelayed('clue', 1580);
-                        NarratorEngine.speak(`Ayoo somebody snitched! Witness says look out for ${state.morningReveal.witnessClue.label}!`);
-                        showPhaseOverlay(renderPublicCharacteristicRevealScene(state.morningReveal.witnessClue), 'scene-hold-anim', 15000, true);
+                        setTimeout(() => {
+                            if (lastRenderedPhaseKey === phaseKey) {
+                                NarratorEngine.speak(`Ayoo right after the Medic rescue, a witness spotted a real clue! Look out for ${wClue.label}!`);
+                            }
+                        }, 1350);
+                        showPhaseOverlay(renderPublicCharacteristicRevealScene(wClue), 'scene-hold-anim', 15000, true);
                     }
                     updateRevealContinueBar(phase);
                     return;
@@ -8388,35 +8399,35 @@
 
             const NARRATOR_SAMPLE_BANK = [
                 {
-                    badge: '💀 Night Kill + 💥 Explosive Weapon Leak',
+                    badge: '💀 Night Murder Story (Spoiler-Free)',
                     color: 'border-rose-500/45 bg-rose-950/35 text-rose-200',
                     lines: [
-                        'YOOO deadass what is going ON in this cabin my boy?! Aarav heard one tiny squeak by the snacks, tiptoed downstairs in socks thinking they was tough, and got folded like a lawn chair before they could even yell "yo who that?!" By sunrise, half the drywall was blown into the woods — forensics confirmed it was an Explosive Weapon (either a Pistol or RPG), no cap!',
-                        'Nah son — Coulda Been NYC does NOT insure cabins like this! Rohan really tried to play main character, walked straight into a pitch-black hallway talking loud like a rookie, and got written clean outta the tracklist! By sunrise, half the drywall was blown into the woods — forensics confirmed it was an Explosive Weapon (either a Pistol or RPG), no cap!'
+                        'YOOO deadass what is going ON in this cabin my boy?! Aarav heard one tiny squeak by the snacks, tiptoed downstairs in socks thinking they was tough, and got folded like a lawn chair before they could even yell "yo who that?!" By sunrise, all they left behind was one loose Timb, spilled ramen, and an empty chair — Aarav is officially OUTTA HERE!',
+                        'Nah son — Coulda Been NYC does NOT insure cabins like this! Maya stepped onto the porch in Timbs talking spicy about "nobody touching me," tripped over they own ego, and got packed straight outta the borough before breakfast! When everybody woke up, Maya\'s pillow was still warm and they fitted cap was upside down by the fridge — straight goofy exit, deadass!'
                     ]
                 },
                 {
-                    badge: '💀 Night Kill + 🪵 Blunt Object Leak',
+                    badge: '🕵️ Detective Forensic Reveal (After Inspection)',
                     color: 'border-amber-500/45 bg-amber-950/35 text-amber-200',
                     lines: [
-                        'Bro I stood straight up outta my chair watching this mess! Maya stepped onto the porch in Timbs talking spicy about "nobody touching me," tripped over they own ego, and got packed straight outta the borough before breakfast! By sunrise, somebody knocked the chandelier sideways — forensics confirmed a Blunt Object (Cricket Bat or Baseball Bat) sent Maya into next Tuesday!',
-                        'Word is bond, do NOT play with me right now, I\'m dead serious! Kabir went lurking around the pantry like it was a 3 AM bodega run and walked straight into a whole menace posted behind the coat rack! By sunrise, somebody knocked the chandelier sideways — forensics confirmed a Blunt Object (Cricket Bat or Baseball Bat) sent Kabir into next Tuesday!'
+                        'WAIT A MINUTE! Detective forensics came back! A Gunda is carrying an Explosive Weapon out here! Coulda Been NYC is shaking!',
+                        'WAIT A MINUTE! Detective forensics came back! A Gunda is carrying a Blunt Object out here! Coulda Been NYC is shaking!'
                     ]
                 },
                 {
-                    badge: '🩺 Medic Clutch Save + 👁️ Witness Clue',
+                    badge: '🩺 Medic Save Story (Before Clue Reveal)',
                     color: 'border-emerald-500/45 bg-emerald-950/35 text-emerald-200',
                     lines: [
-                        'Hold up, pause the beat... WHY are y\'all still unlocking doors at midnight, bro?! Somebody swung at Priya in pitch darkness, and the Medic slid across the oak floor like prime D-Wade with the emergency pack — straight miracle save! Even wilder — somebody squinted through the smoke and spotted a real clue: Red Hair!',
-                        'YOOO deadass what is going ON in this cabin my boy?! Zayn was two seconds from getting packed up like bacon-egg-and-cheese leftovers, when the Medic kicked the door off the hinges screaming "NOT MY MANS!" and dragged them to safety! Even wilder — somebody squinted through the smoke and spotted a real clue: Brown Eyes!'
+                        'Hold up, pause the beat... WHY are y\'all still unlocking doors at midnight, bro?! Somebody swung at Priya in pitch darkness, and the Medic slid across the oak floor like prime D-Wade with the emergency pack — straight miracle save!',
+                        'YOOO deadass what is going ON in this cabin my boy?! Zayn was two seconds from getting packed up like bacon-egg-and-cheese leftovers, when the Medic kicked the door off the hinges screaming "NOT MY MANS!" and dragged them to safety!'
                     ]
                 },
                 {
-                    badge: '🌙 Quiet Night (Zero Kills)',
-                    color: 'border-indigo-500/45 bg-indigo-950/35 text-indigo-200',
+                    badge: '👁️ Medic Witness Reveal (After Save Animation Starts)',
+                    color: 'border-teal-500/45 bg-teal-950/35 text-teal-200',
                     lines: [
-                        'Nah son — Coulda Been NYC does NOT insure cabins like this! Hold up... EVERYBODY actually stayed in bed and minded their business in Round 2?! Security finally earned they bread tonight, word!',
-                        'Bro I stood straight up outta my chair watching this mess! Rain pouring, thunder booming, and somehow ZERO fools walked into a dark hallway tonight — whole squad woke up alive!'
+                        'Ayoo right after the Medic rescue, a witness spotted a real clue! Look out for Brown Hair!',
+                        'Ayoo right after the Medic rescue, a witness spotted a real clue! Look out for Blue Eyes!'
                     ]
                 },
                 {
@@ -9109,8 +9120,8 @@
                 const expClue = { key: 'weapon_cat:explosive', label: 'Weapon Type: 💥 Explosive Weapon', category: 'Weapon Class', type: 'weapon_cat', icon: '💥' };
                 const expWeapon = { key: 'weapon_cat:explosive', label: 'Explosive Weapon', icon: '💥', categoryKey: 'explosive' };
                 const brownHairClue = { key: 'hair:brown', label: 'Brown Hair', category: 'Hair Color', type: 'trait' };
-                const baseStoryKill = 'YOOO deadass what is going ON in this cabin my boy?! Priya heard one tiny squeak by the snacks, tiptoed downstairs in socks thinking they was tough, and got folded like a lawn chair before they could even yell "yo who that?!" By sunrise, half the drywall was blown into the woods — forensics confirmed it was an Explosive Weapon (either a Pistol or RPG), no cap!';
-                const baseStorySave = 'Nah son — Coulda Been NYC does NOT insure cabins like this! Aarav was two seconds from getting packed up like bacon-egg-and-cheese leftovers, when the Medic kicked the door off the hinges screaming "NOT MY MANS!" and dragged them to safety! Even wilder — somebody squinted through the smoke and spotted a real clue: Brown Hair!';
+                const baseStoryKill = 'YOOO deadass what is going ON in this cabin my boy?! Priya heard one tiny squeak by the snacks, tiptoed downstairs in socks thinking they was tough, and got folded like a lawn chair before they could even yell "yo who that?!" By sunrise, all they left behind was one loose Timb, spilled ramen, and an empty chair — Priya is officially OUTTA HERE!';
+                const baseStorySave = 'Nah son — Coulda Been NYC does NOT insure cabins like this! Aarav was two seconds from getting packed up like bacon-egg-and-cheese leftovers, when the Medic kicked the door off the hinges screaming "NOT MY MANS!" and dragged them to safety!';
                 const makeView = (phase, round, opts = {}) => {
                     const players = buildDemoPlayers(round, opts);
                     const me = players[0];
@@ -9158,23 +9169,23 @@
                 };
 
                 return [
-                    { title: '1/10 • Van Drive Intro', holdMs: 4200, view: makeView('intro', 1) },
-                    { title: '2/10 • Secret Role Briefing', holdMs: 4200, view: makeView('briefing', 1) },
-                    { title: '3/10 • Round 1 Nightfall', holdMs: 4200, view: makeView('night_actions', 1) },
-                    { title: '4/10 • Dawn Sunrise', holdMs: 3200, view: makeView('dawn_sunrise', 1) },
-                    { title: '5/10 • 💀 Night Kill + Narration', holdMs: 6500, view: makeView('morning_eliminated', 1, {
+                    { title: '1/11 • Van Drive Intro', holdMs: 4200, view: makeView('intro', 1) },
+                    { title: '2/11 • Secret Role Briefing', holdMs: 4200, view: makeView('briefing', 1) },
+                    { title: '3/11 • Round 1 Nightfall', holdMs: 4200, view: makeView('night_actions', 1) },
+                    { title: '4/11 • Dawn Sunrise', holdMs: 3200, view: makeView('dawn_sunrise', 1) },
+                    { title: '5/11 • 💀 Night Kill (No Clue Spoiled)', holdMs: 6500, view: makeView('morning_eliminated', 1, {
                         priyaAlive: false,
-                        morningReveal: { killedId: 'd4', story: baseStoryKill, leakedWeapon: expWeapon }
+                        morningReveal: { killedId: 'd4', story: baseStoryKill, leakedWeapon: null }
                     }) },
-                    { title: '6/10 • 💥 Explosive Weapon Leak', holdMs: 5500, view: makeView('morning_weapon_clue', 1, {
+                    { title: '6/11 • 🕵️ Forensic Leak Starts', holdMs: 6000, view: makeView('morning_weapon_clue', 1, {
                         priyaAlive: false,
                         clues: [expClue],
                         morningReveal: { killedId: 'd4', leakedWeapon: expWeapon }
                     }) },
-                    { title: '7/10 • Day Discussion + 💀 Report + Chat', holdMs: 6200, view: makeView('discussion', 1, {
+                    { title: '7/11 • Day Discussion + 💀 Report + Chat', holdMs: 6200, view: makeView('discussion', 1, {
                         priyaAlive: false,
                         clues: [expClue],
-                        morningText: baseStoryKill,
+                        morningText: `${baseStoryKill} Forensic clue: Weapon Type: Explosive Weapon.`,
                         lockedVoterIds: ['d1', 'd2', 'd6'],
                         chat: {
                             aliveMessages: [
@@ -9185,21 +9196,28 @@
                             isDeadOnly: false
                         }
                     }) },
-                    { title: '8/10 • ⚖️ Kabir Executed (Gunda!)', holdMs: 5000, view: makeView('gunda_killed', 1, {
+                    { title: '8/11 • ⚖️ Kabir Executed (Gunda!)', holdMs: 5000, view: makeView('gunda_killed', 1, {
                         priyaAlive: false,
                         kabirAlive: false,
                         kabirRevealed: true,
                         itemVoteCountdown: 0,
                         lastVoteResult: { executedId: 'd5', isGundaExecuted: true, tallies: { d5: 4 }, totalAlive: 5 }
                     }) },
-                    { title: '9/10 • R2 Medic Save Story', holdMs: 6500, view: makeView('morning_saved', 2, {
+                    { title: '9/11 • 🩺 Medic Save (Survival First)', holdMs: 6500, view: makeView('morning_saved', 2, {
+                        priyaAlive: false,
+                        kabirAlive: false,
+                        kabirRevealed: true,
+                        clues: [expClue],
+                        morningReveal: { savedId: 'd2', story: baseStorySave, witnessClue: null }
+                    }) },
+                    { title: '10/11 • 👁️ Witness Clue Reveal (Medic)', holdMs: 6000, view: makeView('morning_trait_clue', 2, {
                         priyaAlive: false,
                         kabirAlive: false,
                         kabirRevealed: true,
                         clues: [expClue, brownHairClue],
-                        morningReveal: { savedId: 'd2', story: baseStorySave, witnessClue: brownHairClue }
+                        morningReveal: { savedId: 'd2', witnessClue: brownHairClue }
                     }) },
-                    { title: '10/10 • 🏆 Final Victory (All Weapons Unlocked)', holdMs: 7000, view: makeView('gameover', 3, {
+                    { title: '11/11 • 🏆 Final Victory (All Weapons Unlocked)', holdMs: 7000, view: makeView('gameover', 3, {
                         priyaAlive: false,
                         kabirAlive: false,
                         rohanAlive: false,

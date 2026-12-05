@@ -923,20 +923,12 @@ function synthesizeNightStory({ type, targetName, round, leakedWeapon, witnessCl
     const opener = pickRandom(intros);
     if (type === 'killed') {
         const body = pickRandom(comedyKills);
-        let end = pickRandom(noWeaponEndings);
-        if (leakedWeapon) {
-            end = leakedWeapon.categoryKey === 'explosive'
-                ? `By sunrise, half the dry-wall was blown into the woods — forensics confirmed it was an Explosive Weapon (either a Pistol or RPG), no cap!`
-                : `By sunrise, somebody knocked the chandelier sideways — forensics confirmed a Blunt Object (Cricket Bat or Baseball Bat) sent ${targetName} into next Tuesday!`;
-        }
+        const end = pickRandom(noWeaponEndings);
         return `${opener} ${body} ${end}`;
     }
     if (type === 'saved') {
         const saveBody = pickRandom(saveComedy);
-        const clueTail = witnessClue
-            ? ` Even wilder — somebody squinted through the smoke and spotted a real clue: ${witnessClue.label}!`
-            : '';
-        return `${opener} ${saveBody}${clueTail}`;
+        return `${opener} ${saveBody}`;
     }
     return `${opener} ${pickRandom(quietComedy)}`;
 }
@@ -1034,7 +1026,7 @@ function resolveNightActions(room) {
                 witnessClue
             });
             match.morningIcon = '🩺';
-            match.morningText = `${morningStory}${leakedClue ? ` Forensic clue: ${leakedClue.label}.` : ''}`;
+            match.morningText = `${morningStory}${leakedClue ? ` Forensic clue: ${leakedClue.label}.` : ''}${witnessClue ? ` Witness clue: ${witnessClue.label}.` : ''}`;
         } else {
             killedPlayer = gundaTarget;
             killedPlayer.alive = false;
@@ -1103,7 +1095,7 @@ function advanceFromDetectiveInspect(room) {
     schedulePhaseTimer(room, 3150, (r2) => {
         if (chain.killedId) {
             r2.phase = 'morning_eliminated';
-            schedulePhaseTimer(r2, 1950, (r3) => {
+            schedulePhaseTimer(r2, 6500, (r3) => {
                 if (chain.winOutcome) {
                     finishMatch(r3, chain.winOutcome);
                 } else if (chain.hasLeakedWeapon) {
@@ -1117,7 +1109,7 @@ function advanceFromDetectiveInspect(room) {
             broadcastRoom(r2);
         } else if (chain.savedId) {
             r2.phase = 'morning_saved';
-            schedulePhaseTimer(r2, 2250, (r3) => {
+            schedulePhaseTimer(r2, 6500, (r3) => {
                 if (chain.hasLeakedWeapon) {
                     enterMorningWeaponClue(r3);
                 } else if (chain.hasWitnessClue) {
