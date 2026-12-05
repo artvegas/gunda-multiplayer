@@ -22,12 +22,15 @@ try {
             if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
                 val = val.slice(1, -1);
             }
-            if (!process.env[key]) process.env[key] = val;
+            if (process.env[key] === undefined || process.env[key] === '') process.env[key] = val;
         }
     }
 } catch (_) {}
 
 const PORT = parseInt(process.env.PORT, 10) || 3000;
+const BACKEND_VERSION = (() => {
+    try { return require('./package.json').version || '1.5.0'; } catch (_) { return '1.5.0'; }
+})();
 
 const WEAPONS = [
     { key: 'cricket_bat', label: 'Cricket Bat', icon: '🏏', categoryKey: 'blunt', categoryLabel: 'Blunt Object', categoryIcon: '🪵' },
@@ -909,6 +912,7 @@ function startMatchInRoom(room) {
         itemVoteBonusBank: 0,
         itemVoteDoneRound: 0,
         clues: [],
+        roundKillSummaries: {},
         detectiveHistory: [],
         detectiveLatestInspection: null,
         lastSavedId: null,
@@ -1259,7 +1263,7 @@ function resolveNightActions(room) {
                 const key = `weapon_cat:${catKey}`;
                 if (!match.clues.some(c => c.key === key)) {
                     leakedWeapon = { key, categoryKey: catKey, label: catLabel, icon: catIcon };
-                    leakedClue = { key, label: `Weapon Type: ${catIcon} ${catLabel}` };
+                    leakedClue = { key, label: `Weapon Type: ${catIcon} ${catLabel}`, round: room.round };
                     match.clues.push(leakedClue);
                 }
             }
@@ -1271,6 +1275,7 @@ function resolveNightActions(room) {
     let killedPlayer = null;
     let witnessClue = null;
     let morningStory = '';
+    let baseMorningText = '';
     if (gundaTarget) {
         if (savedPlayer && savedPlayer.id === gundaTarget.id) {
             const aliveGundas = match.players.filter(p => p.alive && p.role === 'gunda');
@@ -1281,7 +1286,7 @@ function resolveNightActions(room) {
                 const trait = pickRandom(unrevealedOnPicked) || pickRandom(allUnrevealed);
                 if (trait && !match.clues.some(c => c.key === trait.key)) {
                     witnessClue = trait;
-                    match.clues.push({ key: trait.key, label: `Witness: ${trait.label}` });
+                    match.clues.push({ key: trait.key, label: `Witness: ${trait.label}`, round: room.round });
                 }
             }
             morningStory = synthesizeNightStory({
@@ -1292,7 +1297,7 @@ function resolveNightActions(room) {
                 witnessClue
             });
             match.morningIcon = '🩺';
-            match.morningText = `Medic saved ${gundaTarget.name}! Everyone survived the night.${leakedClue ? ` Clue: ${leakedClue.label}.` : ''}${witnessClue ? ` Clue: ${witnessClue.label}.` : ''}`;
+            baseMorningText = `Medic saved ${gundaTarget.name}! Everyone survived the night.`;
         } else {
             killedPlayer = gundaTarget;
             killedPlayer.alive = false;
@@ -1304,7 +1309,7 @@ function resolveNightActions(room) {
                 witnessClue: null
             });
             match.morningIcon = '💀';
-            match.morningText = `${killedPlayer.name} died overnight.${leakedClue ? ` Clue: ${leakedClue.label}.` : ''}`;
+            baseMorningText = `${killedPlayer.name} died overnight.`;
         }
     } else {
         morningStory = synthesizeNightStory({
@@ -1315,8 +1320,25 @@ function resolveNightActions(room) {
             witnessClue: null
         });
         match.morningIcon = '🌙';
-        match.morningText = `Quiet night — everyone survived.${leakedClue ? ` Clue: ${leakedClue.label}.` : ''}`;
+        baseMorningText = `Quiet night — everyone survived.`;
     }
+    if (!match.roundKillSummaries) match.roundKillSummaries = {};
+    match.roundKillSummaries[room.round] = {
+        ...(match.roundKillSummaries[room.round] || {}),
+        nightKilledName: killedPlayer ? killedPlayer.name : null
+    };
+    let prevRoundKillNote = '';
+    if (room.round > 1) {
+        const prevRound = room.round - 1;
+        const prev = match.roundKillSummaries[prevRound] || {};
+        const prevParts = [];
+        if (prev.nightKilledName) prevParts.push(`${prev.nightKilledName} killed overnight`);
+        if (prev.executedName) prevParts.push(`${prev.executedName} voted out`);
+        prevRoundKillNote = prevParts.length
+            ? ` Previous round (R${prevRound}): ${prevParts.join(', ')}.`
+            : ` Previous round (R${prevRound}): No one killed.`;
+    }
+    match.morningText = `${baseMorningText}${prevRoundKillNote}`;
 
     match.lastMorningEvents = {
         round: room.round,
@@ -1340,7 +1362,7 @@ function resolveNightActions(room) {
         winOutcome
     };
 
-    const hasAliveDetective = match.players.some(p => p.alive && p.role === 'detective');
+    const hasAliveDetective = match.players.some(p => p.alive && p.role === 'detective' && !p.isBot);
     if (detectiveLatest && hasAliveDetective) {
         room.phase = 'detective_inspect';
         match.readyMap = {};
@@ -1467,6 +1489,11 @@ function resolveDiscussionVotes(room) {
         executedPlayer.alive = false;
         executedPlayer.revealedRolePublic = true;
     }
+    if (!match.roundKillSummaries) match.roundKillSummaries = {};
+    match.roundKillSummaries[room.round] = {
+        ...(match.roundKillSummaries[room.round] || {}),
+        executedName: executedPlayer ? executedPlayer.name : null
+    };
 
     // Disguise Item Removal countdown update
     const remainingBefore = getRemainingCoverings(match.coverings);
@@ -1912,7 +1939,7 @@ async function startServer() {
     });
 
     app.get('/healthz', (req, res) => {
-        res.json({ ok: true, db: db.getDbMode(), activeRooms: rooms.size });
+        res.json({ ok: true, db: db.getDbMode(), activeRooms: rooms.size, backendVersion: BACKEND_VERSION });
     });
 
     let serverElevenQuotaUntil = 0;
@@ -2088,7 +2115,8 @@ async function startServer() {
                 ipAddress: player.ipAddress,
                 sessionToken: player.sessionToken,
                 gamesPlayed: player.gamesPlayed,
-                wins: player.wins
+                wins: player.wins,
+                backendVersion: BACKEND_VERSION
             });
         } catch (err) {
             console.error('[api] /api/identity error:', err);

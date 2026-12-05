@@ -1395,14 +1395,14 @@
 
         <!-- TOP COMPACT HUD BAR -->
         <header id="top-hud" class="hidden flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2 border-b border-white/10 shrink-0">
-            <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap min-w-0">
+            <div class="order-2 sm:order-1 w-full sm:w-auto flex items-center gap-1.5 sm:gap-2.5 flex-wrap min-w-0">
                 <div id="hud-gunda-logo" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0" title="Gunda"></div>
                 <span id="hud-room-code" class="hidden text-[11px] sm:text-sm font-bold px-2 sm:px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30 tracking-wider tabular">ROOM: ------</span>
                 <span id="hud-round" class="text-[11px] sm:text-sm font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-white/10 text-zinc-200 tabular">Round 1</span>
                 <span id="hud-item-countdown" class="text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 tabular">🎭 Disguise removal vote in 2 rounds</span>
                 <span id="hud-weapon-countdown" class="text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/30 tabular">🔫 Weapons reveal in 2 rounds</span>
             </div>
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+            <div class="order-1 sm:order-2 w-full sm:w-auto pb-2 sm:pb-0 border-b border-white/10 sm:border-b-0 flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 shrink-0 sm:ml-auto">
                 <button type="button" id="btn-ingame-chat" title="Toggle Cabin Chat" class="relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-100 transition cursor-pointer inline-flex items-center gap-1.5">
                     <span id="ingame-chat-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
                     <span>💬</span>
@@ -1609,7 +1609,7 @@
                                     <option value="random" selected>🎲 Random Role</option>
                                     <option value="detective">🕵️ Detective</option>
                                     <option value="medic">🩺 Medic</option>
-                                    <option value="gunda">😈 Gunda</option>
+                                    <option value="gunda">🕶️ Gunda</option>
                                     <option value="citizen">🏘️ Citizen</option>
                                 </select>
                             </div>
@@ -1769,7 +1769,7 @@
                 <!-- FOOTER NOTE -->
                 <div class="relative z-10 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 setup-stagger-3 shrink-0 text-xs sm:text-sm text-zinc-300">
                     <span>Zero sign-up — your IP session restores automatically.</span>
-                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready</span>
+                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.5.0</span>
                 </div>
             </div>
         </section>
@@ -1921,7 +1921,7 @@
                                         <option value="random">🎲 Random</option>
                                         <option value="detective">🕵️ Detective</option>
                                         <option value="medic">🩺 Medic</option>
-                                        <option value="gunda">😈 Gunda</option>
+                                        <option value="gunda">🕶️ Gunda</option>
                                         <option value="citizen">🏘️ Citizen</option>
                                     </select>
                                 </div>
@@ -2376,25 +2376,31 @@
         </div>
 
         <!-- ANIMATED HOW-TO-PLAY WALKTHROUGH MODAL -->
-        <div id="howtoplay-modal" class="hidden absolute inset-0 z-40 rounded-none sm:rounded-[24px] bg-[#090b12]/[0.98] backdrop-blur-xl flex flex-col justify-between p-3.5 sm:p-8 overflow-hidden border border-white/15">
-            <div class="flex items-center justify-between gap-2.5 pb-2.5 sm:pb-3 border-b border-zinc-800 shrink-0">
-                <div class="flex items-center gap-2">
-                    <span class="text-lg sm:text-2xl">📖</span>
-                    <h2 class="text-base sm:text-2xl font-black text-white tracking-tight">How to Play Gunda</h2>
+        <div id="howtoplay-modal" class="hidden absolute inset-0 z-40 rounded-none sm:rounded-[24px] glass-card flex flex-col justify-between p-3.5 sm:p-8 overflow-hidden"
+            style="background: radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.16), transparent 52%), radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.10), transparent 48%), linear-gradient(165deg, rgba(20, 20, 27, 0.98) 0%, rgba(9, 9, 13, 0.99) 100%);">
+            <div class="flex items-center justify-between gap-2.5 pb-2.5 sm:pb-3 border-b border-white/10 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="htp-crest-logo" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0"></div>
+                    <div class="min-w-0">
+                        <div class="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-300">
+                            Field Guide
+                        </div>
+                        <h2 class="text-base sm:text-xl font-black text-white tracking-tight truncate">How to Play Gunda</h2>
+                    </div>
                 </div>
                 <button type="button" id="btn-close-howtoplay"
-                    class="min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-rose-700 border border-zinc-600 text-xs sm:text-sm font-bold text-zinc-100 hover:text-white transition cursor-pointer">
+                    class="min-h-[38px] px-3.5 sm:px-4 py-1.5 rounded-xl depth-btn-secondary text-xs sm:text-sm font-bold text-zinc-100 hover:text-rose-200 transition cursor-pointer shrink-0">
                     ✕ Close
                 </button>
             </div>
 
-            <div id="htp-tabs" class="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-1.5 sm:gap-2 py-2 overflow-x-auto overscroll-x-contain w-full shrink-0"></div>
+            <div id="htp-tabs" class="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-1.5 sm:gap-2 py-2.5 overflow-x-auto overscroll-x-contain w-full shrink-0"></div>
 
             <div id="htp-stage" class="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col items-center justify-start sm:justify-center px-0.5 sm:px-1 py-2"></div>
 
-            <div class="pt-2.5 sm:pt-3 border-t border-zinc-800 flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+            <div class="pt-2.5 sm:pt-3 border-t border-white/10 flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
                 <button type="button" id="btn-htp-prev"
-                    class="min-h-[42px] px-4 sm:px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+                    class="min-h-[42px] px-4 sm:px-5 py-2.5 rounded-xl depth-btn-secondary disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-bold text-white transition cursor-pointer">
                     ← Prev
                 </button>
                 <div id="htp-dots" class="flex items-center gap-1.5 sm:gap-2"></div>
@@ -2479,6 +2485,7 @@
                 sunglasses: { label: 'Sunglasses', reveals: 'Eye Color' },
                 mask: { label: 'Mouth Masks', reveals: 'Beard / No Beard' }
             };
+            const FRONTEND_VERSION = '1.5.0';
             const ROLE_META = {
                 citizen: {
                     label: 'Citizen',
@@ -2497,7 +2504,7 @@
                 },
                 gunda: {
                     label: 'Gunda',
-                    icon: '🗡️',
+                    icon: '🕶️',
                     desc: 'Eliminate players at night until Gundas equal or outnumber the remaining players.'
                 },
                 god: {
@@ -2849,7 +2856,44 @@
                     });
                 }
 
+                let activeVoiceSource = null;
+                function stopVoiceAudioBuffer() {
+                    if (activeVoiceSource) {
+                        try { activeVoiceSource.onended = null; activeVoiceSource.stop(); } catch (_) {}
+                        activeVoiceSource = null;
+                    }
+                }
+
                 return {
+                    stopVoiceBytes: stopVoiceAudioBuffer,
+                    async playVoiceBytes(arrayBuffer, onEnded, isStaleFn) {
+                        const ac = ensureCtx();
+                        if (!ac || !arrayBuffer) return false;
+                        try {
+                            if (ac.state === 'suspended') {
+                                await ac.resume();
+                            }
+                            if (ac.state !== 'running') return false;
+                            const decoded = await ac.decodeAudioData(arrayBuffer.slice(0));
+                            if (isStaleFn && isStaleFn()) return false;
+                            stopVoiceAudioBuffer();
+                            const src = ac.createBufferSource();
+                            const vGain = ac.createGain();
+                            vGain.gain.value = 0.96;
+                            src.buffer = decoded;
+                            src.connect(vGain);
+                            vGain.connect(ac.destination);
+                            src.onended = () => {
+                                if (activeVoiceSource === src) activeVoiceSource = null;
+                                if (onEnded) onEnded();
+                            };
+                            activeVoiceSource = src;
+                            src.start(0);
+                            return true;
+                        } catch (_) {
+                            return false;
+                        }
+                    },
                     unlock() {
                         const ac = ensureCtx();
                         if (ac && !muted && !loopTimer) {
@@ -3069,9 +3113,11 @@
                 let voiceMuted = false;
                 let selectedVoiceURI = '';
                 let customAiKey = '';
-                let selectedElevenVoiceId = '';
+                let selectedElevenVoiceId = 'TX3LPaxmHKxFdv7VOQHJ';
                 let elevenVoicesList = [];
                 let serverNeuralInfo = { neuralEnabled: false, provider: 'browser', voice: null };
+                let statusReadyPromise = null;
+                let statusResolved = false;
                 let activeAudio = null;
                 let playbackSeq = 0;
                 let delayedSeq = 0;
@@ -3420,8 +3466,8 @@
                         else headers['X-OpenAI-Key'] = customAiKey;
                     }
                     const activeVoiceKey = `${customProv || serverNeuralInfo.provider}:${selectedElevenVoiceId}:${text}`;
-                    let blobUrl = audioBlobUrlCache.get(activeVoiceKey);
-                    if (!blobUrl) {
+                    let cachedEntry = audioBlobUrlCache.get(activeVoiceKey);
+                    if (!cachedEntry) {
                         const base = apiBase || '';
                         const res = await fetch(`${base}/api/tts`, {
                             method: 'POST',
@@ -3438,16 +3484,27 @@
                             }
                             throw new Error(info.error || 'Neural TTS fallback');
                         }
-                        const blob = await res.blob();
+                        const arrayBuf = await res.arrayBuffer();
                         if (seqId !== playbackSeq) return;
-                        blobUrl = URL.createObjectURL(blob);
-                        audioBlobUrlCache.set(activeVoiceKey, blobUrl);
+                        cachedEntry = { arrayBuf, blobUrl: null };
+                        audioBlobUrlCache.set(activeVoiceKey, cachedEntry);
                     }
                     if (seqId !== playbackSeq) return;
+                    const playedViaCtx = await SoundEngine.playVoiceBytes(
+                        cachedEntry.arrayBuf,
+                        () => { if (seqId === playbackSeq) resolveSpeechWaiters(); },
+                        () => seqId !== playbackSeq
+                    );
+                    if (playedViaCtx || seqId !== playbackSeq) return;
+
+                    if (!cachedEntry.blobUrl) {
+                        cachedEntry.blobUrl = URL.createObjectURL(new Blob([cachedEntry.arrayBuf], { type: 'audio/mpeg' }));
+                    }
                     if (activeAudio) {
                         try { activeAudio.pause(); } catch (_) {}
                     }
-                    const audio = new Audio(blobUrl);
+                    const audio = new Audio(cachedEntry.blobUrl);
+                    audio.playsInline = true;
                     audio.volume = 0.95;
                     audio.onended = () => {
                         if (seqId === playbackSeq) resolveSpeechWaiters();
@@ -3461,6 +3518,7 @@
 
                 function stopAudioOnly() {
                     playbackSeq += 1;
+                    SoundEngine.stopVoiceBytes?.();
                     if (activeAudio) {
                         try {
                             activeAudio.pause();
@@ -3495,6 +3553,10 @@
                     updateNarratorHostWidget(true);
                     const seqId = playbackSeq;
 
+                    if (!statusResolved && statusReadyPromise && !customAiKey) {
+                        try { await Promise.race([statusReadyPromise, new Promise(r => setTimeout(r, 1200))]); } catch (_) {}
+                        if (seqId !== playbackSeq) return false;
+                    }
                     if (serverNeuralInfo.neuralEnabled || customAiKey) {
                         try {
                             await speakViaNeuralApi(clean, seqId);
@@ -3608,7 +3670,7 @@
                         } catch (_) {}
                     },
                     setSelectedElevenVoice(id) {
-                        selectedElevenVoiceId = id || 'pNInz6obpgDQGcFmaJgB';
+                        selectedElevenVoiceId = id || 'TX3LPaxmHKxFdv7VOQHJ';
                         audioBlobUrlCache.clear();
                         try { localStorage.setItem('gunda_eleven_voice_id', selectedElevenVoiceId); } catch (_) {}
                         updateEngineStatusUI();
@@ -3626,15 +3688,24 @@
                         updateEngineStatusUI();
                         this.loadElevenLabsVoices();
                     },
-                    async refreshNeuralStatus() {
-                        try {
-                            const data = await apiFetch('/api/tts/status');
-                            if (data && typeof data.neuralEnabled === 'boolean') {
-                                serverNeuralInfo = data;
-                                updateEngineStatusUI();
-                                this.loadElevenLabsVoices();
+                    refreshNeuralStatus() {
+                        statusReadyPromise = (async () => {
+                            try {
+                                const data = await apiFetch('/api/tts/status');
+                                if (data && typeof data.neuralEnabled === 'boolean') {
+                                    serverNeuralInfo = data;
+                                    if (data.voice && !localStorage.getItem('gunda_eleven_voice_id')) {
+                                        selectedElevenVoiceId = data.voice;
+                                    }
+                                    updateEngineStatusUI();
+                                    this.loadElevenLabsVoices();
+                                }
+                            } catch (_) {
+                            } finally {
+                                statusResolved = true;
                             }
-                        } catch (_) {}
+                        })();
+                        return statusReadyPromise;
                     },
                     showSilentHost(durationMs = 10000, label = '🔇 Narrator Off — Next screen in 10s…', badge = 'Host Quiet') {
                         thisShowSilentHostFallback(durationMs, label, badge);
@@ -3837,6 +3908,13 @@
                         <circle cx="80" cy="51" r="14" fill="none" stroke="#34d399" stroke-width="1.4" class="host-wave-ring" style="animation-delay:0.35s"/>
                     </svg>
                 `;
+            }
+
+            function renderRoleBadgeIcon(roleKey, sizeClass = 'w-4 h-4') {
+                if (roleKey === 'gunda') {
+                    return renderGundaCrestSVG(`${sizeClass} inline-block align-middle shrink-0`);
+                }
+                return ROLE_META[roleKey]?.icon || '';
             }
 
             let gundaCrestUid = 0;
@@ -4288,13 +4366,17 @@
                     `;
                 }
                 // Weapon SVGs (Cricket Bat, Baseball Bat, Pistol, RPG)
-                // rpg
+                // rpg (shoulder-fired RPG-7 launcher)
                 return `
-                    <g transform="translate(87, 68) rotate(-24)">
-                        <rect x="-5" y="10" width="10" height="4" rx="1.2" fill="#365314" stroke="#a3e635" stroke-width="0.7"/>
-                        <rect x="-4.2" y="-18" width="8.4" height="29" rx="2" fill="#4d7c0f" stroke="#bef264" stroke-width="0.9"/>
-                        <rect x="-1.8" y="-8" width="3.6" height="8" rx="1" fill="#1e293b"/>
-                        <path d="M-6 -18 L6 -18 L3 -25 L0 -30 L-3 -25 Z" fill="#dc2626" stroke="#fca5a5" stroke-width="0.8"/>
+                    <g transform="translate(85, 68) rotate(-22)">
+                        <path d="M-15 -3.6 L-10 -2.2 L-10 2.2 L-15 3.6 Z" fill="#475569" stroke="#cbd5e1" stroke-width="0.7"/>
+                        <rect x="-10.5" y="-2.2" width="23" height="4.4" rx="1" fill="#3f6212" stroke="#a3e635" stroke-width="0.75"/>
+                        <rect x="-5.5" y="-2.8" width="10" height="5.6" rx="1" fill="#92400e" stroke="#f59e0b" stroke-width="0.65"/>
+                        <path d="M-1.5 2.6 L1 2.6 L0.2 8.2 L-2.2 8.2 Z" fill="#18181b" stroke="#71717a" stroke-width="0.6"/>
+                        <path d="M4.5 2.6 L7 2.6 L6.2 8.2 L3.8 8.2 Z" fill="#18181b" stroke="#71717a" stroke-width="0.6"/>
+                        <rect x="8.5" y="-4.4" width="1.4" height="2.4" fill="#e2e8f0"/>
+                        <path d="M12 -1.9 L15 -4.4 L19.5 -3.2 L23.5 0 L19.5 3.2 L15 4.4 L12 1.9 Z" fill="#365314" stroke="#d9f99d" stroke-width="0.75"/>
+                        <circle cx="23.5" cy="0" r="1.1" fill="#fbbf24"/>
                     </g>
                 `;
             }
@@ -4371,14 +4453,7 @@
                     `;
                 }
                 // gunda emblem
-                return `
-                    <svg viewBox="0 0 56 56" class="w-11 h-11 trophy-anim" aria-hidden="true">
-                        <circle cx="28" cy="28" r="20" fill="#881337" stroke="#fb7185" stroke-width="2"/>
-                        <path d="M18 22 L25 25 L19 28 Z" fill="#fda4af"/>
-                        <path d="M38 22 L31 25 L37 28 Z" fill="#fda4af"/>
-                        <path d="M18 36 Q28 31 38 36" fill="none" stroke="#ffe4e6" stroke-width="2.4" stroke-linecap="round"/>
-                    </svg>
-                `;
+                return renderGundaCrestSVG('w-16 h-16 sm:w-20 sm:h-20 trophy-anim');
             }
 
             let cabinUidCounter = 0;
@@ -4788,6 +4863,23 @@
                             <line x1="-6" y1="6" x2="6" y2="-6" stroke="#94a3b8" stroke-width="1.4"/>
                         </g>
                     </g>
+                `;
+            }
+
+            function renderMorningApproachingScene(roundLabel, subText = 'Night actions locked in — morning is breaking soon…') {
+                return `
+                    <div class="relative w-full h-full flex-1 overflow-hidden flex flex-col items-center justify-center p-6 sm:p-10 text-center" style="background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.18), transparent 55%), linear-gradient(180deg, #090d1e 0%, #1e1b4b 55%, #431407 100%);">
+                        <div class="relative z-10 max-w-md space-y-4 clue-pop">
+                            <div class="mx-auto w-16 h-16 rounded-full bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-3xl shadow-[0_0_24px_rgba(56,189,248,0.28)]">
+                                🕵️
+                            </div>
+                            <div class="inline-block px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-extrabold uppercase tracking-wider">
+                                Round ${roundLabel} • Pre-Dawn Sweep
+                            </div>
+                            <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Waiting on Night Patrol…</h3>
+                            <p class="text-sm sm:text-base text-zinc-200 leading-relaxed">${esc(subText)}</p>
+                        </div>
+                    </div>
                 `;
             }
 
@@ -6834,7 +6926,7 @@
                     if ($('gunda-swap-clues')) {
                         $('gunda-swap-clues').innerHTML = (state.clues && state.clues.length)
                             ? `<span class="text-rose-300 font-extrabold uppercase tracking-wider">⚠️ Clues:</span> ` +
-                              state.clues.map(c => `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-100 font-semibold">${esc(c.label)}</span>`).join('')
+                              state.clues.map(c => `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-100 font-semibold">${c.round ? `R${c.round} • ` : ''}${esc(c.label)}</span>`).join('')
                             : `<span class="text-zinc-400">No public clues leaked yet — save swaps for later rounds if you want.</span>`;
                     }
 
@@ -7306,16 +7398,17 @@
                         strip.innerHTML = state.clues.map(c => {
                             const unlocked = isClueUnlocked(c.key);
                             const active = uiState.activeClueFilter === c.key;
+                            const rPrefix = c.round ? `<span class="inline-block px-1.5 py-0.2 rounded bg-black/25 text-[10px] sm:text-xs font-extrabold tracking-wide mr-1 opacity-90">R${c.round}</span>` : '';
                             return `
                                 <button type="button" data-clue-filter="${esc(c.key)}" ${unlocked ? '' : 'disabled'}
-                                    class="clue-pop shrink-0 text-xs sm:text-sm font-bold px-3 py-1 rounded-full border-[1.5px] transition ${
+                                    class="clue-pop shrink-0 inline-flex items-center text-xs sm:text-sm font-bold px-3 py-1 rounded-full border-[1.5px] transition ${
                                         !unlocked
                                             ? 'bg-zinc-900/75 border-white/15 text-zinc-400 cursor-not-allowed'
                                             : active
                                                 ? 'bg-amber-400 text-zinc-950 border-amber-200 shadow-[0_0_14px_rgba(251,191,36,0.45)]'
                                                 : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-400/40'
                                     }">
-                                    ${unlocked ? esc(c.label) : ((c.key.startsWith('weapon:') || c.key.startsWith('weapon_cat:')) ? `🔒 ${esc(c.label)} (Reveals R3)` : `🔒 ${esc(c.label)} (Hidden)`)}
+                                    ${unlocked ? `${rPrefix}${esc(c.label)}` : ((c.key.startsWith('weapon:') || c.key.startsWith('weapon_cat:')) ? `🔒 ${rPrefix}${esc(c.label)} (Reveals R3)` : `🔒 ${rPrefix}${esc(c.label)} (Hidden)`)}
                                 </button>
                             `;
                         }).join('');
@@ -7328,10 +7421,10 @@
                 if (partyBar && human && partyRoles.includes(human.role)) {
                     const teammates = state.partyTeammates || [];
                     const roleLabel = ROLE_META[human.role].label;
-                    const roleIcon = ROLE_META[human.role].icon;
+                    const roleIcon = renderRoleBadgeIcon(human.role, 'w-4 h-4');
                     partyBar.classList.remove('hidden');
                     partyBar.innerHTML = `
-                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-300 shrink-0">${roleIcon} ${roleLabel} Party:</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-300 shrink-0 inline-flex items-center gap-1">${roleIcon} <span>${roleLabel} Party:</span></span>
                         <div class="flex items-center gap-1.5 overflow-x-auto">
                             ${teammates.length ? teammates.map(tm => `
                                 <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-semibold border ${
@@ -7705,7 +7798,9 @@
                 }
                 updateHud();
 
-                $('gameover-icon').innerHTML = renderSceneIconSVG(outcome.iconKind || (side === 'gunda' ? 'skull' : 'trophy'));
+                $('gameover-icon').innerHTML = side === 'gunda'
+                    ? renderGundaCrestSVG('w-16 h-16 sm:w-20 sm:h-20 trophy-anim')
+                    : renderSceneIconSVG(outcome.iconKind || 'trophy');
                 $('gameover-badge').textContent = outcome.badge || 'MATCH COMPLETE';
                 $('gameover-title').textContent = outcome.title || 'Game Over';
                 $('gameover-desc').textContent = outcome.desc || '';
@@ -7715,7 +7810,7 @@
                     <div style="animation-delay: ${idx * 120}ms" class="winner-card-float p-2 flex flex-col items-center min-w-[104px]">
                         ${renderAvatarSVG(p.avatar, 'w-20 h-24', p.weapon ? p.weapon.key : 'none')}
                         <span class="text-sm sm:text-base font-bold text-white truncate max-w-[110px] mt-1">${esc(p.name)}</span>
-                        <span class="text-xs sm:text-sm ${side === 'gunda' ? 'text-rose-300' : 'text-emerald-300'}">${ROLE_META[p.role]?.icon || ''} ${ROLE_META[p.role]?.label || ''}</span>
+                        <span class="text-xs sm:text-sm ${side === 'gunda' ? 'text-rose-300' : 'text-emerald-300'} inline-flex items-center gap-1 mt-0.5">${renderRoleBadgeIcon(p.role, 'w-4 h-4')} <span>${ROLE_META[p.role]?.label || ''}</span></span>
                     </div>
                 `).join('');
 
@@ -7726,8 +7821,8 @@
                             <span class="truncate">${esc(p.name)}${p.isMe ? ' (You)' : ''}</span>
                             ${p.alive ? '' : '<span class="text-[11px] text-zinc-400 shrink-0">(Out)</span>'}
                         </span>
-                        <span class="text-xs sm:text-sm font-bold ${p.role === 'gunda' ? 'text-rose-400' : 'text-zinc-300'} shrink-0">
-                            ${ROLE_META[p.role]?.icon || ''} ${ROLE_META[p.role]?.label || ''}
+                        <span class="text-xs sm:text-sm font-bold ${p.role === 'gunda' ? 'text-rose-400' : 'text-zinc-300'} shrink-0 inline-flex items-center gap-1">
+                            ${renderRoleBadgeIcon(p.role, 'w-4 h-4')} <span>${ROLE_META[p.role]?.label || ''}</span>
                         </span>
                     </div>
                 `).join('');
@@ -7816,7 +7911,7 @@
                 const pillsEl = $('setup-squad-pills');
                 if (pillsEl) {
                     pillsEl.innerHTML = `
-                        <span class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300">😈 ${g} Gunda${g > 1 ? 's' : ''}</span>
+                        <span class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 inline-flex items-center gap-1.5">${renderGundaCrestSVG('w-4 h-4 shrink-0')} ${g} Gunda${g > 1 ? 's' : ''}</span>
                         <span class="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300">🕵️ ${d} Detective${d !== 1 ? 's' : ''}</span>
                         <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">🩺 ${m} Medic${m !== 1 ? 's' : ''}</span>
                         <span class="px-2.5 py-1 rounded-full bg-white/10 text-zinc-200">🏘️ ${citizens}${isBots ? '' : '+'} Citizen${citizens !== 1 ? 's' : ''}</span>
@@ -8284,7 +8379,7 @@
                 const pills = $('lobby-squad-pills');
                 if (pills) {
                     pills.innerHTML = `
-                        <span class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300">🗡️ ${g} Gunda${g > 1 ? 's' : ''}</span>
+                        <span class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 inline-flex items-center gap-1.5">${renderGundaCrestSVG('w-4 h-4 shrink-0')} ${g} Gunda${g > 1 ? 's' : ''}</span>
                         <span class="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300">🕵️ ${d} Detective${d !== 1 ? 's' : ''}</span>
                         <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">🩺 ${m} Medic${m !== 1 ? 's' : ''}</span>
                         <span class="px-2.5 py-1 rounded-full bg-white/10 text-zinc-200">🧑 ${Math.max(0, val.citizenCount)} Citizen${val.citizenCount !== 1 ? 's' : ''}</span>
@@ -8703,7 +8798,7 @@
                             SoundEngine.playSfxDelayed(insp.isGunda ? 'inspect_gunda' : 'inspect_clear', 1620);
                             showPhaseOverlay(renderDetectiveInspectionScene(inspTarget), 'scene-hold-anim', 15000, !!(state?.me?.alive && state?.me?.role === 'detective'));
                         } else {
-                            showPhaseOverlay(renderNightfallScreenSVG(round, 'Night investigation underway before dawn…'), 'scene-hold-anim', 15000, false);
+                            showPhaseOverlay(renderMorningApproachingScene(round, 'Detective is checking their lead before morning breaks…'), 'scene-hold-anim', 15000, false);
                         }
                     }
                     updateRevealContinueBar(phase);
@@ -9029,35 +9124,35 @@
                     subtitle: 'Super easy rules: everyone wears a disguise in a cabin. Find the sneaky Gundas before they catch you!',
                     renderVisual: () => `
                         <div class="htp-slide-anim w-full max-w-2xl space-y-4 text-center">
-                            <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/95 border border-zinc-700/90 flex flex-wrap items-center justify-center gap-4 sm:gap-7 shadow-xl">
+                            <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-center gap-4 sm:gap-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
                                 <div class="htp-float-loop flex flex-col items-center gap-2">
                                     ${renderAvatarSVG({ shirt: '#e11d48', pants: '#18181b', hairColor: '#18181b', eyeColor: '#3b82f6', beard: 'full' }, 'w-24 h-28 sm:w-28 sm:h-32', 'pistol', { hat: true, sunglasses: true, mask: true })}
-                                    <span class="px-3 py-1 rounded-full bg-rose-950 text-rose-200 text-xs font-extrabold border border-rose-500/60">🎩 🕶️ 😷 Everyone Wears Costumes!</span>
+                                    <span class="px-3 py-1 rounded-full bg-rose-500/15 text-rose-200 text-xs font-extrabold border border-rose-400/35">🎩 🕶️ 😷 Disguises On!</span>
                                 </div>
                                 <div class="flex flex-col items-center gap-1.5">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Take Off Masks!</span>
-                                    <div class="flex items-center gap-1 text-xl sm:text-2xl font-black text-amber-300">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-rose-300">Disguise Vote</span>
+                                    <div class="flex items-center gap-1 text-xl sm:text-2xl font-black text-rose-400">
                                         <span class="htp-chase-1">❯</span>
                                         <span class="htp-chase-2">❯</span>
                                         <span class="htp-chase-3">❯</span>
                                     </div>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-zinc-800 border border-zinc-600 text-[11px] font-bold text-zinc-200">See Hair, Eyes &amp; Toys in R3</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15 text-[11px] font-bold text-zinc-200">See Faces &amp; Weapons in R3</span>
                                 </div>
                                 <div class="htp-float-loop flex flex-col items-center gap-2" style="animation-delay:0.55s">
                                     ${renderAvatarSVG({ shirt: '#2563eb', pants: '#18181b', hairColor: '#b91c1c', eyeColor: '#22c55e', beard: 'mustache' }, 'w-24 h-28 sm:w-28 sm:h-32', 'pistol', { hat: false, sunglasses: false, mask: false })}
-                                    <span class="px-3 py-1 rounded-full bg-emerald-950 text-emerald-200 text-xs font-extrabold border border-emerald-500/60">Now We See Clues!</span>
+                                    <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-200 text-xs font-extrabold border border-emerald-400/35">Now We See Clues!</span>
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left text-xs sm:text-sm">
-                                <div class="htp-pop-soft p-3.5 rounded-xl bg-zinc-900/95 border border-zinc-700/90 shadow">
-                                    <div class="font-extrabold text-white">1️⃣ Put on Costumes</div>
+                                <div class="htp-pop-soft p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                                    <div class="font-extrabold text-white">1️⃣ Disguises Hidden</div>
                                     <div class="text-zinc-300 mt-1">At first, a Hat, Sunglasses &amp; Mask hide everyone’s Hair, Eyes &amp; Beard!</div>
                                 </div>
-                                <div class="htp-pop-soft p-3.5 rounded-xl bg-zinc-900/95 border border-zinc-700/90 shadow" style="animation-delay:0.08s">
+                                <div class="htp-pop-soft p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" style="animation-delay:0.08s">
                                     <div class="font-extrabold text-white">2️⃣ Hunt for Clues</div>
-                                    <div class="text-zinc-300 mt-1">Every morning, Town gets a clue (like “Brown Hair” or “Explosive Weapon”)!</div>
+                                    <div class="text-zinc-300 mt-1">Clues aren’t guaranteed every morning—Town only earns a clue if Detectives spot a Gunda or Medics block an attack!</div>
                                 </div>
-                                <div class="htp-pop-soft p-3.5 rounded-xl bg-zinc-900/95 border border-zinc-700/90 shadow" style="animation-delay:0.16s">
+                                <div class="htp-pop-soft p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" style="animation-delay:0.16s">
                                     <div class="font-extrabold text-white">3️⃣ Weapons Show in Round 3</div>
                                     <div class="text-zinc-300 mt-1">Wait until Round 3 to see everyone’s Bat, Pistol, or RPG!</div>
                                 </div>
@@ -9119,21 +9214,21 @@
                         const r = roles[htpRoleIdx % roles.length];
                         const roleBtns = roles.map((item, idx) => `
                             <button type="button" data-htp-role="${idx}"
-                                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border transition cursor-pointer ${
+                                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${
                                     idx === htpRoleIdx
-                                        ? 'bg-white text-zinc-950 border-white shadow-lg scale-[1.03]'
-                                        : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-700'
+                                        ? 'depth-btn-primary text-white scale-[1.03]'
+                                        : 'bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 border border-white/10'
                                 }">
-                                ${ROLE_META[item.key]?.icon || ''} ${item.name.split(' ')[0]}
+                                <span class="inline-flex items-center gap-1.5">${renderRoleBadgeIcon(item.key, 'w-4 h-4')} <span>${item.name.split(' ')[0]}</span></span>
                             </button>
                         `).join('');
                         return `
                             <div class="htp-slide-anim w-full max-w-2xl space-y-4 text-center">
                                 <div class="flex flex-wrap items-center justify-center gap-2">${roleBtns}</div>
-                                <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/95 border border-zinc-700/90 flex flex-col sm:flex-row items-center gap-5 text-left shadow-xl">
+                                <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col sm:flex-row items-center gap-5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
                                     <div class="flex flex-col items-center justify-center shrink-0 min-w-[140px] gap-2">
                                         ${r.animHtml}
-                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-zinc-800 border border-zinc-600 text-zinc-100">${r.badge}</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-500/15 border border-rose-400/30 text-rose-200">${r.badge}</span>
                                     </div>
                                     <div class="space-y-2 flex-1">
                                         <div class="text-xl sm:text-2xl font-black text-white">${r.name}</div>
@@ -9153,26 +9248,26 @@
                     renderVisual: () => `
                         <div class="htp-slide-anim w-full max-w-2xl space-y-3.5 text-left text-xs sm:text-sm">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                                <div class="p-4 rounded-2xl bg-indigo-950/90 border border-indigo-500/50 space-y-2.5 shadow-lg">
+                                <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-400/30 space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                                     <div class="flex items-center justify-between gap-3">
                                         <div class="text-base sm:text-lg font-black text-indigo-200">🌙 Night Time Actions</div>
-                                        <div class="flex items-center gap-3 text-lg shrink-0 pr-1">
+                                        <div class="flex items-center gap-2 text-lg shrink-0">
                                             <span class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center"><span class="htp-dagger-sneak inline-block" title="Gunda Stalks">🗡️</span></span>
                                             <span class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center"><span class="htp-beam-sweep inline-block" title="Detective Scans">🔎</span></span>
                                             <span class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center"><span class="htp-shield-glow inline-block" title="Medic Shields">🛡️</span></span>
                                         </div>
                                     </div>
-                                    <p class="text-zinc-100 leading-relaxed">Gundas secretly pick a target, Detectives scan 1 suspect, and Medics shield 1 friend to save them!</p>
+                                    <p class="text-zinc-200 leading-relaxed">Gundas secretly pick a target, Detectives scan 1 suspect, and Medics shield 1 friend to save them!</p>
                                 </div>
-                                <div class="p-4 rounded-2xl bg-amber-950/90 border border-amber-500/50 space-y-2.5 shadow-lg">
+                                <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30 space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                                     <div class="flex items-center justify-between gap-3">
                                         <div class="text-base sm:text-lg font-black text-amber-200">☀️ Morning News &amp; Clues</div>
                                         <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0"><span class="htp-dice-loop inline-block text-lg">☀️</span></span>
                                     </div>
-                                    <p class="text-zinc-100 leading-relaxed">Sunlight wakes the cabin! The Morning Report reveals who was knocked out or saved, and Detective or Medic clues pop onto everyone’s screen!</p>
+                                    <p class="text-zinc-200 leading-relaxed">Sunlight wakes the cabin! The Morning Report announces who was knocked out or saved—and if a Detective catches a Gunda or a Medic blocks a hit, a bonus clue pops onto the screen (not guaranteed every round)!</p>
                                 </div>
                             </div>
-                            <div class="p-4 rounded-2xl bg-zinc-900/95 border border-zinc-700 space-y-2.5 shadow-lg">
+                            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                                 <div class="flex items-center justify-between gap-3">
                                     <div class="text-base sm:text-lg font-black text-white">💬 Chat, Match Clues &amp; Vote!</div>
                                     <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><span class="htp-scale-loop inline-block text-lg">⚖️</span></span>
@@ -9223,13 +9318,13 @@
                     renderVisual: () => `
                         <div class="htp-slide-anim w-full max-w-2xl space-y-3.5 text-left text-xs sm:text-sm">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div class="htp-float-loop p-5 rounded-2xl bg-emerald-950/95 border border-emerald-400/60 space-y-2 shadow-lg">
+                                <div class="htp-float-loop p-5 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                                     <div class="text-xl sm:text-2xl font-black text-emerald-300">🏆 Good Guys Win!</div>
-                                    <p class="text-zinc-100 leading-relaxed">Vote out <strong>every single Gunda</strong> during daytime votes. Good guys win together—even if some friends got knocked out earlier!</p>
+                                    <p class="text-zinc-200 leading-relaxed">Vote out <strong>every single Gunda</strong> during daytime votes. Good guys win together—even if some friends got knocked out earlier!</p>
                                 </div>
-                                <div class="htp-float-loop p-5 rounded-2xl bg-rose-950/95 border border-rose-500/60 space-y-2 shadow-lg" style="animation-delay:0.45s">
-                                    <div class="text-xl sm:text-2xl font-black text-rose-300">😈 Gundas Win!</div>
-                                    <p class="text-zinc-100 leading-relaxed">If enough Good Guys are knocked out so that Gundas have as many players left as the Good Guys (like <strong>2 Gundas vs 2 Good Guys</strong>), the Gundas take over the cabin!</p>
+                                <div class="htp-float-loop p-5 rounded-2xl bg-rose-500/10 border border-rose-500/40 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" style="animation-delay:0.45s">
+                                    <div class="text-xl sm:text-2xl font-black text-rose-300 flex items-center gap-2">${renderGundaCrestSVG('w-7 h-7 shrink-0')} <span>Gundas Win!</span></div>
+                                    <p class="text-zinc-200 leading-relaxed">If enough Good Guys are knocked out so that Gundas have as many players left as the Good Guys (like <strong>2 Gundas vs 2 Good Guys</strong>), the Gundas take over the cabin!</p>
                                 </div>
                             </div>
                         </div>
@@ -9238,15 +9333,19 @@
             ];
 
             function renderHowToPlaySlide() {
+                const htpLogo = $('htp-crest-logo');
+                if (htpLogo && !htpLogo.innerHTML) {
+                    htpLogo.innerHTML = renderGundaCrestSVG('w-full h-full');
+                }
                 const slide = HTP_SLIDES[htpSlideIdx] || HTP_SLIDES[0];
                 const tabsEl = $('htp-tabs');
                 if (tabsEl) {
                     tabsEl.innerHTML = HTP_SLIDES.map((s, idx) => `
                         <button type="button" data-htp-tab="${idx}"
-                            class="shrink-0 whitespace-nowrap px-3 py-1.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer ${
+                            class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer ${
                                 idx === htpSlideIdx
-                                    ? 'bg-amber-400 text-zinc-950 shadow'
-                                    : 'bg-white/10 hover:bg-white/15 text-zinc-300'
+                                    ? 'depth-btn-primary text-white shadow'
+                                    : 'bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-300'
                             }">
                             ${s.tab}
                         </button>
@@ -9530,8 +9629,12 @@
                         data = await apiFetch('/api/identity');
                     }
                     if ($('setup-server-status')) {
-                        $('setup-server-status').textContent = '● Online Ready';
-                        $('setup-server-status').className = 'font-semibold text-emerald-300';
+                        const beVer = data.backendVersion || 'unknown';
+                        const inSync = beVer === FRONTEND_VERSION;
+                        $('setup-server-status').textContent = `● Online Ready • BE v${beVer} • FE v${FRONTEND_VERSION}`;
+                        $('setup-server-status').className = inSync
+                            ? 'font-semibold text-emerald-300 tabular'
+                            : 'font-semibold text-amber-300 tabular';
                     }
                     identity = Object.assign({}, identity, data);
                     NarratorEngine.refreshNeuralStatus();
@@ -10048,9 +10151,9 @@
             }
 
             function buildSimulatedDemoScenes() {
-                const expClue = { key: 'weapon_cat:explosive', label: 'Weapon Type: 💥 Explosive Weapon', category: 'Weapon Class', type: 'weapon_cat', icon: '💥' };
+                const expClue = { key: 'weapon_cat:explosive', label: 'Weapon Type: 💥 Explosive Weapon', category: 'Weapon Class', type: 'weapon_cat', icon: '💥', round: 1 };
                 const expWeapon = { key: 'weapon_cat:explosive', label: 'Explosive Weapon', icon: '💥', categoryKey: 'explosive' };
-                const brownHairClue = { key: 'hair:brown', label: 'Brown Hair', category: 'Hair Color', type: 'trait' };
+                const brownHairClue = { key: 'hair:brown', label: 'Brown Hair', category: 'Hair Color', type: 'trait', round: 2 };
                 const baseStoryKill = 'YOOO deadass what is going ON in this cabin my boy?! Priya heard one tiny squeak by the snacks, tiptoed downstairs in socks thinking they was tough, and got folded like a lawn chair before they could even yell "yo who that?!" By sunrise, all they left behind was one loose Timb, spilled ramen, and an empty chair — Priya is officially OUTTA HERE!';
                 const baseStorySave = 'Nah son — Coulda Been NYC does NOT insure cabins like this! Aarav was two seconds from getting packed up like bacon-egg-and-cheese leftovers, when the Medic kicked the door off the hinges screaming "NOT MY MANS!" and dragged them to safety!';
                 const makeView = (phase, round, opts = {}) => {
@@ -10116,7 +10219,7 @@
                     { title: '7/11 • Day Discussion + 💀 Report + Chat', holdMs: 6200, view: makeView('discussion', 1, {
                         priyaAlive: false,
                         clues: [expClue],
-                        morningText: 'Priya died overnight. Clue: Weapon Type: Explosive Weapon.',
+                        morningText: 'Priya died overnight.',
                         lockedVoterIds: ['d1', 'd2', 'd6'],
                         chat: {
                             aliveMessages: [
