@@ -895,7 +895,7 @@ function enterBriefingPhase(room) {
     if (!room || !room.match) return;
     room.phase = 'briefing';
     room.match.readyMap = {};
-    schedulePhaseTimer(room, 25000, enterCoverUpPhase);
+    schedulePhaseTimer(room, 34000, enterCoverUpPhase);
     broadcastRoom(room);
 }
 
@@ -1295,6 +1295,28 @@ function resolveNightActions(room) {
     }
 }
 
+function getMorningStoryMs(room) {
+    if (room?.config?.aiNarrationEnabled === false || room?._hostNarratorMuted) {
+        return 10000;
+    }
+    const storyTextLen = String(room?.match?.lastMorningEvents?.story || '').length;
+    return Math.max(12500, Math.min(22000, Math.round(storyTextLen * 72) + 3500));
+}
+
+function completeMorningOutcome(room) {
+    if (!room || !room.match) return;
+    const chain = room.match._revealChain || {};
+    if (room.phase === 'morning_eliminated' && chain.winOutcome) {
+        finishMatch(room, chain.winOutcome);
+    } else if (chain.hasLeakedWeapon) {
+        enterMorningWeaponClue(room);
+    } else if (chain.hasWitnessClue) {
+        enterMorningTraitClue(room);
+    } else {
+        enterDiscussionPhase(room);
+    }
+}
+
 function advanceFromDetectiveInspect(room) {
     if (!room || !room.match) return;
     const match = room.match;
@@ -1302,44 +1324,19 @@ function advanceFromDetectiveInspect(room) {
     match.readyMap = {};
 
     room.phase = 'dawn_sunrise';
-    const storyTextLen = String(match.lastMorningEvents?.story || '').length;
-    const morningStoryMs = Math.max(12500, Math.min(22000, Math.round(storyTextLen * 72) + 3500));
 
     schedulePhaseTimer(room, 3150, (r2) => {
+        const morningStoryMs = getMorningStoryMs(r2);
         if (chain.killedId) {
             r2.phase = 'morning_eliminated';
-            schedulePhaseTimer(r2, morningStoryMs, (r3) => {
-                if (chain.winOutcome) {
-                    finishMatch(r3, chain.winOutcome);
-                } else if (chain.hasLeakedWeapon) {
-                    enterMorningWeaponClue(r3);
-                } else if (chain.hasWitnessClue) {
-                    enterMorningTraitClue(r3);
-                } else {
-                    enterDiscussionPhase(r3);
-                }
-            });
+            schedulePhaseTimer(r2, morningStoryMs, completeMorningOutcome);
             broadcastRoom(r2);
         } else if (chain.savedId) {
             r2.phase = 'morning_saved';
-            schedulePhaseTimer(r2, morningStoryMs, (r3) => {
-                if (chain.hasLeakedWeapon) {
-                    enterMorningWeaponClue(r3);
-                } else if (chain.hasWitnessClue) {
-                    enterMorningTraitClue(r3);
-                } else {
-                    enterDiscussionPhase(r3);
-                }
-            });
+            schedulePhaseTimer(r2, morningStoryMs, completeMorningOutcome);
             broadcastRoom(r2);
         } else {
-            if (chain.hasLeakedWeapon) {
-                enterMorningWeaponClue(r2);
-            } else if (chain.hasWitnessClue) {
-                enterMorningTraitClue(r2);
-            } else {
-                enterDiscussionPhase(r2);
-            }
+            completeMorningOutcome(r2);
         }
     });
     broadcastRoom(room);
@@ -1575,6 +1572,22 @@ function handleWsAction(room, playerId, msg) {
         room.phaseEndsAt = null;
         syncBotsInLobby(room);
         broadcastRoom(room);
+        return;
+    }
+
+    if (type === 'set_client_narration') {
+        if (room.hostPlayerId === playerId) {
+            const nextMuted = !!msg.muted;
+            const changed = room._hostNarratorMuted !== nextMuted;
+            room._hostNarratorMuted = nextMuted;
+            if (changed && nextMuted && room.match && (room.phase === 'morning_eliminated' || room.phase === 'morning_saved')) {
+                const rem = room.phaseEndsAt ? (room.phaseEndsAt - Date.now()) : 10000;
+                if (rem > 10000) {
+                    schedulePhaseTimer(room, 10000, completeMorningOutcome);
+                    broadcastRoom(room);
+                }
+            }
+        }
         return;
     }
 

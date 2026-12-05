@@ -1323,29 +1323,55 @@
         .host-hand-speaking { transform-origin: 72px 76px; animation: hostHandMic 0.62s ease-in-out infinite; }
         .host-wave-ring { transform-origin: 79px 53px; animation: hostWavePulse 1.05s ease-out infinite; }
         .host-mouth-speaking { transform-origin: 48px 46px; animation: hostMouthTalk 0.28s ease-in-out infinite; }
+        .narrator-host-silent .host-head-speaking,
+        .narrator-host-silent .host-hand-speaking,
+        .narrator-host-silent .host-mouth-speaking {
+            animation: none !important;
+            transform: none !important;
+        }
+        .narrator-host-silent .host-wave-ring {
+            animation: none !important;
+            opacity: 0 !important;
+        }
         @keyframes shuffleCardLeft {
-            0%, 100% { transform: translate(0, 0) rotate(-6deg); }
-            45% { transform: translate(-34px, -10px) rotate(-18deg); }
-            65% { transform: translate(6px, -4px) rotate(3deg); }
+            0%, 100% { transform: translate(0, 0) rotate(-7deg); }
+            45% { transform: translate(-48px, -14px) rotate(-20deg) scale(1.04); }
+            72% { transform: translate(8px, -4px) rotate(4deg); }
         }
         @keyframes shuffleCardRight {
-            0%, 100% { transform: translate(0, 0) rotate(6deg); }
-            45% { transform: translate(34px, -8px) rotate(18deg); }
-            65% { transform: translate(-6px, -4px) rotate(-3deg); }
+            0%, 100% { transform: translate(0, 0) rotate(7deg); }
+            45% { transform: translate(48px, -12px) rotate(20deg) scale(1.04); }
+            72% { transform: translate(-8px, -4px) rotate(-4deg); }
+        }
+        @keyframes gatherCardLeft {
+            0% { transform: translate(-88px, -16px) rotate(-18deg) scale(1.02); opacity: 0.9; }
+            100% { transform: translate(0, 0) rotate(-3deg) scale(1); opacity: 1; }
+        }
+        @keyframes gatherCardRight {
+            0% { transform: translate(88px, -14px) rotate(18deg) scale(1.02); opacity: 0.9; }
+            100% { transform: translate(0, 0) rotate(2deg) scale(1); opacity: 1; }
+        }
+        @keyframes deckTopSuspenseLift {
+            0% { transform: translateY(0px) scale(1) rotate(0deg); filter: drop-shadow(0 8px 18px rgba(0,0,0,0.65)); }
+            55% { transform: translateY(-28px) scale(1.10) rotate(-2deg); filter: drop-shadow(0 20px 32px rgba(251,191,36,0.45)); }
+            100% { transform: translateY(-38px) scale(1.16) rotate(0deg); filter: drop-shadow(0 26px 46px rgba(251,191,36,0.75)); }
         }
         @keyframes dealCardFlyIn {
             0% { opacity: 0; transform: translateY(-34px) scale(0.6) rotate(-14deg); }
             100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
         }
         @keyframes dealSelfFlip {
-            0% { opacity: 0; transform: scale(0.65) rotateY(95deg); }
-            60% { opacity: 1; transform: scale(1.06) rotateY(-8deg); }
-            100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+            0% { opacity: 0; transform: translateY(-20px) scale(0.85) rotateY(98deg); filter: drop-shadow(0 24px 40px rgba(251,191,36,0.55)); }
+            55% { opacity: 1; transform: translateY(-8px) scale(1.12) rotateY(-10deg); filter: drop-shadow(0 26px 46px rgba(251,191,36,0.85)); }
+            100% { opacity: 1; transform: translateY(0) scale(1.05) rotateY(0deg); filter: drop-shadow(0 18px 34px rgba(251,191,36,0.45)); }
         }
-        .card-shuffle-l { animation: shuffleCardLeft 0.68s ease-in-out infinite; }
-        .card-shuffle-r { animation: shuffleCardRight 0.68s ease-in-out infinite; }
-        .card-deal-fly { animation: dealCardFlyIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .card-deal-flip { animation: dealSelfFlip 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .card-shuffle-l { animation: shuffleCardLeft 1.35s ease-in-out infinite; }
+        .card-shuffle-r { animation: shuffleCardRight 1.35s ease-in-out infinite; }
+        .card-gather-l { animation: gatherCardLeft 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .card-gather-r { animation: gatherCardRight 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .card-deck-lift { animation: deckTopSuspenseLift 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .card-deal-fly { animation: dealCardFlyIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .card-deal-flip { animation: dealSelfFlip 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
     </style>
 </head>
 <body class="h-[100dvh] w-full p-0 sm:p-3 select-none">
@@ -1892,18 +1918,18 @@
         <!-- SCREEN 2: ROLE & WEAPON BRIEFING -->
         <section id="screen-briefing" class="hidden flex-1 flex flex-col justify-between py-2 min-h-0 max-w-4xl w-full mx-auto">
             <!-- ANIMATED CARD SHUFFLE & DISTRIBUTION STAGE (BEFORE REVEALING YOUR ROLE CARD) -->
-            <div id="briefing-deal-stage" class="hidden my-auto flex-1 flex flex-col items-center justify-center text-center space-y-5 px-3 py-4 overflow-y-auto overscroll-contain">
+            <div id="briefing-deal-stage" class="hidden my-auto flex-1 flex flex-col items-center justify-center text-center space-y-5 px-3 py-4 overflow-y-auto overscroll-contain transition-opacity duration-500 ease-out opacity-100">
                 <div class="space-y-1">
                     <div id="briefing-deal-badge" class="text-xs sm:text-sm font-black uppercase tracking-[0.22em] text-amber-300">Shuffling Secret Role Deck…</div>
                     <h2 id="briefing-deal-title" class="text-2xl sm:text-4xl font-black text-white">Mixing Citizen, Gunda, Detective &amp; Medic Cards</h2>
                 </div>
-                <div id="briefing-deal-visual" class="w-full max-w-2xl flex flex-col items-center justify-center gap-4"></div>
+                <div id="briefing-deal-visual" class="w-full max-w-2xl flex flex-col items-center justify-center gap-4 min-h-[260px] sm:min-h-[300px]"></div>
                 <button type="button" id="btn-skip-card-deal" class="px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold text-zinc-200 transition cursor-pointer">
                     Skip Deal Animation →
                 </button>
             </div>
 
-            <div id="briefing-reveal-stage" class="my-auto flex flex-col items-center text-center space-y-4 overflow-y-auto overscroll-contain px-4 pt-3 w-full">
+            <div id="briefing-reveal-stage" class="my-auto flex flex-col items-center text-center space-y-4 overflow-y-auto overscroll-contain px-4 pt-3 w-full transition-opacity duration-500 ease-out opacity-100">
                 <!-- First Item: Big Centered Player Avatar (Fixed Size/Spot -> Animates Covered In-Place!) -->
                 <div class="relative flex items-center justify-center">
                     <div id="briefing-cover-halo" class="pointer-events-none absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full" style="background: radial-gradient(circle, rgba(99,102,241,0.34) 0%, rgba(139,92,246,0.14) 38%, rgba(99,102,241,0) 68%);"></div>
@@ -2316,15 +2342,15 @@
             <div id="narrator-examples-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-2.5 pr-1 py-1"></div>
         </div>
 
-        <!-- ANIMATED NARRATOR MC HOST AVATAR HOLDING A MIC (APPEARS WHENEVER AI NARRATION SPEAKS) -->
-        <div id="narrator-host-widget" class="hidden pointer-events-none fixed top-14 right-2.5 sm:top-auto sm:right-auto sm:left-5 sm:bottom-5 z-[55] flex items-center sm:items-end gap-2 bg-zinc-950/92 border border-amber-400/45 rounded-2xl px-2 py-1.5 sm:px-2.5 sm:py-2 shadow-[0_12px_32px_rgba(0,0,0,0.75)] backdrop-blur-md">
+        <!-- ANIMATED NARRATOR MC HOST AVATAR HOLDING A MIC (APPEARS WHENEVER AI NARRATION SPEAKS OR SILENT 10S MODE) -->
+        <div id="narrator-host-widget" class="hidden opacity-0 translate-y-3 transition-all duration-700 ease-out pointer-events-none fixed right-2.5 sm:top-auto sm:right-auto sm:left-5 sm:bottom-5 z-[55] flex items-center sm:items-end gap-1.5 sm:gap-2 bg-zinc-950/92 border border-amber-400/45 rounded-2xl px-2 py-1 sm:px-2.5 sm:py-2 shadow-[0_12px_32px_rgba(0,0,0,0.75)] backdrop-blur-md">
             <div id="narrator-host-avatar-box" class="w-11 h-11 sm:w-16 sm:h-16 shrink-0"></div>
             <div class="pr-0.5 sm:pr-1 sm:pb-1">
                 <div class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/45 text-[9px] sm:text-xs font-black uppercase tracking-wider text-amber-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span>Host On Mic</span>
+                    <span id="narrator-host-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span id="narrator-host-badge">Host On Mic</span>
                 </div>
-                <div class="hidden sm:block text-xs font-bold text-zinc-200 mt-1 max-w-[170px] truncate">🎙️ AI Narrator Speaking…</div>
+                <div id="narrator-host-subtitle" class="hidden sm:block text-xs font-bold text-zinc-200 mt-1 max-w-[190px] truncate">🎙️ AI Narrator Speaking…</div>
             </div>
         </div>
 
@@ -2953,6 +2979,22 @@
                                 playTone(164.81, { dur: 0.28, type: 'triangle', vol: 0.18, slideTo: 123.47, attack: 0.03 });
                                 playTone(246.94, { dur: 0.22, type: 'sine', vol: 0.14, delay: 0.10, slideTo: 293.66, attack: 0.03 });
                                 break;
+                            case 'card_shuffle':
+                                [0, 0.13, 0.27, 0.41, 0.56, 0.72, 0.88].forEach((d, idx) => {
+                                    playNoiseBand({ dur: 0.09, filterType: 'bandpass', startHz: 1500 + idx * 140, endHz: 3200, q: 2.2, vol: 0.20, delay: d, attack: 0.01, directMaster: true });
+                                    playTone(540 + (idx % 3) * 110, { dur: 0.05, type: 'triangle', vol: 0.09, delay: d + 0.015, attack: 0.005, directMaster: true });
+                                });
+                                break;
+                            case 'card_stack':
+                                playNoiseBand({ dur: 0.34, filterType: 'bandpass', startHz: 2400, endHz: 650, q: 1.8, vol: 0.26, delay: 0.0, attack: 0.02, directMaster: true });
+                                playTone(135, { dur: 0.18, type: 'triangle', vol: 0.24, slideTo: 68, delay: 0.22, attack: 0.01, directMaster: true });
+                                playTone(220, { dur: 0.12, type: 'sine', vol: 0.16, delay: 0.24, attack: 0.01, directMaster: true });
+                                break;
+                            case 'card_draw_riser':
+                                playNoiseBand({ dur: 0.22, filterType: 'bandpass', startHz: 1400, endHz: 3600, q: 2.0, vol: 0.20, delay: 0.02, attack: 0.015, directMaster: true });
+                                playTone(220.00, { dur: 0.95, type: 'sine', vol: 0.18, slideTo: 440.00, delay: 0.08, attack: 0.12, directMaster: true });
+                                playTone(329.63, { dur: 0.85, type: 'sine', vol: 0.13, slideTo: 659.25, delay: 0.20, attack: 0.14, directMaster: true });
+                                break;
                             default:
                                 break;
                         }
@@ -2986,6 +3028,10 @@
                 let delayedSeq = 0;
                 let speechActive = false;
                 let speechDoneResolvers = [];
+                let hostLingerTimer = null;
+                let hostFadeTimer = null;
+                let silentHostTimer = null;
+                let hostMode = 'hidden';
                 const audioBlobUrlCache = new Map();
 
                 function resolveSpeechWaiters() {
@@ -2995,20 +3041,114 @@
                     pending.forEach(fn => { try { fn(); } catch (_) {} });
                 }
 
-                function updateNarratorHostWidget(active) {
+                function clearHostFadeTimers() {
+                    clearTimeout(hostLingerTimer);
+                    clearTimeout(hostFadeTimer);
+                    clearTimeout(silentHostTimer);
+                    hostLingerTimer = null;
+                    hostFadeTimer = null;
+                    silentHostTimer = null;
+                }
+
+                function applyHostTransitionOut(immediate = false) {
                     const widget = $('narrator-host-widget');
                     if (!widget) return;
-                    const configAllowed = !serverView?.config || serverView.config.aiNarrationEnabled !== false;
-                    const show = !!active && !voiceMuted && !SoundEngine.isMuted() && configAllowed;
-                    widget.classList.toggle('hidden', !show);
-                    if (show) {
-                        const demoBarVisible = !$('demo-control-bar')?.classList.contains('hidden');
-                        widget.classList.toggle('sm:bottom-20', demoBarVisible);
-                        widget.classList.toggle('sm:bottom-5', !demoBarVisible);
-                        const box = $('narrator-host-avatar-box');
-                        if (box && !box.innerHTML) {
-                            box.innerHTML = renderHostMcAvatarSVG();
+                    clearTimeout(hostLingerTimer);
+                    clearTimeout(hostFadeTimer);
+                    hostLingerTimer = null;
+                    if (widget.classList.contains('hidden')) {
+                        hostMode = 'hidden';
+                        return;
+                    }
+                    widget.classList.add('narrator-host-silent');
+                    const dot = $('narrator-host-dot');
+                    const badge = $('narrator-host-badge');
+                    const sub = $('narrator-host-subtitle');
+                    if (dot) {
+                        dot.classList.remove('animate-ping', 'bg-emerald-400');
+                        dot.classList.add('bg-amber-400');
+                    }
+                    if (!immediate && hostMode === 'speaking') {
+                        if (badge) badge.textContent = 'Host Wrapping Up';
+                        if (sub) sub.textContent = '🎙️ Stepping off the mic…';
+                    }
+                    const fadeOutNow = () => {
+                        hostMode = 'fading';
+                        widget.classList.remove('opacity-100', 'translate-y-0');
+                        widget.classList.add('opacity-0', 'translate-y-3');
+                        hostFadeTimer = setTimeout(() => {
+                            if (hostMode === 'fading') {
+                                widget.classList.add('hidden');
+                                hostMode = 'hidden';
+                            }
+                        }, 720);
+                    };
+                    if (immediate) {
+                        fadeOutNow();
+                    } else {
+                        hostLingerTimer = setTimeout(fadeOutNow, 1350);
+                    }
+                }
+
+                function showHostWidget(mode = 'speaking', subtitleText = null, badgeText = null) {
+                    const widget = $('narrator-host-widget');
+                    if (!widget) return;
+                    clearHostFadeTimers();
+                    const demoBarVisible = !$('demo-control-bar')?.classList.contains('hidden');
+                    widget.classList.toggle('sm:bottom-20', demoBarVisible);
+                    widget.classList.toggle('sm:bottom-5', !demoBarVisible);
+                    if (window.innerWidth < 640) {
+                        const hud = $('top-hud');
+                        const hudVisible = !!(hud && !hud.classList.contains('hidden'));
+                        const topPx = hudVisible ? Math.ceil(hud.getBoundingClientRect().bottom + 6) : 92;
+                        widget.style.top = `${Math.max(12, topPx)}px`;
+                    } else {
+                        widget.style.top = '';
+                    }
+                    const box = $('narrator-host-avatar-box');
+                    if (box && !box.innerHTML) {
+                        box.innerHTML = renderHostMcAvatarSVG();
+                    }
+                    const isSilent = mode === 'silent';
+                    hostMode = mode;
+                    widget.classList.toggle('narrator-host-silent', isSilent);
+
+                    const dot = $('narrator-host-dot');
+                    const badge = $('narrator-host-badge');
+                    const sub = $('narrator-host-subtitle');
+                    if (dot) {
+                        dot.classList.toggle('animate-ping', !isSilent);
+                        dot.classList.toggle('bg-emerald-400', !isSilent);
+                        dot.classList.toggle('bg-amber-400', isSilent);
+                    }
+                    if (badge) badge.textContent = badgeText || (isSilent ? 'Host Quiet' : 'Host On Mic');
+                    if (sub) sub.textContent = subtitleText || (isSilent ? '🔇 Narrator Off — Next in 10s…' : '🎙️ AI Narrator Speaking…');
+
+                    const wasHidden = widget.classList.contains('hidden');
+                    widget.classList.remove('hidden');
+                    if (wasHidden) {
+                        widget.classList.remove('opacity-100', 'translate-y-0');
+                        widget.classList.add('opacity-0', 'translate-y-3');
+                        requestAnimationFrame(() => {
+                            if (hostMode === 'speaking' || hostMode === 'silent') {
+                                widget.classList.remove('opacity-0', 'translate-y-3');
+                                widget.classList.add('opacity-100', 'translate-y-0');
+                            }
+                        });
+                    } else {
+                        widget.classList.remove('opacity-0', 'translate-y-3');
+                        widget.classList.add('opacity-100', 'translate-y-0');
+                    }
+                }
+
+                function updateNarratorHostWidget(active) {
+                    if (active) {
+                        const configAllowed = !serverView?.config || serverView.config.aiNarrationEnabled !== false;
+                        if (!voiceMuted && !SoundEngine.isMuted() && configAllowed) {
+                            showHostWidget('speaking');
                         }
+                    } else if (hostMode === 'speaking') {
+                        applyHostTransitionOut(false);
                     }
                 }
                 try {
@@ -3269,12 +3409,9 @@
                         if (keepWaiters) resolveSpeechWaiters();
                         return false;
                     }
-                    if (!ignoreMute && serverView?.config && serverView.config.aiNarrationEnabled === false) {
+                    if (!ignoreMute && (serverView?.config?.aiNarrationEnabled === false || voiceMuted || SoundEngine.isMuted())) {
                         if (keepWaiters) resolveSpeechWaiters();
-                        return false;
-                    }
-                    if (!ignoreMute && (voiceMuted || SoundEngine.isMuted())) {
-                        if (keepWaiters) resolveSpeechWaiters();
+                        thisShowSilentHostFallback();
                         return false;
                     }
                     stopAudioOnly();
@@ -3299,10 +3436,22 @@
                     return ok;
                 }
 
-                function stopInternal() {
+                function thisShowSilentHostFallback(durationMs = 10000, label = '🔇 Narrator Off — Moving on in 10s…', badge = 'Host Quiet') {
+                    showHostWidget('silent', label, badge);
+                    silentHostTimer = setTimeout(() => {
+                        if (hostMode === 'silent') {
+                            applyHostTransitionOut(true);
+                        }
+                    }, Math.max(1500, durationMs));
+                }
+
+                function stopInternal(keepSilentIfMutedScene = false) {
                     delayedSeq += 1;
                     stopAudioOnly();
                     resolveSpeechWaiters();
+                    if (!keepSilentIfMutedScene) {
+                        // Allow normal linger on stop
+                    }
                 }
 
                 try {
@@ -3316,7 +3465,10 @@
                         playInternal(text, false, false);
                     },
                     async speakDelayed(text, delayMs = 1350, phaseGuardFn = null) {
-                        if (voiceMuted || SoundEngine.isMuted()) return;
+                        if (voiceMuted || SoundEngine.isMuted() || serverView?.config?.aiNarrationEnabled === false) {
+                            thisShowSilentHostFallback(10000, '🔇 Narrator Off — Clue screen ready');
+                            return;
+                        }
                         const prevWait = speechActive
                             ? new Promise((resolve) => {
                                 const t = setTimeout(resolve, 20000);
@@ -3412,11 +3564,39 @@
                             }
                         } catch (_) {}
                     },
+                    showSilentHost(durationMs = 10000, label = '🔇 Narrator Off — Next screen in 10s…', badge = 'Host Quiet') {
+                        thisShowSilentHostFallback(durationMs, label, badge);
+                    },
+                    fadeOutHost(immediate = false) {
+                        clearTimeout(silentHostTimer);
+                        applyHostTransitionOut(immediate);
+                    },
+                    isMuted() {
+                        return !!voiceMuted;
+                    },
                     toggle() {
+                        const wasSpeaking = speechActive || hostMode === 'speaking' || hostMode === 'silent';
                         voiceMuted = !voiceMuted;
                         try { localStorage.setItem('gunda_narrator_muted', voiceMuted ? '1' : '0'); } catch (_) {}
-                        if (voiceMuted) this.stop();
-                        else this.speak('Ayoo cabin narrator is locked in!');
+                        wsSend({ type: 'set_client_narration', muted: voiceMuted });
+                        if (voiceMuted) {
+                            this.stop();
+                            const curPhase = serverView?.phase || '';
+                            const narratedPhases = new Set(['intro', 'briefing', 'morning_eliminated', 'morning_saved', 'morning_weapon_clue', 'morning_trait_clue', 'gunda_killed', 'innocent_executed']);
+                            if (narratedPhases.has(curPhase) || demoState?.active) {
+                                thisShowSilentHostFallback(10000, '🔇 Narrator off — moving in 10s…');
+                            } else if (wasSpeaking) {
+                                applyHostTransitionOut(true);
+                            }
+                            if (curPhase === 'morning_eliminated' || curPhase === 'morning_saved') {
+                                updateRevealContinueBar(curPhase);
+                            }
+                        } else {
+                            this.speak('Ayoo cabin narrator is locked in!');
+                            if (serverView?.phase === 'morning_eliminated' || serverView?.phase === 'morning_saved') {
+                                updateRevealContinueBar(serverView.phase);
+                            }
+                        }
                         updateVoiceButtons();
                     },
                     syncUI: updateVoiceButtons
@@ -3594,25 +3774,28 @@
 
                 if (!revealed) {
                     return `
-                        <div class="${compact ? 'w-16 h-22' : 'w-20 h-28'} rounded-xl bg-gradient-to-br from-amber-950 via-zinc-900 to-rose-950 border-2 border-amber-400/65 shadow-lg flex flex-col items-center justify-center p-1.5 text-center">
-                            <div class="text-xl sm:text-2xl">🃏</div>
-                            <div class="text-[9px] font-black tracking-widest text-amber-300 mt-0.5">GUNDA</div>
+                        <div class="${compact ? 'w-24 h-36 sm:w-28 sm:h-40' : 'w-32 h-48 sm:w-36 sm:h-52'} rounded-2xl bg-gradient-to-br from-amber-950 via-zinc-900 to-rose-950 border-2 border-amber-400/75 shadow-[0_14px_30px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center p-2 text-center">
+                            <div class="text-3xl sm:text-4xl">🃏</div>
+                            <div class="text-[11px] sm:text-xs font-black tracking-[0.22em] text-amber-300 mt-1">GUNDA</div>
+                            <div class="text-[8px] font-bold tracking-widest text-amber-100/60 mt-0.5 uppercase">Secret Deck</div>
                         </div>
                     `;
                 }
                 return `
-                    <div class="${compact ? 'w-24 h-32 p-2' : 'w-28 h-36 p-2.5'} rounded-2xl bg-gradient-to-br ${cfg.bg} border-2 ${cfg.border} shadow-xl flex flex-col items-center justify-between text-center">
-                        <span class="px-2 py-0.5 rounded-full text-[9px] font-black tracking-wider ${cfg.badgeBg}">${cfg.title}</span>
-                        <div class="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center">${cfg.icon}</div>
-                        <span class="text-[9px] font-bold text-zinc-300">ROLE CARD</span>
+                    <div class="${compact ? 'w-28 h-40 sm:w-32 sm:h-44 p-2.5' : 'w-40 h-56 sm:w-44 sm:h-60 p-3.5'} rounded-2xl bg-gradient-to-br ${cfg.bg} border-2 ${cfg.border} shadow-[0_18px_36px_rgba(0,0,0,0.75)] flex flex-col items-center justify-between text-center">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black tracking-wider ${cfg.badgeBg}">${cfg.title}</span>
+                        <div class="${compact ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-20 h-20 sm:w-24 sm:h-24'} flex items-center justify-center">${cfg.icon}</div>
+                        <span class="text-[9px] sm:text-[10px] font-bold tracking-widest text-zinc-300">ROLE CARD</span>
                     </div>
                 `;
             }
 
             let cardDealTimer = null;
+            let cardDealSubTimer = null;
 
             function playCardShuffleAndDeal(view) {
                 clearTimeout(cardDealTimer);
+                clearTimeout(cardDealSubTimer);
                 const dealStage = $('briefing-deal-stage');
                 const revealStage = $('briefing-reveal-stage');
                 const visual = $('briefing-deal-visual');
@@ -3624,61 +3807,120 @@
                 }
                 updateHud();
                 showScreen('screen-briefing');
-                dealStage.classList.remove('hidden');
-                revealStage.classList.add('hidden');
+                dealStage.classList.remove('hidden', 'opacity-0');
+                dealStage.classList.add('opacity-100');
+                revealStage.classList.add('hidden', 'opacity-0');
+                revealStage.classList.remove('opacity-100');
                 $('btn-begin-night')?.classList.add('hidden');
 
-                if (badge) badge.textContent = 'Step 1 • Shuffling Mystery Deck';
+                // Stage 1: Slow riffle shuffle with large cards + sound effects
+                if (badge) badge.textContent = 'Step 1 • Slow Mystery Shuffle';
                 if (title) title.textContent = 'Citizen • Gunda • Detective • Medic';
                 visual.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-center gap-3 py-2">
+                    <div class="flex flex-wrap items-center justify-center gap-3.5 sm:gap-5 py-2">
                         <div class="card-shuffle-l">${renderRoleCardSVG('citizen', true, true)}</div>
                         <div class="card-shuffle-r">${renderRoleCardSVG('gunda', true, true)}</div>
-                        <div class="card-shuffle-l" style="animation-delay:0.15s">${renderRoleCardSVG('detective', true, true)}</div>
-                        <div class="card-shuffle-r" style="animation-delay:0.15s">${renderRoleCardSVG('medic', true, true)}</div>
+                        <div class="card-shuffle-l" style="animation-delay:0.35s">${renderRoleCardSVG('detective', true, true)}</div>
+                        <div class="card-shuffle-r" style="animation-delay:0.35s">${renderRoleCardSVG('medic', true, true)}</div>
                     </div>
-                    <div class="text-xs sm:text-sm font-bold text-amber-200 animate-pulse">Shuffling one secret card for every player…</div>
+                    <div class="text-xs sm:text-sm font-bold text-amber-200 animate-pulse">Shuffling secret role cards slowly…</div>
                 `;
-                SoundEngine.playSfx('select');
+                SoundEngine.playSfx('card_shuffle');
+                cardDealSubTimer = setTimeout(() => {
+                    if (serverView?.phase === 'briefing') SoundEngine.playSfx('card_shuffle');
+                }, 1300);
 
+                // Stage 2: Cards gather cleanly into ONE stacked deck + stacking sound
                 cardDealTimer = setTimeout(() => {
                     if (!state?.me || serverView?.phase !== 'briefing') return;
-                    if (badge) badge.textContent = 'Step 2 • Dealing Cards Around Cabin';
-                    if (title) title.textContent = 'Every Player Gets 1 Secret Card';
                     const playersList = state.players || [];
+                    if (badge) badge.textContent = 'Step 2 • Forming Single Deck';
+                    if (title) title.textContent = `Stacking All ${playersList.length} Secret Cards`;
                     visual.innerHTML = `
-                        <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-                            ${playersList.map((p, i) => `
-                                <div class="card-deal-fly flex flex-col items-center gap-1 p-2 rounded-2xl ${p.isMe ? 'bg-amber-500/20 border-2 border-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.35)]' : 'bg-white/[0.04] border border-white/10'}" style="animation-delay:${i * 90}ms">
-                                    ${renderRoleCardSVG(state.me.role, false, true)}
-                                    <span class="text-xs font-extrabold ${p.isMe ? 'text-amber-200' : 'text-zinc-200'} truncate max-w-[76px]">${esc(p.name)}${p.isMe ? ' (You)' : ''}</span>
-                                </div>
-                            `).join('')}
+                        <div class="relative flex items-center justify-center py-4 min-h-[225px] sm:min-h-[245px]">
+                            <div class="relative flex items-center justify-center">
+                                <div class="card-gather-l absolute -left-2 -top-2 opacity-65 pointer-events-none">${renderRoleCardSVG('citizen', false, false)}</div>
+                                <div class="card-gather-r absolute left-2 top-2 opacity-80 pointer-events-none">${renderRoleCardSVG('gunda', false, false)}</div>
+                                <div class="relative z-10">${renderRoleCardSVG(state.me.role, false, false)}</div>
+                            </div>
                         </div>
-                        <div class="text-xs sm:text-sm font-bold text-emerald-300">Flipping your assigned card…</div>
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm font-extrabold text-amber-200">
+                            <span>🂠 Single Deck Locked • ${playersList.length} Players</span>
+                        </div>
                     `;
-                    SoundEngine.playSfx('ballot');
+                    SoundEngine.playSfx('card_stack');
 
+                    // Stage 3: Suspenseful top card lift off the single deck + riser SFX -> reveal user's card
                     cardDealTimer = setTimeout(() => {
                         if (!state?.me || serverView?.phase !== 'briefing') return;
-                        if (badge) badge.textContent = 'Your Card Drawn!';
-                        if (title) title.textContent = `You Drew: ${(ROLE_META[state.me.role] || ROLE_META.citizen).label}`;
-                        visual.innerHTML = `<div class="card-deal-flip">${renderRoleCardSVG(state.me.role, true, false)}</div>`;
-                        SoundEngine.playSfx('clue');
+                        if (badge) badge.textContent = 'Step 3 • Drawing Your Top Card…';
+                        if (title) title.textContent = 'What Did You Pull?';
+                        visual.innerHTML = `
+                            <div class="relative flex items-center justify-center pt-10 pb-2 min-h-[245px] sm:min-h-[265px]">
+                                <div class="relative">
+                                    <div class="opacity-55 translate-y-2 scale-[0.97]">${renderRoleCardSVG('citizen', false, false)}</div>
+                                    <div class="absolute inset-0 z-10 card-deck-lift">${renderRoleCardSVG(state.me.role, false, false)}</div>
+                                </div>
+                            </div>
+                            <div class="text-xs sm:text-sm font-black uppercase tracking-[0.22em] text-amber-300 animate-pulse">Lifting your random card from the top…</div>
+                        `;
+                        SoundEngine.playSfx('card_draw_riser');
 
                         cardDealTimer = setTimeout(() => {
-                            finishCardDealIntoBriefing(view);
-                        }, 1150);
-                    }, 1500);
-                }, 1450);
+                            if (!state?.me || serverView?.phase !== 'briefing') return;
+                            if (badge) badge.textContent = 'Your Secret Card Drawn!';
+                            if (title) title.textContent = `You Drew: ${(ROLE_META[state.me.role] || ROLE_META.citizen).label}`;
+                            visual.innerHTML = `
+                                <div class="relative flex items-center justify-center py-2">
+                                    <div class="card-deal-flip">${renderRoleCardSVG(state.me.role, true, false)}</div>
+                                </div>
+                                <div class="text-xs sm:text-sm font-extrabold text-emerald-300">Entering Your Role Briefing…</div>
+                            `;
+                            SoundEngine.playSfx('clue');
+                            SoundEngine.playSfxDelayed('role_reveal', 220);
+
+                            cardDealTimer = setTimeout(() => {
+                                finishCardDealIntoBriefing(view, false);
+                            }, 1600);
+                        }, 1450);
+                    }, 1650);
+                }, 2750);
             }
 
-            function finishCardDealIntoBriefing(view) {
+            function finishCardDealIntoBriefing(view, instant = true) {
                 clearTimeout(cardDealTimer);
-                $('briefing-deal-stage')?.classList.add('hidden');
-                $('briefing-reveal-stage')?.classList.remove('hidden');
-                $('btn-begin-night')?.classList.remove('hidden');
-                revealBriefingScreen(view || serverView);
+                clearTimeout(cardDealSubTimer);
+                const dealStage = $('briefing-deal-stage');
+                const revealStage = $('briefing-reveal-stage');
+                if (instant || !dealStage || !revealStage) {
+                    if (dealStage) {
+                        dealStage.classList.add('hidden');
+                        dealStage.classList.remove('opacity-0');
+                        dealStage.classList.add('opacity-100');
+                    }
+                    if (revealStage) {
+                        revealStage.classList.remove('hidden', 'opacity-0');
+                        revealStage.classList.add('opacity-100');
+                    }
+                    $('btn-begin-night')?.classList.remove('hidden');
+                    revealBriefingScreen(view || serverView);
+                    return;
+                }
+                dealStage.classList.remove('opacity-100');
+                dealStage.classList.add('opacity-0');
+                cardDealTimer = setTimeout(() => {
+                    dealStage.classList.add('hidden');
+                    dealStage.classList.remove('opacity-0');
+                    dealStage.classList.add('opacity-100');
+                    revealStage.classList.remove('hidden');
+                    revealStage.classList.add('opacity-0');
+                    revealBriefingScreen(view || serverView);
+                    requestAnimationFrame(() => {
+                        revealStage.classList.remove('opacity-0');
+                        revealStage.classList.add('opacity-100');
+                    });
+                    $('btn-begin-night')?.classList.remove('hidden');
+                }, 460);
             }
 
             function getWeaponCountdownText(short = false) {
@@ -7671,7 +7913,7 @@
                     const aliveCount = (state?.players || []).filter(p => p.alive).length;
                     const el = $('vote-result-progress');
                     if (el) el.textContent = `Ready for night: ${readyCount} / ${aliveCount} • Auto-advancing in ${formatTimer(remSec)}`;
-                } else if (phase === 'detective_inspect' || phase === 'morning_weapon_clue' || phase === 'morning_trait_clue') {
+                } else if (phase === 'detective_inspect' || phase === 'morning_eliminated' || phase === 'morning_saved' || phase === 'morning_weapon_clue' || phase === 'morning_trait_clue') {
                     updateRevealContinueBar(phase, remSec);
                 }
             }
@@ -7685,10 +7927,26 @@
                 const endsAt = serverView.phaseEndsAt;
                 const remSec = remSecOverride !== null
                     ? remSecOverride
-                    : (endsAt ? Math.max(0, Math.ceil((endsAt - (Date.now() + serverClockOffsetMs)) / 1000)) : 15);
+                    : (endsAt ? Math.max(0, Math.ceil((endsAt - (Date.now() + serverClockOffsetMs)) / 1000)) : 10);
                 const me = state?.me;
                 const readySet = new Set(state?.readyPlayerIds || []);
                 const imReady = !!(me && readySet.has(me.id));
+
+                if (phase === 'morning_eliminated' || phase === 'morning_saved') {
+                    const narratorOff = NarratorEngine.isMuted() || SoundEngine.isMuted() || (serverView?.config?.aiNarrationEnabled === false);
+                    actions.classList.toggle('hidden', !narratorOff);
+                    const overlay = $('night-ended-overlay');
+                    if (overlay) {
+                        overlay.classList.add('pointer-events-none');
+                        overlay.classList.remove('pointer-events-auto');
+                    }
+                    if (narratorOff) {
+                        if (statusEl) statusEl.textContent = '🔇 Narrator Off — Continuing silently';
+                        btn.disabled = true;
+                        btn.textContent = `Next screen in ${remSec}s…`;
+                    }
+                    return;
+                }
 
                 if (phase === 'detective_inspect') {
                     const canContinue = !!(me && me.alive && me.role === 'detective' && state?.detectiveLatestInspection);
@@ -8007,8 +8265,12 @@
                 lastRenderedPhaseKey = phaseKey;
 
                 if (phase === 'lobby') {
+                    if (isNewPhase) NarratorEngine.fadeOutHost(true);
                     renderLobbyScreen(view, isNewPhase);
                     return;
+                }
+                if (isNewPhase && (phase === 'night_actions' || phase === 'discussion' || phase === 'nightfall' || phase === 'coverup' || phase === 'vote_result')) {
+                    NarratorEngine.fadeOutHost(false);
                 }
                 renderIngameChat();
 
@@ -8187,6 +8449,7 @@
                             );
                         }
                     }
+                    updateRevealContinueBar(phase);
                     return;
                 }
 
@@ -8201,6 +8464,7 @@
                             showPhaseOverlay(renderSavedReviveScene(saved), 'scene-hold-anim');
                         }
                     }
+                    updateRevealContinueBar(phase);
                     return;
                 }
 
@@ -8341,6 +8605,7 @@
 
                 sock.addEventListener('open', () => {
                     showSetupError('');
+                    wsSend({ type: 'set_client_narration', muted: NarratorEngine.isMuted() });
                     if (!countdownInterval) {
                         countdownInterval = setInterval(updatePhaseCountdowns, 250);
                     }
@@ -9607,9 +9872,17 @@
                     setIngameChatOpen(false);
                 }
 
-                // Wait for active ElevenLabs/browser voice to finish cleanly before auto-advancing
+                // Wait for active voice OR clean 10s silent fallback if narrator is muted mid-game
+                const mutedNow = NarratorEngine.isMuted() || SoundEngine.isMuted() || (sc.view?.config?.aiNarrationEnabled === false);
+                const narratedDemoPhase = ['intro', 'briefing', 'morning_eliminated', 'morning_saved', 'morning_weapon_clue', 'morning_trait_clue', 'gunda_killed', 'innocent_executed'].includes(sc.view?.phase);
+                if (mutedNow && narratedDemoPhase) {
+                    NarratorEngine.showSilentHost(10000, '🔇 Narrator Off — Next screen in 10s…');
+                }
+                const effectiveHoldMs = (mutedNow && (sc.view?.phase === 'morning_eliminated' || sc.view?.phase === 'morning_saved'))
+                    ? 10000
+                    : (sc.holdMs || 3500);
                 await Promise.all([
-                    new Promise(r => setTimeout(r, sc.holdMs || 3500)),
+                    new Promise(r => setTimeout(r, effectiveHoldMs)),
                     NarratorEngine.waitForSpeechDone(60000)
                 ]);
                 if (!demoState.active || token !== demoState.runToken || demoState.paused) return;
