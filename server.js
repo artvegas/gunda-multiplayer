@@ -30,7 +30,7 @@ try {
 
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 const BACKEND_VERSION = (() => {
-    try { return require('./package.json').version || '1.10.0'; } catch (_) { return '1.10.0'; }
+    try { return require('./package.json').version || '1.11.0'; } catch (_) { return '1.11.0'; }
 })();
 
 const WEAPONS = [
@@ -423,6 +423,7 @@ function buildSanitizedView(room, viewerId) {
     const match = room.match;
     const viewer = match.players.find(p => p.id === viewerId) || null;
     const isGameOver = room.phase === 'gameover';
+    const isRolePickPhase = room.phase === 'role_pick';
     const isGundaViewer = !!(viewer && viewer.role === 'gunda');
     const isDetectiveViewer = !!(viewer && viewer.role === 'detective');
     const isMedicViewer = !!(viewer && viewer.role === 'medic');
@@ -433,7 +434,7 @@ function buildSanitizedView(room, viewerId) {
         const detKnownGunda = isDetectiveViewer && detHistoryById.has(p.id) && detHistoryById.get(p.id).isGunda;
         const revealAllTraits = isGameOver || isSelf || detKnownGunda;
         const revealWeapon = isGameOver || isSelf || (room.round >= 3) || (p.revealedRolePublic === true);
-        const showRole = isGameOver || isSelf || (isGundaViewer && p.role === 'gunda') || (p.revealedRolePublic === true);
+        const showRole = isGameOver || isSelf || (!isRolePickPhase && isGundaViewer && p.role === 'gunda') || (p.revealedRolePublic === true);
 
         const visibleTraits = [];
         if (revealAllTraits) {
@@ -507,6 +508,7 @@ function buildSanitizedView(room, viewerId) {
                 name: viewer.name,
                 avatarEmoji: viewer.avatarEmoji || '🦊',
                 role: viewer.role,
+                pickedCardIndex: viewer.pickedCardIndex ?? null,
                 alive: viewer.alive,
                 weapon: viewer.weapon,
                 avatar: viewer.avatar,
@@ -515,10 +517,25 @@ function buildSanitizedView(room, viewerId) {
                 usedTraitSwap: !!viewer.usedTraitSwap,
                 usedWeaponSwap: !!viewer.usedWeaponSwap
             } : null,
-            knownGundaIds: (isGundaViewer || isGameOver)
+            roleDeckEnabled: !!match.roleDeckEnabled,
+            rolePickFinishing: !!match.rolePickFinishing,
+            roleDeck: Array.isArray(match.roleDeck) ? match.roleDeck.map(slot => {
+                const claimer = slot.claimedBy ? match.players.find(p => p.id === slot.claimedBy) : null;
+                return {
+                    index: slot.index,
+                    claimed: slot.claimedBy !== null,
+                    claimedBy: slot.claimedBy,
+                    claimedByName: claimer ? claimer.name : null,
+                    claimedByEmoji: claimer ? (claimer.avatarEmoji || '🦊') : null,
+                    isMine: slot.claimedBy === viewerId,
+                    // Never expose unpicked or another player's secret card role before gameover
+                    role: (slot.claimedBy === viewerId || isGameOver) ? slot.role : null
+                };
+            }) : [],
+            knownGundaIds: (!isRolePickPhase && (isGundaViewer || isGameOver))
                 ? match.players.filter(p => p.role === 'gunda').map(p => p.id)
                 : [],
-            partyTeammates: (viewer && ['gunda', 'detective', 'medic'].includes(viewer.role))
+            partyTeammates: (!isRolePickPhase && viewer && ['gunda', 'detective', 'medic'].includes(viewer.role))
                 ? match.players.filter(p => p.role === viewer.role && p.id !== viewerId).map(p => ({ id: p.id, name: p.name, alive: p.alive }))
                 : [],
             detectiveHistory: isDetectiveViewer ? (match.detectiveHistory || []) : [],
@@ -545,6 +562,17 @@ function buildSanitizedView(room, viewerId) {
             }
         }
     };
+}
+
+function sendToPlayer(roomCode, playerId, payloadObj) {
+    const byPlayer = roomSockets.get(roomCode);
+    if (!byPlayer) return;
+    const wsSet = byPlayer.get(playerId);
+    if (!wsSet) return;
+    const data = JSON.stringify(payloadObj);
+    for (const ws of wsSet) {
+        if (ws.readyState === 1) ws.send(data);
+    }
 }
 
 function broadcastChatMessage(room, entry) {
@@ -590,11 +618,16 @@ function scheduleBotActions(room) {
     const prev = botTimers.get(room.roomCode);
     if (prev) clearTimeout(prev);
 
-    const delayMs = room.phase === 'briefing'
-        ? 7500
-        : (['vote_result', 'detective_inspect', 'morning_weapon_clue', 'morning_trait_clue'].includes(room.phase)
-            ? 4200
-            : (['night_actions', 'item_vote', 'discussion'].includes(room.phase) ? 3500 : 2800));
+    const roleDeckClaimedCount = (room.phase === 'role_pick' && Array.isArray(room.match.roleDeck))
+        ? room.match.roleDeck.filter(c => c.claimedBy !== null).length
+        : 0;
+    const delayMs = room.phase === 'role_pick'
+        ? (roleDeckClaimedCount === 0 ? 4000 : 1600)
+        : room.phase === 'briefing'
+            ? 7500
+            : (['vote_result', 'detective_inspect', 'morning_weapon_clue', 'morning_trait_clue'].includes(room.phase)
+                ? 4200
+                : (['night_actions', 'item_vote', 'discussion'].includes(room.phase) ? 3500 : 2800));
     const tid = setTimeout(() => {
         botTimers.delete(room.roomCode);
         const live = rooms.get(room.roomCode);
@@ -612,6 +645,23 @@ function runBotTurn(room) {
     const aliveBots = bots.filter(b => b.alive);
     const connectedHumans = match.players.filter(p => !p.isBot && isPlayerConnected(room.roomCode, p.id));
     const aliveConnectedHumans = connectedHumans.filter(p => p.alive);
+
+    if (room.phase === 'role_pick') {
+        if (match.rolePickFinishing) return;
+        const unpickedBots = bots.filter(b => !b.role);
+        const unpickedHumans = connectedHumans.filter(h => !h.role);
+        const unclaimedSlots = (match.roleDeck || []).filter(c => c.claimedBy === null);
+        // Leave enough unclaimed cards for all unpicked connected humans while bots slowly draw
+        if (unpickedBots.length > 0 && unclaimedSlots.length > unpickedHumans.length) {
+            const bot = unpickedBots[0];
+            const slot = pickRandom(unclaimedSlots);
+            if (slot) {
+                claimRoleCard(room, bot.id, slot.index);
+            }
+            checkRolePickCompletion(room);
+        }
+        return;
+    }
 
     if (room.phase === 'briefing') {
         let changed = false;
@@ -783,7 +833,9 @@ function startMatchInRoom(room) {
     const shuffledRoles = shuffle(rolesPool);
 
     const humanCount = room.lobby.filter(m => !m.isBot).length;
-    if (humanCount <= 1 && cfg.botMode && cfg.humanRole && cfg.humanRole !== 'random') {
+    const hasFixedSoloRole = humanCount <= 1 && cfg.botMode && cfg.humanRole && cfg.humanRole !== 'random';
+    const roleDeckEnabled = !hasFixedSoloRole;
+    if (hasFixedSoloRole) {
         const hostIdx = room.lobby.findIndex(m => m.id === room.hostPlayerId);
         const matchRoleIdx = shuffledRoles.indexOf(cfg.humanRole);
         if (hostIdx !== -1 && matchRoleIdx !== -1) {
@@ -862,10 +914,21 @@ function startMatchInRoom(room) {
         return pool;
     }
 
-    ensureTownCover(weaponPool, w => w.key, shuffledRoles);
-    ensureTownCover(hairPool, h => h.key, shuffledRoles);
-    ensureTownCover(eyePool, e => e.key, shuffledRoles);
-    ensureTownCover(beardPool, b => b.key, shuffledRoles);
+    if (!roleDeckEnabled) {
+        ensureTownCover(weaponPool, w => w.key, shuffledRoles);
+        ensureTownCover(hairPool, h => h.key, shuffledRoles);
+        ensureTownCover(eyePool, e => e.key, shuffledRoles);
+        ensureTownCover(beardPool, b => b.key, shuffledRoles);
+    }
+
+    const roleDeck = roleDeckEnabled
+        ? shuffledRoles.map((role, index) => ({
+            index,
+            role,
+            claimedBy: null,
+            claimedAt: null
+        }))
+        : [];
 
     const players = room.lobby.map((member, i) => {
         const hairOpt = hairPool[i];
@@ -877,7 +940,8 @@ function startMatchInRoom(room) {
             name: member.name,
             avatarEmoji: member.avatarEmoji || pickUniquePlayerIcon(room.lobby),
             isBot: !!member.isBot,
-            role: shuffledRoles[i],
+            role: roleDeckEnabled ? null : shuffledRoles[i],
+            pickedCardIndex: null,
             alive: true,
             revealedRolePublic: false,
             weapon: weaponPool[i],
@@ -908,6 +972,9 @@ function startMatchInRoom(room) {
     room.round = 1;
     room.match = {
         players,
+        roleDeckEnabled,
+        roleDeck,
+        rolePickFinishing: false,
         coverings: { hat: true, sunglasses: true, mask: true },
         itemVoteCountdown: 1,
         itemVoteBonusBank: 0,
@@ -940,9 +1007,200 @@ function startMatchInRoom(room) {
     };
 
     room.phase = 'intro';
-    schedulePhaseTimer(room, 7300, enterBriefingPhase);
+    schedulePhaseTimer(room, 7300, (r) => r.match?.roleDeckEnabled ? enterRolePickPhase(r) : enterBriefingPhase(r));
     broadcastRoom(room);
     return { ok: true };
+}
+
+function getRoleQuotaLimit(room, roleKey) {
+    const cfg = room.config || {};
+    const total = room.match?.players?.length || 0;
+    if (roleKey === 'gunda') return Number(cfg.gundaCount || 0);
+    if (roleKey === 'detective') return Number(cfg.detectiveCount || 0);
+    if (roleKey === 'medic') return Number(cfg.medicCount || 0);
+    return Math.max(0, total - Number(cfg.gundaCount || 0) - Number(cfg.detectiveCount || 0) - Number(cfg.medicCount || 0));
+}
+
+function rebalanceTownCoverForMatch(match) {
+    if (!match || !Array.isArray(match.players)) return;
+    const gundas = match.players.filter(p => p.role === 'gunda');
+    const towns = match.players.filter(p => p.role && p.role !== 'gunda');
+    if (!gundas.length || !towns.length) return;
+
+    function ensureAttrCover(getKey, swapFn) {
+        for (let attempt = 0; attempt < 8; attempt++) {
+            const townKeys = new Set(towns.map(getKey));
+            const missingGunda = gundas.find(g => !townKeys.has(getKey(g)));
+            if (!missingGunda) return;
+            const counts = {};
+            towns.forEach(t => {
+                const k = getKey(t);
+                counts[k] = (counts[k] || 0) + 1;
+            });
+            const swapTown = towns.find(t => counts[getKey(t)] >= 2) || towns[0];
+            swapFn(missingGunda, swapTown);
+        }
+    }
+
+    ensureAttrCover(p => p.weapon?.key, (a, b) => {
+        const tmp = a.weapon;
+        a.weapon = b.weapon;
+        b.weapon = tmp;
+    });
+    ensureAttrCover(p => p.hairKey, (a, b) => {
+        const tmpKey = a.hairKey, tmpBald = a.isBald;
+        const tmpAvBald = a.avatar.isBald, tmpColor = a.avatar.hairColor, tmpLabel = a.avatar.hairLabel;
+        a.hairKey = b.hairKey; a.isBald = b.isBald;
+        a.avatar.isBald = b.avatar.isBald; a.avatar.hairColor = b.avatar.hairColor; a.avatar.hairLabel = b.avatar.hairLabel;
+        b.hairKey = tmpKey; b.isBald = tmpBald;
+        b.avatar.isBald = tmpAvBald; b.avatar.hairColor = tmpColor; b.avatar.hairLabel = tmpLabel;
+    });
+    ensureAttrCover(p => p.eyeKey, (a, b) => {
+        const tmpKey = a.eyeKey, tmpColor = a.avatar.eyeColor, tmpLabel = a.avatar.eyeLabel;
+        a.eyeKey = b.eyeKey; a.avatar.eyeColor = b.avatar.eyeColor; a.avatar.eyeLabel = b.avatar.eyeLabel;
+        b.eyeKey = tmpKey; b.avatar.eyeColor = tmpColor; b.avatar.eyeLabel = tmpLabel;
+    });
+    ensureAttrCover(p => p.beardKey, (a, b) => {
+        const tmpKey = a.beardKey, tmpBeard = a.avatar.beard, tmpLabel = a.avatar.beardLabel;
+        a.beardKey = b.beardKey; a.avatar.beard = b.avatar.beard; a.avatar.beardLabel = b.avatar.beardLabel;
+        b.beardKey = tmpKey; b.avatar.beard = tmpBeard; b.avatar.beardLabel = tmpLabel;
+    });
+
+    match.players.forEach(p => {
+        p.traits = getPlayerTraits(p);
+    });
+}
+
+// Synchronous atomic card claim: Node's single-threaded event loop ensures that if two clients
+// request the same slot concurrently, only the first call claims it and allocates that role quota.
+function claimRoleCard(room, playerId, cardIndex) {
+    if (!room || !room.match || room.phase !== 'role_pick') {
+        return { ok: false, reason: 'wrong_phase', error: 'Card picking is not active right now.' };
+    }
+    const match = room.match;
+    if (!match.roleDeckEnabled || !Array.isArray(match.roleDeck)) {
+        return { ok: false, reason: 'disabled', error: 'Card picking is disabled for this lobby.' };
+    }
+    const player = match.players.find(p => p.id === playerId);
+    if (!player) {
+        return { ok: false, reason: 'not_found', error: 'Player not found in match.' };
+    }
+
+    const idx = Number(cardIndex);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= match.roleDeck.length) {
+        return { ok: false, reason: 'invalid_index', error: 'Invalid card selected.' };
+    }
+
+    // Idempotent guard if this player already picked a card
+    const alreadyClaimed = match.roleDeck.find(c => c.claimedBy === playerId);
+    if (alreadyClaimed || player.role) {
+        return {
+            ok: true,
+            alreadyPicked: true,
+            cardIndex: alreadyClaimed ? alreadyClaimed.index : player.pickedCardIndex,
+            role: player.role || alreadyClaimed.role
+        };
+    }
+
+    const slot = match.roleDeck[idx];
+    if (!slot || slot.claimedBy !== null) {
+        const owner = slot?.claimedBy ? match.players.find(p => p.id === slot.claimedBy) : null;
+        return {
+            ok: false,
+            reason: 'taken',
+            cardIndex: idx,
+            claimedByName: owner ? owner.name : null,
+            error: owner ? `${owner.name} just grabbed that card — pick another!` : 'Card already taken — pick another!'
+        };
+    }
+
+    const quotaLimit = getRoleQuotaLimit(room, slot.role);
+    const currentRoleCount = match.players.filter(p => p.role === slot.role).length;
+    if (currentRoleCount >= quotaLimit) {
+        return {
+            ok: false,
+            reason: 'quota_full',
+            cardIndex: idx,
+            error: 'No space left for that role — pick another card!'
+        };
+    }
+
+    slot.claimedBy = playerId;
+    slot.claimedAt = Date.now();
+    player.role = slot.role;
+    player.pickedCardIndex = idx;
+    return { ok: true, alreadyPicked: false, cardIndex: idx, role: slot.role };
+}
+
+function assignRemainingRoleCards(room) {
+    if (!room || !room.match || !Array.isArray(room.match.roleDeck)) return;
+    const match = room.match;
+    const unclaimed = shuffle(match.roleDeck.filter(c => c.claimedBy === null));
+    match.players.forEach(p => {
+        if (p.role) return;
+        const slotIdx = unclaimed.findIndex(c => {
+            const quotaLimit = getRoleQuotaLimit(room, c.role);
+            const currentCount = match.players.filter(pl => pl.role === c.role).length;
+            return currentCount < quotaLimit;
+        });
+        if (slotIdx === -1) return;
+        const [slot] = unclaimed.splice(slotIdx, 1);
+        slot.claimedBy = p.id;
+        slot.claimedAt = Date.now();
+        p.role = slot.role;
+        p.pickedCardIndex = slot.index;
+    });
+}
+
+function finalizeRolePickToBriefing(room) {
+    if (!room || !room.match || room.phase !== 'role_pick') return;
+    assignRemainingRoleCards(room);
+    rebalanceTownCoverForMatch(room.match);
+    room.match.rolePickFinishing = false;
+    enterBriefingPhase(room);
+}
+
+function checkRolePickCompletion(room) {
+    if (!room || !room.match || room.phase !== 'role_pick') return;
+    const match = room.match;
+    if (match.rolePickFinishing) {
+        broadcastRoom(room);
+        return;
+    }
+    const humans = match.players.filter(p => !p.isBot);
+    const connectedHumans = humans.filter(h => isPlayerConnected(room.roomCode, h.id));
+    const checkHumans = connectedHumans.length ? connectedHumans : humans;
+    const allConnectedHumansPicked = checkHumans.every(h => Boolean(h.role));
+    const allPlayersPicked = match.players.every(p => Boolean(p.role));
+
+    if (allPlayersPicked) {
+        match.rolePickFinishing = true;
+        broadcastRoom(room);
+        schedulePhaseTimer(room, 1800, finalizeRolePickToBriefing);
+        return;
+    }
+
+    if (allConnectedHumansPicked) {
+        match.rolePickFinishing = true;
+        broadcastRoom(room);
+        schedulePhaseTimer(room, 1500, finalizeRolePickToBriefing);
+        return;
+    }
+
+    broadcastRoom(room);
+}
+
+function enterRolePickPhase(room) {
+    if (!room || !room.match) return;
+    if (!room.match.roleDeckEnabled || !Array.isArray(room.match.roleDeck)) {
+        enterBriefingPhase(room);
+        return;
+    }
+    room.phase = 'role_pick';
+    room.match.readyMap = {};
+    room.match.rolePickFinishing = false;
+    schedulePhaseTimer(room, 28000, finalizeRolePickToBriefing);
+    broadcastRoom(room);
 }
 
 function enterBriefingPhase(room) {
@@ -1666,6 +1924,32 @@ function handleWsAction(room, playerId, msg) {
     const player = match.players.find(p => p.id === playerId);
     if (!player) return;
 
+    if (room.phase === 'role_pick' && type === 'pick_role_card') {
+        const res = claimRoleCard(room, playerId, msg.cardIndex);
+        if (res.ok) {
+            sendToPlayer(room.roomCode, playerId, {
+                type: 'card_pick_result',
+                ok: true,
+                cardIndex: res.cardIndex,
+                role: res.role,
+                alreadyPicked: !!res.alreadyPicked
+            });
+            checkRolePickCompletion(room);
+        } else {
+            sendToPlayer(room.roomCode, playerId, {
+                type: 'card_pick_error',
+                cardIndex: res.cardIndex ?? Number(msg.cardIndex),
+                reason: res.reason,
+                error: res.error
+            });
+            sendToPlayer(room.roomCode, playerId, {
+                type: 'state',
+                data: buildSanitizedView(room, playerId)
+            });
+        }
+        return;
+    }
+
     if (room.phase === 'briefing' && type === 'ready_for_night') {
         match.readyMap[playerId] = true;
         const connectedPlayers = match.players.filter(p => isPlayerConnected(room.roomCode, p.id));
@@ -1839,7 +2123,8 @@ function resumeRecoveredRoomTimers(room) {
     const remainingMs = room.phaseEndsAt ? Math.max(500, room.phaseEndsAt - now) : 2500;
     const phase = room.phase;
 
-    if (phase === 'intro') schedulePhaseTimer(room, remainingMs, enterBriefingPhase);
+    if (phase === 'intro') schedulePhaseTimer(room, remainingMs, (r) => r.match?.roleDeckEnabled ? enterRolePickPhase(r) : enterBriefingPhase(r));
+    else if (phase === 'role_pick') schedulePhaseTimer(room, remainingMs, finalizeRolePickToBriefing);
     else if (phase === 'briefing') schedulePhaseTimer(room, remainingMs, enterCoverUpPhase);
     else if (phase === 'coverup') schedulePhaseTimer(room, remainingMs, enterNightfallPhase);
     else if (phase === 'nightfall') {
@@ -2004,7 +2289,7 @@ async function startServer() {
                 });
                 if (!elRes.ok) {
                     const errTxt = await elRes.text().catch(() => '');
-                    const isQuotaOrLimit = [401, 402, 429].includes(elRes.status) || /quota|credit|limit|exceeded/i.test(errTxt);
+                    const isQuotaOrLimit = [401, 402].includes(elRes.status) || /quota|credit|exceeded/i.test(errTxt);
                     if (isQuotaOrLimit && !clientElevenKey) {
                         serverElevenQuotaUntil = Date.now() + 10 * 60 * 1000;
                     }

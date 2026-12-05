@@ -988,8 +988,32 @@
             transform-origin: center;
             animation: exhaustPuffLoop 0.72s ease-out 0.48s infinite;
         }
-        #screen-setup .setup-exhaust-group {
-            opacity: 0;
+        #screen-setup:not(.is-starting) .setup-exhaust-group {
+            opacity: 0.86;
+        }
+        #screen-setup.is-starting .setup-exhaust-group {
+            opacity: 0.92;
+        }
+        @keyframes carIdleShake {
+            0%, 100% { transform: translate(0px, 0px); }
+            25% { transform: translate(-0.1px, -0.35px); }
+            50% { transform: translate(0.1px, 0.08px); }
+            75% { transform: translate(-0.08px, -0.28px); }
+        }
+        @keyframes cityWindowTwinkle {
+            0%, 100% { opacity: 0.24; }
+            30% { opacity: 0.96; }
+            55% { opacity: 0.45; }
+            82% { opacity: 0.88; }
+        }
+        .city-win-twinkle {
+            animation: cityWindowTwinkle 3.4s ease-in-out infinite;
+        }
+        #screen-setup:not(.is-starting) #setup-minivan-idle {
+            animation: carIdleShake 0.24s ease-in-out infinite;
+        }
+        #screen-setup.is-starting #setup-minivan-idle {
+            animation: carIdleShake 0.30s ease-in-out infinite;
         }
         #screen-setup .setup-ui-layer {
             transition: opacity 0.45s ease-out, transform 0.45s ease-out;
@@ -1013,9 +1037,6 @@
             opacity: 0;
         }
         #screen-setup #setup-minivan-mover {
-            animation: none;
-        }
-        #screen-setup #setup-minivan-idle {
             animation: none;
         }
         /* Detective Night Inspection: Suspense Build -> Gunda Found / Cleared Reveal */
@@ -1390,6 +1411,22 @@
         .card-deck-lift { animation: deckTopSuspenseLift 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
         .card-deal-fly { animation: dealCardFlyIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
         .card-deal-flip { animation: dealSelfFlip 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        @keyframes cardCollideShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px) rotate(-3deg); }
+            45% { transform: translateX(7px) rotate(3deg); }
+            70% { transform: translateX(-4px) rotate(-1.5deg); }
+        }
+        .card-collide-shake { animation: cardCollideShake 0.42s ease-out; }
+        .pick-card-btn {
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, opacity 0.22s ease;
+        }
+        .pick-card-btn:not(:disabled):hover {
+            transform: translateY(-8px) scale(1.045);
+        }
+        .pick-card-btn:not(:disabled):active {
+            transform: translateY(-2px) scale(0.97);
+        }
         @keyframes htpShieldGlow {
             0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(16,185,129,0.45)); }
             50% { transform: scale(1.08); filter: drop-shadow(0 0 14px rgba(52,211,153,0.9)); }
@@ -1420,23 +1457,23 @@
                 <span id="hud-item-countdown" class="text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 tabular">🎭 Disguise removal vote in 1 round</span>
                 <span id="hud-weapon-countdown" class="text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/30 tabular">🔫 Weapons reveal in 2 rounds</span>
             </div>
-            <div class="order-1 sm:order-2 w-full sm:w-auto pb-2 sm:pb-0 border-b border-white/10 sm:border-b-0 flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 shrink-0 sm:ml-auto">
-                <button type="button" id="btn-ingame-chat" title="Toggle Cabin Chat" class="relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-100 transition cursor-pointer inline-flex items-center gap-1.5">
+            <div class="order-1 sm:order-2 w-full sm:w-auto max-w-full pb-2 sm:pb-0 border-b border-white/10 sm:border-b-0 flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 min-w-0 sm:ml-auto">
+                <button type="button" id="btn-ingame-chat" title="Toggle Cabin Chat" class="shrink-0 whitespace-nowrap relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-100 transition cursor-pointer inline-flex items-center gap-1.5">
                     <span id="ingame-chat-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
                     <span>💬</span>
                     <span id="ingame-chat-label" class="hidden sm:inline">Chat On</span>
                     <span id="ingame-chat-unread" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black tabular">0</span>
                 </button>
-                <button type="button" id="btn-sound-toggle" title="Toggle instrumental music & sound effects" class="min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
+                <button type="button" id="btn-sound-toggle" title="Toggle instrumental music & sound effects" class="shrink-0 whitespace-nowrap min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
                     🔊 <span class="hidden sm:inline">Audio</span>
                 </button>
-                <button type="button" id="btn-narrator-toggle" title="Toggle AI voice narration" class="min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-amber-200 transition cursor-pointer">
+                <button type="button" id="btn-narrator-toggle" title="Toggle AI voice narration" class="shrink-0 whitespace-nowrap min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-amber-200 transition cursor-pointer">
                     🎙️ <span class="hidden sm:inline">Narrator</span>
                 </button>
-                <button type="button" id="btn-role-peek" class="min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
+                <button type="button" id="btn-role-peek" class="shrink-0 whitespace-nowrap min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
                     Role: <span id="hud-role-label" class="text-rose-400">Hidden</span>
                 </button>
-                <button type="button" id="btn-leave-room" class="min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 transition cursor-pointer">
+                <button type="button" id="btn-leave-room" class="shrink-0 whitespace-nowrap min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 transition cursor-pointer">
                     Leave
                 </button>
             </div>
@@ -1787,7 +1824,7 @@
                 <!-- FOOTER NOTE -->
                 <div class="relative z-10 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 setup-stagger-3 shrink-0 text-xs sm:text-sm text-zinc-300">
                     <span>Zero sign-up — your IP session restores automatically.</span>
-                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.10.0</span>
+                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.11.0</span>
                 </div>
             </div>
         </section>
@@ -1817,7 +1854,7 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-5 sm:gap-6 my-auto py-3 overflow-y-auto overscroll-contain min-h-0 flex-1 content-start lg:content-normal">
                 <!-- Connected Players + Lobby Chat -->
-                <div class="flex flex-col space-y-3 lg:min-h-0">
+                <div class="flex flex-col space-y-3 min-w-0 lg:min-h-0">
                     <div class="flex items-center justify-between">
                         <h2 class="text-lg sm:text-xl font-extrabold text-white">Players in Cabin</h2>
                         <span id="lobby-players-count" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-white/10 text-zinc-200 tabular">0 / 12 Joined</span>
@@ -1843,7 +1880,7 @@
                 </div>
 
                 <!-- Lobby Settings (Editable by Host, Live Sync for Guests) -->
-                <div class="space-y-4 lg:border-l lg:border-white/10 lg:pl-7">
+                <div class="space-y-4 min-w-0 lg:border-l lg:border-white/10 lg:pl-7">
                     <div class="flex items-center justify-between border-b border-white/10 pb-2">
                         <span class="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-zinc-300">Match Rules</span>
                         <span id="lobby-host-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200">Host Settings</span>
@@ -1921,7 +1958,7 @@
                             <button type="button" id="btn-lobby-toggle-bots" class="host-only-ctrl px-3 py-1.5 rounded-lg bg-violet-500/25 hover:bg-violet-500/40 text-violet-200 text-xs font-extrabold cursor-pointer">Enable Bots</button>
                         </div>
 
-                        <div id="lobby-bots-cfg-row" class="hidden col-span-2 grid grid-cols-2 gap-2.5">
+                        <div id="lobby-bots-cfg-row" class="hidden col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
                                 <div>
                                     <div class="text-[11px] font-bold uppercase text-violet-300">Total (w/ Bots)</div>
@@ -1965,21 +2002,21 @@
         <!-- SCREEN 2: ROLE & WEAPON BRIEFING -->
         <section id="screen-briefing" class="hidden flex-1 flex flex-col justify-between py-2 min-h-0 max-w-4xl w-full mx-auto">
             <!-- ANIMATED CARD SHUFFLE & DISTRIBUTION STAGE (BEFORE REVEALING YOUR ROLE CARD) -->
-            <div id="briefing-deal-stage" class="hidden my-auto flex-1 flex flex-col items-center justify-center text-center space-y-5 px-3 py-4 overflow-y-auto overscroll-contain transition-opacity duration-500 ease-out opacity-100">
-                <div class="space-y-1">
+            <div id="briefing-deal-stage" class="hidden flex-1 w-full min-h-0 flex flex-col items-center justify-start text-center space-y-3 sm:space-y-4 px-2 sm:px-4 py-2 sm:py-3 overflow-y-auto overscroll-contain transition-opacity duration-500 ease-out opacity-100">
+                <div class="space-y-1 shrink-0 pt-1 w-full">
                     <div id="briefing-deal-badge" class="text-xs sm:text-sm font-black uppercase tracking-[0.22em] text-amber-300">Shuffling Secret Role Deck…</div>
-                    <h2 id="briefing-deal-title" class="text-2xl sm:text-4xl font-black text-white">Mixing Citizen, Gunda, Detective &amp; Medic Cards</h2>
+                    <h2 id="briefing-deal-title" class="text-xl sm:text-3xl md:text-4xl font-black text-white">Mixing Citizen, Gunda, Detective &amp; Medic Cards</h2>
                 </div>
-                <div id="briefing-deal-visual" class="w-full max-w-2xl flex flex-col items-center justify-center gap-4 min-h-[260px] sm:min-h-[300px]"></div>
-                <button type="button" id="btn-skip-card-deal" class="px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold text-zinc-200 transition cursor-pointer">
+                <div id="briefing-deal-visual" class="w-full max-w-3xl shrink-0 flex flex-col items-center justify-start gap-3 sm:gap-4 my-auto py-1"></div>
+                <button type="button" id="btn-skip-card-deal" class="shrink-0 px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold text-zinc-200 transition cursor-pointer">
                     Skip Deal Animation →
                 </button>
             </div>
 
-            <div id="briefing-reveal-stage" class="my-auto flex flex-col items-center text-center space-y-4 overflow-y-auto overscroll-contain px-4 pt-3 w-full transition-opacity duration-500 ease-out opacity-100">
+            <div id="briefing-reveal-stage" class="my-auto flex flex-col items-center text-center space-y-4 overflow-y-auto overscroll-contain px-4 pt-10 sm:pt-12 pb-4 w-full transition-opacity duration-500 ease-out opacity-100">
                 <!-- First Item: Big Centered Player Avatar (Fixed Size/Spot -> Animates Covered In-Place!) -->
-                <div class="relative flex items-center justify-center">
-                    <div id="briefing-cover-halo" class="pointer-events-none absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full" style="background: radial-gradient(circle, rgba(99,102,241,0.34) 0%, rgba(139,92,246,0.14) 38%, rgba(99,102,241,0) 68%);"></div>
+                <div class="relative flex items-center justify-center overflow-visible">
+                    <div id="briefing-cover-halo" class="pointer-events-none absolute w-56 h-56 sm:w-64 sm:h-64 rounded-full" style="background: radial-gradient(circle closest-side, rgba(99,102,241,0.36) 0%, rgba(139,92,246,0.16) 46%, rgba(99,102,241,0) 96%);"></div>
                     <div id="briefing-avatar-hero" class="relative z-10 flex items-center justify-center"></div>
                 </div>
 
@@ -2054,7 +2091,7 @@
 
                 <div id="detective-history-panel" class="hidden shrink-0 pb-2"></div>
 
-                <div id="night-target-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain p-1 content-start"></div>
+                <div id="night-target-grid" class="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(152px,1fr))] gap-2.5 sm:gap-3.5 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 py-1.5 content-start"></div>
 
                 <div class="space-y-3 pt-3 border-t border-white/10 shrink-0">
                     <div id="detective-result-banner" class="hidden text-sm sm:text-base font-bold text-sky-200 text-center"></div>
@@ -2135,7 +2172,7 @@
 
                 <div class="w-full pt-2.5 mt-2 border-t border-white/10 flex items-center justify-center shrink-0">
                     <button type="button" id="btn-gunda-skip-swap"
-                        class="min-h-[46px] w-full sm:w-auto min-w-[260px] px-7 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-zinc-100 font-extrabold text-sm sm:text-base border border-white/10 transition cursor-pointer">
+                        class="min-h-[46px] w-full sm:w-auto sm:min-w-[260px] px-7 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-zinc-100 font-extrabold text-sm sm:text-base border border-white/10 transition cursor-pointer">
                         Done &amp; Continue Night →
                     </button>
                 </div>
@@ -2164,7 +2201,7 @@
             </div>
 
             <!-- Scrollable Larger Avatar Grid -->
-            <div id="roster-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain p-0.5 sm:p-1 content-start"></div>
+            <div id="roster-grid" class="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(152px,1fr))] gap-2.5 sm:gap-3.5 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 py-1.5 content-start"></div>
 
             <!-- Compact Discussion Timer + Vote Locking Controls -->
             <div class="pt-2.5 sm:pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
@@ -2199,7 +2236,7 @@
                 <p id="vote-majority-hint" class="text-sm sm:text-base text-zinc-300">Strictly more than 50% required to execute.</p>
             </div>
 
-            <div id="vote-avatar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain p-0.5 sm:p-1 content-start"></div>
+            <div id="vote-avatar-grid" class="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(152px,1fr))] gap-2.5 sm:gap-3.5 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 py-1.5 content-start"></div>
 
             <div class="pt-2.5 sm:pt-3 border-t border-white/10 flex items-center gap-2 sm:gap-3 shrink-0">
                 <button type="button" id="btn-back-discussion"
@@ -2254,7 +2291,7 @@
                 <div id="item-vote-progress" class="text-xs sm:text-sm font-bold text-purple-200 tabular"></div>
             </div>
 
-            <div id="item-vote-grid" class="flex-1 min-h-0 overflow-y-auto overscroll-contain grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5 w-full py-2 content-start sm:content-center"></div>
+            <div id="item-vote-grid" class="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-wrap items-stretch justify-center content-start gap-3 sm:gap-4 w-full px-2 py-2.5"></div>
 
             <div class="pt-3 border-t border-white/10 shrink-0">
                 <button type="button" id="btn-submit-item-vote" disabled
@@ -2299,7 +2336,7 @@
             <div id="night-ended-actions" class="hidden relative z-40 w-full px-4 sm:px-6 pb-4 sm:pb-5 pt-3 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3 shrink-0 bg-zinc-950/95 border-t border-white/10">
                 <span id="reveal-ready-status" class="text-xs sm:text-sm font-semibold text-zinc-300 tabular"></span>
                 <button type="button" id="btn-reveal-continue"
-                    class="min-h-[48px] w-full sm:w-auto min-w-[230px] px-7 py-3 rounded-2xl depth-btn-primary disabled:opacity-55 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-base tracking-wide cursor-pointer">
+                    class="min-h-[48px] w-full sm:w-auto sm:min-w-[230px] px-7 py-3 rounded-2xl depth-btn-primary disabled:opacity-55 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-base tracking-wide cursor-pointer">
                     Continue (15s) →
                 </button>
             </div>
@@ -2503,7 +2540,7 @@
                 sunglasses: { label: 'Sunglasses', reveals: 'Eye Color' },
                 mask: { label: 'Mouth Masks', reveals: 'Beard / No Beard' }
             };
-            const FRONTEND_VERSION = '1.10.0';
+            const FRONTEND_VERSION = '1.11.0';
             const ROLE_META = {
                 citizen: {
                     label: 'Citizen',
@@ -2563,6 +2600,12 @@
                 gundaTraitValue: null,
                 gundaWeaponKey: null,
                 gundaWeaponJustChanged: false,
+                rolePickShuffling: false,
+                rolePickPendingCardIndex: null,
+                rolePickAlert: '',
+                rolePickJustFlippedIndex: null,
+                rolePickFlippedDoneIndex: null,
+                rolePickCollidedCardIndex: null,
                 lobbyChatMessages: [],
                 aliveChatMessages: [],
                 deadChatMessages: [],
@@ -2960,6 +3003,10 @@
                             case 'bot_lock':
                                 playTone(196.00, { dur: 0.05, type: 'sine', vol: 0.08, attack: 0.005, directMaster: true });
                                 break;
+                            case 'card_deny':
+                                playTone(185.00, { dur: 0.14, type: 'sawtooth', vol: 0.16, slideTo: 120, attack: 0.008, directMaster: true });
+                                playTone(138.59, { dur: 0.18, type: 'triangle', vol: 0.18, delay: 0.08, attack: 0.01, directMaster: true });
+                                break;
                             case 'select':
                                 playTone(293.66, { dur: 0.11, type: 'sine', vol: 0.18, slideTo: 329.63, attack: 0.015 });
                                 break;
@@ -3096,7 +3143,25 @@
                                 playTone(146.83, { dur: 0.72, type: 'sine', vol: 0.24, delay: 0.42, attack: 0.05 });
                                 break;
                             case 'car_start':
-                                playTone(65.41, { dur: 0.55, type: 'triangle', vol: 0.28, slideTo: 92.50, attack: 0.08, directMaster: true });
+                                // Starter ignition crank + deep V6 engine catch + tailpipe exhaust gas puffs
+                                playTone(118, { dur: 0.11, type: 'sawtooth', vol: 0.16, slideTo: 82, delay: 0.00, attack: 0.01, directMaster: true });
+                                playTone(124, { dur: 0.11, type: 'sawtooth', vol: 0.18, slideTo: 88, delay: 0.14, attack: 0.01, directMaster: true });
+                                playNoiseBand({ dur: 0.24, filterType: 'bandpass', startHz: 420, endHz: 920, q: 1.8, vol: 0.18, delay: 0.02, attack: 0.02, directMaster: true });
+                                // Engine catch + throttle rev rumble
+                                playTone(52.0, { dur: 0.95, type: 'sawtooth', vol: 0.22, slideTo: 118.0, delay: 0.30, attack: 0.05, directMaster: true });
+                                playTone(65.41, { dur: 1.15, type: 'triangle', vol: 0.28, slideTo: 96.0, delay: 0.32, attack: 0.06, directMaster: true });
+                                playTone(82.41, { dur: 0.78, type: 'triangle', vol: 0.16, slideTo: 68.0, delay: 1.18, attack: 0.08, directMaster: true });
+                                // Pressurized exhaust gas puffs ("pff-pff-pff-hiss") as van drives away
+                                [0.34, 0.56, 0.80, 1.06, 1.36, 1.66].forEach((d, idx) => {
+                                    playNoiseBand({ dur: 0.16, filterType: 'bandpass', startHz: 190 + idx * 35, endHz: 620, q: 1.3, vol: 0.24 - idx * 0.022, delay: d, attack: 0.012, directMaster: true });
+                                    playTone(58 + idx * 4, { dur: 0.12, type: 'sine', vol: 0.18, slideTo: 40, delay: d, attack: 0.008, directMaster: true });
+                                });
+                                break;
+                            case 'van_door_open':
+                                // Car sliding door unlatch + rail glide before avatars step out
+                                playTone(520, { dur: 0.06, type: 'triangle', vol: 0.16, slideTo: 240, delay: 0.00, attack: 0.005, directMaster: true });
+                                playNoiseBand({ dur: 0.26, filterType: 'bandpass', startHz: 680, endHz: 1850, q: 1.7, vol: 0.17, delay: 0.04, attack: 0.02, directMaster: true });
+                                playTone(210, { dur: 0.16, type: 'sine', vol: 0.12, slideTo: 280, delay: 0.08, attack: 0.02, directMaster: true });
                                 break;
                             case 'door_open':
                                 playTone(164.81, { dur: 0.28, type: 'triangle', vol: 0.18, slideTo: 123.47, attack: 0.03 });
@@ -3980,7 +4045,7 @@
                         if (voiceMuted) {
                             this.stop();
                             const curPhase = serverView?.phase || '';
-                            const narratedPhases = new Set(['intro', 'briefing', 'morning_eliminated', 'morning_saved', 'morning_weapon_clue', 'morning_trait_clue', 'gunda_killed', 'innocent_executed']);
+                            const narratedPhases = new Set(['intro', 'role_pick', 'briefing', 'morning_eliminated', 'morning_saved', 'morning_weapon_clue', 'morning_trait_clue', 'gunda_killed', 'innocent_executed']);
                             if (narratedPhases.has(curPhase) || demoState?.active) {
                                 thisShowSilentHostFallback(10000, '🔇 Narrator off — moving in 10s…');
                             } else if (wasSpeaking) {
@@ -4235,11 +4300,174 @@
                     `;
                 }
                 return `
-                    <div class="${compact ? 'w-28 h-40 sm:w-32 sm:h-44 p-2.5' : 'w-40 h-56 sm:w-44 sm:h-60 p-3.5'} rounded-2xl bg-gradient-to-br ${cfg.bg} border-2 ${cfg.border} shadow-[0_18px_36px_rgba(0,0,0,0.75)] flex flex-col items-center justify-between text-center">
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black tracking-wider ${cfg.badgeBg}">${cfg.title}</span>
-                        <div class="${compact ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-20 h-20 sm:w-24 sm:h-24'} flex items-center justify-center">${cfg.icon}</div>
-                        <span class="text-[9px] sm:text-[10px] font-bold tracking-widest text-zinc-300">ROLE CARD</span>
+                    <div class="${compact ? 'w-24 h-36 sm:w-28 sm:h-40 p-2' : 'w-40 h-56 sm:w-44 sm:h-60 p-3.5'} rounded-2xl bg-gradient-to-br ${cfg.bg} border-2 ${cfg.border} shadow-[0_18px_36px_rgba(0,0,0,0.75)] flex flex-col items-center justify-between text-center">
+                        <span class="px-2 py-0.5 rounded-full text-[9px] sm:text-[11px] font-black tracking-wider ${cfg.badgeBg}">${cfg.title}</span>
+                        <div class="${compact ? 'w-12 h-12 sm:w-14 sm:h-14' : 'w-20 h-20 sm:w-24 sm:h-24'} flex items-center justify-center">${cfg.icon}</div>
+                        <span class="text-[8px] sm:text-[9px] font-bold tracking-widest text-zinc-300">ROLE CARD</span>
                     </div>
+                `;
+            }
+
+            function playRolePickSequence(view, isNewPhase) {
+                const dealStage = $('briefing-deal-stage');
+                const revealStage = $('briefing-reveal-stage');
+                const visual = $('briefing-deal-visual');
+                if (!dealStage || !revealStage || !visual || !state?.me) return;
+
+                updateHud();
+                showScreen('screen-briefing');
+                dealStage.classList.remove('hidden', 'opacity-0');
+                dealStage.classList.add('opacity-100');
+                revealStage.classList.add('hidden', 'opacity-0');
+                revealStage.classList.remove('opacity-100');
+                $('btn-begin-night')?.classList.add('hidden');
+                $('btn-skip-card-deal')?.classList.add('hidden');
+                $('briefing-ready-status')?.classList.remove('hidden');
+
+                if (isNewPhase) {
+                    clearTimeout(cardDealTimer);
+                    clearTimeout(cardDealSubTimer);
+                    uiState.rolePickPendingCardIndex = null;
+                    uiState.rolePickAlert = '';
+                    uiState.rolePickJustFlippedIndex = null;
+                    uiState.rolePickFlippedDoneIndex = null;
+                    uiState.rolePickCollidedCardIndex = null;
+                    uiState.rolePickShuffling = true;
+
+                    const badge = $('briefing-deal-badge');
+                    const title = $('briefing-deal-title');
+                    const total = (state.roleDeck || state.players || []).length;
+                    if (badge) badge.textContent = 'Interactive Role Draw • Shuffling Deck';
+                    if (title) title.textContent = `Mixing All ${total} Secret Role Cards…`;
+                    visual.innerHTML = `
+                        <div class="relative w-full h-[210px] sm:h-[235px] flex items-center justify-center overflow-visible">
+                            <div class="absolute -translate-x-16 -rotate-12"><div class="card-shuffle-l">${renderRoleCardSVG('citizen', false, true)}</div></div>
+                            <div class="absolute -translate-x-5 -translate-y-2 -rotate-4"><div class="card-shuffle-r">${renderRoleCardSVG('gunda', false, true)}</div></div>
+                            <div class="absolute translate-x-6 -translate-y-2 rotate-4"><div class="card-shuffle-l" style="animation-delay:0.25s">${renderRoleCardSVG('detective', false, true)}</div></div>
+                            <div class="absolute translate-x-16 rotate-12"><div class="card-shuffle-r" style="animation-delay:0.25s">${renderRoleCardSVG('medic', false, true)}</div></div>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-amber-200 animate-pulse">Shuffling the cabin pile — get ready to grab yours!</div>
+                    `;
+                    SoundEngine.playSfx('card_shuffle');
+                    cardDealTimer = setTimeout(() => {
+                        if (serverView?.phase !== 'role_pick') return;
+                        uiState.rolePickShuffling = false;
+                        SoundEngine.playSfx('card_stack');
+                        renderRolePickDeckGrid();
+                    }, 1250);
+                    return;
+                }
+
+                if (uiState.rolePickShuffling) {
+                    if (state.me.role || (state.roleDeck || []).some(c => c.claimed)) {
+                        clearTimeout(cardDealTimer);
+                        uiState.rolePickShuffling = false;
+                        renderRolePickDeckGrid();
+                    }
+                    return;
+                }
+
+                renderRolePickDeckGrid();
+            }
+
+            function renderRolePickDeckGrid() {
+                if (!state || !state.me) return;
+                const visual = $('briefing-deal-visual');
+                const badge = $('briefing-deal-badge');
+                const title = $('briefing-deal-title');
+                if (!visual) return;
+
+                const deck = Array.isArray(state.roleDeck) ? state.roleDeck : [];
+                const myRole = state.me.role;
+                const myMeta = myRole ? (ROLE_META[myRole] || ROLE_META.citizen) : null;
+                const claimedCount = deck.filter(c => c.claimed).length;
+                const totalCount = deck.length || (state.players || []).length;
+
+                if (badge) {
+                    badge.textContent = myRole
+                        ? 'Your Secret Card Drawn!'
+                        : `Interactive Role Draw • ${claimedCount}/${totalCount} Taken`;
+                }
+                if (title) {
+                    title.textContent = myRole
+                        ? `You Drew: ${myMeta.icon} ${myMeta.label}`
+                        : 'Tap Any Face-Down Card to Claim Your Role!';
+                }
+
+                const animateFlipIdx = (uiState.rolePickJustFlippedIndex !== null && uiState.rolePickFlippedDoneIndex !== uiState.rolePickJustFlippedIndex)
+                    ? uiState.rolePickJustFlippedIndex
+                    : null;
+                if (animateFlipIdx !== null) {
+                    uiState.rolePickFlippedDoneIndex = animateFlipIdx;
+                    uiState.rolePickJustFlippedIndex = null;
+                }
+
+                const cardsHtml = deck.map(slot => {
+                    const cardNum = slot.index + 1;
+                    const collided = uiState.rolePickCollidedCardIndex === slot.index;
+                    const isPending = uiState.rolePickPendingCardIndex === slot.index;
+
+                    if (slot.isMine) {
+                        const revealedRole = slot.role || myRole || 'citizen';
+                        return `
+                            <div class="relative shrink-0 flex flex-col items-center justify-center p-1 rounded-2xl ring-2 ring-amber-400/90 bg-amber-500/10 shadow-[0_0_24px_rgba(251,191,36,0.35)]">
+                                <div class="${animateFlipIdx === slot.index ? 'card-deal-flip' : ''}">${renderRoleCardSVG(revealedRole, true, true)}</div>
+                                <span class="mt-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">Your Card #${cardNum}</span>
+                            </div>
+                        `;
+                    }
+
+                    if (slot.claimed) {
+                        return `
+                            <div class="relative shrink-0 flex flex-col items-center justify-center opacity-55 scale-95 cursor-not-allowed select-none ${collided ? 'card-collide-shake' : ''}" aria-disabled="true">
+                                <div class="relative grayscale-[35%]">
+                                    ${renderRoleCardSVG('citizen', false, true)}
+                                    <div class="absolute inset-0 rounded-2xl bg-black/55 flex flex-col items-center justify-center p-1.5 text-center gap-1">
+                                        <span class="px-2 py-0.5 rounded-full bg-zinc-900/95 border border-white/25 text-[10px] font-black text-zinc-100 max-w-full truncate">
+                                            ${esc(slot.claimedByEmoji || '🦊')} ${esc(slot.claimedByName || 'Taken')}
+                                        </span>
+                                        <span class="text-[9px] font-black uppercase tracking-wider text-rose-300">Taken</span>
+                                    </div>
+                                </div>
+                                <span class="mt-1 text-[10px] font-bold text-zinc-400">Card #${cardNum}</span>
+                            </div>
+                        `;
+                    }
+
+                    const lockedAfterPick = Boolean(myRole);
+                    return `
+                        <button type="button" ${lockedAfterPick ? 'disabled' : `data-pick-role-card="${slot.index}"`}
+                            class="pick-card-btn group relative shrink-0 flex flex-col items-center justify-center focus:outline-none ${collided ? 'card-collide-shake' : ''} ${lockedAfterPick ? 'opacity-50 cursor-default' : 'cursor-pointer'}">
+                            <div class="relative rounded-2xl ${lockedAfterPick ? '' : 'ring-1 ring-amber-400/40 group-hover:ring-2 group-hover:ring-amber-300 group-hover:shadow-[0_12px_28px_rgba(251,191,36,0.35)]'}">
+                                ${renderRoleCardSVG('citizen', false, true)}
+                            </div>
+                            <span class="mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider transition ${lockedAfterPick
+                                ? 'bg-white/10 text-zinc-400'
+                                : (isPending
+                                    ? 'bg-amber-400 text-zinc-950 animate-pulse'
+                                    : 'bg-white/10 text-amber-200 group-hover:bg-amber-400 group-hover:text-zinc-950')}">
+                                ${lockedAfterPick ? 'Unclaimed' : (isPending ? 'Grabbing…' : `Pick #${cardNum}`)}
+                            </span>
+                        </button>
+                    `;
+                }).join('');
+
+                const alertHtml = uiState.rolePickAlert
+                    ? `<div id="role-pick-alert" class="w-full max-w-md px-3.5 py-2 rounded-xl bg-rose-500/20 border border-rose-400/60 text-xs sm:text-sm font-extrabold text-rose-100 shadow-lg">⚠️ ${esc(uiState.rolePickAlert)}</div>`
+                    : '';
+
+                const footerNote = state.rolePickFinishing
+                    ? '<div class="text-xs sm:text-sm font-extrabold text-emerald-300 animate-pulse">All cards locked! Entering your cabin briefing…</div>'
+                    : myRole
+                        ? `<div class="text-xs sm:text-sm font-bold text-amber-200">Waiting for remaining players to pick (${claimedCount}/${totalCount})…</div>`
+                        : `<div class="text-xs sm:text-sm font-semibold text-zinc-300">First come, first served — two taps on the same card never duplicate a role!</div>`;
+
+                visual.innerHTML = `
+                    ${alertHtml}
+                    <div class="w-full flex flex-wrap items-start justify-center gap-3 sm:gap-4 px-1 py-1.5">
+                        ${cardsHtml}
+                    </div>
+                    ${footerNote}
                 `;
             }
 
@@ -4365,6 +4593,7 @@
                 clearTimeout(cardDealSubTimer);
                 const dealStage = $('briefing-deal-stage');
                 const revealStage = $('briefing-reveal-stage');
+                $('btn-skip-card-deal')?.classList.remove('hidden');
                 if (instant || !dealStage || !revealStage) {
                     if (dealStage) {
                         dealStage.classList.add('hidden');
@@ -4423,6 +4652,9 @@
                     round: m.round || view.round || 1,
                     players: m.players || [],
                     me: m.me || null,
+                    roleDeckEnabled: !!m.roleDeckEnabled,
+                    rolePickFinishing: !!m.rolePickFinishing,
+                    roleDeck: Array.isArray(m.roleDeck) ? m.roleDeck : [],
                     coverings: m.coverings || { hat: true, sunglasses: true, mask: true },
                     itemVoteCountdown: m.itemVoteCountdown ?? 1,
                     itemVoteBonusBank: m.itemVoteBonusBank ?? 0,
@@ -4710,37 +4942,46 @@
 
             let cabinUidCounter = 0;
 
+            function renderAvatarSilhouetteShape(tx, ty, scale, withHat = false, opacity = 0.88) {
+                return `
+                    <g transform="translate(${tx}, ${ty}) scale(${scale})" fill="#160802" opacity="${opacity}">
+                        <path d="M29 66 C29 57, 77 57, 77 66 L74 96 L32 96 Z"/>
+                        <path d="M31 64 L20 82" fill="none" stroke="#160802" stroke-width="9" stroke-linecap="round"/>
+                        <circle cx="19" cy="84" r="4.3"/>
+                        <path d="M75 64 L85 75" fill="none" stroke="#160802" stroke-width="9" stroke-linecap="round"/>
+                        <circle cx="86" cy="76" r="4.5"/>
+                        <rect x="47" y="51" width="12" height="12" rx="4"/>
+                        <circle cx="33" cy="38" r="4.5"/>
+                        <circle cx="73" cy="38" r="4.5"/>
+                        <path d="M33 36 C33 18, 73 18, 73 36 C73 50, 65 56, 53 56 C41 56, 33 50, 33 36 Z"/>
+                        ${withHat
+                            ? `<path d="M32 27 C32 10, 74 10, 74 27 Z"/><ellipse cx="53" cy="27" rx="28" ry="4"/>`
+                            : `<path d="M33 29 C33 17, 73 17, 73 29 Z"/>`
+                        }
+                    </g>
+                `;
+            }
+
             function renderCabinAvatarSilhouettesSVG() {
                 return `
-                    <!-- Left & Right Window Avatar Shadows Inside Cabin -->
+                    <!-- Left Window Avatar Shadows Matching Exact Player Avatar Shape -->
                     <g class="cabin-shadow-sway-a">
-                        <!-- Avatar Shadow 1 (Fedora Silhouette) -->
-                        <path d="M40 112 C40 103, 55 103, 55 112 Z" fill="#160802" opacity="0.9"/>
-                        <circle cx="47.5" cy="96.5" r="5.1" fill="#160802" opacity="0.92"/>
-                        <ellipse cx="47.5" cy="92.2" rx="7.6" ry="1.4" fill="#160802" opacity="0.92"/>
-                        <path d="M42.5 92.2 C42.5 87.5, 52.5 87.5, 52.5 92.2 Z" fill="#160802" opacity="0.92"/>
+                        ${renderAvatarSilhouetteShape(33.7, 85.2, 0.26, true, 0.92)}
                     </g>
                     <g class="cabin-shadow-sway-b">
-                        <!-- Avatar Shadow 2 (Conversing) -->
-                        <path d="M55 112 C55 104, 70 104, 70 112 Z" fill="#160802" opacity="0.86"/>
-                        <circle cx="62.5" cy="97.5" r="4.9" fill="#160802" opacity="0.88"/>
-                        <path d="M57.5 96.5 C57.5 91.5, 67.5 91.5, 67.5 96.5 Z" fill="#160802" opacity="0.88"/>
+                        ${renderAvatarSilhouetteShape(49.25, 86.2, 0.25, false, 0.88)}
                     </g>
                 `;
             }
 
             function renderCabinRightAvatarSilhouettesSVG() {
                 return `
+                    <!-- Right Window Avatar Shadows Matching Exact Player Avatar Shape -->
                     <g class="cabin-shadow-sway-b">
-                        <!-- Avatar Shadow 3 (Looking Toward Window) -->
-                        <path d="M137 112 C137 103, 152 103, 152 112 Z" fill="#160802" opacity="0.88"/>
-                        <circle cx="144.5" cy="96.5" r="5.0" fill="#160802" opacity="0.9"/>
+                        ${renderAvatarSilhouetteShape(130.75, 86.2, 0.25, false, 0.89)}
                     </g>
                     <g class="cabin-shadow-sway-a">
-                        <!-- Avatar Shadow 4 (Standing Beside Window) -->
-                        <path d="M151 112 C151 102, 166 102, 166 112 Z" fill="#160802" opacity="0.84"/>
-                        <circle cx="158.5" cy="95.5" r="4.8" fill="#160802" opacity="0.86"/>
-                        <path d="M153.5 93.8 Q158.5 88.5 163.5 93.8 Z" fill="#160802" opacity="0.86"/>
+                        ${renderAvatarSilhouetteShape(144.7, 85.2, 0.26, true, 0.87)}
                     </g>
                 `;
             }
@@ -5014,7 +5255,7 @@
 
             let vanUidCounter = 0;
 
-            function renderMinivanBodySVG(driverPlayer = null, { headlightsOn = true, spinningWheels = true, wheelClass = '', showExhaust = false } = {}) {
+            function renderMinivanBodySVG(driverPlayer = null, { headlightsOn = true, spinningWheels = true, wheelClass = '', showExhaust = false, animatedDoor = false } = {}) {
                 const uid = ++vanUidCounter;
                 const av = (driverPlayer && driverPlayer.avatar) ? driverPlayer.avatar : null;
                 const shirt = av ? (av.shirt || '#e11d48') : '#334155';
@@ -5066,19 +5307,35 @@
                           fill="url(#vanBody-${uid})" stroke="#64748b" stroke-width="2"/>
                     <rect x="12" y="61" width="201" height="7" rx="2" fill="#e11d48"/>
                     <line x1="110" y1="16" x2="110" y2="88" stroke="#475569" stroke-width="1.6"/>
-                    <rect x="92" y="54" width="12" height="3.5" rx="1.5" fill="#94a3b8"/>
-                    <rect x="148" y="54" width="12" height="3.5" rx="1.5" fill="#94a3b8"/>
                     <rect x="24" y="21" width="38" height="27" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
-                    <rect x="68" y="21" width="36" height="27" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
-                    ${av ? `
+                    ${(av && !animatedDoor) ? `
                         <circle cx="43" cy="36" r="7.5" fill="#334155"/>
                         <path d="M31 48 C31 42, 55 42, 55 48 Z" fill="#1e293b"/>
-                        <circle cx="86" cy="36" r="7.5" fill="#475569"/>
-                        <path d="M74 48 C74 42, 98 42, 98 48 Z" fill="#334155"/>
                     ` : ''}
+                    ${animatedDoor ? `
+                        <!-- Openable Dark-Gray Van Side Door Interior & Interior Floor Sill -->
+                        <rect x="65" y="17" width="44" height="69" rx="2.5" fill="#18181b" stroke="#3f3f46" stroke-width="1.2"/>
+                        <rect id="setup-van-domeglow" x="67" y="19" width="40" height="65" rx="2" fill="#27272a" opacity="0"/>
+                        <path d="M67 80 L107 80 L107 86 L67 86 Z" fill="#3f3f46"/>
+                        <g id="setup-van-door" transform="translate(0, 0)">
+                            <rect x="65" y="16" width="44" height="71" rx="2" fill="url(#vanBody-${uid})" stroke="#475569" stroke-width="1.4"/>
+                            <rect x="65" y="61" width="44" height="7" fill="#e11d48"/>
+                            <rect x="68" y="21" width="36" height="27" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
+                            <rect x="92" y="54" width="12" height="3.5" rx="1.5" fill="#cbd5e1"/>
+                        </g>
+                    ` : `
+                        <rect x="92" y="54" width="12" height="3.5" rx="1.5" fill="#94a3b8"/>
+                        <rect x="68" y="21" width="36" height="27" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
+                        ${av ? `
+                            <circle cx="86" cy="36" r="7.5" fill="#475569"/>
+                            <path d="M74 48 C74 42, 98 42, 98 48 Z" fill="#334155"/>
+                        ` : ''}
+                    `}
+                    <rect x="148" y="54" width="12" height="3.5" rx="1.5" fill="#94a3b8"/>
                     <path d="M116 21 L154 21 L178 48 L116 48 Z" fill="#0c192c" stroke="#7dd3fc" stroke-width="1.6"/>
                     ${av ? `
-                        <g>
+                        <line x1="151" y1="48" x2="162" y2="37" stroke="#64748b" stroke-width="2.4" stroke-linecap="round"/>
+                        <g ${animatedDoor ? 'id="setup-van-driver"' : ''}>
                             <path d="M121 48 C121 39, 152 39, 152 48 Z" fill="${shirt}"/>
                             <circle cx="137" cy="34" r="9" fill="#fde6d2"/>
                             ${!isBald ? `<path d="M128 33 C128 24, 146 24, 146 33 C142 29, 132 29, 128 33 Z" fill="${hairColor}"/>` : ''}
@@ -5318,19 +5575,21 @@
                             <!-- Phase B: Warm Golden Dawn Wash as Car Drives to Cabin -->
                             <rect id="setup-dawn-sky" x="0" y="0" width="800" height="365" fill="url(#mvDawnSky)" opacity="0"/>
 
-                            <!-- Midnight Stars & Crescent Moon (Visible on Start Screen -> Smooth Descent on Drive) -->
-                            <g id="setup-stars-out" opacity="0.92">
-                                <circle cx="70" cy="52" r="2.2" fill="#ffffff"/>
-                                <circle cx="148" cy="36" r="1.8" fill="#e0e7ff"/>
-                                <circle cx="235" cy="74" r="2.3" fill="#fef08a"/>
-                                <circle cx="316" cy="42" r="1.9" fill="#ffffff"/>
-                                <circle cx="408" cy="64" r="2.5" fill="#c7d2fe"/>
-                                <circle cx="486" cy="34" r="2" fill="#ffffff"/>
-                                <circle cx="574" cy="78" r="1.7" fill="#fef08a"/>
-                                <circle cx="655" cy="48" r="2.3" fill="#e0e7ff"/>
-                                <circle cx="732" cy="68" r="2" fill="#ffffff"/>
-                                <circle cx="115" cy="128" r="1.6" fill="#c7d2fe"/>
-                                <circle cx="282" cy="112" r="2.1" fill="#ffffff"/>
+                            <!-- Midnight Stars & Crescent Moon (Twinkling on Start Screen -> Smooth Descent on Drive) -->
+                            <g id="setup-stars-out" opacity="0.95">
+                                <circle cx="70" cy="52" r="2.2" fill="#ffffff" class="star-flicker" style="animation-delay:0.0s"/>
+                                <circle cx="148" cy="36" r="1.8" fill="#e0e7ff" class="star-flicker" style="animation-delay:0.35s"/>
+                                <circle cx="235" cy="74" r="2.3" fill="#fef08a" class="star-flicker" style="animation-delay:0.7s"/>
+                                <circle cx="316" cy="42" r="1.9" fill="#ffffff" class="star-flicker" style="animation-delay:0.2s"/>
+                                <circle cx="408" cy="64" r="2.5" fill="#c7d2fe" class="star-flicker" style="animation-delay:0.9s"/>
+                                <circle cx="486" cy="34" r="2" fill="#ffffff" class="star-flicker" style="animation-delay:0.5s"/>
+                                <circle cx="574" cy="78" r="1.7" fill="#fef08a" class="star-flicker" style="animation-delay:1.1s"/>
+                                <circle cx="655" cy="48" r="2.3" fill="#e0e7ff" class="star-flicker" style="animation-delay:0.4s"/>
+                                <circle cx="732" cy="68" r="2" fill="#ffffff" class="star-flicker" style="animation-delay:0.8s"/>
+                                <circle cx="115" cy="128" r="1.6" fill="#c7d2fe" class="star-flicker" style="animation-delay:0.85s"/>
+                                <circle cx="282" cy="112" r="2.1" fill="#ffffff" class="star-flicker" style="animation-delay:0.15s"/>
+                                <circle cx="445" cy="118" r="1.9" fill="#fef08a" class="star-flicker" style="animation-delay:0.65s"/>
+                                <circle cx="695" cy="134" r="2.1" fill="#e0e7ff" class="star-flicker" style="animation-delay:1.05s"/>
                             </g>
                             <g id="setup-moon-out" opacity="0.95" transform="translate(0, 0)">
                                 <circle cx="595" cy="104" r="76" fill="url(#mvMoonGlow)"/>
@@ -5451,23 +5710,40 @@
                                          <text x="619" y="306.5" text-anchor="middle" fill="#ecfdf5" font-size="5.6" font-weight="800" letter-spacing="0.4">FOREST</text>
                                          <text x="619" y="314" text-anchor="middle" fill="#fde047" font-size="5.5" font-weight="800">BRIDGE →</text>
                                      </g>
-                                     <!-- Illuminated Skyscraper Windows -->
-                                     <g fill="#fde047" opacity="0.58">
-                                         <rect x="202" y="196" width="5" height="6"/><rect x="214" y="196" width="5" height="6"/><rect x="228" y="196" width="5" height="6"/>
-                                         <rect x="202" y="212" width="5" height="6"/><rect x="228" y="212" width="5" height="6"/>
-                                         <rect x="214" y="230" width="5" height="6"/><rect x="228" y="246" width="5" height="6"/>
-                                         <rect x="208" y="156" width="4" height="6"/><rect x="222" y="156" width="4" height="6"/>
-                                         <rect x="156" y="238" width="5" height="6"/><rect x="170" y="252" width="5" height="6"/>
-                                         <rect x="266" y="216" width="5" height="6"/><rect x="282" y="232" width="5" height="6"/>
-                                         <rect x="314" y="188" width="5" height="7"/><rect x="326" y="206" width="5" height="7"/>
-                                         <rect x="360" y="178" width="5" height="7"/><rect x="376" y="178" width="5" height="7"/><rect x="368" y="202" width="5" height="7"/>
-                                         <rect x="462" y="204" width="6" height="7"/><rect x="480" y="220" width="6" height="7"/>
-                                         <rect x="578" y="228" width="5" height="6"/><rect x="594" y="244" width="5" height="6"/>
-                                         <rect x="622" y="242" width="5" height="6"/><rect x="642" y="254" width="5" height="6"/>
+                                     <!-- Illuminated Twinkling Skyscraper Windows -->
+                                     <g fill="#fde047">
+                                         <rect x="202" y="196" width="5" height="6" class="city-win-twinkle" style="animation-delay:0.0s"/>
+                                         <rect x="214" y="196" width="5" height="6" class="city-win-twinkle" style="animation-delay:1.1s"/>
+                                         <rect x="228" y="196" width="5" height="6" class="city-win-twinkle" style="animation-delay:0.5s"/>
+                                         <rect x="202" y="212" width="5" height="6" class="city-win-twinkle" style="animation-delay:1.7s"/>
+                                         <rect x="228" y="212" width="5" height="6" class="city-win-twinkle" style="animation-delay:0.3s"/>
+                                         <rect x="214" y="230" width="5" height="6" class="city-win-twinkle" style="animation-delay:2.1s"/>
+                                         <rect x="228" y="246" width="5" height="6" class="city-win-twinkle" style="animation-delay:0.9s"/>
+                                         <rect x="208" y="156" width="4" height="6" class="city-win-twinkle" style="animation-delay:1.4s"/>
+                                         <rect x="222" y="156" width="4" height="6" class="city-win-twinkle" style="animation-delay:0.2s"/>
+                                         <rect x="156" y="238" width="5" height="6" class="city-win-twinkle" style="animation-delay:1.9s"/>
+                                         <rect x="170" y="252" width="5" height="6" class="city-win-twinkle" style="animation-delay:0.7s"/>
+                                         <rect x="266" y="216" width="5" height="6" class="city-win-twinkle" style="animation-delay:2.4s"/>
+                                         <rect x="282" y="232" width="5" height="6" class="city-win-twinkle" style="animation-delay:1.2s"/>
+                                         <rect x="314" y="188" width="5" height="7" class="city-win-twinkle" style="animation-delay:0.4s"/>
+                                         <rect x="326" y="206" width="5" height="7" class="city-win-twinkle" style="animation-delay:1.8s"/>
+                                         <rect x="360" y="178" width="5" height="7" class="city-win-twinkle" style="animation-delay:0.8s"/>
+                                         <rect x="376" y="178" width="5" height="7" class="city-win-twinkle" style="animation-delay:2.2s"/>
+                                         <rect x="368" y="202" width="5" height="7" class="city-win-twinkle" style="animation-delay:1.3s"/>
+                                         <rect x="462" y="204" width="6" height="7" class="city-win-twinkle" style="animation-delay:0.6s"/>
+                                         <rect x="480" y="220" width="6" height="7" class="city-win-twinkle" style="animation-delay:2.0s"/>
+                                         <rect x="578" y="228" width="5" height="6" class="city-win-twinkle" style="animation-delay:1.5s"/>
+                                         <rect x="594" y="244" width="5" height="6" class="city-win-twinkle" style="animation-delay:0.1s"/>
+                                         <rect x="622" y="242" width="5" height="6" class="city-win-twinkle" style="animation-delay:1.6s"/>
+                                         <rect x="642" y="254" width="5" height="6" class="city-win-twinkle" style="animation-delay:2.6s"/>
                                      </g>
-                                     <g fill="#7dd3fc" opacity="0.45">
-                                         <rect x="412" y="222" width="18" height="4"/><rect x="412" y="236" width="18" height="4"/>
-                                         <rect x="526" y="144" width="22" height="3"/><rect x="525" y="162" width="24" height="3"/><rect x="524" y="180" width="26" height="3"/><rect x="523" y="198" width="28" height="3"/>
+                                     <g fill="#7dd3fc">
+                                         <rect x="412" y="222" width="18" height="4" class="city-win-twinkle" style="animation-delay:0.5s"/>
+                                         <rect x="412" y="236" width="18" height="4" class="city-win-twinkle" style="animation-delay:1.9s"/>
+                                         <rect x="526" y="144" width="22" height="3" class="city-win-twinkle" style="animation-delay:0.9s"/>
+                                         <rect x="525" y="162" width="24" height="3" class="city-win-twinkle" style="animation-delay:2.3s"/>
+                                         <rect x="524" y="180" width="26" height="3" class="city-win-twinkle" style="animation-delay:1.2s"/>
+                                         <rect x="523" y="198" width="28" height="3" class="city-win-twinkle" style="animation-delay:0.2s"/>
                                      </g>
                                  </g>
 
@@ -5572,7 +5848,7 @@
                                 <g transform="translate(1211, 267) scale(0.80)">
                                     <g id="setup-minivan-mover" transform="translate(-1249, 0)">
                                         <g id="setup-minivan-idle">
-                                            ${renderMinivanBodySVG(previewDriver, { headlightsOn: true, spinningWheels: false, wheelClass: 'setup-wheel-spokes', showExhaust: true })}
+                                            ${renderMinivanBodySVG(previewDriver, { headlightsOn: true, spinningWheels: false, wheelClass: 'setup-wheel-spokes', showExhaust: true, animatedDoor: true })}
                                         </g>
                                     </g>
                                 </g>
@@ -5603,11 +5879,11 @@
                                 </div>
                             </div>
 
-                            <div class="relative w-full text-center h-7">
-                                <div id="setup-caption-bot-1" class="absolute inset-x-0 bottom-0 text-sm sm:text-base font-semibold text-amber-100/95 drop-shadow" style="opacity: 0;">
+                            <div class="relative w-full text-center h-7 mb-12 sm:mb-14">
+                                <div id="setup-caption-bot-1" class="absolute inset-x-0 bottom-0 px-4 text-sm sm:text-base font-semibold text-amber-100/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]" style="opacity: 0;">
                                     <span id="setup-driver-caption-name">${driverName}</span> leaves the city at daybreak for the woods…
                                 </div>
-                                <div id="setup-caption-bot-2" class="absolute inset-x-0 bottom-0 text-sm sm:text-base font-semibold text-amber-100/95 drop-shadow" style="opacity: 0;">
+                                <div id="setup-caption-bot-2" class="absolute inset-x-0 bottom-0 px-4 text-sm sm:text-base font-semibold text-amber-100/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]" style="opacity: 0;">
                                     Morning sun warms the cabin — preparing roles &amp; weapons…
                                 </div>
                             </div>
@@ -6625,7 +6901,7 @@
                 `;
             }
 
-            function renderTraitFocusSVG(traitKey, animateCover = true) {
+            function renderTraitFocusSVG(traitKey, animateCover = true, sizeClass = 'w-36 h-32 sm:w-44 sm:h-36') {
                 const uid = ++avatarUidCounter;
                 let av = { hairColor: '#713f12', eyeColor: '#3b82f6', isBald: false, beard: 'none' };
                 let cov = { hat: false, sunglasses: false, mask: false };
@@ -6695,7 +6971,7 @@
                 }
 
                 return `
-                    <svg viewBox="20 8 66 56" class="w-36 h-32 sm:w-44 sm:h-36 mx-auto shrink-0 overflow-visible drop-shadow-[0_10px_24px_rgba(245,158,11,0.45)]" aria-hidden="true">
+                    <svg viewBox="20 8 66 56" class="${sizeClass} mx-auto shrink-0 overflow-visible drop-shadow-[0_10px_24px_rgba(245,158,11,0.45)]" aria-hidden="true">
                         <defs>
                             <linearGradient id="traitSkin-${uid}" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stop-color="#fde6d2"/>
@@ -7466,24 +7742,24 @@
                         const roundTag = prevInspect ? (prevInspect.rounds || []).map(r => `R${r}`).join('/') : '';
                         const inspectBadge = prevInspect
                             ? (prevInspect.isGunda
-                                ? `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/40 truncate max-w-full">☠️ Gunda • ${roundTag} (Inspected)</div>`
-                                : `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 truncate max-w-full">✓ Not a Gunda • ${roundTag} (Inspected)</div>`)
+                                ? `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs leading-tight font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/40 max-w-full shrink-0">☠️ Gunda • ${roundTag}</div>`
+                                : `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs leading-tight font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 max-w-full shrink-0">✓ Not a Gunda • ${roundTag}</div>`)
                             : (me.role === 'detective' && state.detectiveHistory.length > 0
-                                ? `<div class="mt-0.5 text-xs font-semibold text-zinc-400">Not inspected</div>`
+                                ? `<div class="mt-0.5 text-xs font-semibold text-zinc-400 shrink-0">Not inspected</div>`
                                 : '');
 
                         const proposalBadge = partnerVotesOnCard.length > 0
-                            ? `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/25 text-indigo-100 border border-indigo-400/40 truncate max-w-full">${partnerVotesOnCard.map(tm => esc(tm.name)).join(', ')}</div>`
+                            ? `<div class="mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/25 text-indigo-100 border border-indigo-400/40 truncate max-w-full shrink-0">${partnerVotesOnCard.map(tm => esc(tm.name)).join(', ')}</div>`
                             : '';
 
                         return `
                             <button type="button" ${isLockedInspected ? 'disabled aria-disabled="true"' : `data-night-id="${p.id}"`}
-                                class="night-choice p-3 rounded-2xl ${cardTone} border flex flex-col items-center text-center gap-1 transition">
-                                ${renderAvatarSVG(p.avatar, 'w-20 h-24 sm:w-24 sm:h-28', p.weapon ? p.weapon.key : 'none', avatarCovers)}
-                                <div class="text-sm sm:text-base font-extrabold text-white truncate w-full mt-0.5">
+                                class="night-choice min-w-0 w-full p-2.5 sm:p-3 rounded-2xl ${cardTone} border flex flex-col items-center justify-start text-center gap-1 transition">
+                                ${renderAvatarSVG(p.avatar, 'w-16 h-20 sm:w-20 sm:h-24', p.weapon ? p.weapon.key : 'none', avatarCovers)}
+                                <div class="text-sm sm:text-base font-extrabold text-white truncate w-full mt-0.5 shrink-0">
                                     ${esc(p.name)}${p.isMe ? ' (You)' : ''}
                                 </div>
-                                <div class="text-xs sm:text-sm text-zinc-200 truncate w-full">
+                                <div class="text-xs sm:text-sm text-zinc-200 truncate w-full shrink-0">
                                     ${p.weapon ? `${p.weapon.icon} ${esc(p.weapon.label)}` : '<span class="text-zinc-400">🗡️ Hidden (Round 3)</span>'}
                                 </div>
                                 ${inspectBadge}
@@ -7763,7 +8039,7 @@
                     if (p.alive && canSelectVote) {
                         return `
                             <button type="button" data-roster-id="${p.id}" data-discussion-vote-id="${p.id}"
-                                class="vote-card p-2.5 sm:p-3 rounded-2xl ${highlightCls} border flex flex-col items-center justify-start text-center gap-1 cursor-pointer ${
+                                class="vote-card min-w-0 w-full p-2.5 sm:p-3 rounded-2xl ${highlightCls} border flex flex-col items-center justify-start text-center gap-1 cursor-pointer ${
                                     matchesFilter ? '' : 'opacity-30'
                                 }">
                                 ${innerContent}
@@ -7772,7 +8048,7 @@
                     }
 
                     return `
-                        <div data-roster-id="${p.id}" class="p-2.5 sm:p-3 rounded-2xl ${highlightCls} border flex flex-col items-center justify-start text-center gap-1 transition-colors duration-150 ${
+                        <div data-roster-id="${p.id}" class="min-w-0 w-full p-2.5 sm:p-3 rounded-2xl ${highlightCls} border flex flex-col items-center justify-start text-center gap-1 transition-colors duration-150 ${
                             !p.alive ? 'opacity-40 grayscale' : matchesFilter ? '' : 'opacity-30'
                         }">
                             ${innerContent}
@@ -7812,12 +8088,12 @@
                         const isPicked = activePick === key;
                         return `
                             <button type="button" data-item-vote="${key}" ${isTownVoter ? '' : 'disabled'}
-                                class="vote-card p-5 rounded-2xl ${isPicked ? 'card-illuminated scale-[1.03]' : 'bg-white/[0.04] border border-white/10'} flex flex-col items-center text-center gap-3 transition ${isTownVoter ? 'cursor-pointer' : 'opacity-65 cursor-default'}">
-                                ${renderTraitFocusSVG(`strip:${key}`, false)}
-                                <div class="text-lg sm:text-xl font-black text-white">
+                                class="vote-card w-full max-w-[230px] sm:w-[190px] md:w-[205px] min-w-0 shrink-0 p-3.5 sm:p-4 rounded-2xl ${isPicked ? 'card-illuminated' : 'bg-white/[0.04] border border-white/10'} flex flex-col items-center justify-center text-center gap-2 sm:gap-2.5 transition ${isTownVoter ? 'cursor-pointer' : 'opacity-65 cursor-default'}">
+                                ${renderTraitFocusSVG(`strip:${key}`, false, 'w-24 h-20 sm:w-28 sm:h-24')}
+                                <div class="text-base sm:text-lg font-black text-white leading-snug">
                                     ${icons[key] || ''} Remove ${meta.label}
                                 </div>
-                                <div class="text-xs sm:text-sm text-purple-200/90 font-semibold">
+                                <div class="text-xs sm:text-sm text-purple-200/90 font-semibold leading-snug">
                                     Exposes ${meta.reveals}
                                 </div>
                                 ${myVoteKey === key ? '<span class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40">✓ Your Ballot</span>' : ''}
@@ -7854,7 +8130,7 @@
 
                         <div class="flex flex-col items-center text-center space-y-3 my-auto">
                             <div class="relative flex flex-col items-center justify-center gap-2">
-                                <div class="bless-spark-anim pointer-events-none absolute w-52 h-52 rounded-full" style="background: radial-gradient(circle, rgba(52,211,153,0.26) 0%, rgba(52,211,153,0) 70%);"></div>
+                                <div class="bless-spark-anim pointer-events-none absolute w-56 h-56 rounded-full" style="background: radial-gradient(circle closest-side, rgba(52,211,153,0.28) 0%, rgba(52,211,153,0) 96%);"></div>
                                 <div class="relative z-10 grayscale opacity-80">
                                     ${renderAvatarSVG(executedPlayer.avatar, 'w-28 h-32 sm:w-36 sm:h-40', executedPlayer.weapon ? executedPlayer.weapon.key : 'none', { hat: false, sunglasses: false, mask: false })}
                                 </div>
@@ -7886,7 +8162,7 @@
 
                         <div class="flex flex-col items-center text-center space-y-3 my-auto">
                             <div class="relative flex flex-col items-center justify-center gap-2">
-                                <div class="pointer-events-none absolute w-52 h-52 rounded-full" style="background: radial-gradient(circle, rgba(56,189,248,0.24) 0%, rgba(56,189,248,0) 70%);"></div>
+                                <div class="pointer-events-none absolute w-56 h-56 rounded-full" style="background: radial-gradient(circle closest-side, rgba(56,189,248,0.26) 0%, rgba(56,189,248,0) 96%);"></div>
                                 <div class="relative z-10 grayscale opacity-80">
                                     ${renderAvatarSVG(executedPlayer.avatar, 'w-28 h-32 sm:w-36 sm:h-40', executedPlayer.weapon ? executedPlayer.weapon.key : 'none', { hat: false, sunglasses: false, mask: false })}
                                 </div>
@@ -7969,16 +8245,16 @@
                         : `<span class="text-xs italic text-zinc-400">No votes</span>`;
 
                     return `
-                        <div class="p-3 rounded-2xl ${cardTone} flex flex-col items-center text-center gap-1.5 transition">
+                        <div class="min-w-0 w-full p-3 rounded-2xl ${cardTone} flex flex-col items-center text-center gap-1.5 transition">
                             <div class="relative flex items-center justify-center ${isExecuted ? 'opacity-80' : ''}">
                                 ${renderAvatarSVG(p.avatar, 'w-16 h-20 sm:w-20 sm:h-24', p.weapon ? p.weapon.key : 'none')}
                                 ${isExecuted ? `<span class="absolute -bottom-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black uppercase tracking-wider shadow">Executed</span>` : ''}
                             </div>
-                            <div class="w-full">
-                                <div class="text-sm sm:text-base font-extrabold text-white truncate">
+                            <div class="w-full shrink-0">
+                                <div class="text-sm sm:text-base font-extrabold text-white truncate shrink-0">
                                     ${esc(p.name)}${p.isMe ? ' (You)' : ''}
                                 </div>
-                                <div class="text-xs sm:text-sm font-bold ${isExecuted ? 'text-rose-300' : voteCount > 0 ? 'text-amber-300' : 'text-zinc-400'}">
+                                <div class="text-xs sm:text-sm font-bold shrink-0 ${isExecuted ? 'text-rose-300' : voteCount > 0 ? 'text-amber-300' : 'text-zinc-400'}">
                                     ${voteCount} ${voteCount === 1 ? 'vote' : 'votes'}
                                 </div>
                             </div>
@@ -8008,7 +8284,7 @@
 
                 $('vote-tally-box').innerHTML = `
                     <div class="my-auto w-full">
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-3.5 w-full content-start">
+                        <div class="grid grid-cols-[repeat(auto-fill,minmax(138px,1fr))] gap-3 px-2 py-1 w-full content-start">
                             ${cardsHtml}
                         </div>
                         ${abstainHtml}
@@ -8063,7 +8339,7 @@
                 stage.innerHTML = (winnersList || []).map((p, idx) => `
                     <div style="animation-delay: ${idx * 120}ms" class="winner-card-float p-1 sm:p-1.5 flex flex-col items-center min-w-[96px]">
                         ${renderAvatarSVG(p.avatar, 'w-28 h-32 sm:w-36 sm:h-40', p.weapon ? p.weapon.key : 'none', { hat: false, sunglasses: false, mask: false })}
-                        <span class="text-sm sm:text-base font-bold text-white truncate max-w-[116px] mt-1">${esc(p.name)}</span>
+                        <span class="text-sm sm:text-base font-bold text-white truncate max-w-[116px] mt-1 shrink-0">${esc(p.name)}</span>
                         <span class="text-xs sm:text-sm ${side === 'gunda' ? 'text-rose-300' : 'text-emerald-300'} inline-flex items-center gap-1 mt-0.5">${renderRoleBadgeIcon(p.role, 'w-4 h-4')} <span>${ROLE_META[p.role]?.label || ''}</span></span>
                     </div>
                 `).join('');
@@ -8094,6 +8370,12 @@
             function clearTimers() {
                 clearInterval(discussionInterval);
                 clearTimeout(nightAutoTimer);
+                clearTimeout(cardDealTimer);
+                clearTimeout(cardDealSubTimer);
+                uiState.rolePickShuffling = false;
+                uiState.rolePickPendingCardIndex = null;
+                uiState.rolePickAlert = '';
+                uiState.rolePickCollidedCardIndex = null;
                 SoundEngine.clearDelayedSfx();
                 clearSunriseLoop();
                 if (setupAnimFrameId) {
@@ -8225,6 +8507,10 @@
 
                 const camEl = $('setup-camera-pan');
                 const carEl = $('setup-minivan-mover');
+                const idleCarEl = $('setup-minivan-idle');
+                const vanDoorEl = $('setup-van-door');
+                const vanDomeGlowEl = $('setup-van-domeglow');
+                const vanDriverEl = $('setup-van-driver');
                 const wheelEls = Array.from(document.querySelectorAll('#setup-minivan-mover .setup-wheel-spokes'));
                 const exhaustEl = document.querySelector('#setup-minivan-mover .setup-exhaust-group');
                 const dawnEl = $('setup-dawn-sky');
@@ -8244,6 +8530,7 @@
                 const winLEl = $('setup-cabin-win-l');
                 const winREl = $('setup-cabin-win-r');
                 const walkerEls = Array.from(document.querySelectorAll('#setup-arriving-squad > g'));
+                let vanDoorSfxPlayed = false;
                 let doorOpenSfxPlayed = false;
 
                 const startTime = performance.now();
@@ -8253,14 +8540,15 @@
                     const elapsedMs = now - startTime;
                     const t = Math.min(totalDurationMs / 1000, elapsedMs / 1000);
 
-                    // 1. Constant-speed cruise with smooth gentle launch (0.45s) and park deceleration (0.60s) -> parked cleanly by 3.75s
-                    const pDrive = smoothCruiseDrive(t / 3.75);
+                    // 1. Drive across bridge into forest clearing & park cleanly by 3.30s
+                    const pDrive = smoothCruiseDrive(t / 3.30);
                     if (camEl) camEl.setAttribute('transform', `translate(${(-747 * pDrive).toFixed(2)}, 0)`);
                     if (carEl) carEl.setAttribute('transform', `translate(${(-1249 * (1 - pDrive)).toFixed(2)}, 0)`);
+                    if (idleCarEl) idleCarEl.style.animation = t >= 3.30 ? 'none' : '';
                     const wheelDeg = (1260 * pDrive).toFixed(1);
                     wheelEls.forEach(w => w.setAttribute('transform', `rotate(${wheelDeg})`));
                     if (exhaustEl) {
-                        const exOp = t < 0.25 ? (t / 0.25) * 0.9 : t < 3.4 ? 0.9 : Math.max(0, 1 - (t - 3.4) / 0.35) * 0.9;
+                        const exOp = t < 2.95 ? 0.92 : Math.max(0, 1 - (t - 2.95) / 0.35) * 0.92;
                         exhaustEl.style.opacity = exOp.toFixed(3);
                     }
 
@@ -8302,9 +8590,27 @@
                         rimEl.setAttribute('opacity', (0.65 * smooth01((t - 2.2) / 2.0)).toFixed(3));
                     }
 
-                    // 2B. Cabin Door Opening & Squad Avatars Stepping Out -> Entering Cabin (3.55s -> 6.85s)
-                    const pDoorOpen = smooth01((t - 3.98) / 0.48);
-                    const pDoorClose = smooth01((t - 6.32) / 0.45);
+                    // 2B. FIRST Open Car Side Door (3.30s -> 3.70s), THEN Cabin Door + Avatars Stepping Out -> Walking Inside (3.70s -> 6.80s)
+                    const pVanOpen = smooth01((t - 3.30) / 0.40);
+                    const pVanClose = smooth01((t - 6.32) / 0.42);
+                    const vanDoorAmt = Math.max(0, pVanOpen * (1 - pVanClose));
+                    if (pVanOpen > 0.05 && !vanDoorSfxPlayed) {
+                        vanDoorSfxPlayed = true;
+                        SoundEngine.playSfx('van_door_open');
+                    }
+                    if (vanDoorEl) {
+                        vanDoorEl.setAttribute('transform', `translate(${(-38 * vanDoorAmt).toFixed(2)}, 0)`);
+                    }
+                    if (vanDomeGlowEl) {
+                        vanDomeGlowEl.setAttribute('opacity', (0.72 * vanDoorAmt).toFixed(3));
+                    }
+                    if (vanDriverEl) {
+                        const drvOp = 1 - smooth01((t - 3.40) / 0.30);
+                        vanDriverEl.setAttribute('opacity', drvOp.toFixed(3));
+                    }
+
+                    const pDoorOpen = smooth01((t - 4.18) / 0.46);
+                    const pDoorClose = smooth01((t - 6.35) / 0.45);
                     const doorOpenAmt = Math.max(0, pDoorOpen * (1 - pDoorClose));
                     if (pDoorOpen > 0.05 && !doorOpenSfxPlayed) {
                         doorOpenSfxPlayed = true;
@@ -8319,67 +8625,85 @@
                     if (doorSpillEl) doorSpillEl.setAttribute('opacity', (0.28 * doorOpenAmt).toFixed(3));
 
                     // Warm cabin windows as avatars settle inside
-                    const pWinGlow = smooth01((t - 4.75) / 1.45);
+                    const pWinGlow = smooth01((t - 4.85) / 1.40);
                     if (winLEl) winLEl.setAttribute('opacity', (0.88 * pWinGlow).toFixed(3));
                     if (winREl) winREl.setAttribute('opacity', (0.88 * pWinGlow).toFixed(3));
 
-                    // Animate each squad avatar walking out of minivan -> up porch -> into open doorway
+                    // Animate each squad avatar stepping OUT of the opened van door in front of the van (y=366 > van tires y=356),
+                    // walking past rear bumper (x=1200) before turning up clear walkway -> open cabin door (zero car overlap!)
                     walkerEls.forEach((wEl, idx) => {
-                        const tSpawn = idx === 0 ? 3.55 : (3.92 + idx * 0.30);
-                        const walkDur = idx === 0 ? 1.38 : 1.44;
+                        const tSpawn = idx === 0 ? 3.70 : (3.98 + idx * 0.22);
+                        const walkDur = idx === 0 ? 1.48 : 1.44;
                         const u = (t - tSpawn) / walkDur;
                         if (u <= 0 || u >= 1) {
                             wEl.setAttribute('opacity', '0');
                             return;
                         }
-                        const startX = 1272 + idx * 7;
-                        const startY = 345;
+                        const doorInsideX = 1281;
+                        const doorInsideY = 335;
+                        const stepOutX = 1276 + idx * 3;
+                        const stepOutY = 366;
+                        const clearRearX = 1198;
+                        const clearRearY = 364;
                         const porchX = 1138;
                         const porchY = 325;
                         const insideX = 1124;
                         const insideY = 318;
 
-                        let curX = startX;
-                        let curY = startY;
+                        let curX = doorInsideX;
+                        let curY = doorInsideY;
                         let bob = 0;
                         let scale = 1;
 
-                        if (idx === 0) {
-                            // Leader walks to door (0..0.48), briefly opens door (0.48..0.64), steps inside (0.64..1.0)
-                            if (u < 0.48) {
-                                const k = smooth01(u / 0.48);
-                                curX = startX + (porchX - startX) * k;
-                                curY = startY + (porchY - startY) * k;
-                                bob = Math.abs(Math.sin(u * 26)) * 2.8;
-                            } else if (u < 0.64) {
+                        if (u < 0.16) {
+                            // Step smoothly down out of open van doorway onto foreground pavement in front of van
+                            const k = smooth01(u / 0.16);
+                            curX = doorInsideX + (stepOutX - doorInsideX) * k;
+                            curY = doorInsideY + (stepOutY - doorInsideY) * k;
+                            bob = Math.abs(Math.sin(u * 20)) * 1.4;
+                            scale = 0.84 + 0.16 * k;
+                        } else if (u < 0.44) {
+                            // Walk along foreground street past rear bumper before turning onto cabin walkway
+                            const k = smooth01((u - 0.16) / 0.28);
+                            curX = stepOutX + (clearRearX - stepOutX) * k;
+                            curY = stepOutY + (clearRearY - stepOutY) * k;
+                            bob = Math.abs(Math.sin(u * 28 + idx)) * 2.4;
+                        } else if (idx === 0) {
+                            // Leader walks up clear walkway (0.44..0.72), opens cabin door (0.72..0.82), steps inside (0.82..1.0)
+                            if (u < 0.72) {
+                                const k = smooth01((u - 0.44) / 0.28);
+                                curX = clearRearX + (porchX - clearRearX) * k;
+                                curY = clearRearY + (porchY - clearRearY) * k;
+                                bob = Math.abs(Math.sin(u * 26)) * 2.6;
+                            } else if (u < 0.82) {
                                 curX = porchX;
                                 curY = porchY;
-                                bob = 0.4;
+                                bob = 0.3;
                             } else {
-                                const k = smooth01((u - 0.64) / 0.36);
+                                const k = smooth01((u - 0.82) / 0.18);
                                 curX = porchX + (insideX - porchX) * k;
                                 curY = porchY + (insideY - porchY) * k;
-                                bob = Math.abs(Math.sin(u * 24)) * 1.8;
-                                scale = 1 - 0.16 * k;
+                                bob = Math.abs(Math.sin(u * 24)) * 1.6;
+                                scale = 1 - 0.20 * k;
                             }
                         } else {
-                            // Teammates walk smoothly from van up walkway straight into open door
-                            if (u < 0.68) {
-                                const k = smooth01(u / 0.68);
-                                curX = startX + (porchX - startX) * k;
-                                curY = startY + (porchY - startY) * k;
-                                bob = Math.abs(Math.sin(u * 28 + idx)) * 2.8;
+                            // Teammates walk up clear walkway behind leader into open cabin door
+                            if (u < 0.78) {
+                                const k = smooth01((u - 0.44) / 0.34);
+                                curX = clearRearX + (porchX - clearRearX) * k;
+                                curY = clearRearY + (porchY - clearRearY) * k;
+                                bob = Math.abs(Math.sin(u * 28 + idx)) * 2.6;
                             } else {
-                                const k = smooth01((u - 0.68) / 0.32);
+                                const k = smooth01((u - 0.78) / 0.22);
                                 curX = porchX + (insideX - porchX) * k;
                                 curY = porchY + (insideY - porchY) * k;
-                                bob = Math.abs(Math.sin(u * 24 + idx)) * 1.8;
-                                scale = 1 - 0.16 * k;
+                                bob = Math.abs(Math.sin(u * 24 + idx)) * 1.6;
+                                scale = 1 - 0.20 * k;
                             }
                         }
 
-                        const fadeIn = Math.min(1, u / 0.10);
-                        const fadeOut = u < 0.80 ? 1 : Math.max(0, 1 - (u - 0.80) / 0.20);
+                        const fadeIn = Math.min(1, u / 0.08);
+                        const fadeOut = u < 0.84 ? 1 : Math.max(0, 1 - (u - 0.84) / 0.16);
                         wEl.setAttribute('transform', `translate(${curX.toFixed(2)}, ${(curY - bob).toFixed(2)}) scale(${scale.toFixed(3)})`);
                         wEl.setAttribute('opacity', (fadeIn * fadeOut).toFixed(3));
                     });
@@ -8446,7 +8770,13 @@
                 const remSec = endsAt ? Math.max(0, Math.ceil((endsAt - (Date.now() + serverClockOffsetMs)) / 1000)) : 0;
                 const phase = serverView.phase;
 
-                if (phase === 'briefing') {
+                if (phase === 'role_pick') {
+                    const deck = Array.isArray(state?.roleDeck) ? state.roleDeck : [];
+                    const claimedCount = deck.filter(c => c.claimed).length;
+                    const total = deck.length || (state?.players || []).length;
+                    const el = $('briefing-ready-status');
+                    if (el) el.textContent = `Cards Picked: ${claimedCount} / ${total} • Auto-assign in ${formatTimer(remSec)}`;
+                } else if (phase === 'briefing') {
                     const readyCount = (state?.readyPlayerIds || []).length;
                     const total = (state?.players || []).length;
                     const el = $('briefing-ready-status');
@@ -8928,7 +9258,7 @@
                         SoundEngine.unlock();
                         SoundEngine.playSfx('car_start');
                         SoundEngine.setMusicTheme('travel');
-                        NarratorEngine.speakDelayed('Ayoo, what is going ON in this cabin bro?! Night is closing in, everybody stay woke!', 720, () => lastRenderedPhaseKey === phaseKey);
+                        NarratorEngine.speakDelayed('Ayoo, what is going ON in this cabin bro?! Night is closing in, everybody stay woke!', 2050, () => lastRenderedPhaseKey === phaseKey);
                         showScreen('screen-setup');
                         const driver = state?.players?.[0] || null;
                         const stageEl = $('setup-world-stage');
@@ -8949,11 +9279,26 @@
                     return;
                 }
 
+                if (phase === 'role_pick') {
+                    if (isNewPhase) {
+                        hidePhaseOverlay();
+                        NarratorEngine.speakDelayed('The secret deck is shuffled! Grab a face-down card right now to claim your role!', 650, () => lastRenderedPhaseKey === phaseKey);
+                    }
+                    playRolePickSequence(view, isNewPhase);
+                    updatePhaseCountdowns();
+                    return;
+                }
+
                 if (phase === 'briefing') {
                     if (isNewPhase) {
                         hidePhaseOverlay();
-                        playCardShuffleAndDeal(view);
-                        NarratorEngine.speakDelayed('Shuffling the secret cards! See what card you pulled, then put on your disguise!', 1080, () => lastRenderedPhaseKey === phaseKey);
+                        if (state?.roleDeckEnabled) {
+                            finishCardDealIntoBriefing(view, true);
+                            NarratorEngine.speakDelayed('Check your weapon and disguise traits, then hit ready when you are set!', 550, () => lastRenderedPhaseKey === phaseKey);
+                        } else {
+                            playCardShuffleAndDeal(view);
+                            NarratorEngine.speakDelayed('Shuffling the secret cards! See what card you pulled, then put on your disguise!', 1080, () => lastRenderedPhaseKey === phaseKey);
+                        }
                     }
                     updateHud();
                     const readySet = new Set(state?.readyPlayerIds || []);
@@ -9265,6 +9610,24 @@
                         const msg = JSON.parse(ev.data || '{}');
                         if (msg.type === 'state' && msg.data) {
                             applyServerState(msg.data);
+                        } else if (msg.type === 'card_pick_result') {
+                            uiState.rolePickPendingCardIndex = null;
+                            uiState.rolePickAlert = '';
+                            if (msg.ok && !msg.alreadyPicked) {
+                                uiState.rolePickJustFlippedIndex = msg.cardIndex;
+                                SoundEngine.playSfx('clue');
+                                SoundEngine.playSfxDelayed('role_reveal', 180);
+                            }
+                        } else if (msg.type === 'card_pick_error') {
+                            uiState.rolePickPendingCardIndex = null;
+                            const cIdx = Number(msg.cardIndex);
+                            uiState.rolePickCollidedCardIndex = Number.isInteger(cIdx) ? cIdx : null;
+                            uiState.rolePickAlert = msg.error || 'Card already taken — pick another!';
+                            SoundEngine.playSfx('card_deny');
+                            if (serverView?.phase === 'role_pick' && !uiState.rolePickShuffling) {
+                                renderRolePickDeckGrid();
+                            }
+                            setTimeout(() => { uiState.rolePickCollidedCardIndex = null; }, 550);
                         } else if (msg.type === 'chat_message' && msg.message) {
                             handleIncomingChatMessage(msg.message);
                         } else if (msg.type === 'toast' && msg.message) {
@@ -9984,6 +10347,19 @@
             $('input-human-role')?.addEventListener('change', syncConfigInputs);
             $('input-ai-narration')?.addEventListener('change', syncConfigInputs);
             $('btn-skip-card-deal')?.addEventListener('click', () => finishCardDealIntoBriefing(serverView));
+            $('briefing-deal-visual')?.addEventListener('click', (e) => {
+                const cardBtn = e.target.closest('[data-pick-role-card]');
+                if (!cardBtn || !serverView || serverView.phase !== 'role_pick') return;
+                if (state?.me?.role || uiState.rolePickPendingCardIndex !== null) return;
+                const cardIndex = Number(cardBtn.getAttribute('data-pick-role-card'));
+                if (!Number.isInteger(cardIndex)) return;
+                SoundEngine.unlock();
+                SoundEngine.playSfx('select');
+                uiState.rolePickPendingCardIndex = cardIndex;
+                uiState.rolePickAlert = '';
+                renderRolePickDeckGrid();
+                wsSend({ type: 'pick_role_card', cardIndex });
+            });
             $('btn-how-to-play')?.addEventListener('click', () => {
                 SoundEngine.unlock();
                 openHowToPlay();
