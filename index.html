@@ -1749,10 +1749,10 @@
                                 <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
                                     <div class="w-full">
                                         <label for="input-night-timeout" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-300">Night Timeout</label>
-                                        <select id="input-night-timeout" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                        <select id="input-night-timeout" autocomplete="off" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
                                             <option value="30">30s</option>
                                             <option value="45">45s</option>
-                                            <option value="60" selected>60s (1 min)</option>
+                                            <option value="60" selected>60s (Default)</option>
                                             <option value="90">90s</option>
                                             <option value="120">120s</option>
                                         </select>
@@ -1762,8 +1762,8 @@
                                 <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
                                     <div class="w-full">
                                         <label for="input-discussion-timeout" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">Day Discussion Timeout (4–10 min)</label>
-                                        <select id="input-discussion-timeout" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
-                                            <option value="240" selected>4 min (240s Default)</option>
+                                        <select id="input-discussion-timeout" autocomplete="off" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                            <option value="240" selected>4 min (Default)</option>
                                             <option value="300">5 min (300s)</option>
                                             <option value="360">6 min (360s)</option>
                                             <option value="420">7 min (420s)</option>
@@ -1777,7 +1777,7 @@
                                 <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
                                     <div class="w-full">
                                         <label for="input-disguise-interval" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-purple-300">Disguise Removal Vote</label>
-                                        <select id="input-disguise-interval" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                        <select id="input-disguise-interval" autocomplete="off" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
                                             <option value="1">Every Round (1R)</option>
                                             <option value="2" selected>Every Other Round (2R Default)</option>
                                             <option value="3">Every 3 Rounds</option>
@@ -1791,7 +1791,7 @@
                                 <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
                                     <div class="w-full">
                                         <label for="input-weapon-reveal-round" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-rose-300">Weapons Reveal Round</label>
-                                        <select id="input-weapon-reveal-round" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                        <select id="input-weapon-reveal-round" autocomplete="off" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
                                             <option value="1">Round 1 (Immediate)</option>
                                             <option value="2">Round 2</option>
                                             <option value="3" selected>Round 3 (Default)</option>
@@ -8707,7 +8707,7 @@
                         <span class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 inline-flex items-center gap-1.5">${renderGundaCrestSVG('w-4 h-4 shrink-0')} ${g} Gunda${g > 1 ? 's' : ''}</span>
                         <span class="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300">🕵️ ${d} Detective${d !== 1 ? 's' : ''}</span>
                         <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">🩺 ${m} Medic${m !== 1 ? 's' : ''}</span>
-                        <span class="px-2.5 py-1 rounded-full bg-white/10 text-zinc-200">🏘️ ${citizens}${isBots ? '' : '+'} Citizen${citizens !== 1 ? 's' : ''}</span>
+                        <span class="px-2.5 py-1 rounded-full bg-white/10 text-zinc-200">🧑 ${citizens}${isBots ? '' : '+'} Citizen${citizens !== 1 ? 's' : ''}</span>
                     `;
                 }
 
@@ -8748,11 +8748,21 @@
                 syncAdvancedTogglesUI();
             });
 
+            function resetSetupConfigDefaults() {
+                if ($('input-night-timeout')) $('input-night-timeout').value = '60';
+                if ($('input-discussion-timeout')) $('input-discussion-timeout').value = '240';
+                if ($('input-disguise-interval')) $('input-disguise-interval').value = '2';
+                if ($('input-weapon-reveal-round')) $('input-weapon-reveal-round').value = '3';
+                uiState.setupAdvancedOpen = false;
+                uiState.lobbyAdvancedOpen = false;
+                syncConfigInputs();
+            }
+
             ['input-gunda-count', 'input-detective-count', 'input-medic-count', 'input-night-timeout', 'input-discussion-timeout', 'input-disguise-interval', 'input-weapon-reveal-round'].forEach(id => {
                 $(id)?.addEventListener('input', syncConfigInputs);
                 $(id)?.addEventListener('change', syncConfigInputs);
             });
-            syncConfigInputs();
+            resetSetupConfigDefaults();
             initSetupWorldStage();
 
             function smooth01(v) {
@@ -10408,6 +10418,7 @@
                 try { history.replaceState(null, '', '/'); } catch (_) {}
                 hidePhaseOverlay();
                 clearTimers();
+                resetSetupConfigDefaults();
                 setSetupStep('home');
                 showScreen('screen-setup');
             }
@@ -10644,7 +10655,7 @@
                 { value: 'detective', label: 'Detective', shortLabel: 'Detective', iconHtml: '<span>🕵️</span>' },
                 { value: 'medic', label: 'Medic', shortLabel: 'Medic', iconHtml: '<span>🩺</span>' },
                 { value: 'gunda', label: 'Gunda', shortLabel: 'Gunda', iconHtml: () => renderGundaCrestSVG('w-4 h-4 sm:w-5 sm:h-5 shrink-0 inline-block') },
-                { value: 'citizen', label: 'Citizen', shortLabel: 'Citizen', iconHtml: '<span>🏘️</span>' }
+                { value: 'citizen', label: 'Citizen', shortLabel: 'Citizen', iconHtml: '<span>🧑</span>' }
             ];
 
             let openRoleDropdownMenu = null;
