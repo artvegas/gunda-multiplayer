@@ -586,7 +586,11 @@ function scheduleBotActions(room) {
     const prev = botTimers.get(room.roomCode);
     if (prev) clearTimeout(prev);
 
-    const delayMs = room.phase === 'briefing' ? 4800 : 1000;
+    const delayMs = room.phase === 'briefing'
+        ? 7500
+        : (['vote_result', 'detective_inspect', 'morning_weapon_clue', 'morning_trait_clue'].includes(room.phase)
+            ? 4200
+            : (['night_actions', 'item_vote', 'discussion'].includes(room.phase) ? 3500 : 2800));
     const tid = setTimeout(() => {
         botTimers.delete(room.roomCode);
         const live = rooms.get(room.roomCode);
@@ -1481,10 +1485,10 @@ function resolveDiscussionVotes(room) {
                 bonusCutTo = match.itemVoteCountdown;
                 bonusTriggersNow = match.itemVoteCountdown === 0;
             } else {
-                match.itemVoteBonusBank = 1;
+                match.itemVoteBonusBank = (match.itemVoteBonusBank || 0) + 1;
                 bonusCutFrom = 2;
                 bonusCutTo = 1;
-                bonusTriggersNow = true;
+                bonusTriggersNow = false;
             }
         }
     }
@@ -1502,7 +1506,8 @@ function resolveDiscussionVotes(room) {
         showItemBonusAnim,
         bonusCutFrom,
         bonusCutTo,
-        bonusTriggersNow
+        bonusTriggersNow,
+        bonusBankedForNext: showItemBonusAnim && match.itemVoteCountdown === 0 && !bonusTriggersNow
     };
 
     const winOutcome = checkWinConditions(room);
@@ -1522,7 +1527,7 @@ function resolveDiscussionVotes(room) {
                         finishMatch(r3, winOutcome);
                     } else if (showItemBonusAnim) {
                         r3.phase = 'item_accel';
-                        schedulePhaseTimer(r3, 2550, enterVoteResultPhase);
+                        schedulePhaseTimer(r3, 3100, enterVoteResultPhase);
                         broadcastRoom(r3);
                     } else {
                         enterVoteResultPhase(r3);

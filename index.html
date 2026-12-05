@@ -2247,18 +2247,20 @@
         </section>
 
         <!-- SCREEN 7: GAME OVER -->
-        <section id="screen-gameover" class="hidden flex-1 flex flex-col justify-between py-2 text-center max-w-4xl w-full mx-auto">
-            <div class="my-auto space-y-4 winner-reveal-anim overflow-y-auto overscroll-contain px-2">
-                <div id="gameover-icon" class="flex justify-center"></div>
-                <div id="gameover-badge" class="inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">
-                    MATCH COMPLETE
+        <section id="screen-gameover" class="hidden flex-1 min-h-0 flex flex-col justify-between gap-2 py-2 text-center max-w-4xl w-full mx-auto overflow-hidden">
+            <div id="gameover-scroll" class="flex-1 min-h-0 w-full overflow-y-auto overscroll-contain px-2">
+                <div class="min-h-full flex flex-col items-center justify-center space-y-4 py-2 pb-4 winner-reveal-anim">
+                    <div id="gameover-icon" class="flex justify-center"></div>
+                    <div id="gameover-badge" class="inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">
+                        MATCH COMPLETE
+                    </div>
+                    <h2 id="gameover-title" class="text-3xl sm:text-5xl font-extrabold text-white">Town Wins!</h2>
+                    <p id="gameover-desc" class="text-sm sm:text-base text-zinc-200 max-w-lg mx-auto"></p>
+
+                    <div id="gameover-winners-stage" class="w-full flex items-center justify-center gap-5 flex-wrap pt-2"></div>
+
+                    <div id="gameover-roles-list" class="w-full grid grid-cols-1 lg:grid-cols-2 gap-2.5 max-w-2xl mx-auto text-left text-sm sm:text-base pt-3 border-t border-white/10"></div>
                 </div>
-                <h2 id="gameover-title" class="text-3xl sm:text-5xl font-extrabold text-white">Town Wins!</h2>
-                <p id="gameover-desc" class="text-sm sm:text-base text-zinc-200 max-w-lg mx-auto"></p>
-
-                <div id="gameover-winners-stage" class="flex items-center justify-center gap-5 flex-wrap pt-2"></div>
-
-                <div id="gameover-roles-list" class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2 max-w-2xl mx-auto text-left text-sm sm:text-base pt-3 border-t border-white/10"></div>
             </div>
 
             <div class="w-full max-w-lg mx-auto flex flex-col sm:flex-row items-center gap-3 shrink-0 pt-2">
@@ -6559,7 +6561,7 @@
                 `;
             }
 
-            function renderItemVoteAcceleratedScene(cutFrom, cutTo, executedPlayer, triggersNow) {
+            function renderItemVoteAcceleratedScene(cutFrom, cutTo, executedPlayer, triggersNow, bankedForNext) {
                 const name = executedPlayer ? executedPlayer.name : 'a Gunda';
                 const roundVal = state ? state.round : 1;
                 return `
@@ -6568,8 +6570,8 @@
                         <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-purple-300">Town Execution Bonus • Round ${roundVal}</div>
 
                         <div class="flex flex-col items-center text-center space-y-4 my-auto max-w-xl w-full">
-                            <div class="bless-spark-anim px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-sm sm:text-base font-extrabold uppercase tracking-wider">
-                                🎭 Disguise Vote Accelerated!
+                            <div class="clue-pop px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-sm sm:text-base font-extrabold uppercase tracking-wider">
+                                🎭 ${bankedForNext ? 'Next Cycle Pre-Cut Earned!' : 'Disguise Vote Accelerated!'}
                             </div>
                             <div class="comic-word-pop text-4xl sm:text-6xl font-black text-purple-200 drop-shadow-[0_6px_26px_rgba(168,85,247,0.65)]">
                                 -1 Round Cut!
@@ -6580,11 +6582,11 @@
 
                             <div class="flex items-center justify-center gap-3 pt-1">
                                 <span class="px-4 py-2 rounded-2xl bg-white/10 text-zinc-300 text-base sm:text-xl font-bold line-through opacity-75">
-                                    ${cutFrom} Round${cutFrom === 1 ? '' : 's'}
+                                    ${bankedForNext ? `Next Cycle: ${cutFrom}` : cutFrom} Round${cutFrom === 1 ? '' : 's'}
                                 </span>
                                 <span class="text-2xl text-amber-300 font-black">→</span>
                                 <span class="clue-pop px-5 py-2.5 rounded-2xl ${triggersNow ? 'bg-amber-400 text-zinc-950 shadow-[0_0_24px_rgba(251,191,36,0.5)]' : 'bg-purple-500/30 border border-purple-300/50 text-white'} text-base sm:text-xl font-black">
-                                    ${triggersNow ? 'Vote Unlocked Now!' : `${cutTo} Round Left!`}
+                                    ${triggersNow ? 'Vote Unlocked Now!' : (bankedForNext ? `Vote Tonight + Next Cycle: ${cutTo} Round!` : `${cutTo} Round Left!`)}
                                 </span>
                             </div>
                         </div>
@@ -7718,8 +7720,12 @@
                 `).join('');
 
                 $('gameover-roles-list').innerHTML = state.players.map(p => `
-                    <div class="py-1.5 border-b border-white/10 flex items-center justify-between gap-2">
-                        <span class="font-semibold text-white truncate">${esc(p.name)}${p.isMe ? ' (You)' : ''}</span>
+                    <div class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-2 min-w-0">
+                        <span class="font-semibold text-white flex items-center gap-1.5 min-w-0 flex-1">
+                            <span class="shrink-0">${esc(p.avatarEmoji || '🧑')}</span>
+                            <span class="truncate">${esc(p.name)}${p.isMe ? ' (You)' : ''}</span>
+                            ${p.alive ? '' : '<span class="text-[11px] text-zinc-400 shrink-0">(Out)</span>'}
+                        </span>
                         <span class="text-xs sm:text-sm font-bold ${p.role === 'gunda' ? 'text-rose-400' : 'text-zinc-300'} shrink-0">
                             ${ROLE_META[p.role]?.icon || ''} ${ROLE_META[p.role]?.label || ''}
                         </span>
@@ -8414,14 +8420,6 @@
                 if (!list) return;
                 const isDeadInActiveMatch = !!(state && state.me && !state.me.alive && serverView?.phase !== 'gameover');
                 const msgs = isDeadInActiveMatch ? (uiState.deadChatMessages || []) : (uiState.aliveChatMessages || []);
-                if (!msgs.length) {
-                    list.innerHTML = isDeadInActiveMatch
-                        ? '<div class="text-xs text-purple-300/80 italic py-4 text-center px-2">👻 Welcome to the Dead Lounge. Only eliminated players can chat here — alive players never see this!</div>'
-                        : '<div class="text-xs text-zinc-500 italic py-4 text-center px-2">No cabin messages yet.</div>';
-                    return;
-                }
-                list.innerHTML = msgs.map(renderChatBubbleHtml).join('');
-                list.scrollTop = list.scrollHeight;
                 const mobPrev = $('mobile-chat-preview');
                 const mobUnread = $('mobile-chat-unread');
                 if (mobPrev) {
@@ -8438,6 +8436,14 @@
                         mobUnread.classList.add('hidden');
                     }
                 }
+                if (msgs.length === 0) {
+                    list.innerHTML = isDeadInActiveMatch
+                        ? '<div class="text-xs text-purple-300/80 italic py-4 text-center px-2">👻 Welcome to the Dead Lounge. Only eliminated players can chat here — alive players never see this!</div>'
+                        : '<div class="text-xs text-zinc-500 italic py-4 text-center px-2">No cabin messages yet.</div>';
+                    return;
+                }
+                list.innerHTML = msgs.map(renderChatBubbleHtml).join('');
+                list.scrollTop = list.scrollHeight;
             }
 
             function syncInGameChatShell() {
@@ -8855,7 +8861,7 @@
                         const execP = res.executedId ? state.players.find(p => p.id === res.executedId) : null;
                         SoundEngine.playSfx('accelerate');
                         showPhaseOverlay(
-                            renderItemVoteAcceleratedScene(res.bonusCutFrom, res.bonusCutTo, execP, res.bonusTriggersNow),
+                            renderItemVoteAcceleratedScene(res.bonusCutFrom, res.bonusCutTo, execP, res.bonusTriggersNow, res.bonusBankedForNext),
                             'scene-hold-anim'
                         );
                     }
