@@ -1583,7 +1583,7 @@ async function startServer() {
             res.setHeader('Vary', 'Origin');
             res.setHeader('Access-Control-Allow-Credentials', 'true');
             res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-            res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Session-Token, X-OpenAI-Key');
+            res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Session-Token, X-OpenAI-Key, X-ElevenLabs-Key');
         }
         if (req.method === 'OPTIONS') return res.sendStatus(204);
         next();
@@ -1602,23 +1602,51 @@ async function startServer() {
         });
     });
 
+    app.post('/api/tts/elevenlabs-voices', async (req, res) => {
+        try {
+            const key = String(req.headers['x-elevenlabs-key'] || process.env.ELEVENLABS_API_KEY || '').trim();
+            if (!key) return res.status(400).json({ error: 'ElevenLabs API key required.' });
+            const elRes = await fetch('https://api.elevenlabs.io/v1/voices', {
+                headers: { 'xi-api-key': key }
+            });
+            if (!elRes.ok) {
+                const txt = await elRes.text().catch(() => '');
+                return res.status(elRes.status).json({ error: `ElevenLabs auth/fetch error: ${txt.slice(0, 140)}` });
+            }
+            const data = await elRes.json();
+            const voices = (data.voices || []).map(v => ({
+                voiceId: v.voice_id,
+                name: v.name,
+                category: v.category || '',
+                accent: v.labels?.accent || '',
+                gender: v.labels?.gender || '',
+                description: v.labels?.description || v.labels?.['use case'] || ''
+            }));
+            return res.json({ voices });
+        } catch (err) {
+            return res.status(500).json({ error: 'Could not load ElevenLabs voices.' });
+        }
+    });
+
     app.post('/api/tts', async (req, res) => {
         try {
             const rawText = String(req.body?.text || '').replace(/\s+/g, ' ').trim().slice(0, 600);
             if (!rawText) return res.status(400).json({ error: 'Text is required.' });
 
+            const clientElevenKey = String(req.headers['x-elevenlabs-key'] || '').trim();
             const clientOpenAiKey = String(req.headers['x-openai-key'] || '').trim();
-            const elevenKey = String(process.env.ELEVENLABS_API_KEY || '').trim();
+            const elevenKey = String(process.env.ELEVENLABS_API_KEY || clientElevenKey || '').trim();
             const openAiKey = String(process.env.OPENAI_API_KEY || clientOpenAiKey || '').trim();
 
             if (!elevenKey && !openAiKey) {
                 return res.status(501).json({ fallback: true, error: 'Neural TTS key not configured.' });
             }
 
-            const voiceId = String(process.env.ELEVENLABS_VOICE_ID || 'pNInz6obpgDQGcFmaJgB').trim();
+            const voiceId = String(req.body?.voiceId || process.env.ELEVENLABS_VOICE_ID || 'pNInz6obpgDQGcFmaJgB').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || 'pNInz6obpgDQGcFmaJgB';
             const openAiVoice = String(req.body?.voice || process.env.OPENAI_TTS_VOICE || 'onyx').replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || 'onyx';
             const openAiModel = String(process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts').trim();
-            const cacheKey = elevenKey
+            const useEleven = !!clientElevenKey || (!clientOpenAiKey && !!elevenKey);
+            const cacheKey = useEleven
                 ? `el:${voiceId}:${rawText}`
                 : `oa:${openAiModel}:${openAiVoice}:${rawText}`;
 
@@ -1630,7 +1658,7 @@ async function startServer() {
             }
 
             let audioBuf = null;
-            if (elevenKey) {
+            if (useEleven) {
                 const elRes = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
                     method: 'POST',
                     headers: {

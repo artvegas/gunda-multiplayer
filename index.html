@@ -2159,11 +2159,17 @@
                     </select>
                 </div>
                 <div class="flex items-center gap-1.5 bg-white/[0.04] border border-white/10 rounded-xl px-2.5 py-1.5">
-                    <input id="narrator-openai-key" type="password" placeholder="Optional OpenAI Key (sk-…) for Real AI Voice"
+                    <input id="narrator-openai-key" type="password" placeholder="Paste ElevenLabs (sk_…) or OpenAI (sk-…) Key"
                         class="flex-1 min-w-0 bg-transparent text-zinc-100 placeholder:text-zinc-500 font-medium focus:outline-none">
                     <button type="button" id="btn-save-openai-key" class="px-2.5 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold cursor-pointer shrink-0">Use AI</button>
                     <button type="button" id="btn-clear-openai-key" class="hidden px-2 py-1 rounded-lg bg-zinc-700 hover:bg-rose-600 text-zinc-200 font-bold cursor-pointer shrink-0">Clear</button>
                 </div>
+            </div>
+            <div id="narrator-el-voice-row" class="hidden flex items-center gap-2 bg-emerald-950/35 border border-emerald-500/30 rounded-xl px-3 py-1.5 mb-1 shrink-0 text-xs">
+                <label for="narrator-el-voice-select" class="text-emerald-200 font-bold shrink-0">ElevenLabs Voice:</label>
+                <select id="narrator-el-voice-select" class="flex-1 min-w-0 bg-zinc-950 text-zinc-100 font-semibold rounded-lg px-2 py-1 border border-emerald-500/30 focus:outline-none">
+                    <option value="pNInz6obpgDQGcFmaJgB">Adam (Default Deep Male)</option>
+                </select>
             </div>
 
             <div id="narrator-examples-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-2.5 pr-1 py-1"></div>
@@ -2804,7 +2810,9 @@
             const NarratorEngine = (() => {
                 let voiceMuted = false;
                 let selectedVoiceURI = '';
-                let customOpenAiKey = '';
+                let customAiKey = '';
+                let selectedElevenVoiceId = 'pNInz6obpgDQGcFmaJgB';
+                let elevenVoicesList = [];
                 let serverNeuralInfo = { neuralEnabled: false, provider: 'browser', voice: null };
                 let activeAudio = null;
                 let playbackSeq = 0;
@@ -2812,8 +2820,15 @@
                 try {
                     voiceMuted = localStorage.getItem('gunda_narrator_muted') === '1';
                     selectedVoiceURI = localStorage.getItem('gunda_narrator_voice') || '';
-                    customOpenAiKey = localStorage.getItem('gunda_openai_key') || '';
+                    customAiKey = localStorage.getItem('gunda_ai_tts_key') || localStorage.getItem('gunda_openai_key') || '';
+                    selectedElevenVoiceId = localStorage.getItem('gunda_eleven_voice_id') || 'pNInz6obpgDQGcFmaJgB';
                 } catch (_) {}
+
+                function detectCustomProvider(key) {
+                    if (!key) return null;
+                    if (/^sk-/i.test(key)) return 'openai';
+                    return 'elevenlabs';
+                }
 
                 function scoreVoice(v) {
                     const name = String(v?.name || '');
@@ -2864,19 +2879,36 @@
                     sel.innerHTML = opts.join('');
                 }
 
+                function populateElevenVoiceSelect() {
+                    const row = $('narrator-el-voice-row');
+                    const sel = $('narrator-el-voice-select');
+                    const customProv = detectCustomProvider(customAiKey);
+                    const showEl = customProv === 'elevenlabs' || serverNeuralInfo.provider === 'elevenlabs';
+                    if (row) row.classList.toggle('hidden', !showEl);
+                    if (!sel || !showEl || !elevenVoicesList.length) return;
+                    sel.innerHTML = elevenVoicesList.map(v => {
+                        const meta = [v.accent, v.gender, v.description].filter(Boolean).join(', ');
+                        const label = meta ? `${v.name} (${meta})` : v.name;
+                        const selAttr = v.voiceId === selectedElevenVoiceId ? ' selected' : '';
+                        return `<option value="${esc(v.voiceId)}"${selAttr}>${esc(label)}</option>`;
+                    }).join('');
+                }
+
                 function updateEngineStatusUI() {
                     const badge = $('narrator-engine-status');
                     const inputEl = $('narrator-openai-key');
                     const clearBtn = $('btn-clear-openai-key');
-                    const hasCustom = !!customOpenAiKey;
-                    const neuralActive = serverNeuralInfo.neuralEnabled || hasCustom;
+                    const hasCustom = !!customAiKey;
+                    const customProv = detectCustomProvider(customAiKey);
                     if (badge) {
-                        if (serverNeuralInfo.neuralEnabled) {
+                        if (hasCustom) {
                             badge.className = 'text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200';
-                            badge.textContent = `🟢 Studio Neural AI Active (${serverNeuralInfo.provider === 'elevenlabs' ? 'ElevenLabs' : 'OpenAI ' + (serverNeuralInfo.voice || 'ash')})`;
-                        } else if (hasCustom) {
+                            badge.textContent = customProv === 'elevenlabs'
+                                ? '🟢 ElevenLabs Free/Studio AI Active'
+                                : '🟢 OpenAI Studio Neural AI Active';
+                        } else if (serverNeuralInfo.neuralEnabled) {
                             badge.className = 'text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200';
-                            badge.textContent = '🟢 Studio Neural AI Active (OpenAI Personal Key)';
+                            badge.textContent = `🟢 Studio Neural AI Active (${serverNeuralInfo.provider === 'elevenlabs' ? 'ElevenLabs' : 'OpenAI ' + (serverNeuralInfo.voice || 'onyx')})`;
                         } else {
                             const best = pickPreferredVoice();
                             const isNatural = best && /natural|neural|google/i.test(best.name || '');
@@ -2893,6 +2925,7 @@
                     }
                     if (clearBtn) clearBtn.classList.toggle('hidden', !hasCustom);
                     populateVoiceSelect();
+                    populateElevenVoiceSelect();
                 }
 
                 function updateVoiceButtons() {
@@ -2967,20 +3000,25 @@
 
                 async function speakViaNeuralApi(text, seqId) {
                     const headers = { 'Content-Type': 'application/json' };
-                    if (customOpenAiKey) headers['X-OpenAI-Key'] = customOpenAiKey;
-                    let blobUrl = audioBlobUrlCache.get(text);
+                    const customProv = detectCustomProvider(customAiKey);
+                    if (customAiKey) {
+                        if (customProv === 'elevenlabs') headers['X-ElevenLabs-Key'] = customAiKey;
+                        else headers['X-OpenAI-Key'] = customAiKey;
+                    }
+                    const activeVoiceKey = `${customProv || serverNeuralInfo.provider}:${selectedElevenVoiceId}:${text}`;
+                    let blobUrl = audioBlobUrlCache.get(activeVoiceKey);
                     if (!blobUrl) {
                         const base = apiBase || '';
                         const res = await fetch(`${base}/api/tts`, {
                             method: 'POST',
                             headers,
-                            body: JSON.stringify({ text })
+                            body: JSON.stringify({ text, voiceId: selectedElevenVoiceId })
                         });
                         if (!res.ok) throw new Error('Neural TTS unavailable');
                         const blob = await res.blob();
                         if (seqId !== playbackSeq) return;
                         blobUrl = URL.createObjectURL(blob);
-                        audioBlobUrlCache.set(text, blobUrl);
+                        audioBlobUrlCache.set(activeVoiceKey, blobUrl);
                     }
                     if (seqId !== playbackSeq) return;
                     if (activeAudio) {
@@ -2999,7 +3037,7 @@
                     stopInternal();
                     const seqId = playbackSeq;
 
-                    if (serverNeuralInfo.neuralEnabled || customOpenAiKey) {
+                    if (serverNeuralInfo.neuralEnabled || customAiKey) {
                         try {
                             await speakViaNeuralApi(clean, seqId);
                             return true;
@@ -3047,14 +3085,43 @@
                         try { localStorage.setItem('gunda_narrator_voice', selectedVoiceURI); } catch (_) {}
                         updateEngineStatusUI();
                     },
+                    async loadElevenLabsVoices() {
+                        const prov = detectCustomProvider(customAiKey);
+                        if (prov !== 'elevenlabs' && serverNeuralInfo.provider !== 'elevenlabs') return;
+                        try {
+                            const base = apiBase || '';
+                            const headers = {};
+                            if (prov === 'elevenlabs' && customAiKey) headers['X-ElevenLabs-Key'] = customAiKey;
+                            const res = await fetch(`${base}/api/tts/elevenlabs-voices`, { method: 'POST', headers });
+                            if (!res.ok) return;
+                            const data = await res.json();
+                            if (Array.isArray(data.voices) && data.voices.length) {
+                                elevenVoicesList = data.voices;
+                                if (!elevenVoicesList.some(v => v.voiceId === selectedElevenVoiceId)) {
+                                    selectedElevenVoiceId = elevenVoicesList[0].voiceId;
+                                }
+                                populateElevenVoiceSelect();
+                            }
+                        } catch (_) {}
+                    },
+                    setSelectedElevenVoice(id) {
+                        selectedElevenVoiceId = id || 'pNInz6obpgDQGcFmaJgB';
+                        audioBlobUrlCache.clear();
+                        try { localStorage.setItem('gunda_eleven_voice_id', selectedElevenVoiceId); } catch (_) {}
+                        updateEngineStatusUI();
+                    },
                     setCustomOpenAiKey(k) {
-                        customOpenAiKey = String(k || '').trim();
+                        customAiKey = String(k || '').trim();
                         audioBlobUrlCache.clear();
                         try {
-                            if (customOpenAiKey) localStorage.setItem('gunda_openai_key', customOpenAiKey);
-                            else localStorage.removeItem('gunda_openai_key');
+                            if (customAiKey) localStorage.setItem('gunda_ai_tts_key', customAiKey);
+                            else {
+                                localStorage.removeItem('gunda_ai_tts_key');
+                                localStorage.removeItem('gunda_openai_key');
+                            }
                         } catch (_) {}
                         updateEngineStatusUI();
+                        this.loadElevenLabsVoices();
                     },
                     async refreshNeuralStatus() {
                         try {
@@ -3062,6 +3129,7 @@
                             if (data && typeof data.neuralEnabled === 'boolean') {
                                 serverNeuralInfo = data;
                                 updateEngineStatusUI();
+                                this.loadElevenLabsVoices();
                             }
                         } catch (_) {}
                     },
@@ -8575,6 +8643,9 @@
             });
             $('narrator-voice-select')?.addEventListener('change', (e) => {
                 NarratorEngine.setSelectedVoice(e.target.value || '');
+            });
+            $('narrator-el-voice-select')?.addEventListener('change', (e) => {
+                NarratorEngine.setSelectedElevenVoice(e.target.value || '');
             });
             $('btn-save-openai-key')?.addEventListener('click', () => {
                 const input = $('narrator-openai-key');
