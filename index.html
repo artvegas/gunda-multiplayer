@@ -1839,32 +1839,66 @@
                 <span id="night-waiting-timer" class="text-lg sm:text-2xl font-black px-5 py-2 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/35 tabular">⏱ 01:00</span>
             </div>
 
-            <!-- Gunda 1-Time Random Characteristic Swap (Offered After Locking Night Kill Vote) -->
-            <div id="gunda-swap-panel" class="hidden flex-1 flex flex-col items-center justify-between text-center py-4">
-                <div class="inline-block text-xs sm:text-sm font-bold uppercase tracking-widest px-3.5 py-1 rounded-full bg-rose-500/20 text-rose-300">
-                    GUNDA POWER-UP • 1 USE PER GAME
+            <!-- Gunda 1-Time Characteristic & Weapon Choice Power-Ups (Offered After Locking Night Kill Vote) -->
+            <div id="gunda-swap-panel" class="hidden flex-1 flex flex-col justify-between text-center py-2 sm:py-3 min-h-0 max-w-4xl w-full mx-auto">
+                <div class="shrink-0 space-y-1 pb-2">
+                    <div class="inline-block text-[11px] sm:text-xs font-bold uppercase tracking-widest px-3.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30">
+                        GUNDA DISGUISE LAB • 1 TRAIT + 1 WEAPON SWAP PER MATCH
+                    </div>
+                    <h2 class="text-xl sm:text-3xl font-black text-white">Customize Your Cover Before Dawn?</h2>
+                    <p id="gunda-swap-sub" class="text-xs sm:text-sm text-zinc-300"></p>
                 </div>
 
-                <div class="my-auto flex flex-col items-center space-y-4 max-w-xl w-full">
-                    <div id="gunda-swap-avatar" class="flex items-center justify-center"></div>
-
-                    <div class="space-y-1">
-                        <h2 class="text-2xl sm:text-4xl font-black text-white">Change 1 Random Characteristic?</h2>
-                        <p id="gunda-swap-sub" class="text-sm sm:text-base text-zinc-300"></p>
+                <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 px-1 py-1">
+                    <!-- Current Identity + Leaked Clues Warning -->
+                    <div class="p-3 sm:p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col sm:flex-row items-center gap-3 text-left">
+                        <div id="gunda-swap-avatar" class="shrink-0 flex items-center justify-center"></div>
+                        <div class="flex-1 min-w-0 space-y-2 text-center sm:text-left">
+                            <div id="gunda-swap-traits" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-xs sm:text-sm"></div>
+                            <div id="gunda-swap-clues" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-xs"></div>
+                        </div>
                     </div>
 
-                    <div id="gunda-swap-traits" class="flex flex-wrap items-center justify-center gap-2 text-sm"></div>
-                    <div id="gunda-swap-result" class="hidden w-full max-w-md px-4 py-3 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-sm sm:text-base font-bold"></div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
+                        <!-- Characteristic Selector (1 Use Per Game) -->
+                        <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-rose-500/30 space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-rose-300">🧬 1. Pick Characteristic</span>
+                                    <span id="gunda-trait-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">1 Use Available</span>
+                                </div>
+                                <div id="gunda-trait-category-tabs" class="grid grid-cols-3 gap-1.5"></div>
+                                <div id="gunda-trait-options" class="grid grid-cols-2 gap-1.5"></div>
+                                <div id="gunda-swap-result" class="hidden px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs sm:text-sm font-bold"></div>
+                            </div>
+                            <button type="button" id="btn-gunda-swap-trait"
+                                class="min-h-[42px] w-full py-2.5 px-4 rounded-xl depth-btn-primary disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
+                                🧬 Apply Characteristic Change
+                            </button>
+                        </div>
+
+                        <!-- Weapon Selector (1 Use Per Game) -->
+                        <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-amber-500/30 space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300">🗡️ 2. Pick Weapon</span>
+                                    <span id="gunda-weapon-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">1 Use Available</span>
+                                </div>
+                                <div id="gunda-weapon-options" class="grid grid-cols-2 gap-1.5"></div>
+                                <div id="gunda-weapon-result" class="hidden px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs sm:text-sm font-bold"></div>
+                            </div>
+                            <button type="button" id="btn-gunda-swap-weapon"
+                                class="min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(217,119,6,0.35)] transition cursor-pointer">
+                                🗡️ Apply Weapon Change
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="w-full max-w-lg pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center gap-3 shrink-0">
+                <div class="w-full pt-2.5 mt-2 border-t border-white/10 flex items-center justify-center shrink-0">
                     <button type="button" id="btn-gunda-skip-swap"
-                        class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-zinc-100 font-bold text-sm sm:text-base transition cursor-pointer">
-                        Keep Traits &amp; Continue →
-                    </button>
-                    <button type="button" id="btn-gunda-swap-trait"
-                        class="w-full sm:flex-1 py-3.5 px-6 rounded-2xl depth-btn-primary disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-base sm:text-lg transition cursor-pointer">
-                        🧬 Mutate 1 Random Trait
+                        class="min-h-[46px] w-full sm:w-auto min-w-[260px] px-7 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-zinc-100 font-extrabold text-sm sm:text-base border border-white/10 transition cursor-pointer">
+                        Done &amp; Continue Night →
                     </button>
                 </div>
             </div>
@@ -2150,7 +2184,11 @@
                 activeClueFilter: null,
                 nightDraftTargetId: null,
                 selectedItemVoteKey: null,
-                gundaSwapJustMutated: false
+                gundaSwapJustMutated: false,
+                gundaTraitCategory: 'hair',
+                gundaTraitValue: null,
+                gundaWeaponKey: null,
+                gundaWeaponJustChanged: false
             };
 
             let discussionInterval = null;
@@ -2805,7 +2843,7 @@
 
             function isClueUnlocked(clueKey) {
                 if (!state || !clueKey) return false;
-                if (clueKey.startsWith('weapon:')) return true;
+                if (clueKey.startsWith('weapon:')) return (state.round || 1) >= 3;
                 if (clueKey.startsWith('hair:') || clueKey === 'bald') return !state.coverings.hat;
                 if (clueKey.startsWith('eye:')) return !state.coverings.sunglasses;
                 if (clueKey.startsWith('beard:')) return !state.coverings.mask;
@@ -4020,7 +4058,7 @@
                 const centerPiece = executedPlayer
                     ? `
                         <div class="relative flex flex-col items-center justify-center">
-                            <div class="hang-avatar-anim">${renderAvatarSVG(executedPlayer.avatar, 'w-24 h-28 sm:w-28 sm:h-32', executedPlayer.weapon.key)}</div>
+                            <div class="hang-avatar-anim">${renderAvatarSVG(executedPlayer.avatar, 'w-24 h-28 sm:w-28 sm:h-32', executedPlayer.weapon ? executedPlayer.weapon.key : 'none')}</div>
                         </div>
                     `
                     : `
@@ -4162,7 +4200,7 @@
                             <div class="relative flex items-center justify-center w-full max-w-3xl px-4">
                                 <!-- Giant Avatar -->
                                 <div class="comic-avatar-slam relative z-10">
-                                    ${renderAvatarSVG(player.avatar, 'w-36 h-44 sm:w-48 sm:h-56', player.weapon.key)}
+                                    ${renderAvatarSVG(player.avatar, 'w-36 h-44 sm:w-48 sm:h-56', player.weapon ? player.weapon.key : 'none')}
                                 </div>
 
                                 <!-- Comic Starburst "DEAD" + Skull Overlapping Beside/Across Avatar -->
@@ -5421,6 +5459,9 @@
                     hidePhaseOverlay();
                     uiState.nightDraftTargetId = state.night?.myPickId || null;
                     uiState.gundaSwapJustMutated = false;
+                    uiState.gundaWeaponJustChanged = false;
+                    uiState.gundaTraitValue = null;
+                    uiState.gundaWeaponKey = null;
                     SoundEngine.setMusicTheme('night');
                     showScreen('screen-night');
                 }
@@ -5446,44 +5487,169 @@
                     return;
                 }
 
-                // Gunda 1-Time Random Trait Swap (Right after unanimous kill lock)
-                if (me.role === 'gunda' && night.isUnanimous && ((!night.usedTraitSwap && !night.swapDecided) || uiState.gundaSwapJustMutated)) {
+                // Gunda 1-Time Characteristic + Weapon Choice Power-Ups (Right after unanimous kill lock)
+                const hasUnusedPowerup = !night.usedTraitSwap || !night.usedWeaponSwap;
+                if (me.role === 'gunda' && night.isUnanimous && ((hasUnusedPowerup && !night.swapDecided) || uiState.gundaSwapJustMutated || uiState.gundaWeaponJustChanged)) {
                     if (activeView) activeView.classList.add('hidden');
                     if (waitingPanel) waitingPanel.classList.add('hidden');
                     if (swapPanel) swapPanel.classList.remove('hidden');
 
                     const target = state.players.find(p => p.id === night.unanimousTargetId);
-                    const hairText = me.isBald ? 'Bald (No Hair)' : (me.avatar?.hairLabel || 'Hair');
+                    const hairText = me.isBald ? 'Bald' : (me.avatar?.hairLabel || 'Hair');
                     if ($('gunda-swap-avatar')) {
                         $('gunda-swap-avatar').innerHTML = renderAvatarSVG(
                             me.avatar,
-                            'w-28 h-32 sm:w-36 sm:h-40',
-                            me.weapon.key,
+                            'w-20 h-24 sm:w-28 sm:h-32',
+                            me.weapon ? me.weapon.key : 'none',
                             { hat: false, sunglasses: false, mask: false }
                         );
                     }
                     if ($('gunda-swap-sub')) {
-                        $('gunda-swap-sub').textContent = `Unanimous kill locked on ${target ? target.name : 'target'}. Use your 1-time random trait mutation before other roles finish?`;
+                        $('gunda-swap-sub').textContent = `Kill locked on ${target ? target.name : 'target'}. Review revealed clues and optionally spend your 1-time characteristic or weapon change.`;
                     }
                     if ($('gunda-swap-traits')) {
                         $('gunda-swap-traits').innerHTML = `
-                            <span class="px-3 py-1 rounded-full bg-white/[0.06] text-zinc-100 font-semibold">Hair: ${esc(hairText)}</span>
-                            <span class="px-3 py-1 rounded-full bg-white/[0.06] text-zinc-100 font-semibold">Eyes: ${esc(me.avatar?.eyeLabel || '')}</span>
-                            <span class="px-3 py-1 rounded-full bg-white/[0.06] text-zinc-100 font-semibold">Facial Hair: ${esc(me.avatar?.beardLabel || '')}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-100 font-semibold">${esc(hairText)}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-100 font-semibold">${esc(me.avatar?.eyeLabel || '')}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-100 font-semibold">${esc(me.avatar?.beardLabel || '')}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 font-bold">${me.weapon ? `${me.weapon.icon} ${esc(me.weapon.label)}` : ''}</span>
                         `;
+                    }
+                    const clueKeys = new Set((state.clues || []).map(c => c.key));
+                    if ($('gunda-swap-clues')) {
+                        $('gunda-swap-clues').innerHTML = (state.clues && state.clues.length)
+                            ? `<span class="text-rose-300 font-extrabold uppercase tracking-wider">⚠️ Clues:</span> ` +
+                              state.clues.map(c => `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-100 font-semibold">${esc(c.label)}</span>`).join('')
+                            : `<span class="text-zinc-400">No public clues leaked yet — save swaps for later rounds if you want.</span>`;
+                    }
+
+                    // 1. Characteristic Category Tabs + Options
+                    const traitStatus = $('gunda-trait-status-pill');
+                    if (traitStatus) {
+                        traitStatus.textContent = night.usedTraitSwap ? 'Used' : '1 Use Left';
+                        traitStatus.className = night.usedTraitSwap
+                            ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-400 border border-zinc-700'
+                            : 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35';
+                    }
+                    const cats = [
+                        { key: 'hair', label: 'Hair' },
+                        { key: 'eye', label: 'Eyes' },
+                        { key: 'beard', label: 'Beard' }
+                    ];
+                    if ($('gunda-trait-category-tabs')) {
+                        $('gunda-trait-category-tabs').innerHTML = cats.map(c => `
+                            <button type="button" data-gunda-cat="${c.key}" ${night.usedTraitSwap ? 'disabled' : ''}
+                                class="min-h-[36px] px-2 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer disabled:opacity-45 ${
+                                    uiState.gundaTraitCategory === c.key
+                                        ? 'bg-rose-500/25 border-rose-400 text-white'
+                                        : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:bg-white/[0.08]'
+                                }">
+                                ${c.label}
+                            </button>
+                        `).join('');
+                    }
+                    const cat = uiState.gundaTraitCategory || 'hair';
+                    const myTraitKeys = new Set((me.traits || []).map(t => t.key));
+                    let rawOpts = [];
+                    if (cat === 'hair') {
+                        rawOpts = HAIR_OPTIONS.map(o => ({ key: o.key, label: o.label, clueKey: o.bald ? 'bald' : `hair:${o.key}` }));
+                    } else if (cat === 'eye') {
+                        rawOpts = EYE_COLORS.map(o => ({ key: o.key, label: o.label, clueKey: `eye:${o.key}` }));
+                    } else {
+                        rawOpts = BEARDS.map(o => ({ key: o.key, label: o.label, clueKey: `beard:${o.key}` }));
+                    }
+                    if (!uiState.gundaTraitValue || !rawOpts.some(o => o.key === uiState.gundaTraitValue && !myTraitKeys.has(o.clueKey))) {
+                        const firstValid = rawOpts.find(o => !myTraitKeys.has(o.clueKey));
+                        uiState.gundaTraitValue = firstValid ? firstValid.key : null;
+                    }
+                    if ($('gunda-trait-options')) {
+                        $('gunda-trait-options').innerHTML = rawOpts.map(o => {
+                            const isCurrent = myTraitKeys.has(o.clueKey);
+                            const isSel = !isCurrent && uiState.gundaTraitValue === o.key;
+                            const isLeaked = clueKeys.has(o.clueKey);
+                            return `
+                                <button type="button" data-gunda-trait-val="${o.key}" ${(night.usedTraitSwap || isCurrent) ? 'disabled' : ''}
+                                    class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border text-left flex items-center justify-between gap-1 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                                        isSel
+                                            ? 'bg-rose-500/30 border-rose-400 text-white shadow'
+                                            : 'bg-white/[0.04] border-white/10 text-zinc-200 hover:bg-white/[0.08]'
+                                    }">
+                                    <span class="truncate">${esc(o.label)}</span>
+                                    ${isCurrent ? '<span class="text-[10px] text-zinc-400 shrink-0">Current</span>' : (isLeaked ? '<span class="text-[10px] text-rose-300 shrink-0">⚠️ Clue</span>' : '')}
+                                </button>
+                            `;
+                        }).join('');
                     }
                     const resEl = $('gunda-swap-result');
                     if (resEl) {
                         if (night.lastTraitSwapResult) {
                             const m = night.lastTraitSwapResult;
-                            resEl.textContent = `🧬 Mutated ${m.categoryLabel}: ${m.beforeText} → ${m.afterText} (Power-Up Used)`;
+                            resEl.textContent = `🧬 Changed ${m.categoryLabel}: ${m.beforeText} → ${m.afterText}`;
                             resEl.classList.remove('hidden');
                         } else {
                             resEl.classList.add('hidden');
                         }
                     }
-                    if ($('btn-gunda-swap-trait')) $('btn-gunda-swap-trait').disabled = !!night.usedTraitSwap || uiState.gundaSwapJustMutated;
-                    if ($('btn-gunda-skip-swap')) $('btn-gunda-skip-swap').disabled = uiState.gundaSwapJustMutated;
+                    const traitApplyBtn = $('btn-gunda-swap-trait');
+                    if (traitApplyBtn) {
+                        traitApplyBtn.disabled = !!night.usedTraitSwap || !uiState.gundaTraitValue || uiState.gundaSwapJustMutated;
+                        const pickedTrait = rawOpts.find(o => o.key === uiState.gundaTraitValue);
+                        traitApplyBtn.textContent = night.usedTraitSwap
+                            ? '✓ Characteristic Swap Used'
+                            : (pickedTrait ? `🧬 Switch to ${pickedTrait.label}` : '🧬 Select Characteristic');
+                    }
+
+                    // 2. Weapon Selector
+                    const weaponStatus = $('gunda-weapon-status-pill');
+                    if (weaponStatus) {
+                        weaponStatus.textContent = night.usedWeaponSwap ? 'Used' : '1 Use Left';
+                        weaponStatus.className = night.usedWeaponSwap
+                            ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-400 border border-zinc-700'
+                            : 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35';
+                    }
+                    const currentWKey = me.weapon ? me.weapon.key : '';
+                    if (!uiState.gundaWeaponKey || uiState.gundaWeaponKey === currentWKey) {
+                        const firstW = WEAPONS.find(w => w.key !== currentWKey);
+                        uiState.gundaWeaponKey = firstW ? firstW.key : null;
+                    }
+                    if ($('gunda-weapon-options')) {
+                        $('gunda-weapon-options').innerHTML = WEAPONS.map(w => {
+                            const isCurrent = w.key === currentWKey;
+                            const isSel = !isCurrent && uiState.gundaWeaponKey === w.key;
+                            const isLeaked = clueKeys.has(`weapon:${w.key}`);
+                            return `
+                                <button type="button" data-gunda-weapon-val="${w.key}" ${(night.usedWeaponSwap || isCurrent) ? 'disabled' : ''}
+                                    class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold border text-left flex items-center justify-between gap-1 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                                        isSel
+                                            ? 'bg-amber-500/30 border-amber-400 text-white shadow'
+                                            : 'bg-white/[0.04] border-white/10 text-zinc-200 hover:bg-white/[0.08]'
+                                    }">
+                                    <span class="truncate">${w.icon} ${esc(w.label)}</span>
+                                    ${isCurrent ? '<span class="text-[10px] text-zinc-400 shrink-0">Current</span>' : (isLeaked ? '<span class="text-[10px] text-rose-300 shrink-0">⚠️ Clue</span>' : '')}
+                                </button>
+                            `;
+                        }).join('');
+                    }
+                    const wResEl = $('gunda-weapon-result');
+                    if (wResEl) {
+                        if (night.lastWeaponSwapResult) {
+                            const wm = night.lastWeaponSwapResult;
+                            wResEl.textContent = `🗡️ Switched Weapon: ${wm.beforeLabel} → ${wm.afterLabel}`;
+                            wResEl.classList.remove('hidden');
+                        } else {
+                            wResEl.classList.add('hidden');
+                        }
+                    }
+                    const weaponApplyBtn = $('btn-gunda-swap-weapon');
+                    if (weaponApplyBtn) {
+                        weaponApplyBtn.disabled = !!night.usedWeaponSwap || !uiState.gundaWeaponKey || uiState.gundaWeaponJustChanged;
+                        const pickedW = WEAPONS.find(w => w.key === uiState.gundaWeaponKey);
+                        weaponApplyBtn.textContent = night.usedWeaponSwap
+                            ? '✓ Weapon Swap Used'
+                            : (pickedW ? `🗡️ Switch to ${pickedW.icon} ${pickedW.label}` : '🗡️ Select Weapon');
+                    }
+
+                    if ($('btn-gunda-skip-swap')) $('btn-gunda-skip-swap').disabled = uiState.gundaSwapJustMutated || uiState.gundaWeaponJustChanged;
                     updatePhaseCountdowns();
                     return;
                 }
@@ -5671,12 +5837,12 @@
                         return `
                             <button type="button" ${isLockedInspected ? 'disabled aria-disabled="true"' : `data-night-id="${p.id}"`}
                                 class="night-choice p-3 rounded-2xl ${cardTone} border flex flex-col items-center text-center gap-1 transition">
-                                ${renderAvatarSVG(p.avatar, 'w-20 h-24 sm:w-24 sm:h-28', p.weapon.key, avatarCovers)}
+                                ${renderAvatarSVG(p.avatar, 'w-20 h-24 sm:w-24 sm:h-28', p.weapon ? p.weapon.key : 'none', avatarCovers)}
                                 <div class="text-sm sm:text-base font-extrabold text-white truncate w-full mt-0.5">
                                     ${esc(p.name)}${p.isMe ? ' (You)' : ''}
                                 </div>
                                 <div class="text-xs sm:text-sm text-zinc-200 truncate w-full">
-                                    ${p.weapon.icon} ${esc(p.weapon.label)}
+                                    ${p.weapon ? `${p.weapon.icon} ${esc(p.weapon.label)}` : '<span class="text-zinc-400">🗡️ Hidden (Round 3)</span>'}
                                 </div>
                                 ${inspectBadge}
                                 ${proposalBadge}
@@ -5778,7 +5944,7 @@
                     const filter = uiState.activeClueFilter;
                     const matchesFilter = !filter || (
                         filter.startsWith('weapon:')
-                            ? `weapon:${p.weapon.key}` === filter
+                            ? (p.weapon ? `weapon:${p.weapon.key}` === filter : false)
                             : (p.visibleTraitKeys || []).includes(filter)
                     );
                     const hasLockedVote = lockedSet.has(p.id);
@@ -5859,7 +6025,7 @@
                                                 ? 'bg-amber-400 text-zinc-950 border-amber-200 shadow-[0_0_14px_rgba(251,191,36,0.45)]'
                                                 : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-400/40'
                                     }">
-                                    ${unlocked ? esc(c.label) : `🔒 ${esc(c.label)} (Hidden)`}
+                                    ${unlocked ? esc(c.label) : (c.key.startsWith('weapon:') ? `🔒 ${esc(c.label)} (Reveals R3)` : `🔒 ${esc(c.label)} (Hidden)`)}
                                 </button>
                             `;
                         }).join('');
@@ -5914,7 +6080,7 @@
                 return state.players.map(p => {
                     const matchesFilter = !filter || (
                         filter.startsWith('weapon:')
-                            ? `weapon:${p.weapon.key}` === filter
+                            ? (p.weapon ? `weapon:${p.weapon.key}` === filter : false)
                             : (p.visibleTraitKeys || []).includes(filter)
                     );
                     const hasLockedVote = lockedSet.has(p.id);
@@ -5944,13 +6110,13 @@
 
                     const innerContent = `
                         <div class="w-20 h-24 sm:w-28 sm:h-32 shrink-0 flex items-center justify-center overflow-hidden rounded-xl pointer-events-none select-none">
-                            ${renderAvatarSVG(p.avatar, 'w-16 h-20 sm:w-24 sm:h-28', p.weapon.key)}
+                            ${renderAvatarSVG(p.avatar, 'w-16 h-20 sm:w-24 sm:h-28', p.weapon ? p.weapon.key : 'none')}
                         </div>
                         <div class="text-sm sm:text-base font-extrabold text-white truncate w-full mt-0.5 shrink-0">
                             ${esc(p.name)}${p.isMe ? ' (You)' : ''} ${offlineTag}
                         </div>
                         <div class="text-xs sm:text-sm text-zinc-200 truncate w-full shrink-0">
-                            ${p.weapon.icon} ${esc(p.weapon.label)}
+                            ${p.weapon ? `${p.weapon.icon} ${esc(p.weapon.label)}` : '<span class="text-zinc-400">🗡️ Hidden (Round 3)</span>'}
                         </div>
                         <div class="min-h-[2.1rem] flex items-center justify-center text-xs sm:text-sm font-medium text-amber-300/95 leading-tight w-full shrink-0">
                             ${esc(getVisibleTraitsText(p))}
@@ -6057,7 +6223,7 @@
                             <div class="relative flex flex-col items-center justify-center gap-2">
                                 <div class="bless-spark-anim pointer-events-none absolute w-52 h-52 rounded-full" style="background: radial-gradient(circle, rgba(52,211,153,0.26) 0%, rgba(52,211,153,0) 70%);"></div>
                                 <div class="relative z-10 grayscale opacity-80">
-                                    ${renderAvatarSVG(executedPlayer.avatar, 'w-28 h-32 sm:w-36 sm:h-40', executedPlayer.weapon.key, { hat: false, sunglasses: false, mask: false })}
+                                    ${renderAvatarSVG(executedPlayer.avatar, 'w-28 h-32 sm:w-36 sm:h-40', executedPlayer.weapon ? executedPlayer.weapon.key : 'none', { hat: false, sunglasses: false, mask: false })}
                                 </div>
                                 <span class="clue-pop relative z-20 whitespace-nowrap px-4 py-1 rounded-xl bg-rose-600/90 border-2 border-amber-300 text-white font-black text-xs sm:text-sm tracking-[0.16em] uppercase shadow-[0_6px_22px_rgba(225,29,72,0.55)]">
                                     💀 Confirmed Gunda
@@ -6068,7 +6234,7 @@
                                 Gunda Killed!
                             </div>
                             <div class="text-base sm:text-xl font-extrabold text-white">
-                                ${executedPlayer.name} was a Gunda (${executedPlayer.weapon.icon} ${executedPlayer.weapon.label})
+                                ${executedPlayer.name} was a Gunda${executedPlayer.weapon ? ` (${executedPlayer.weapon.icon} ${executedPlayer.weapon.label})` : ''}
                             </div>
                         </div>
 
@@ -6089,7 +6255,7 @@
                             <div class="relative flex flex-col items-center justify-center gap-2">
                                 <div class="pointer-events-none absolute w-52 h-52 rounded-full" style="background: radial-gradient(circle, rgba(56,189,248,0.24) 0%, rgba(56,189,248,0) 70%);"></div>
                                 <div class="relative z-10 grayscale opacity-80">
-                                    ${renderAvatarSVG(executedPlayer.avatar, 'w-28 h-32 sm:w-36 sm:h-40', executedPlayer.weapon.key, { hat: false, sunglasses: false, mask: false })}
+                                    ${renderAvatarSVG(executedPlayer.avatar, 'w-28 h-32 sm:w-36 sm:h-40', executedPlayer.weapon ? executedPlayer.weapon.key : 'none', { hat: false, sunglasses: false, mask: false })}
                                 </div>
                                 <span class="clue-pop relative z-20 whitespace-nowrap px-4 py-1 rounded-xl bg-sky-700/90 border-2 border-sky-200 text-white font-black text-xs sm:text-sm tracking-[0.16em] uppercase shadow-[0_6px_22px_rgba(56,189,248,0.45)]">
                                     🕊️ Innocent • Not a Gunda
@@ -6172,7 +6338,7 @@
                     return `
                         <div class="p-3 rounded-2xl ${cardTone} flex flex-col items-center text-center gap-1.5 transition">
                             <div class="relative flex items-center justify-center ${isExecuted ? 'opacity-80' : ''}">
-                                ${renderAvatarSVG(p.avatar, 'w-16 h-20 sm:w-20 sm:h-24', p.weapon.key)}
+                                ${renderAvatarSVG(p.avatar, 'w-16 h-20 sm:w-20 sm:h-24', p.weapon ? p.weapon.key : 'none')}
                                 ${isExecuted ? `<span class="absolute -bottom-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-black uppercase tracking-wider shadow">Executed</span>` : ''}
                             </div>
                             <div class="w-full">
@@ -6261,7 +6427,7 @@
                 const stage = $('gameover-winners-stage');
                 stage.innerHTML = (winnersList || []).map((p, idx) => `
                     <div style="animation-delay: ${idx * 120}ms" class="winner-card-float p-2 flex flex-col items-center min-w-[104px]">
-                        ${renderAvatarSVG(p.avatar, 'w-20 h-24', p.weapon.key)}
+                        ${renderAvatarSVG(p.avatar, 'w-20 h-24', p.weapon ? p.weapon.key : 'none')}
                         <span class="text-sm sm:text-base font-bold text-white truncate max-w-[110px] mt-1">${esc(p.name)}</span>
                         <span class="text-xs sm:text-sm ${side === 'gunda' ? 'text-rose-300' : 'text-emerald-300'}">${ROLE_META[p.role]?.icon || ''} ${ROLE_META[p.role]?.label || ''}</span>
                     </div>
@@ -7282,8 +7448,8 @@
                                     <div class="text-zinc-300 mt-1">Conceals eye color (Blue, Green, Brown) until removed.</div>
                                 </div>
                                 <div class="htp-pop-soft p-3.5 rounded-xl bg-zinc-900/95 border border-zinc-700/90 shadow" style="animation-delay:0.16s">
-                                    <div class="font-extrabold text-white">😷 Mask &amp; Balanced Clues</div>
-                                    <div class="text-zinc-300 mt-1">Traits &amp; weapons are duplicated so 1 clue narrows suspects fairly!</div>
+                                    <div class="font-extrabold text-white">🗡️ Weapons Hidden Until R3</div>
+                                    <div class="text-zinc-300 mt-1">Weapons stay hidden in Rounds 1–2 and reveal in Round 3 (3+ share every weapon).</div>
                                 </div>
                             </div>
                         </div>
@@ -7340,20 +7506,20 @@
                             {
                                 key: 'gunda',
                                 name: 'Gunda (Mafia)',
-                                badge: 'Kill + 1-Time Trait Swap',
+                                badge: 'Kill + Pick Trait & Weapon Swap',
                                 animHtml: `
                                     <div class="relative flex flex-col items-center gap-2">
                                         <div class="htp-float-loop">${renderRoleSVG('gunda')}</div>
                                         <div class="relative w-32 h-6 flex items-center justify-center">
-                                            <span class="htp-swap-a absolute px-2.5 py-0.5 rounded-lg bg-zinc-800 border border-rose-500/60 text-zinc-100 text-[11px] font-extrabold whitespace-nowrap">Black Hair</span>
-                                            <span class="htp-swap-b absolute px-2.5 py-0.5 rounded-lg bg-rose-950 border border-amber-400/70 text-amber-200 text-[11px] font-extrabold whitespace-nowrap">🧬 Auburn Hair!</span>
+                                            <span class="htp-swap-a absolute px-2.5 py-0.5 rounded-lg bg-zinc-800 border border-rose-500/60 text-zinc-100 text-[11px] font-extrabold whitespace-nowrap">Black Hair • 🔪</span>
+                                            <span class="htp-swap-b absolute px-2.5 py-0.5 rounded-lg bg-rose-950 border border-amber-400/70 text-amber-200 text-[11px] font-extrabold whitespace-nowrap">🧬 Pick Trait &amp; 🔫!</span>
                                         </div>
                                     </div>
                                 `,
                                 bullets: [
                                     'Unanimously select 1 non-Gunda to eliminate each night.',
-                                    'Knows fellow Gundas from the start of the match.',
-                                    'Once per game at ANY night round (right after locking your kill vote), you can randomly change 1 characteristic (Hair, Eyes, or Beard) to throw off clues!'
+                                    'Once per game at ANY night round, choose which characteristic (Hair, Eyes, or Beard) to change based on leaked clues.',
+                                    'Once per game, also choose to switch your weapon to any other weapon to outsmart Round 3 weapon reveals!'
                                 ]
                             },
                             {
@@ -7450,7 +7616,7 @@
                                         <span class="text-sm sm:text-base font-black text-sky-200">🕵️ Detective Hit</span>
                                         <span class="htp-float-loop px-2 py-0.5 rounded-md bg-sky-900 border border-sky-400/50 text-[11px] font-bold text-sky-100">🔪 Weapon Leak</span>
                                     </div>
-                                    <p class="text-zinc-100 leading-relaxed">Whenever Detectives inspect a Gunda at night, that Gunda's <strong>Weapon</strong> leaks publicly at dawn as a clickable filter pill.</p>
+                                    <p class="text-zinc-100 leading-relaxed">Whenever Detectives inspect a Gunda at night, that Gunda's <strong>Weapon</strong> leaks publicly at dawn — and unlocks for filtering once all weapons reveal in <strong>Round 3</strong>!</p>
                                 </div>
                                 <div class="p-4 rounded-2xl bg-emerald-950/95 border border-emerald-500/60 space-y-1.5 shadow-lg">
                                     <div class="flex items-center justify-between">
@@ -8017,20 +8183,63 @@
                 wsSend({ type: 'cast_night_vote', targetId });
             });
 
+            $('gunda-trait-category-tabs')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-gunda-cat]');
+                if (!btn || btn.disabled || !state?.night) return;
+                uiState.gundaTraitCategory = btn.getAttribute('data-gunda-cat') || 'hair';
+                uiState.gundaTraitValue = null;
+                renderNightActionsScreen(serverView, false);
+            });
+
+            $('gunda-trait-options')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-gunda-trait-val]');
+                if (!btn || btn.disabled || !state?.night) return;
+                SoundEngine.playSfx('select');
+                uiState.gundaTraitValue = btn.getAttribute('data-gunda-trait-val');
+                renderNightActionsScreen(serverView, false);
+            });
+
+            $('gunda-weapon-options')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-gunda-weapon-val]');
+                if (!btn || btn.disabled || !state?.night) return;
+                SoundEngine.playSfx('select');
+                uiState.gundaWeaponKey = btn.getAttribute('data-gunda-weapon-val');
+                renderNightActionsScreen(serverView, false);
+            });
+
             $('btn-gunda-swap-trait')?.addEventListener('click', () => {
-                if (!state?.night || state.night.usedTraitSwap || uiState.gundaSwapJustMutated) return;
+                if (!state?.night || state.night.usedTraitSwap || uiState.gundaSwapJustMutated || !uiState.gundaTraitValue) return;
                 SoundEngine.playSfx('swap');
                 uiState.gundaSwapJustMutated = true;
-                wsSend({ type: 'gunda_trait_swap', mutate: true });
+                wsSend({
+                    type: 'gunda_trait_swap',
+                    mutate: true,
+                    traitType: uiState.gundaTraitCategory || 'hair',
+                    traitValue: uiState.gundaTraitValue
+                });
                 setTimeout(() => {
                     uiState.gundaSwapJustMutated = false;
                     if (serverView?.phase === 'night_actions') renderNightActionsScreen(serverView, false);
-                }, 1900);
+                }, 1400);
+            });
+
+            $('btn-gunda-swap-weapon')?.addEventListener('click', () => {
+                if (!state?.night || state.night.usedWeaponSwap || uiState.gundaWeaponJustChanged || !uiState.gundaWeaponKey) return;
+                SoundEngine.playSfx('swap');
+                uiState.gundaWeaponJustChanged = true;
+                wsSend({
+                    type: 'gunda_weapon_swap',
+                    weaponKey: uiState.gundaWeaponKey
+                });
+                setTimeout(() => {
+                    uiState.gundaWeaponJustChanged = false;
+                    if (serverView?.phase === 'night_actions') renderNightActionsScreen(serverView, false);
+                }, 1400);
             });
 
             $('btn-gunda-skip-swap')?.addEventListener('click', () => {
                 if (!state?.night) return;
-                wsSend({ type: 'gunda_trait_swap', mutate: false });
+                wsSend({ type: 'gunda_powerup_done' });
             });
 
             $('clue-strip')?.addEventListener('click', (e) => {

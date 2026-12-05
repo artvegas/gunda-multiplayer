@@ -232,9 +232,10 @@ function sanitizeAvatarForViewer(targetPlayer, coverings, revealAll) {
     };
 }
 
-function mutateGundaRandomTrait(gundaPlayer) {
+function applyGundaTraitChange(gundaPlayer, traitType, traitValue) {
     if (!gundaPlayer || gundaPlayer.usedTraitSwap) return null;
-    const category = pickRandom(['hair', 'eye', 'beard']);
+    const validTypes = ['hair', 'eye', 'beard'];
+    let category = validTypes.includes(traitType) ? traitType : pickRandom(validTypes);
     let categoryLabel = '';
     let beforeText = '';
     let afterText = '';
@@ -242,8 +243,10 @@ function mutateGundaRandomTrait(gundaPlayer) {
     if (category === 'hair') {
         categoryLabel = 'Hair';
         beforeText = gundaPlayer.isBald ? 'Bald' : gundaPlayer.avatar.hairLabel;
-        const choices = HAIR_OPTIONS.filter(h => (gundaPlayer.isBald ? !h.bald : h.label !== gundaPlayer.avatar.hairLabel));
-        const nextOpt = pickRandom(choices);
+        const choices = HAIR_OPTIONS.filter(h => (gundaPlayer.isBald ? !h.bald : h.key !== gundaPlayer.hairKey));
+        const requested = traitValue ? choices.find(h => h.key === traitValue) : null;
+        const nextOpt = requested || pickRandom(choices);
+        if (!nextOpt) return null;
         gundaPlayer.isBald = !!nextOpt.bald;
         gundaPlayer.hairKey = nextOpt.key;
         gundaPlayer.avatar.isBald = !!nextOpt.bald;
@@ -253,8 +256,10 @@ function mutateGundaRandomTrait(gundaPlayer) {
     } else if (category === 'eye') {
         categoryLabel = 'Eye Color';
         beforeText = gundaPlayer.avatar.eyeLabel;
-        const choices = EYE_COLORS.filter(e => e.label !== gundaPlayer.avatar.eyeLabel);
-        const nextOpt = pickRandom(choices);
+        const choices = EYE_COLORS.filter(e => e.key !== gundaPlayer.eyeKey);
+        const requested = traitValue ? choices.find(e => e.key === traitValue) : null;
+        const nextOpt = requested || pickRandom(choices);
+        if (!nextOpt) return null;
         gundaPlayer.eyeKey = nextOpt.key;
         gundaPlayer.avatar.eyeColor = nextOpt.hex;
         gundaPlayer.avatar.eyeLabel = nextOpt.label;
@@ -262,8 +267,10 @@ function mutateGundaRandomTrait(gundaPlayer) {
     } else {
         categoryLabel = 'Facial Hair';
         beforeText = gundaPlayer.avatar.beardLabel;
-        const choices = BEARDS.filter(b => b.key !== gundaPlayer.avatar.beard);
-        const nextOpt = pickRandom(choices);
+        const choices = BEARDS.filter(b => b.key !== gundaPlayer.beardKey);
+        const requested = traitValue ? choices.find(b => b.key === traitValue) : null;
+        const nextOpt = requested || pickRandom(choices);
+        if (!nextOpt) return null;
         gundaPlayer.beardKey = nextOpt.key;
         gundaPlayer.avatar.beard = nextOpt.key;
         gundaPlayer.avatar.beardLabel = nextOpt.label;
@@ -273,6 +280,24 @@ function mutateGundaRandomTrait(gundaPlayer) {
     gundaPlayer.traits = getPlayerTraits(gundaPlayer);
     gundaPlayer.usedTraitSwap = true;
     return { category, categoryLabel, beforeText, afterText };
+}
+
+function applyGundaWeaponChange(gundaPlayer, weaponKey) {
+    if (!gundaPlayer || gundaPlayer.usedWeaponSwap) return null;
+    const choices = WEAPONS.filter(w => !gundaPlayer.weapon || w.key !== gundaPlayer.weapon.key);
+    const requested = weaponKey ? choices.find(w => w.key === weaponKey) : null;
+    if (weaponKey && !requested) return null;
+    const nextWeapon = requested || pickRandom(choices);
+    if (!nextWeapon) return null;
+
+    const prev = gundaPlayer.weapon;
+    gundaPlayer.weapon = nextWeapon;
+    gundaPlayer.usedWeaponSwap = true;
+    return {
+        beforeLabel: prev ? `${prev.icon} ${prev.label}` : 'None',
+        afterLabel: `${nextWeapon.icon} ${nextWeapon.label}`,
+        afterKey: nextWeapon.key
+    };
 }
 
 function buildSanitizedView(room, viewerId) {
@@ -318,6 +343,7 @@ function buildSanitizedView(room, viewerId) {
         const isSelf = p.id === viewerId;
         const detKnownGunda = isDetectiveViewer && detHistoryById.has(p.id) && detHistoryById.get(p.id).isGunda;
         const revealAllTraits = isGameOver || isSelf || detKnownGunda;
+        const revealWeapon = isGameOver || isSelf || (room.round >= 3) || detKnownGunda || (p.revealedRolePublic === true);
         const showRole = isGameOver || isSelf || (isGundaViewer && p.role === 'gunda') || (p.revealedRolePublic === true);
 
         const visibleTraits = [];
@@ -339,7 +365,7 @@ function buildSanitizedView(room, viewerId) {
             isConnected: isPlayerConnected(room.roomCode, p.id),
             alive: p.alive,
             role: showRole ? p.role : null,
-            weapon: p.weapon,
+            weapon: revealWeapon ? p.weapon : null,
             avatar: sanitizeAvatarForViewer(p, match.coverings, revealAllTraits),
             visibleTraitsText: p.alive ? buildPublicVisibleTraitsText(p, match.coverings, revealAllTraits) : 'Eliminated',
             visibleTraitKeys: visibleTraits
@@ -361,6 +387,8 @@ function buildSanitizedView(room, viewerId) {
             isUnanimous: !!match.nightResolvedTargets[role],
             usedTraitSwap: !!viewer.usedTraitSwap,
             lastTraitSwapResult: (match.gundaSwapResults && match.gundaSwapResults[viewerId]) || null,
+            usedWeaponSwap: !!viewer.usedWeaponSwap,
+            lastWeaponSwapResult: (match.gundaWeaponSwapResults && match.gundaWeaponSwapResults[viewerId]) || null,
             swapDecided: !!(match.gundaSwapDecided && match.gundaSwapDecided[viewerId]),
             lastSavedId: role === 'medic' ? match.lastSavedId : null
         };
@@ -392,7 +420,8 @@ function buildSanitizedView(room, viewerId) {
                 avatar: viewer.avatar,
                 isBald: viewer.isBald,
                 traits: viewer.traits,
-                usedTraitSwap: !!viewer.usedTraitSwap
+                usedTraitSwap: !!viewer.usedTraitSwap,
+                usedWeaponSwap: !!viewer.usedWeaponSwap
             } : null,
             knownGundaIds: (isGundaViewer || isGameOver)
                 ? match.players.filter(p => p.role === 'gunda').map(p => p.id)
@@ -542,6 +571,7 @@ function startMatchInRoom(room) {
             eyeKey: eyeOpt.key,
             beardKey: beardOpt.key,
             usedTraitSwap: false,
+            usedWeaponSwap: false,
             avatar: {
                 shirt: SHIRTS[i % SHIRTS.length],
                 pants: PANTS[i % PANTS.length],
@@ -574,6 +604,7 @@ function startMatchInRoom(room) {
         nightResolvedTargets: { gunda: null, detective: null, medic: null },
         nightTimeoutPicked: { gunda: false, detective: false, medic: false },
         gundaSwapResults: {},
+        gundaWeaponSwapResults: {},
         gundaSwapDecided: {},
         itemVotes: {},
         lastItemVoteResult: null,
@@ -616,6 +647,7 @@ function enterNightfallPhase(room) {
     match.nightResolvedTargets = { gunda: null, detective: null, medic: null };
     match.nightTimeoutPicked = { gunda: false, detective: false, medic: false };
     match.gundaSwapResults = {};
+    match.gundaWeaponSwapResults = {};
     match.gundaSwapDecided = {};
     match.detectiveLatestInspection = null;
     match.itemVotes = {};
@@ -713,16 +745,16 @@ function checkNightFactionsComplete(room) {
     const allUnanimous = activeRoles.every(role => Boolean(match.nightResolvedTargets[role]));
     if (!allUnanimous) return;
 
-    // Check if any alive Gunda still has their 1-time swap unused and hasn't clicked Keep/Mutate
+    // Check if any alive Gunda still has either 1-time power-up unused and hasn't clicked Done
     const pendingSwapGundas = match.players.filter(
-        p => p.alive && p.role === 'gunda' && !p.usedTraitSwap && !match.gundaSwapDecided[p.id]
+        p => p.alive && p.role === 'gunda' && (!p.usedTraitSwap || !p.usedWeaponSwap) && !match.gundaSwapDecided[p.id]
     );
     if (pendingSwapGundas.length === 0) {
         resolveNightActions(room);
     } else if (!room.match._swapGraceScheduled) {
-        // Give Gundas up to 10s to click Mutate or Keep Traits once night votes finish
+        // Give Gundas up to 25s to pick a trait/weapon change or Continue once night votes finish
         room.match._swapGraceScheduled = true;
-        schedulePhaseTimer(room, 10000, resolveNightActions);
+        schedulePhaseTimer(room, 25000, resolveNightActions);
         broadcastRoom(room);
     }
 }
@@ -1295,10 +1327,43 @@ function handleWsAction(room, playerId, msg) {
         if (!player.alive || player.role !== 'gunda') return;
         if (!match.nightResolvedTargets.gunda) return; // after unanimous kill vote
         if (msg.mutate && !player.usedTraitSwap) {
-            const mut = mutateGundaRandomTrait(player);
-            if (!match.gundaSwapResults) match.gundaSwapResults = {};
-            match.gundaSwapResults[playerId] = mut;
+            const mut = applyGundaTraitChange(player, msg.traitType, msg.traitValue);
+            if (mut) {
+                if (!match.gundaSwapResults) match.gundaSwapResults = {};
+                match.gundaSwapResults[playerId] = mut;
+            }
+        } else if (msg.mutate === false || msg.done === true) {
+            match.gundaSwapDecided[playerId] = true;
         }
+        if (player.usedTraitSwap && player.usedWeaponSwap) {
+            match.gundaSwapDecided[playerId] = true;
+        }
+        broadcastRoom(room);
+        checkNightFactionsComplete(room);
+        return;
+    }
+
+    if (room.phase === 'night_actions' && type === 'gunda_weapon_swap') {
+        if (!player.alive || player.role !== 'gunda') return;
+        if (!match.nightResolvedTargets.gunda) return;
+        if (!player.usedWeaponSwap) {
+            const wSwap = applyGundaWeaponChange(player, msg.weaponKey);
+            if (wSwap) {
+                if (!match.gundaWeaponSwapResults) match.gundaWeaponSwapResults = {};
+                match.gundaWeaponSwapResults[playerId] = wSwap;
+            }
+        }
+        if (player.usedTraitSwap && player.usedWeaponSwap) {
+            match.gundaSwapDecided[playerId] = true;
+        }
+        broadcastRoom(room);
+        checkNightFactionsComplete(room);
+        return;
+    }
+
+    if (room.phase === 'night_actions' && type === 'gunda_powerup_done') {
+        if (!player.alive || player.role !== 'gunda') return;
+        if (!match.nightResolvedTargets.gunda) return;
         match.gundaSwapDecided[playerId] = true;
         broadcastRoom(room);
         checkNightFactionsComplete(room);
