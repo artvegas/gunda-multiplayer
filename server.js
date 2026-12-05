@@ -58,7 +58,9 @@ const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 const rooms = new Map();       // roomCode -> room object
 const roomTimers = new Map();  // roomCode -> timeout handle
+const botTimers = new Map();   // roomCode -> bot automation timeout
 const roomSockets = new Map(); // roomCode -> Map<playerId, Set<WebSocket>>
+const BOT_NAMES = ['Aarav', 'Maya', 'Zayn', 'Nadia', 'Rohan', 'Priya', 'Kabir', 'Elena', 'Vikram', 'Sonia', 'Arjun', 'Dev'];
 const ttsAudioCache = new Map(); // cacheKey -> Buffer (max 50)
 const TTS_DRUSKI_INSTRUCTIONS = 'Speak with an authentic, charismatic New York City (NYC) hip-hop rapper and street comedy host voice — deep confident chesty cadence, laid-back NYC rhythmic flow, expressive "Yooo" and "Deadass?!" reactions, sharp comedic punchline drops, animated surprise, and natural swagger. Never sound flat or robotic.';
 
@@ -129,20 +131,58 @@ function setSessionCookie(res, token) {
 }
 
 function normalizeConfig(raw = {}) {
-    const gundaCount = Math.max(1, Math.min(4, parseInt(raw.gundaCount, 10) || 1));
-    const detectiveCount = Math.max(0, Math.min(4, raw.detectiveCount === undefined ? 1 : (parseInt(raw.detectiveCount, 10) || 0)));
-    const medicCount = Math.max(0, Math.min(4, raw.medicCount === undefined ? 1 : (parseInt(raw.medicCount, 10) || 0)));
+    let gundaCount = Math.max(1, Math.min(4, parseInt(raw.gundaCount, 10) || 1));
+    let detectiveCount = Math.max(0, Math.min(4, raw.detectiveCount === undefined ? 1 : (parseInt(raw.detectiveCount, 10) || 0)));
+    let medicCount = Math.max(0, Math.min(4, raw.medicCount === undefined ? 1 : (parseInt(raw.medicCount, 10) || 0)));
     const nightTimeoutSec = Math.max(20, Math.min(300, parseInt(raw.nightTimeoutSec, 10) || 60));
     const discussionTimeoutSec = Math.max(240, Math.min(600, parseInt(raw.discussionTimeoutSec, 10) || 240));
     const itemVoteTimeoutSec = Math.max(20, Math.min(120, parseInt(raw.itemVoteTimeoutSec, 10) || 45));
+    const aiNarrationEnabled = raw.aiNarrationEnabled === undefined ? true : Boolean(raw.aiNarrationEnabled);
+    const botMode = Boolean(raw.botMode);
+    const humanRole = ['random', 'citizen', 'detective', 'medic', 'gunda'].includes(raw.humanRole) ? raw.humanRole : 'random';
+    if (botMode) {
+        if (humanRole === 'detective' && detectiveCount < 1) detectiveCount = 1;
+        if (humanRole === 'medic' && medicCount < 1) medicCount = 1;
+        if (humanRole === 'gunda' && gundaCount < 1) gundaCount = 1;
+    }
+    const minNeeded = Math.max(4, gundaCount + detectiveCount + medicCount + (botMode && humanRole === 'citizen' ? 1 : 0), gundaCount * 2 + 1);
+    const totalPlayers = Math.max(minNeeded, Math.min(12, parseInt(raw.totalPlayers, 10) || 6));
     return {
         gundaCount,
         detectiveCount,
         medicCount,
         nightTimeoutSec,
         discussionTimeoutSec,
-        itemVoteTimeoutSec
+        itemVoteTimeoutSec,
+        aiNarrationEnabled,
+        botMode,
+        totalPlayers,
+        humanRole
     };
+}
+
+function syncBotsInLobby(room) {
+    if (!room) return;
+    room.lobby = (room.lobby || []).filter(m => !m.isBot);
+    if (!room.config || !room.config.botMode) return;
+
+    const targetTotal = Math.max(4, Math.min(12, room.config.totalPlayers || 6));
+    const takenNames = new Set(room.lobby.map(m => m.name.toLowerCase()));
+    let poolIdx = 0;
+    while (room.lobby.length < targetTotal) {
+        let baseName = BOT_NAMES[poolIdx % BOT_NAMES.length];
+        if (poolIdx >= BOT_NAMES.length) baseName = `${baseName} ${Math.floor(poolIdx / BOT_NAMES.length) + 1}`;
+        poolIdx += 1;
+        let label = `🤖 ${baseName}`;
+        if (takenNames.has(baseName.toLowerCase()) || takenNames.has(label.toLowerCase())) continue;
+        takenNames.add(label.toLowerCase());
+        room.lobby.push({
+            id: `bot_${room.lobby.length + 1}_${crypto.randomBytes(2).toString('hex')}`,
+            name: label,
+            isBot: true,
+            joinedAt: Date.now()
+        });
+    }
 }
 
 function validateRoomStart(room) {
@@ -161,7 +201,9 @@ function validateRoomStart(room) {
             ok: false,
             minPlayers,
             citizenCount,
-            reason: `Need at least ${minPlayers} human players to start (${need} more needed; no AI bots allowed).`
+            reason: cfg.botMode
+                ? `Add at least ${need} more bot/player seat to satisfy role rules (min ${minPlayers}).`
+                : `Need at least ${minPlayers} human players to start (${need} more needed; no AI bots allowed).`
         };
     }
     if (cfg.gundaCount >= count - cfg.gundaCount) {
@@ -180,6 +222,11 @@ function clearRoomTimer(roomCode) {
     if (existing) {
         clearTimeout(existing);
         roomTimers.delete(roomCode);
+    }
+    const bt = botTimers.get(roomCode);
+    if (bt) {
+        clearTimeout(bt);
+        botTimers.delete(roomCode);
     }
 }
 
@@ -328,7 +375,8 @@ function buildSanitizedView(room, viewerId) {
         name: m.name,
         seatIndex: idx,
         isHost: m.id === room.hostPlayerId,
-        isConnected: isPlayerConnected(room.roomCode, m.id),
+        isBot: !!m.isBot,
+        isConnected: !!m.isBot || isPlayerConnected(room.roomCode, m.id),
         isMe: m.id === viewerId
     }));
 
@@ -381,10 +429,11 @@ function buildSanitizedView(room, viewerId) {
             id: p.id,
             name: p.name,
             seatIndex: idx,
-            isHuman: true,
+            isHuman: !p.isBot,
+            isBot: !!p.isBot,
             isMe: isSelf,
             isHost: p.id === room.hostPlayerId,
-            isConnected: isPlayerConnected(room.roomCode, p.id),
+            isConnected: !!p.isBot || isPlayerConnected(room.roomCode, p.id),
             alive: p.alive,
             role: showRole ? p.role : null,
             weapon: revealWeapon ? p.weapon : null,
@@ -511,6 +560,156 @@ function broadcastRoom(room) {
         }
     }
     db.saveRoom(room).catch(err => console.error('[room] persist error:', err));
+    scheduleBotActions(room);
+}
+
+function scheduleBotActions(room) {
+    if (!room || !room.config || !room.config.botMode || !room.match) return;
+    if (room.phase === 'lobby' || room.phase === 'gameover') return;
+    const prev = botTimers.get(room.roomCode);
+    if (prev) clearTimeout(prev);
+
+    const delayMs = room.phase === 'briefing' ? 4800 : 1000;
+    const tid = setTimeout(() => {
+        botTimers.delete(room.roomCode);
+        const live = rooms.get(room.roomCode);
+        if (!live || !live.match || !live.config?.botMode) return;
+        runBotTurn(live);
+    }, delayMs);
+    botTimers.set(room.roomCode, tid);
+}
+
+function runBotTurn(room) {
+    const match = room.match;
+    if (!match) return;
+    const bots = match.players.filter(p => p.isBot);
+    if (!bots.length) return;
+    const aliveBots = bots.filter(b => b.alive);
+    const connectedHumans = match.players.filter(p => !p.isBot && isPlayerConnected(room.roomCode, p.id));
+    const aliveConnectedHumans = connectedHumans.filter(p => p.alive);
+
+    if (room.phase === 'briefing') {
+        let changed = false;
+        bots.forEach(b => {
+            if (!match.readyMap[b.id]) {
+                match.readyMap[b.id] = true;
+                changed = true;
+            }
+        });
+        const allHumansReady = connectedHumans.every(h => !!match.readyMap[h.id]);
+        if (allHumansReady) {
+            enterCoverUpPhase(room);
+        } else if (changed) {
+            broadcastRoom(room);
+        }
+        return;
+    }
+
+    if (room.phase === 'item_vote') {
+        const remaining = getRemainingCoverings(match.coverings);
+        if (!remaining.length) return;
+        let changed = false;
+        aliveBots.filter(b => ['citizen', 'detective', 'medic'].includes(b.role)).forEach(b => {
+            if (!match.itemVotes[b.id]) {
+                match.itemVotes[b.id] = pickRandom(remaining);
+                changed = true;
+            }
+        });
+        const aliveTown = match.players.filter(p => p.alive && ['citizen', 'detective', 'medic'].includes(p.role));
+        if (aliveTown.length > 0 && aliveTown.every(p => Boolean(match.itemVotes[p.id]))) {
+            resolveItemVote(room);
+        } else if (changed) {
+            broadcastRoom(room);
+        }
+        return;
+    }
+
+    if (room.phase === 'night_actions') {
+        let changed = false;
+        ['gunda', 'detective', 'medic'].forEach(role => {
+            const roleBots = aliveBots.filter(b => b.role === role);
+            if (!roleBots.length) return;
+            const roleHumans = match.players.filter(p => p.alive && !p.isBot && p.role === role);
+            const eligible = getEligibleNightTargets(match, role);
+            if (!eligible.length) return;
+
+            let targetId = null;
+            if (roleHumans.length > 0) {
+                const humanVotes = roleHumans.map(h => match.nightVotes[role]?.[h.id]).filter(Boolean);
+                if (humanVotes.length < roleHumans.length) return; // Wait for human partner!
+                targetId = humanVotes[0];
+            } else {
+                const existingBotVote = roleBots.map(b => match.nightVotes[role]?.[b.id]).find(v => eligible.some(e => e.id === v));
+                targetId = existingBotVote || pickRandom(eligible).id;
+            }
+
+            if (!match.nightVotes[role]) match.nightVotes[role] = {};
+            roleBots.forEach(b => {
+                if (match.nightVotes[role][b.id] !== targetId) {
+                    match.nightVotes[role][b.id] = targetId;
+                    changed = true;
+                }
+            });
+            const aliveFaction = match.players.filter(p => p.alive && p.role === role);
+            const picks = aliveFaction.map(p => match.nightVotes[role][p.id]).filter(Boolean);
+            if (picks.length === aliveFaction.length && new Set(picks).size === 1) {
+                if (match.nightResolvedTargets[role] !== picks[0]) {
+                    match.nightResolvedTargets[role] = picks[0];
+                    changed = true;
+                }
+            }
+        });
+
+        // Gunda bots finalize optional power-up once target is locked
+        if (match.nightResolvedTargets.gunda) {
+            aliveBots.filter(b => b.role === 'gunda').forEach(b => {
+                if (!match.gundaSwapDecided[b.id]) {
+                    match.gundaSwapDecided[b.id] = true;
+                    changed = true;
+                }
+            });
+        }
+        if (changed) broadcastRoom(room);
+        checkNightFactionsComplete(room);
+        return;
+    }
+
+    if (room.phase === 'detective_inspect' && aliveConnectedHumans.filter(p => p.role === 'detective').length === 0) {
+        advanceFromDetectiveInspect(room);
+        return;
+    }
+    if (room.phase === 'morning_weapon_clue' && aliveConnectedHumans.length === 0) {
+        advanceFromWeaponClue(room);
+        return;
+    }
+    if (room.phase === 'morning_trait_clue' && aliveConnectedHumans.length === 0) {
+        enterDiscussionPhase(room);
+        return;
+    }
+    if (room.phase === 'vote_result' && aliveConnectedHumans.length === 0) {
+        enterNightfallPhase(room);
+        return;
+    }
+
+    if (room.phase === 'discussion') {
+        const humansReady = aliveConnectedHumans.every(h => Boolean(match.lockedVotes[h.id]));
+        if (!humansReady) return;
+        const aliveAll = match.players.filter(p => p.alive);
+        let changed = false;
+        aliveBots.forEach(b => {
+            if (match.lockedVotes[b.id]) return;
+            let pool = aliveAll.filter(p => p.id !== b.id && !(b.role === 'gunda' && p.role === 'gunda'));
+            if (!pool.length) pool = aliveAll.filter(p => p.id !== b.id);
+            const choice = pool.length ? pickRandom(pool).id : 'abstain';
+            match.lockedVotes[b.id] = choice;
+            changed = true;
+        });
+        if (aliveAll.every(p => Boolean(match.lockedVotes[p.id]))) {
+            resolveDiscussionVotes(room);
+        } else if (changed) {
+            broadcastRoom(room);
+        }
+    }
 }
 
 function broadcastToast(room, message, tone = 'info') {
@@ -535,6 +734,16 @@ function startMatchInRoom(room) {
     for (let i = 0; i < cfg.medicCount; i++) rolesPool.push('medic');
     while (rolesPool.length < room.lobby.length) rolesPool.push('citizen');
     const shuffledRoles = shuffle(rolesPool);
+
+    if (cfg.botMode && cfg.humanRole && cfg.humanRole !== 'random') {
+        const hostIdx = room.lobby.findIndex(m => m.id === room.hostPlayerId);
+        const matchRoleIdx = shuffledRoles.indexOf(cfg.humanRole);
+        if (hostIdx !== -1 && matchRoleIdx !== -1) {
+            const tmp = shuffledRoles[hostIdx];
+            shuffledRoles[hostIdx] = shuffledRoles[matchRoleIdx];
+            shuffledRoles[matchRoleIdx] = tmp;
+        }
+    }
 
     const total = room.lobby.length;
 
@@ -618,6 +827,7 @@ function startMatchInRoom(room) {
         const p = {
             id: member.id,
             name: member.name,
+            isBot: !!member.isBot,
             role: shuffledRoles[i],
             alive: true,
             revealedRolePublic: false,
@@ -1339,7 +1549,8 @@ function handleWsAction(room, playerId, msg) {
 
     if (room.phase === 'lobby' && type === 'update_config') {
         if (room.hostPlayerId !== playerId) return;
-        room.config = normalizeConfig(msg.config || {});
+        room.config = normalizeConfig(Object.assign({}, room.config, msg.config || {}));
+        syncBotsInLobby(room);
         broadcastRoom(room);
         return;
     }
@@ -1362,6 +1573,7 @@ function handleWsAction(room, playerId, msg) {
         room.match = null;
         room.phaseStartedAt = Date.now();
         room.phaseEndsAt = null;
+        syncBotsInLobby(room);
         broadcastRoom(room);
         return;
     }
@@ -1820,7 +2032,7 @@ async function startServer() {
                 phase: 'lobby',
                 round: 1,
                 config,
-                lobby: [{ id: player.id, name: player.displayName, joinedAt: Date.now() }],
+                lobby: [{ id: player.id, name: player.displayName, isBot: false, joinedAt: Date.now() }],
                 lobbyChat: [],
                 match: null,
                 phaseStartedAt: Date.now(),
@@ -1828,6 +2040,7 @@ async function startServer() {
                 createdAt: Date.now(),
                 updatedAt: Date.now()
             };
+            syncBotsInLobby(room);
 
             rooms.set(roomCode, room);
             await db.saveRoom(room);
