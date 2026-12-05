@@ -29,7 +29,7 @@ try {
 
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 const BACKEND_VERSION = (() => {
-    try { return require('./package.json').version || '1.5.0'; } catch (_) { return '1.5.0'; }
+    try { return require('./package.json').version || '1.6.0'; } catch (_) { return '1.6.0'; }
 })();
 
 const WEAPONS = [
@@ -908,7 +908,7 @@ function startMatchInRoom(room) {
     room.match = {
         players,
         coverings: { hat: true, sunglasses: true, mask: true },
-        itemVoteCountdown: 2,
+        itemVoteCountdown: 1,
         itemVoteBonusBank: 0,
         itemVoteDoneRound: 0,
         clues: [],
@@ -1023,7 +1023,7 @@ function resolveItemVote(room) {
 
     match.coverings[winningKey] = false;
     match.itemVoteDoneRound = room.round;
-    match.itemVoteCountdown = Math.max(1, 2 - (match.itemVoteBonusBank || 0));
+    match.itemVoteCountdown = 1;
     match.itemVoteBonusBank = 0;
     match.lastItemVoteResult = {
         winningKey,
@@ -1032,7 +1032,7 @@ function resolveItemVote(room) {
     };
 
     room.phase = 'item_strip_reveal';
-    schedulePhaseTimer(room, 3300, enterNightActionsPhase);
+    schedulePhaseTimer(room, 4000, enterNightActionsPhase);
     broadcastRoom(room);
 }
 
@@ -1504,19 +1504,12 @@ function resolveDiscussionVotes(room) {
 
     if (remainingBefore.length > 0) {
         match.itemVoteCountdown = Math.max(0, match.itemVoteCountdown - 1);
-        if (isGundaExecuted) {
+        if (isGundaExecuted && match.itemVoteCountdown > 0) {
             showItemBonusAnim = true;
-            if (match.itemVoteCountdown > 0) {
-                bonusCutFrom = match.itemVoteCountdown;
-                match.itemVoteCountdown = Math.max(0, match.itemVoteCountdown - 1);
-                bonusCutTo = match.itemVoteCountdown;
-                bonusTriggersNow = match.itemVoteCountdown === 0;
-            } else {
-                match.itemVoteBonusBank = (match.itemVoteBonusBank || 0) + 1;
-                bonusCutFrom = 2;
-                bonusCutTo = 1;
-                bonusTriggersNow = false;
-            }
+            bonusCutFrom = match.itemVoteCountdown;
+            match.itemVoteCountdown = Math.max(0, match.itemVoteCountdown - 1);
+            bonusCutTo = match.itemVoteCountdown;
+            bonusTriggersNow = match.itemVoteCountdown === 0;
         }
     }
 
