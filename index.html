@@ -1732,79 +1732,95 @@
                             <input id="input-ai-narration" type="checkbox" checked class="w-5 h-5 accent-amber-400 cursor-pointer shrink-0">
                         </label>
 
-                        <div class="col-span-2 sm:col-span-3 space-y-2.5">
+                        <div class="col-span-2 sm:col-span-3 space-y-3">
                             <button type="button" id="btn-setup-advanced" aria-expanded="false"
-                                class="w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.045] hover:bg-white/[0.08] border border-white/15 flex items-center justify-between gap-2 text-left transition cursor-pointer">
-                                <div class="min-w-0">
-                                    <div class="text-xs sm:text-sm font-extrabold text-zinc-100 inline-flex items-center gap-1.5">
+                                class="w-full px-4 py-3.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.085] border border-white/15 flex flex-col gap-2 text-left transition cursor-pointer">
+                                <div class="flex items-center justify-between gap-2 w-full">
+                                    <div class="text-sm sm:text-base font-extrabold text-white inline-flex items-center gap-2">
                                         <span>⚙️</span>
                                         <span>Advanced Settings</span>
                                     </div>
-                                    <div id="setup-advanced-summary" class="text-[11px] sm:text-xs font-semibold text-zinc-300 truncate mt-0.5">60s Night • 4m Day • Disguise Vote: Every 2R • Weapons: Round 3</div>
+                                    <span id="setup-advanced-chevron" class="text-xs sm:text-sm font-extrabold text-zinc-200 px-2.5 py-1 rounded-lg bg-white/10 shrink-0">▾ Show</span>
                                 </div>
-                                <span id="setup-advanced-chevron" class="text-xs font-black text-zinc-300 px-2 py-1 rounded-lg bg-white/10 shrink-0 transition-transform duration-200">▾ Show</span>
+                                <div id="setup-advanced-summary" class="flex flex-wrap items-center gap-1.5 w-full text-xs sm:text-sm font-bold text-zinc-200"></div>
                             </button>
 
-                            <div id="setup-advanced-panel" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 p-3 rounded-2xl bg-zinc-950/65 border border-white/10">
-                                <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
-                                    <div class="w-full">
-                                        <label for="input-night-timeout" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-300">Night Timeout</label>
-                                        <select id="input-night-timeout" autocomplete="off" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
-                                            <option value="30">30s</option>
-                                            <option value="45">45s</option>
-                                            <option value="60" selected>60s (Default)</option>
-                                            <option value="90">90s</option>
-                                            <option value="120">120s</option>
-                                        </select>
+                            <div id="setup-advanced-panel" class="hidden space-y-3.5 p-3.5 sm:p-4 rounded-2xl bg-zinc-950/75 border border-white/15">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div class="field-open px-3.5 py-3 rounded-2xl flex items-center justify-between gap-2">
+                                        <div class="w-full">
+                                            <label for="input-night-timeout" class="block text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-300">Night Timeout</label>
+                                            <select id="input-night-timeout" autocomplete="off" class="w-full min-h-[42px] bg-zinc-950/95 rounded-lg px-2.5 py-1.5 mt-1.5 text-base sm:text-lg font-extrabold text-white focus:outline-none cursor-pointer">
+                                                <option value="30">30s</option>
+                                                <option value="45">45s</option>
+                                                <option value="60" selected>60s (Default)</option>
+                                                <option value="90">90s</option>
+                                                <option value="120">120s</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-open px-3.5 py-3 rounded-2xl flex items-center justify-between gap-2">
+                                        <div class="w-full">
+                                            <label for="input-discussion-timeout" class="block text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-300">Day Discussion (4–10m)</label>
+                                            <select id="input-discussion-timeout" autocomplete="off" class="w-full min-h-[42px] bg-zinc-950/95 rounded-lg px-2.5 py-1.5 mt-1.5 text-base sm:text-lg font-extrabold text-white focus:outline-none cursor-pointer">
+                                                <option value="240" selected>4 min (Default)</option>
+                                                <option value="300">5 min (300s)</option>
+                                                <option value="360">6 min (360s)</option>
+                                                <option value="420">7 min (420s)</option>
+                                                <option value="480">8 min (480s)</option>
+                                                <option value="540">9 min (540s)</option>
+                                                <option value="600">10 min (600s)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-open px-3.5 py-3 rounded-2xl flex items-center justify-between gap-2">
+                                        <div class="w-full">
+                                            <label for="input-disguise-interval" class="block text-xs sm:text-sm font-bold uppercase tracking-wider text-purple-300">Disguise Removal Vote</label>
+                                            <select id="input-disguise-interval" autocomplete="off" class="w-full min-h-[42px] bg-zinc-950/95 rounded-lg px-2.5 py-1.5 mt-1.5 text-base sm:text-lg font-extrabold text-white focus:outline-none cursor-pointer">
+                                                <option value="1">Every Round (1R)</option>
+                                                <option value="2" selected>Every Other Round (2R Default)</option>
+                                                <option value="3">Every 3 Rounds</option>
+                                                <option value="4">Every 4 Rounds</option>
+                                                <option value="5">Every 5 Rounds</option>
+                                                <option value="6">Every 6 Rounds</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-open px-3.5 py-3 rounded-2xl flex items-center justify-between gap-2">
+                                        <div class="w-full">
+                                            <label for="input-weapon-reveal-round" class="block text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-300">Weapons Reveal Round</label>
+                                            <select id="input-weapon-reveal-round" autocomplete="off" class="w-full min-h-[42px] bg-zinc-950/95 rounded-lg px-2.5 py-1.5 mt-1.5 text-base sm:text-lg font-extrabold text-white focus:outline-none cursor-pointer">
+                                                <option value="1">Round 1 (Immediate)</option>
+                                                <option value="2">Round 2</option>
+                                                <option value="3" selected>Round 3 (Default)</option>
+                                                <option value="4">Round 4</option>
+                                                <option value="5">Round 5</option>
+                                                <option value="6">Round 6</option>
+                                                <option value="7">Round 7</option>
+                                                <option value="8">Round 8</option>
+                                                <option value="9">Round 9</option>
+                                                <option value="10">Round 10</option>
+                                                <option value="0">Never (Keep Hidden)</option>
+                                            </select>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
-                                    <div class="w-full">
-                                        <label for="input-discussion-timeout" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">Day Discussion Timeout (4–10 min)</label>
-                                        <select id="input-discussion-timeout" autocomplete="off" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
-                                            <option value="240" selected>4 min (Default)</option>
-                                            <option value="300">5 min (300s)</option>
-                                            <option value="360">6 min (360s)</option>
-                                            <option value="420">7 min (420s)</option>
-                                            <option value="480">8 min (480s)</option>
-                                            <option value="540">9 min (540s)</option>
-                                            <option value="600">10 min (600s)</option>
-                                        </select>
+                                <div class="pt-3 border-t border-white/10 space-y-2.5 text-left">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div>
+                                            <div class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300">⚡ Special Abilities</div>
+                                            <p class="text-xs text-zinc-300 mt-0.5">Auto-scaled to your lobby size &amp; roles, or customize individually.</p>
+                                        </div>
+                                        <button type="button" id="btn-setup-reset-abilities"
+                                            class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-zinc-100 transition cursor-pointer shrink-0">
+                                            ↺ Reset Auto
+                                        </button>
                                     </div>
-                                </div>
-
-                                <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
-                                    <div class="w-full">
-                                        <label for="input-disguise-interval" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-purple-300">Disguise Removal Vote</label>
-                                        <select id="input-disguise-interval" autocomplete="off" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
-                                            <option value="1">Every Round (1R)</option>
-                                            <option value="2" selected>Every Other Round (2R Default)</option>
-                                            <option value="3">Every 3 Rounds</option>
-                                            <option value="4">Every 4 Rounds</option>
-                                            <option value="5">Every 5 Rounds</option>
-                                            <option value="6">Every 6 Rounds</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="field-open px-3 sm:px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
-                                    <div class="w-full">
-                                        <label for="input-weapon-reveal-round" class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-rose-300">Weapons Reveal Round</label>
-                                        <select id="input-weapon-reveal-round" autocomplete="off" class="w-full min-h-[40px] bg-zinc-950/95 rounded-lg px-2 py-1.5 mt-1 text-base font-extrabold text-white focus:outline-none cursor-pointer">
-                                            <option value="1">Round 1 (Immediate)</option>
-                                            <option value="2">Round 2</option>
-                                            <option value="3" selected>Round 3 (Default)</option>
-                                            <option value="4">Round 4</option>
-                                            <option value="5">Round 5</option>
-                                            <option value="6">Round 6</option>
-                                            <option value="7">Round 7</option>
-                                            <option value="8">Round 8</option>
-                                            <option value="9">Round 9</option>
-                                            <option value="10">Round 10</option>
-                                            <option value="0">Never (Keep Hidden)</option>
-                                        </select>
-                                    </div>
+                                    <div id="setup-abilities-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                                 </div>
                             </div>
                         </div>
@@ -2016,76 +2032,93 @@
                                         <span id="lobby-human-role-select-btn-label" class="inline-flex items-center gap-1.5 truncate">🎲 Random</span>
                                         <span class="text-zinc-400 text-[10px] shrink-0">▾</span>
                                     </button>
+                                    <div id="lobby-val-human-role-readonly" class="hidden text-sm font-black text-white mt-0.5 truncate">🎲 Random</div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="col-span-2 space-y-2">
+                        <div class="col-span-2 space-y-2.5">
                             <button type="button" id="btn-lobby-advanced" aria-expanded="false"
-                                class="w-full px-3 py-2 rounded-xl bg-white/[0.045] hover:bg-white/[0.08] border border-white/15 flex items-center justify-between gap-2 text-left transition cursor-pointer">
-                                <div class="min-w-0">
-                                    <div class="text-xs font-extrabold text-zinc-100 inline-flex items-center gap-1.5">
+                                class="w-full px-3.5 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.085] border border-white/15 flex flex-col gap-2 text-left transition cursor-pointer">
+                                <div class="flex items-center justify-between gap-2 w-full">
+                                    <div class="text-sm sm:text-base font-extrabold text-white inline-flex items-center gap-2">
                                         <span>⚙️</span>
                                         <span>Advanced Settings</span>
                                     </div>
-                                    <div id="lobby-advanced-summary" class="text-[11px] font-semibold text-zinc-300 truncate mt-0.5">60s Night • 4m Day • Disguise Every 2R • Weapons R3</div>
+                                    <span id="lobby-advanced-chevron" class="text-xs sm:text-sm font-extrabold text-zinc-200 px-2.5 py-0.5 rounded-lg bg-white/10 shrink-0">▾ Show</span>
                                 </div>
-                                <span id="lobby-advanced-chevron" class="text-[11px] font-black text-zinc-300 px-2 py-0.5 rounded-lg bg-white/10 shrink-0">▾ Show</span>
+                                <div id="lobby-advanced-summary" class="flex flex-wrap items-center gap-1.5 w-full text-xs sm:text-sm font-bold text-zinc-200"></div>
                             </button>
 
-                            <div id="lobby-advanced-panel" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-2.5 rounded-xl bg-zinc-950/65 border border-white/10">
-                                <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
-                                    <div>
-                                        <div class="text-[11px] sm:text-xs font-bold uppercase text-indigo-300">Night Timer</div>
-                                        <div id="lobby-val-timeout" class="text-xl font-black text-white tabular">60s</div>
+                            <div id="lobby-advanced-panel" class="hidden space-y-3 p-3 sm:p-3.5 rounded-xl bg-zinc-950/75 border border-white/15">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <div class="field-open px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
+                                        <div>
+                                            <div class="text-xs sm:text-sm font-bold uppercase text-indigo-300">Night Timer</div>
+                                            <div id="lobby-val-timeout" class="text-xl font-black text-white tabular">60s</div>
+                                        </div>
+                                        <div class="flex gap-1 host-only-ctrl">
+                                            <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="-15" class="w-9 h-9 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 text-base font-bold cursor-pointer">−</button>
+                                            <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="15" class="w-9 h-9 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 text-base font-bold cursor-pointer">+</button>
+                                        </div>
                                     </div>
-                                    <div class="flex gap-1 host-only-ctrl">
-                                        <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="-15" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 font-bold cursor-pointer">−</button>
-                                        <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="15" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 font-bold cursor-pointer">+</button>
+
+                                    <div class="field-open px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
+                                        <div>
+                                            <div class="text-xs sm:text-sm font-bold uppercase text-amber-300">Discussion</div>
+                                            <div id="lobby-val-disc-timeout" class="text-xl font-black text-white tabular">4m</div>
+                                        </div>
+                                        <div class="flex gap-1 host-only-ctrl">
+                                            <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="-60" class="w-9 h-9 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-base font-bold cursor-pointer">−</button>
+                                            <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="60" class="w-9 h-9 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-base font-bold cursor-pointer">+</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-open px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
+                                        <div>
+                                            <div class="text-xs sm:text-sm font-bold uppercase text-purple-300">Disguise Vote</div>
+                                            <div id="lobby-val-disguise-interval" class="text-lg sm:text-xl font-black text-white tabular">Every 2R</div>
+                                        </div>
+                                        <div class="flex gap-1 host-only-ctrl">
+                                            <button type="button" data-lobby-cfg="disguiseVoteIntervalRounds" data-delta="-1" class="w-9 h-9 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 text-base font-bold cursor-pointer">−</button>
+                                            <button type="button" data-lobby-cfg="disguiseVoteIntervalRounds" data-delta="1" class="w-9 h-9 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 text-base font-bold cursor-pointer">+</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-open px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="text-xs sm:text-sm font-bold uppercase text-rose-300">Weapons Reveal</div>
+                                            <div id="lobby-val-weapon-reveal" class="text-lg sm:text-xl font-black text-white tabular">Round 3</div>
+                                        </div>
+                                        <select id="lobby-weapon-reveal-select" aria-label="Weapons Reveal Round"
+                                            class="host-only-ctrl bg-zinc-950 hover:bg-zinc-900 text-sm sm:text-base font-extrabold text-white rounded-lg px-2.5 py-1.5 border border-white/10 focus:outline-none focus:border-rose-400 cursor-pointer shrink-0">
+                                            <option value="1">R1</option>
+                                            <option value="2">R2</option>
+                                            <option value="3">R3</option>
+                                            <option value="4">R4</option>
+                                            <option value="5">R5</option>
+                                            <option value="6">R6</option>
+                                            <option value="7">R7</option>
+                                            <option value="8">R8</option>
+                                            <option value="9">R9</option>
+                                            <option value="10">R10</option>
+                                            <option value="0">Never</option>
+                                        </select>
                                     </div>
                                 </div>
 
-                                <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
-                                    <div>
-                                        <div class="text-[11px] sm:text-xs font-bold uppercase text-amber-300">Discussion</div>
-                                        <div id="lobby-val-disc-timeout" class="text-xl font-black text-white tabular">4m</div>
+                                <div class="pt-3 border-t border-white/10 space-y-2.5 text-left">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div>
+                                            <div class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300">⚡ Special Abilities</div>
+                                            <p id="lobby-abilities-sub" class="text-xs text-zinc-300 mt-0.5">Auto-scaled to cabin size &amp; roles (Host only).</p>
+                                        </div>
+                                        <button type="button" id="btn-lobby-reset-abilities"
+                                            class="host-only-ctrl px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-zinc-100 transition cursor-pointer shrink-0">
+                                            ↺ Reset Auto
+                                        </button>
                                     </div>
-                                    <div class="flex gap-1 host-only-ctrl">
-                                        <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="-60" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold cursor-pointer">−</button>
-                                        <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="60" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold cursor-pointer">+</button>
-                                    </div>
-                                </div>
-
-                                <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
-                                    <div>
-                                        <div class="text-[11px] sm:text-xs font-bold uppercase text-purple-300">Disguise Vote</div>
-                                        <div id="lobby-val-disguise-interval" class="text-base sm:text-lg font-black text-white tabular">Every 2R</div>
-                                    </div>
-                                    <div class="flex gap-1 host-only-ctrl">
-                                        <button type="button" data-lobby-cfg="disguiseVoteIntervalRounds" data-delta="-1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 font-bold cursor-pointer">−</button>
-                                        <button type="button" data-lobby-cfg="disguiseVoteIntervalRounds" data-delta="1" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 font-bold cursor-pointer">+</button>
-                                    </div>
-                                </div>
-
-                                <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-2">
-                                    <div class="min-w-0">
-                                        <div class="text-[11px] sm:text-xs font-bold uppercase text-rose-300">Weapons Reveal</div>
-                                        <div id="lobby-val-weapon-reveal" class="text-base sm:text-lg font-black text-white tabular">Round 3</div>
-                                    </div>
-                                    <select id="lobby-weapon-reveal-select" aria-label="Weapons Reveal Round"
-                                        class="host-only-ctrl bg-zinc-950 hover:bg-zinc-900 text-xs sm:text-sm font-extrabold text-white rounded-lg px-2 py-1.5 border border-white/10 focus:outline-none focus:border-rose-400 cursor-pointer shrink-0">
-                                        <option value="1">R1</option>
-                                        <option value="2">R2</option>
-                                        <option value="3">R3</option>
-                                        <option value="4">R4</option>
-                                        <option value="5">R5</option>
-                                        <option value="6">R6</option>
-                                        <option value="7">R7</option>
-                                        <option value="8">R8</option>
-                                        <option value="9">R9</option>
-                                        <option value="10">R10</option>
-                                        <option value="0">Never</option>
-                                    </select>
+                                    <div id="lobby-abilities-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
                                 </div>
                             </div>
                         </div>
@@ -2234,8 +2267,8 @@
 
                 <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 px-1 py-1">
                     <!-- Jammer (1/Game) & Reverse Scan (Every 2R) Tactical Abilities -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
-                        <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-sky-500/30 space-y-2.5 flex flex-col justify-between">
+                    <div id="gunda-tactical-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
+                        <div id="gunda-jammer-card" class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-sky-500/30 space-y-2.5 flex flex-col justify-between">
                             <div class="space-y-1.5">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-sky-300">📡 Jammer</span>
@@ -2251,7 +2284,7 @@
                             </button>
                         </div>
 
-                        <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-purple-500/30 space-y-2.5 flex flex-col justify-between">
+                        <div id="gunda-rscan-card" class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-purple-500/30 space-y-2.5 flex flex-col justify-between">
                             <div class="space-y-2">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-purple-300">🔍 Reverse Scan</span>
@@ -2271,7 +2304,7 @@
                     </div>
 
                     <!-- Current Identity + Live Proposed Preview + Leaked Clues Warning -->
-                    <div class="p-3 sm:p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col sm:flex-row items-center gap-3 text-left">
+                    <div id="gunda-shapeshift-preview" class="p-3 sm:p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col sm:flex-row items-center gap-3 text-left">
                         <div id="gunda-swap-avatar" class="shrink-0 flex items-center justify-center"></div>
                         <div class="flex-1 min-w-0 space-y-2 text-center sm:text-left">
                             <div id="gunda-swap-traits" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-xs sm:text-sm"></div>
@@ -2280,7 +2313,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
+                    <div id="gunda-shapeshift-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
                         <!-- Characteristic Selector (1 Use Per Game) -->
                         <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-rose-500/30 space-y-2.5 flex flex-col justify-between">
                             <div class="space-y-2">
@@ -2799,8 +2832,158 @@
                 chatTeamUnreadCount: 0,
                 chatSeenIds: new Set(),
                 setupAdvancedOpen: false,
-                lobbyAdvancedOpen: false
+                lobbyAdvancedOpen: false,
+                setupAbilityOverrides: {},
+                setupAbilities: {}
             };
+
+            const ABILITY_META = [
+                {
+                    key: 'shapeshift',
+                    icon: '🧬',
+                    label: 'Gunda Shapeshift',
+                    shortLabel: 'Shapeshift',
+                    desc: '1x characteristic + 1x weapon change per match (1 Gunda).',
+                    autoRule: 'Recommended: Always (1+ Gunda)'
+                },
+                {
+                    key: 'jammer',
+                    icon: '📡',
+                    label: 'Gunda Jammer',
+                    shortLabel: 'Jammer',
+                    desc: '1x scramble Detective scan into "Jammed scanner failure!"',
+                    autoRule: 'Recommended: 7+ players or 2+ Gundas/Detectives'
+                },
+                {
+                    key: 'reverseScan',
+                    icon: '🔍',
+                    label: 'Gunda Reverse Scan',
+                    shortLabel: 'Reverse Scan',
+                    desc: 'Every 2R reveal 1 non-Gunda role (disables Shapeshift that night).',
+                    autoRule: 'Recommended: 2+ Gundas or 8+ players'
+                },
+                {
+                    key: 'doubleStrike',
+                    icon: '🔥',
+                    label: 'Gunda Double Strike',
+                    shortLabel: 'Double Strike',
+                    desc: 'Every 3rd round (R3, R6…) Gundas strike 2 targets.',
+                    autoRule: 'Recommended: 2+ Gundas & 8+ players'
+                },
+                {
+                    key: 'medicGodMode',
+                    icon: '⚡',
+                    label: 'Medic God Mode',
+                    shortLabel: 'God Mode',
+                    desc: 'After 2 saves, expose 1 unmasked Gunda to Medics (2+ Gundas alive).',
+                    autoRule: 'Recommended: 2+ Gundas & 1+ Medic'
+                },
+                {
+                    key: 'citizenDoubleVote',
+                    icon: '⚖️',
+                    label: 'Citizen +1 Jury Slam',
+                    shortLabel: '+1 Jury Slam',
+                    desc: '1/game double vote weight during Day (max 1/round across Town).',
+                    autoRule: 'Recommended: 2+ Citizens'
+                },
+                {
+                    key: 'factionChat',
+                    icon: '🔒',
+                    label: 'Team Private Chat',
+                    shortLabel: 'Team Chat',
+                    desc: 'Secret role-only chat tabs for Gundas, Detectives & Medics.',
+                    autoRule: 'Recommended: Any role has 2+ teammates'
+                }
+            ];
+
+            function computeRecommendedAbilitiesClient({ totalPlayers, gundaCount, detectiveCount, medicCount }) {
+                const t = Math.max(5, Number(totalPlayers || 5));
+                const g = Math.max(1, Number(gundaCount || 1));
+                const d = Math.max(0, Number(detectiveCount || 0));
+                const m = Math.max(0, Number(medicCount || 0));
+                const c = Math.max(0, t - g - d - m);
+                return {
+                    shapeshift: g >= 1,
+                    jammer: d >= 1 && (g >= 2 || t >= 7 || d >= 2),
+                    reverseScan: g >= 2 || t >= 8,
+                    doubleStrike: g >= 2 && t >= 8,
+                    medicGodMode: m >= 1 && g >= 2,
+                    citizenDoubleVote: c >= 2,
+                    factionChat: g >= 2 || d >= 2 || m >= 2
+                };
+            }
+
+            function getResolvedSetupAbilities(recommended) {
+                const res = {};
+                ABILITY_META.forEach(item => {
+                    if (uiState.setupAbilityOverrides && uiState.setupAbilityOverrides[item.key]) {
+                        res[item.key] = Boolean(uiState.setupAbilities[item.key]);
+                    } else {
+                        res[item.key] = Boolean(recommended[item.key]);
+                    }
+                });
+                return res;
+            }
+
+            function renderAdvancedSummaryBadges(el, { nightSec, discMin, disguiseInt, weaponRev, abilities }) {
+                if (!el) return;
+                const wrText = formatWeaponRevealLabel(weaponRev);
+                const enabledLabels = ABILITY_META.filter(m => abilities && abilities[m.key]).map(m => `${m.icon} ${m.shortLabel}`);
+                const abText = enabledLabels.length
+                    ? `${enabledLabels.length}/${ABILITY_META.length}: ${enabledLabels.join(', ')}`
+                    : `0/${ABILITY_META.length}: Classic (None)`;
+                el.innerHTML = `
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/30 text-indigo-200">🌙 Night: ${nightSec}s</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-200">☀️ Day: ${discMin}m</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/30 text-purple-200">🎭 Disguise: ${formatDisguiseIntervalLabel(disguiseInt)}</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/30 text-rose-200">🔫 Weapons: ${wrText}</span>
+                    <span class="w-full px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-400/25 text-emerald-200 leading-snug">⚡ Abilities (${esc(abText)})</span>
+                `;
+            }
+
+            function renderAbilityTogglesList(el, { abilities, recommended, overrides, isHost, attrName }) {
+                if (!el) return;
+                el.innerHTML = ABILITY_META.map(item => {
+                    const isOn = !!(abilities && abilities[item.key]);
+                    const isRecOn = !!(recommended && recommended[item.key]);
+                    const isCustom = !!(overrides && overrides[item.key]);
+                    const statusTag = isCustom
+                        ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[10px] font-bold">Custom</span>`
+                        : `<span class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-300 text-[10px] font-semibold">Auto: ${isRecOn ? 'ON' : 'OFF'}</span>`;
+                    return `
+                        <div class="field-open px-3 py-2.5 rounded-xl flex items-start justify-between gap-2.5 ${isOn ? 'border-emerald-400/25' : 'opacity-80'}">
+                            <div class="min-w-0 flex-1 space-y-0.5">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-xs sm:text-sm font-extrabold text-white">${item.icon} ${esc(item.label)}</span>
+                                    ${statusTag}
+                                </div>
+                                <p class="text-xs text-zinc-300 leading-snug">${esc(item.desc)}</p>
+                                <p class="text-[11px] text-zinc-400">${esc(item.autoRule)}</p>
+                            </div>
+                            <div class="shrink-0 flex flex-col items-end gap-1 pt-0.5">
+                                ${isHost ? `
+                                    <button type="button" ${attrName}="${item.key}"
+                                        class="host-only-ctrl min-w-[54px] px-2.5 py-1.5 rounded-lg text-xs font-black border transition cursor-pointer ${
+                                            isOn
+                                                ? 'bg-emerald-500/25 hover:bg-emerald-500/35 border-emerald-400/50 text-emerald-100'
+                                                : 'bg-zinc-800 hover:bg-zinc-700 border-white/15 text-zinc-300'
+                                        }">
+                                        ${isOn ? 'ON' : 'OFF'}
+                                    </button>
+                                ` : `
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-black border ${
+                                        isOn
+                                            ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+                                            : 'bg-zinc-900 border-white/10 text-zinc-400'
+                                    }">
+                                        ${isOn ? 'ON' : 'OFF'}
+                                    </span>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
 
             let discussionInterval = null;
             let nightAutoTimer = null;
@@ -7725,7 +7908,7 @@
                         $('night-waiting-title').textContent = me && !me.alive ? 'Watching From the Shadows…' : 'Night Actions in Progress…';
                         $('night-waiting-sub').textContent = 'Gundas, Detectives & Medics must each reach unanimous agreement before timeout.';
                         if (waitAbilityBox) {
-                            if (me && me.alive && me.role === 'citizen') {
+                            if (me && me.alive && me.role === 'citizen' && state.abilities?.citizen?.enabled !== false) {
                                 const used = !!state.abilities?.citizen?.myUsedDoubleVote;
                                 waitAbilityBox.classList.remove('hidden');
                                 waitAbilityBox.innerHTML = `
@@ -7764,8 +7947,18 @@
                     const scannedTonightByMe = night.gundaReverseScanThisNightBy === me.id;
                     const swappedTonight = !!night.gundaSwappedThisNight;
                     const swapBlockedByScan = scannedTonightByMe;
+                    const abEnabled = state.abilities?.enabled || {};
                     const isHolder = !!night.isGundaAbilityHolder;
                     const isScanner = !!night.isGundaReverseScanner;
+                    const jammerEnabled = abEnabled.jammer !== false;
+                    const reverseScanEnabled = abEnabled.reverseScan !== false;
+                    const shapeshiftEnabled = abEnabled.shapeshift !== false;
+
+                    $('gunda-jammer-card')?.classList.toggle('hidden', !jammerEnabled);
+                    $('gunda-rscan-card')?.classList.toggle('hidden', !reverseScanEnabled);
+                    $('gunda-tactical-grid')?.classList.toggle('hidden', !jammerEnabled && !reverseScanEnabled);
+                    $('gunda-shapeshift-preview')?.classList.toggle('hidden', !shapeshiftEnabled);
+                    $('gunda-shapeshift-grid')?.classList.toggle('hidden', !shapeshiftEnabled);
 
                     const jammerPill = $('gunda-jammer-status-pill');
                     const jammerBtn = $('btn-gunda-use-jammer');
@@ -8197,6 +8390,7 @@
                 // Night Abilities Bar (Gunda specialist previews & Medic God Mode trigger)
                 const abilitiesBar = $('night-abilities-bar');
                 if (abilitiesBar) {
+                    const abEn = state.abilities?.enabled || {};
                     if (night.role === 'gunda') {
                         const isHolder = !!night.isGundaAbilityHolder;
                         const isScanner = !!night.isGundaReverseScanner;
@@ -8209,30 +8403,45 @@
                         const swapLockId = !isHolder ? 'gunda_swap_partner' : (swapUsedAll ? 'gunda_swap_used' : 'gunda_swap_after_kill');
                         const scanReady = isScanner && (state.round || 1) >= nextScanR;
                         const scanLockId = !isScanner ? 'gunda_rscan_partner' : ((state.round || 1) < nextScanR ? 'gunda_rscan_cooldown' : 'gunda_rscan_after_kill');
-                        abilitiesBar.classList.remove('hidden');
-                        abilitiesBar.innerHTML = `
-                            <div class="flex flex-wrap items-center justify-center gap-2">
+                        const pills = [];
+                        if (abEn.jammer !== false) {
+                            pills.push(`
                                 <button type="button" data-ability-lock-id="${jamLockId}"
                                     class="px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
                                         jamLocked ? 'bg-zinc-900/80 border-dashed border-white/20 text-zinc-400 opacity-75' : 'bg-sky-500/20 border-sky-400/40 text-sky-200 hover:bg-sky-500/30'
                                     }">
                                     ${night.usedJammer ? '🔒 📡 Jammer Used' : (isHolder ? '📡 Jammer Ready (After Kill)' : `🔒 📡 Jammer (${esc(holderName)})`)}
                                 </button>
+                            `);
+                        }
+                        if (abEn.shapeshift !== false) {
+                            pills.push(`
                                 <button type="button" data-ability-lock-id="${swapLockId}"
                                     class="px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
                                         (!isHolder || swapUsedAll) ? 'bg-zinc-900/80 border-dashed border-white/20 text-zinc-400 opacity-75' : 'bg-rose-500/20 border-rose-400/40 text-rose-200 hover:bg-rose-500/30'
                                     }">
                                     ${swapUsedAll ? '🔒 🧬 Shapeshift Used' : (isHolder ? '🧬 Shapeshift Ready (After Kill)' : `🔒 🧬 Shapeshift (${esc(holderName)})`)}
                                 </button>
+                            `);
+                        }
+                        if (abEn.reverseScan !== false) {
+                            pills.push(`
                                 <button type="button" data-ability-lock-id="${scanLockId}"
                                     class="px-3 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
                                         !scanReady ? 'bg-zinc-900/80 border-dashed border-white/20 text-zinc-400 opacity-75' : 'bg-purple-500/20 border-purple-400/40 text-purple-200 hover:bg-purple-500/30'
                                     }">
                                     ${!isScanner ? `🔒 🔍 Reverse Scan (${esc(scannerName)})` : ((state.round || 1) < nextScanR ? `🔒 🔍 Reverse Scan (R${nextScanR})` : '🔍 Reverse Scan Ready (After Kill)')}
                                 </button>
-                            </div>
-                        `;
-                    } else if (night.role === 'medic') {
+                            `);
+                        }
+                        if (pills.length) {
+                            abilitiesBar.classList.remove('hidden');
+                            abilitiesBar.innerHTML = `<div class="flex flex-wrap items-center justify-center gap-2">${pills.join('')}</div>`;
+                        } else {
+                            abilitiesBar.classList.add('hidden');
+                            abilitiesBar.innerHTML = '';
+                        }
+                    } else if (night.role === 'medic' && state.abilities?.godMode?.enabled !== false) {
                         const saves = night.medicSaveCount || 0;
                         const aliveG = night.aliveGundasCount || 0;
                         const godOn = !!night.godModeActivated;
@@ -8520,7 +8729,7 @@
                 if (!lockBtn || !skipBtn) return;
 
                 if (slamBtn) {
-                    if (human && human.alive && human.role === 'citizen' && !myLockedChoice) {
+                    if (human && human.alive && human.role === 'citizen' && !myLockedChoice && state.abilities?.citizen?.enabled !== false) {
                         const cit = state.abilities?.citizen || {};
                         const myUsed = !!cit.myUsedDoubleVote;
                         const roundUsed = cit.doubleVoteUsedRound === (state.round || 1);
@@ -9286,10 +9495,29 @@
                     `;
                 }
 
-                if ($('setup-advanced-summary')) {
-                    const wrShort = weaponRev <= 0 ? 'Never' : `R${weaponRev}`;
-                    $('setup-advanced-summary').textContent = `${t}s Night • ${dtMin}m Day • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrShort}`;
-                }
+                const recommendedAbs = computeRecommendedAbilitiesClient({
+                    totalPlayers,
+                    gundaCount: g,
+                    detectiveCount: d,
+                    medicCount: m
+                });
+                const resolvedAbs = getResolvedSetupAbilities(recommendedAbs);
+                uiState.setupAbilities = resolvedAbs;
+
+                renderAdvancedSummaryBadges($('setup-advanced-summary'), {
+                    nightSec: t,
+                    discMin: dtMin,
+                    disguiseInt,
+                    weaponRev,
+                    abilities: resolvedAbs
+                });
+                renderAbilityTogglesList($('setup-abilities-list'), {
+                    abilities: resolvedAbs,
+                    recommended: recommendedAbs,
+                    overrides: uiState.setupAbilityOverrides,
+                    isHost: true,
+                    attrName: 'data-setup-ability'
+                });
 
                 if (summaryEl) {
                     const wrTxt = formatWeaponRevealLabel(weaponRev);
@@ -9323,6 +9551,22 @@
                 syncAdvancedTogglesUI();
             });
 
+            $('setup-abilities-list')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-setup-ability]');
+                if (!btn) return;
+                const key = btn.getAttribute('data-setup-ability');
+                if (!key) return;
+                const current = Boolean(uiState.setupAbilities[key]);
+                uiState.setupAbilityOverrides[key] = true;
+                uiState.setupAbilities[key] = !current;
+                syncConfigInputs();
+            });
+            $('btn-setup-reset-abilities')?.addEventListener('click', () => {
+                uiState.setupAbilityOverrides = {};
+                uiState.setupAbilities = {};
+                syncConfigInputs();
+            });
+
             function resetSetupConfigDefaults() {
                 if ($('input-night-timeout')) $('input-night-timeout').value = '60';
                 if ($('input-discussion-timeout')) $('input-discussion-timeout').value = '240';
@@ -9330,10 +9574,12 @@
                 if ($('input-weapon-reveal-round')) $('input-weapon-reveal-round').value = '3';
                 uiState.setupAdvancedOpen = false;
                 uiState.lobbyAdvancedOpen = false;
+                uiState.setupAbilityOverrides = {};
+                uiState.setupAbilities = {};
                 syncConfigInputs();
             }
 
-            ['input-gunda-count', 'input-detective-count', 'input-medic-count', 'input-night-timeout', 'input-discussion-timeout', 'input-disguise-interval', 'input-weapon-reveal-round'].forEach(id => {
+            ['input-gunda-count', 'input-detective-count', 'input-medic-count', 'input-total-players', 'input-night-timeout', 'input-discussion-timeout', 'input-disguise-interval', 'input-weapon-reveal-round'].forEach(id => {
                 $(id)?.addEventListener('input', syncConfigInputs);
                 $(id)?.addEventListener('change', syncConfigInputs);
             });
@@ -9771,9 +10017,35 @@
                     }
                     selEl.value = wrStr;
                 }
-                if ($('lobby-advanced-summary')) {
-                    const wrShort = weaponRev <= 0 ? 'Never' : `R${weaponRev}`;
-                    $('lobby-advanced-summary').textContent = `${t}s Night • ${dtMin}m Day • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrShort}`;
+                const effectiveSeats = cfg.botMode
+                    ? (cfg.totalPlayers || (view.lobby || []).length || 6)
+                    : Math.max(5, g + d + m, g * 2 + 1, (view.lobby || []).length);
+                const recommendedAbs = cfg.recommendedAbilities || computeRecommendedAbilitiesClient({
+                    totalPlayers: effectiveSeats,
+                    gundaCount: g,
+                    detectiveCount: d,
+                    medicCount: m
+                });
+                const lobbyAbs = cfg.abilities || recommendedAbs;
+                const lobbyOverrides = cfg.abilityOverrides || {};
+                renderAdvancedSummaryBadges($('lobby-advanced-summary'), {
+                    nightSec: t,
+                    discMin: dtMin,
+                    disguiseInt,
+                    weaponRev,
+                    abilities: lobbyAbs
+                });
+                renderAbilityTogglesList($('lobby-abilities-list'), {
+                    abilities: lobbyAbs,
+                    recommended: recommendedAbs,
+                    overrides: lobbyOverrides,
+                    isHost: !!view.isHost,
+                    attrName: 'data-lobby-ability'
+                });
+                if ($('lobby-abilities-sub')) {
+                    $('lobby-abilities-sub').textContent = view.isHost
+                        ? 'Auto-scaled to lobby size & roles — toggle any ability below.'
+                        : 'Auto-scaled to lobby size & roles (Host controlled).';
                 }
                 syncAdvancedTogglesUI();
                 if ($('lobby-val-narration')) {
@@ -9801,6 +10073,12 @@
                 if ($('lobby-val-total-players')) $('lobby-val-total-players').textContent = String(cfg.totalPlayers || (view.lobby || []).length || 6);
                 if ($('lobby-human-role-select') && cfg.humanRole) $('lobby-human-role-select').value = cfg.humanRole;
                 syncRoleDropdownUI('lobby-human-role-select');
+                const readonlyRoleEl = $('lobby-val-human-role-readonly');
+                if (readonlyRoleEl) {
+                    readonlyRoleEl.classList.toggle('hidden', !!view.isHost);
+                    const roleNames = { random: '🎲 Random', detective: '🕵️ Detective', medic: '🩺 Medic', gunda: '☠️ Gunda', citizen: '🧑 Citizen' };
+                    readonlyRoleEl.textContent = roleNames[cfg.humanRole || 'random'] || '🎲 Random';
+                }
 
                 document.querySelectorAll('.host-only-ctrl').forEach(el => {
                     el.classList.toggle('hidden', !view.isHost);
@@ -11119,6 +11397,8 @@
                                 discussionTimeoutSec: Number.isFinite(dtParsed) ? dtParsed : 240,
                                 disguiseVoteIntervalRounds: Number.isFinite(dvParsed) ? dvParsed : 2,
                                 weaponRevealRound: Number.isFinite(wrParsed) ? wrParsed : 3,
+                                abilities: Object.assign({}, uiState.setupAbilities || {}),
+                                abilityOverrides: Object.assign({}, uiState.setupAbilityOverrides || {}),
                                 aiNarrationEnabled,
                                 botMode: isBots,
                                 totalPlayers: Number.isFinite(totalParsed) ? totalParsed : 6,
@@ -11648,6 +11928,27 @@
                 if (!serverView || !serverView.isHost) return;
                 const nextCfg = Object.assign({}, serverView.config || {});
                 nextCfg.humanRole = e.target.value || 'random';
+                wsSend({ type: 'update_config', config: nextCfg });
+            });
+
+            $('lobby-abilities-list')?.addEventListener('click', (e) => {
+                if (!serverView || !serverView.isHost) return;
+                const btn = e.target.closest('[data-lobby-ability]');
+                if (!btn) return;
+                const key = btn.getAttribute('data-lobby-ability');
+                if (!key) return;
+                const nextCfg = Object.assign({}, serverView.config || {});
+                nextCfg.abilities = Object.assign({}, nextCfg.abilities || {});
+                nextCfg.abilityOverrides = Object.assign({}, nextCfg.abilityOverrides || {});
+                nextCfg.abilityOverrides[key] = true;
+                nextCfg.abilities[key] = !(nextCfg.abilities[key] !== false);
+                wsSend({ type: 'update_config', config: nextCfg });
+            });
+            $('btn-lobby-reset-abilities')?.addEventListener('click', () => {
+                if (!serverView || !serverView.isHost) return;
+                const nextCfg = Object.assign({}, serverView.config || {});
+                nextCfg.abilityOverrides = {};
+                nextCfg.abilities = {};
                 wsSend({ type: 'update_config', config: nextCfg });
             });
 

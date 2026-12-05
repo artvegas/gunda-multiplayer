@@ -142,7 +142,40 @@ function setSessionCookie(res, token) {
     );
 }
 
-function normalizeConfig(raw = {}) {
+const ABILITY_KEYS = [
+    'shapeshift',
+    'jammer',
+    'reverseScan',
+    'doubleStrike',
+    'medicGodMode',
+    'citizenDoubleVote',
+    'factionChat'
+];
+
+function computeRecommendedAbilities({ totalPlayers, gundaCount, detectiveCount, medicCount }) {
+    const t = Math.max(5, Number(totalPlayers || 5));
+    const g = Math.max(1, Number(gundaCount || 1));
+    const d = Math.max(0, Number(detectiveCount || 0));
+    const m = Math.max(0, Number(medicCount || 0));
+    const c = Math.max(0, t - g - d - m);
+    return {
+        shapeshift: g >= 1,
+        jammer: d >= 1 && (g >= 2 || t >= 7 || d >= 2),
+        reverseScan: g >= 2 || t >= 8,
+        doubleStrike: g >= 2 && t >= 8,
+        medicGodMode: m >= 1 && g >= 2,
+        citizenDoubleVote: c >= 2,
+        factionChat: g >= 2 || d >= 2 || m >= 2
+    };
+}
+
+function isAbilityEnabled(roomOrCfg, key) {
+    const cfg = roomOrCfg?.config || roomOrCfg;
+    if (!cfg || !cfg.abilities) return true;
+    return cfg.abilities[key] !== false;
+}
+
+function normalizeConfig(raw = {}, lobbySeatCount = null) {
     let gundaCount = Math.max(1, Math.min(4, parseInt(raw.gundaCount, 10) || 1));
     let detectiveCount = Math.max(0, Math.min(4, raw.detectiveCount === undefined ? 1 : (parseInt(raw.detectiveCount, 10) || 0)));
     let medicCount = Math.max(0, Math.min(4, raw.medicCount === undefined ? 1 : (parseInt(raw.medicCount, 10) || 0)));
@@ -167,6 +200,30 @@ function normalizeConfig(raw = {}) {
     }
     const minNeeded = Math.max(5, gundaCount + detectiveCount + medicCount + (botMode && humanRole === 'citizen' ? 1 : 0), gundaCount * 2 + 1);
     const totalPlayers = Math.max(minNeeded, Math.min(12, parseInt(raw.totalPlayers, 10) || minNeeded));
+    const effectiveSize = botMode
+        ? totalPlayers
+        : Math.max(minNeeded, Math.min(12, Number(lobbySeatCount) || minNeeded));
+    const recommendedAbilities = computeRecommendedAbilities({
+        totalPlayers: effectiveSize,
+        gundaCount,
+        detectiveCount,
+        medicCount
+    });
+    const rawAbilities = raw.abilities && typeof raw.abilities === 'object' ? raw.abilities : null;
+    const rawOverrides = raw.abilityOverrides && typeof raw.abilityOverrides === 'object' ? raw.abilityOverrides : null;
+    const abilityOverrides = {};
+    const abilities = {};
+    ABILITY_KEYS.forEach(k => {
+        const hasExplicitOverride = rawOverrides
+            ? Boolean(rawOverrides[k])
+            : (rawAbilities && typeof rawAbilities[k] === 'boolean');
+        if (hasExplicitOverride && rawAbilities && typeof rawAbilities[k] === 'boolean') {
+            abilityOverrides[k] = true;
+            abilities[k] = Boolean(rawAbilities[k]);
+        } else {
+            abilities[k] = Boolean(recommendedAbilities[k]);
+        }
+    });
     return {
         gundaCount,
         detectiveCount,
@@ -179,7 +236,10 @@ function normalizeConfig(raw = {}) {
         aiNarrationEnabled,
         botMode,
         totalPlayers,
-        humanRole
+        humanRole,
+        abilities,
+        abilityOverrides,
+        recommendedAbilities
     };
 }
 
@@ -189,6 +249,10 @@ function syncBotsInLobby(room) {
         ...m,
         avatarEmoji: m.avatarEmoji || pickUniquePlayerIcon(room.lobby)
     }));
+    const humanSeatCount = room.lobby.length;
+    if (room.config) {
+        room.config = normalizeConfig(room.config, humanSeatCount);
+    }
     if (!room.config || !room.config.botMode) return;
 
     const minNeeded = Math.max(5, (room.config.gundaCount || 1) + (room.config.detectiveCount || 0) + (room.config.medicCount || 0) + (room.lobby.length <= 1 && room.config.humanRole === 'citizen' ? 1 : 0), (room.config.gundaCount || 1) * 2 + 1);
@@ -417,27 +481,28 @@ function assignFactionSpecialists(match) {
     }
 }
 
-function isDoubleStrikeRound(round, match) {
+function isDoubleStrikeRound(round, match, cfg = null) {
     if (!match || !(round > 0 && round % 3 === 0)) return false;
+    if (cfg && !isAbilityEnabled(cfg, 'doubleStrike')) return false;
     return getEligibleNightTargets(match, 'gunda').length >= 2;
 }
 
-function getRequiredGundaKills(round, match) {
-    return isDoubleStrikeRound(round, match) ? 2 : 1;
+function getRequiredGundaKills(round, match, cfg = null) {
+    return isDoubleStrikeRound(round, match, cfg) ? 2 : 1;
 }
 
-function hasUnusedNightGundaOption(match, player, round) {
+function hasUnusedNightGundaOption(match, player, round, cfg = null) {
     if (!match || !player || !player.alive || player.role !== 'gunda') return false;
     const isHolder = match.gundaAbilityHolderId === player.id;
     const isScanner = match.gundaReverseScannerId === player.id;
     const scannedThisNight = match.gundaReverseScanThisNightBy === player.id;
     const swappedThisNight = !!(match.gundaSwappedThisNight && match.gundaSwappedThisNight[player.id]);
 
-    const canSwap = isHolder && !scannedThisNight && (!player.usedTraitSwap || !player.usedWeaponSwap);
-    const canJam = isHolder && !match.usedJammer;
+    const canSwap = isAbilityEnabled(cfg, 'shapeshift') && isHolder && !scannedThisNight && (!player.usedTraitSwap || !player.usedWeaponSwap);
+    const canJam = isAbilityEnabled(cfg, 'jammer') && isHolder && !match.usedJammer;
     const scannedSet = new Set((match.reverseScanHistory || []).map(h => h.id));
     const hasScanTargets = match.players.some(p => p.alive && p.role !== 'gunda' && !scannedSet.has(p.id));
-    const canScan = isScanner && !swappedThisNight && (round >= (match.reverseScanNextRound || 2)) && !match.gundaReverseScanThisNightBy && hasScanTargets;
+    const canScan = isAbilityEnabled(cfg, 'reverseScan') && isScanner && !swappedThisNight && (round >= (match.reverseScanNextRound || 2)) && !match.gundaReverseScanThisNightBy && hasScanTargets;
     return canSwap || canJam || canScan;
 }
 
@@ -447,7 +512,7 @@ function resolveFactionNightUnanimity(room, role) {
     const aliveFaction = match.players.filter(p => p.alive && p.role === role);
     if (!aliveFaction.length) return false;
 
-    if (role === 'gunda' && isDoubleStrikeRound(room.round, match)) {
+    if (role === 'gunda' && isDoubleStrikeRound(room.round, match, room.config)) {
         const eligibleIds = new Set(getEligibleNightTargets(match, 'gunda').map(e => e.id));
         const pairKeys = [];
         let firstPair = null;
@@ -582,7 +647,7 @@ function buildSanitizedView(room, viewerId) {
         const teammates = match.players.filter(p => p.alive && p.role === role);
         const proposals = match.nightVotes[role] || {};
         const proposals2 = role === 'gunda' ? (match.nightVotes.gunda2 || {}) : {};
-        const isDoubleStrike = role === 'gunda' && isDoubleStrikeRound(room.round, match);
+        const isDoubleStrike = role === 'gunda' && isDoubleStrikeRound(room.round, match, room.config);
         const isUnanimousNow = role === 'gunda' && isDoubleStrike
             ? Boolean(match.nightResolvedTargets.gunda && match.nightResolvedTargets.gunda2)
             : Boolean(match.nightResolvedTargets[role]);
@@ -677,18 +742,23 @@ function buildSanitizedView(room, viewerId) {
             detectiveHistory: isDetectiveViewer ? (match.detectiveHistory || []) : [],
             detectiveLatestInspection: isDetectiveViewer ? (match.detectiveLatestInspection || null) : null,
             detectiveJammedRounds: isDetectiveViewer ? (match.detectiveJammedRounds || []) : [],
-            doubleStrikeRound: isDoubleStrikeRound(room.round, match),
+            doubleStrikeRound: isDoubleStrikeRound(room.round, match, room.config),
             abilities: {
+                enabled: room.config?.abilities || computeRecommendedAbilities({ totalPlayers: match.players.length, gundaCount: room.config?.gundaCount, detectiveCount: room.config?.detectiveCount, medicCount: room.config?.medicCount }),
                 gunda: isGundaViewer ? {
+                    shapeshiftEnabled: isAbilityEnabled(room.config, 'shapeshift'),
+                    jammerEnabled: isAbilityEnabled(room.config, 'jammer'),
+                    reverseScanEnabled: isAbilityEnabled(room.config, 'reverseScan'),
                     abilityHolderId: match.gundaAbilityHolderId || null,
                     reverseScannerId: match.gundaReverseScannerId || null,
                     usedJammer: !!match.usedJammer,
                     jammedRound: match.jammedRound || 0,
                     reverseScanNextRound: match.reverseScanNextRound || 2,
                     reverseScanHistory: match.reverseScanHistory || [],
-                    doubleStrikeRound: isDoubleStrikeRound(room.round, match)
+                    doubleStrikeRound: isDoubleStrikeRound(room.round, match, room.config)
                 } : null,
                 godMode: {
+                    enabled: isAbilityEnabled(room.config, 'medicGodMode'),
                     activated: !!match.godModeActivated,
                     noticeRound: match.godModeNoticeRound || 0,
                     saveCount: isMedicViewer ? (match.medicSaveCount || 0) : null,
@@ -696,6 +766,7 @@ function buildSanitizedView(room, viewerId) {
                     exposedGundaId: isMedicViewer ? (match.godModeExposedGundaId || null) : null
                 },
                 citizen: {
+                    enabled: isAbilityEnabled(room.config, 'citizenDoubleVote'),
                     doubleVoteUsedRound: match.doubleVoteUsedRound || 0,
                     roundDoubleVote: match.roundDoubleVote || null,
                     myUsedDoubleVote: !!(viewer && viewer.usedDoubleVote)
@@ -720,10 +791,10 @@ function buildSanitizedView(room, viewerId) {
             chat: {
                 aliveMessages: match.aliveChat || [],
                 deadMessages: ((viewer && !viewer.alive) || isGameOver) ? (match.deadChat || []) : [],
-                teamMessages: (viewer && viewer.alive && !isRolePickPhase && ['gunda', 'detective', 'medic'].includes(viewer.role) && !isGameOver)
+                teamMessages: (isAbilityEnabled(room.config, 'factionChat') && viewer && viewer.alive && !isRolePickPhase && ['gunda', 'detective', 'medic'].includes(viewer.role) && !isGameOver)
                     ? ((match.factionChat && match.factionChat[viewer.role]) || [])
                     : [],
-                teamRole: (viewer && viewer.alive && !isRolePickPhase && ['gunda', 'detective', 'medic'].includes(viewer.role) && !isGameOver)
+                teamRole: (isAbilityEnabled(room.config, 'factionChat') && viewer && viewer.alive && !isRolePickPhase && ['gunda', 'detective', 'medic'].includes(viewer.role) && !isGameOver)
                     ? viewer.role
                     : null,
                 isDeadOnly: !!(viewer && !viewer.alive && !isGameOver)
@@ -882,7 +953,7 @@ function runBotTurn(room) {
             const eligible = getEligibleNightTargets(match, role);
             if (!eligible.length) return;
 
-            if (role === 'gunda' && isDoubleStrikeRound(room.round, match)) {
+            if (role === 'gunda' && isDoubleStrikeRound(room.round, match, room.config)) {
                 if (!match.nightVotes.gunda) match.nightVotes.gunda = {};
                 if (!match.nightVotes.gunda2) match.nightVotes.gunda2 = {};
                 let pick1 = null;
@@ -1021,6 +1092,9 @@ function broadcastToast(room, message, tone = 'info') {
 }
 
 function startMatchInRoom(room) {
+    if (room?.config) {
+        room.config = normalizeConfig(room.config, (room.lobby || []).length);
+    }
     const check = validateRoomStart(room);
     if (!check.ok) return { error: check.reason };
 
@@ -1549,7 +1623,7 @@ function checkNightFactionsComplete(room) {
         match.players.some(p => p.alive && p.role === role) &&
         getEligibleNightTargets(match, role).length > 0
     );
-    const isGundaUnanimous = isDoubleStrikeRound(room.round, match)
+    const isGundaUnanimous = isDoubleStrikeRound(room.round, match, room.config)
         ? Boolean(match.nightResolvedTargets.gunda && match.nightResolvedTargets.gunda2)
         : Boolean(match.nightResolvedTargets.gunda);
     const allUnanimous = activeRoles.every(role => role === 'gunda' ? isGundaUnanimous : Boolean(match.nightResolvedTargets[role]));
@@ -1557,7 +1631,7 @@ function checkNightFactionsComplete(room) {
 
     // Pause up to 25s if any alive Gunda still has Shapeshift / Jammer / Reverse Scan available this night
     const pendingSwapGundas = match.players.filter(
-        p => p.alive && p.role === 'gunda' && hasUnusedNightGundaOption(match, p, room.round) && !match.gundaSwapDecided[p.id]
+        p => p.alive && p.role === 'gunda' && hasUnusedNightGundaOption(match, p, room.round, room.config) && !match.gundaSwapDecided[p.id]
     );
     if (pendingSwapGundas.length === 0) {
         resolveNightActions(room);
@@ -1589,7 +1663,7 @@ function resolveNightActionsOnTimeout(room) {
         if (!eligible.length) return;
         const eligibleIds = new Set(eligible.map(e => e.id));
 
-        if (role === 'gunda' && isDoubleStrikeRound(room.round, match)) {
+        if (role === 'gunda' && isDoubleStrikeRound(room.round, match, room.config)) {
             if (!match.nightResolvedTargets.gunda || !match.nightResolvedTargets.gunda2) {
                 const human1 = aliveFaction.filter(p => !p.isBot).map(p => match.nightVotes.gunda?.[p.id]).find(v => v && eligibleIds.has(v));
                 const any1 = aliveFaction.map(p => match.nightVotes.gunda?.[p.id]).find(v => v && eligibleIds.has(v));
@@ -1681,7 +1755,7 @@ function resolveNightActions(room) {
     match._swapGraceScheduled = false;
 
     const gundaTargetId = match.nightResolvedTargets.gunda;
-    const gundaTarget2Id = isDoubleStrikeRound(room.round, match) ? match.nightResolvedTargets.gunda2 : null;
+    const gundaTarget2Id = isDoubleStrikeRound(room.round, match, room.config) ? match.nightResolvedTargets.gunda2 : null;
     const detTargetId = match.nightResolvedTargets.detective;
     const medTargetId = match.nightResolvedTargets.medic;
 
@@ -2156,6 +2230,10 @@ function handleWsAction(room, playerId, msg) {
 
         const reqChannel = msg.channel === 'team' ? 'team' : 'alive';
         if (chatPlayer.alive && reqChannel === 'team' && ['gunda', 'detective', 'medic'].includes(chatPlayer.role) && room.phase !== 'role_pick') {
+            if (!isAbilityEnabled(room.config, 'factionChat')) {
+                sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Team Private Chat is disabled for this lobby.', tone: 'error' });
+                return;
+            }
             const roleKey = chatPlayer.role;
             if (!Array.isArray(room.match.factionChat[roleKey])) room.match.factionChat[roleKey] = [];
             const entry = {
@@ -2209,7 +2287,8 @@ function handleWsAction(room, playerId, msg) {
 
     if (room.phase === 'lobby' && type === 'update_config') {
         if (room.hostPlayerId !== playerId) return;
-        room.config = normalizeConfig(Object.assign({}, room.config, msg.config || {}));
+        const humanCount = (room.lobby || []).filter(m => !m.isBot).length;
+        room.config = normalizeConfig(Object.assign({}, room.config, msg.config || {}), humanCount);
         syncBotsInLobby(room);
         broadcastRoom(room);
         return;
@@ -2318,7 +2397,7 @@ function handleWsAction(room, playerId, msg) {
         const eligible = getEligibleNightTargets(match, player.role);
         const role = player.role;
 
-        if (role === 'gunda' && isDoubleStrikeRound(room.round, match)) {
+        if (role === 'gunda' && isDoubleStrikeRound(room.round, match, room.config)) {
             const rawIds = Array.isArray(msg.targetIds)
                 ? msg.targetIds
                 : [msg.targetId, msg.target2Id].filter(Boolean);
@@ -2348,6 +2427,10 @@ function handleWsAction(room, playerId, msg) {
 
     if (room.phase === 'night_actions' && type === 'gunda_trait_swap') {
         if (!player.alive || player.role !== 'gunda') return;
+        if (!isAbilityEnabled(room.config, 'shapeshift')) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Shapeshift is disabled for this lobby.', tone: 'error' });
+            return;
+        }
         if (match.gundaAbilityHolderId && match.gundaAbilityHolderId !== playerId) {
             sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Shapeshift is assigned to your Gunda partner!', tone: 'error' });
             return;
@@ -2368,7 +2451,7 @@ function handleWsAction(room, playerId, msg) {
         } else if (msg.mutate === false || msg.done === true) {
             match.gundaSwapDecided[playerId] = true;
         }
-        if (!hasUnusedNightGundaOption(match, player, room.round)) {
+        if (!hasUnusedNightGundaOption(match, player, room.round, room.config)) {
             match.gundaSwapDecided[playerId] = true;
         }
         broadcastRoom(room);
@@ -2378,6 +2461,10 @@ function handleWsAction(room, playerId, msg) {
 
     if (room.phase === 'night_actions' && type === 'gunda_weapon_swap') {
         if (!player.alive || player.role !== 'gunda') return;
+        if (!isAbilityEnabled(room.config, 'shapeshift')) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Shapeshift is disabled for this lobby.', tone: 'error' });
+            return;
+        }
         if (match.gundaAbilityHolderId && match.gundaAbilityHolderId !== playerId) {
             sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Shapeshift is assigned to your Gunda partner!', tone: 'error' });
             return;
@@ -2396,7 +2483,7 @@ function handleWsAction(room, playerId, msg) {
                 match.gundaSwappedThisNight[playerId] = true;
             }
         }
-        if (!hasUnusedNightGundaOption(match, player, room.round)) {
+        if (!hasUnusedNightGundaOption(match, player, room.round, room.config)) {
             match.gundaSwapDecided[playerId] = true;
         }
         broadcastRoom(room);
@@ -2406,6 +2493,10 @@ function handleWsAction(room, playerId, msg) {
 
     if (room.phase === 'night_actions' && type === 'gunda_use_jammer') {
         if (!player.alive || player.role !== 'gunda') return;
+        if (!isAbilityEnabled(room.config, 'jammer')) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Jammer is disabled for this lobby.', tone: 'error' });
+            return;
+        }
         if (match.gundaAbilityHolderId !== playerId) {
             sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Jammer is assigned to your Gunda partner!', tone: 'error' });
             return;
@@ -2417,7 +2508,7 @@ function handleWsAction(room, playerId, msg) {
         }
         match.usedJammer = true;
         match.jammedRound = room.round;
-        if (!hasUnusedNightGundaOption(match, player, room.round)) {
+        if (!hasUnusedNightGundaOption(match, player, room.round, room.config)) {
             match.gundaSwapDecided[playerId] = true;
         }
         broadcastRoom(room);
@@ -2427,6 +2518,10 @@ function handleWsAction(room, playerId, msg) {
 
     if (room.phase === 'night_actions' && type === 'gunda_reverse_scan') {
         if (!player.alive || player.role !== 'gunda') return;
+        if (!isAbilityEnabled(room.config, 'reverseScan')) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Reverse Scan is disabled for this lobby.', tone: 'error' });
+            return;
+        }
         if (match.gundaReverseScannerId !== playerId) {
             sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Reverse Scan is assigned to your Gunda partner!', tone: 'error' });
             return;
@@ -2453,7 +2548,7 @@ function handleWsAction(room, playerId, msg) {
         match.reverseScanNextRound = room.round + 2;
         match.gundaReverseScanThisNightBy = playerId;
         match.gundaLastReverseScanResult = rec;
-        if (!hasUnusedNightGundaOption(match, player, room.round)) {
+        if (!hasUnusedNightGundaOption(match, player, room.round, room.config)) {
             match.gundaSwapDecided[playerId] = true;
         }
         broadcastRoom(room);
@@ -2463,6 +2558,10 @@ function handleWsAction(room, playerId, msg) {
 
     if (room.phase === 'night_actions' && type === 'medic_activate_god_mode') {
         if (!player.alive || player.role !== 'medic') return;
+        if (!isAbilityEnabled(room.config, 'medicGodMode')) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Medic God Mode is disabled for this lobby.', tone: 'error' });
+            return;
+        }
         const aliveGundas = match.players.filter(p => p.alive && p.role === 'gunda');
         if (aliveGundas.length < 2) {
             sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'God Mode requires at least 2 Gundas alive!', tone: 'error' });
@@ -2495,6 +2594,10 @@ function handleWsAction(room, playerId, msg) {
 
     if (room.phase === 'discussion' && type === 'citizen_double_vote') {
         if (!player.alive || player.role !== 'citizen') return;
+        if (!isAbilityEnabled(room.config, 'citizenDoubleVote')) {
+            sendToPlayer(room.roomCode, playerId, { type: 'toast', message: 'Citizen +1 Jury Slam is disabled for this lobby.', tone: 'error' });
+            return;
+        }
         const targetId = String(msg.targetId || '');
         const target = match.players.find(p => p.alive && p.id === targetId);
         if (!target || match.lockedVotes[playerId]) return;
