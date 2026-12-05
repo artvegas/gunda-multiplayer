@@ -112,7 +112,7 @@ function normalizeConfig(raw = {}) {
     const detectiveCount = Math.max(0, Math.min(4, raw.detectiveCount === undefined ? 1 : (parseInt(raw.detectiveCount, 10) || 0)));
     const medicCount = Math.max(0, Math.min(4, raw.medicCount === undefined ? 1 : (parseInt(raw.medicCount, 10) || 0)));
     const nightTimeoutSec = Math.max(20, Math.min(300, parseInt(raw.nightTimeoutSec, 10) || 60));
-    const discussionTimeoutSec = Math.max(45, Math.min(480, parseInt(raw.discussionTimeoutSec, 10) || 240));
+    const discussionTimeoutSec = Math.max(240, Math.min(600, parseInt(raw.discussionTimeoutSec, 10) || 240));
     const itemVoteTimeoutSec = Math.max(20, Math.min(120, parseInt(raw.itemVoteTimeoutSec, 10) || 45));
     return {
         gundaCount,
@@ -464,15 +464,70 @@ function startMatchInRoom(room) {
     const shuffledRoles = shuffle(rolesPool);
 
     const total = room.lobby.length;
-    const baseWeapons = shuffle(WEAPONS).slice(0, Math.max(2, Math.ceil(total / 2)));
-    const weaponPool = [];
-    for (let i = 0; i < total; i++) weaponPool.push(baseWeapons[i % baseWeapons.length]);
-    const shuffledWeapons = shuffle(weaponPool);
+
+    // Helper: distribute options across `total` players so NO single-owner traits exist
+    // and at least 3 characteristics across Hair/Eyes/Beard are duplicated for medium-difficulty deduction.
+    function buildBalancedPool(options, desiredDistinct) {
+        const distinctCount = Math.max(2, Math.min(options.length, desiredDistinct));
+        const chosen = shuffle(options).slice(0, distinctCount);
+        const pool = [];
+        for (let i = 0; i < total; i++) {
+            pool.push(chosen[i % chosen.length]);
+        }
+        return shuffle(pool);
+    }
+
+    // Weapons: floor(total / 2) distinct weapons guarantees >= 2 suspects share every weapon
+    const weaponPool = buildBalancedPool(WEAPONS, Math.floor(total / 2));
+
+    // Characteristics: cap distinct values so every chosen Hair, Eye Color, and Beard has >= 2 owners
+    // (giving >= 6 duplicated traits across all 3 categories on 4+ players, scaling smoothly to 12 players)
+    const hairDistinct = total <= 6 ? 2 : Math.min(HAIR_OPTIONS.length, Math.floor(total / 3) + 1);
+    const eyeDistinct = total <= 6 ? 2 : Math.min(EYE_COLORS.length, Math.floor(total / 3) + 1);
+    const beardDistinct = total <= 6 ? 2 : Math.min(BEARDS.length, Math.floor(total / 3) + 1);
+
+    let hairPool = buildBalancedPool(HAIR_OPTIONS, hairDistinct);
+    let eyePool = buildBalancedPool(EYE_COLORS, eyeDistinct);
+    let beardPool = buildBalancedPool(BEARDS, beardDistinct);
+
+    // Ensure every Gunda shares each trait AND weapon with at least one non-Gunda player
+    // so a single clue narrows suspects instead of instantly exposing a Gunda on Round 1.
+    function ensureTownCover(pool, keyFn, roles) {
+        const gundaIndices = [];
+        const townIndices = [];
+        roles.forEach((r, idx) => {
+            if (r === 'gunda') gundaIndices.push(idx);
+            else townIndices.push(idx);
+        });
+        if (!townIndices.length || !gundaIndices.length) return pool;
+
+        for (let attempt = 0; attempt < 8; attempt++) {
+            const townKeys = new Set(townIndices.map(idx => keyFn(pool[idx])));
+            const missingIdx = gundaIndices.find(idx => !townKeys.has(keyFn(pool[idx])));
+            if (missingIdx === undefined) return pool;
+            // Pick a town player whose current value appears most frequently among town
+            const counts = {};
+            townIndices.forEach(idx => {
+                const k = keyFn(pool[idx]);
+                counts[k] = (counts[k] || 0) + 1;
+            });
+            const swapTownIdx = townIndices.find(idx => counts[keyFn(pool[idx])] >= 2) ?? townIndices[0];
+            const tmp = pool[missingIdx];
+            pool[missingIdx] = pool[swapTownIdx];
+            pool[swapTownIdx] = tmp;
+        }
+        return pool;
+    }
+
+    ensureTownCover(weaponPool, w => w.key, shuffledRoles);
+    ensureTownCover(hairPool, h => h.key, shuffledRoles);
+    ensureTownCover(eyePool, e => e.key, shuffledRoles);
+    ensureTownCover(beardPool, b => b.key, shuffledRoles);
 
     const players = room.lobby.map((member, i) => {
-        const hairOpt = pickRandom(HAIR_OPTIONS);
-        const eyeOpt = pickRandom(EYE_COLORS);
-        const beardOpt = pickRandom(BEARDS);
+        const hairOpt = hairPool[i];
+        const eyeOpt = eyePool[i];
+        const beardOpt = beardPool[i];
         const isBald = !!hairOpt.bald;
         const p = {
             id: member.id,
@@ -480,7 +535,7 @@ function startMatchInRoom(room) {
             role: shuffledRoles[i],
             alive: true,
             revealedRolePublic: false,
-            weapon: shuffledWeapons[i],
+            weapon: weaponPool[i],
             isBald,
             hairKey: hairOpt.key,
             eyeKey: eyeOpt.key,
@@ -763,15 +818,19 @@ function resolveNightActions(room) {
         const inspected = match.players.find(p => p.id === detTargetId && p.alive) || null;
         if (inspected) {
             const existing = match.detectiveHistory.find(h => h.id === inspected.id);
+            const histHairText = inspected.isBald ? 'Bald' : inspected.avatar.hairLabel;
             if (existing) {
                 if (!existing.rounds.includes(room.round)) existing.rounds.push(room.round);
+                existing.hairText = histHairText;
+                existing.eyeText = inspected.avatar.eyeLabel;
+                existing.beardText = inspected.avatar.beardLabel;
             } else {
                 match.detectiveHistory.push({
                     id: inspected.id,
                     name: inspected.name,
                     rounds: [room.round],
                     isGunda: inspected.role === 'gunda',
-                    hairText: inspected.isBald ? 'Bald' : inspected.avatar.hairLabel,
+                    hairText: histHairText,
                     eyeText: inspected.avatar.eyeLabel,
                     beardText: inspected.avatar.beardLabel
                 });
@@ -806,7 +865,9 @@ function resolveNightActions(room) {
             const aliveGundas = match.players.filter(p => p.alive && p.role === 'gunda');
             const gundaForClue = pickRandom(aliveGundas);
             if (gundaForClue) {
-                const trait = pickRandom(gundaForClue.traits);
+                const unrevealedOnPicked = gundaForClue.traits.filter(t => !match.clues.some(c => c.key === t.key));
+                const allUnrevealed = aliveGundas.flatMap(g => g.traits).filter(t => !match.clues.some(c => c.key === t.key));
+                const trait = pickRandom(unrevealedOnPicked) || pickRandom(allUnrevealed);
                 if (trait && !match.clues.some(c => c.key === trait.key)) {
                     witnessClue = trait;
                     match.clues.push({ key: trait.key, label: `Witness: ${trait.label}` });
@@ -838,74 +899,95 @@ function resolveNightActions(room) {
     };
 
     const winOutcome = checkWinConditions(room);
-
-    const stepDawn = (r) => {
-        r.phase = 'dawn_sunrise';
-        schedulePhaseTimer(r, 3150, (r2) => {
-            if (killedPlayer) {
-                r2.phase = 'morning_eliminated';
-                schedulePhaseTimer(r2, 1950, (r3) => {
-                    if (winOutcome) {
-                        finishMatch(r3, winOutcome);
-                    } else if (leakedWeapon) {
-                        enterMorningWeaponClue(r3, witnessClue);
-                    } else if (witnessClue) {
-                        enterMorningTraitClue(r3);
-                    } else {
-                        enterDiscussionPhase(r3);
-                    }
-                });
-                broadcastRoom(r2);
-            } else if (match.lastMorningEvents.savedId) {
-                r2.phase = 'morning_saved';
-                schedulePhaseTimer(r2, 2250, (r3) => {
-                    if (leakedWeapon) {
-                        enterMorningWeaponClue(r3, witnessClue);
-                    } else if (witnessClue) {
-                        enterMorningTraitClue(r3);
-                    } else {
-                        enterDiscussionPhase(r3);
-                    }
-                });
-                broadcastRoom(r2);
-            } else {
-                if (leakedWeapon) {
-                    enterMorningWeaponClue(r2, witnessClue);
-                } else if (witnessClue) {
-                    enterMorningTraitClue(r2);
-                } else {
-                    enterDiscussionPhase(r2);
-                }
-            }
-        });
-        broadcastRoom(r);
+    match._revealChain = {
+        killedId: killedPlayer ? killedPlayer.id : null,
+        savedId: match.lastMorningEvents.savedId,
+        hasLeakedWeapon: !!leakedWeapon,
+        hasWitnessClue: !!witnessClue,
+        winOutcome
     };
 
-    if (detectiveLatest) {
+    const hasAliveDetective = match.players.some(p => p.alive && p.role === 'detective');
+    if (detectiveLatest && hasAliveDetective) {
         room.phase = 'detective_inspect';
-        const inspectMs = detectiveLatest.isGunda ? 4600 : 3750;
-        schedulePhaseTimer(room, inspectMs, stepDawn);
+        match.readyMap = {};
+        schedulePhaseTimer(room, 15000, advanceFromDetectiveInspect);
         broadcastRoom(room);
     } else {
-        stepDawn(room);
+        advanceFromDetectiveInspect(room);
     }
 }
 
-function enterMorningWeaponClue(room, witnessClue) {
-    room.phase = 'morning_weapon_clue';
-    schedulePhaseTimer(room, 4350, (r) => {
-        if (witnessClue) {
-            enterMorningTraitClue(r);
+function advanceFromDetectiveInspect(room) {
+    if (!room || !room.match) return;
+    const match = room.match;
+    const chain = match._revealChain || {};
+    match.readyMap = {};
+
+    room.phase = 'dawn_sunrise';
+    schedulePhaseTimer(room, 3150, (r2) => {
+        if (chain.killedId) {
+            r2.phase = 'morning_eliminated';
+            schedulePhaseTimer(r2, 1950, (r3) => {
+                if (chain.winOutcome) {
+                    finishMatch(r3, chain.winOutcome);
+                } else if (chain.hasLeakedWeapon) {
+                    enterMorningWeaponClue(r3);
+                } else if (chain.hasWitnessClue) {
+                    enterMorningTraitClue(r3);
+                } else {
+                    enterDiscussionPhase(r3);
+                }
+            });
+            broadcastRoom(r2);
+        } else if (chain.savedId) {
+            r2.phase = 'morning_saved';
+            schedulePhaseTimer(r2, 2250, (r3) => {
+                if (chain.hasLeakedWeapon) {
+                    enterMorningWeaponClue(r3);
+                } else if (chain.hasWitnessClue) {
+                    enterMorningTraitClue(r3);
+                } else {
+                    enterDiscussionPhase(r3);
+                }
+            });
+            broadcastRoom(r2);
         } else {
-            enterDiscussionPhase(r);
+            if (chain.hasLeakedWeapon) {
+                enterMorningWeaponClue(r2);
+            } else if (chain.hasWitnessClue) {
+                enterMorningTraitClue(r2);
+            } else {
+                enterDiscussionPhase(r2);
+            }
         }
     });
     broadcastRoom(room);
 }
 
+function advanceFromWeaponClue(room) {
+    if (!room || !room.match) return;
+    const chain = room.match._revealChain || {};
+    if (chain.hasWitnessClue) {
+        enterMorningTraitClue(room);
+    } else {
+        enterDiscussionPhase(room);
+    }
+}
+
+function enterMorningWeaponClue(room) {
+    if (!room || !room.match) return;
+    room.phase = 'morning_weapon_clue';
+    room.match.readyMap = {};
+    schedulePhaseTimer(room, 15000, advanceFromWeaponClue);
+    broadcastRoom(room);
+}
+
 function enterMorningTraitClue(room) {
+    if (!room || !room.match) return;
     room.phase = 'morning_trait_clue';
-    schedulePhaseTimer(room, 4200, enterDiscussionPhase);
+    room.match.readyMap = {};
+    schedulePhaseTimer(room, 15000, enterDiscussionPhase);
     broadcastRoom(room);
 }
 
@@ -1159,6 +1241,48 @@ function handleWsAction(room, playerId, msg) {
         return;
     }
 
+    if (room.phase === 'detective_inspect' && type === 'ready_reveal') {
+        if (!player.alive || player.role !== 'detective') return;
+        match.readyMap[playerId] = true;
+        const aliveDets = match.players.filter(p => p.alive && p.role === 'detective');
+        const connectedDets = aliveDets.filter(p => isPlayerConnected(room.roomCode, p.id));
+        const checkList = connectedDets.length ? connectedDets : aliveDets;
+        if (checkList.every(p => match.readyMap[p.id])) {
+            advanceFromDetectiveInspect(room);
+        } else {
+            broadcastRoom(room);
+        }
+        return;
+    }
+
+    if (room.phase === 'morning_weapon_clue' && type === 'ready_reveal') {
+        if (!player.alive) return;
+        match.readyMap[playerId] = true;
+        const aliveList = match.players.filter(p => p.alive);
+        const connectedAlive = aliveList.filter(p => isPlayerConnected(room.roomCode, p.id));
+        const checkList = connectedAlive.length ? connectedAlive : aliveList;
+        if (checkList.every(p => match.readyMap[p.id])) {
+            advanceFromWeaponClue(room);
+        } else {
+            broadcastRoom(room);
+        }
+        return;
+    }
+
+    if (room.phase === 'morning_trait_clue' && type === 'ready_reveal') {
+        if (!player.alive) return;
+        match.readyMap[playerId] = true;
+        const aliveList = match.players.filter(p => p.alive);
+        const connectedAlive = aliveList.filter(p => isPlayerConnected(room.roomCode, p.id));
+        const checkList = connectedAlive.length ? connectedAlive : aliveList;
+        if (checkList.every(p => match.readyMap[p.id])) {
+            enterDiscussionPhase(room);
+        } else {
+            broadcastRoom(room);
+        }
+        return;
+    }
+
     if (room.phase === 'vote_result' && type === 'ready_next_night') {
         if (!player.alive) return;
         match.readyMap[playerId] = true;
@@ -1191,7 +1315,10 @@ function resumeRecoveredRoomTimers(room) {
     } else if (phase === 'item_vote') schedulePhaseTimer(room, remainingMs, resolveItemVote);
     else if (phase === 'item_strip_reveal') schedulePhaseTimer(room, remainingMs, enterNightActionsPhase);
     else if (phase === 'night_actions') schedulePhaseTimer(room, remainingMs, resolveNightActionsOnTimeout);
-    else if (phase === 'detective_inspect' || phase === 'dawn_sunrise' || phase === 'morning_eliminated' || phase === 'morning_saved' || phase === 'morning_weapon_clue' || phase === 'morning_trait_clue') {
+    else if (phase === 'detective_inspect') schedulePhaseTimer(room, remainingMs, advanceFromDetectiveInspect);
+    else if (phase === 'morning_weapon_clue') schedulePhaseTimer(room, remainingMs, advanceFromWeaponClue);
+    else if (phase === 'morning_trait_clue') schedulePhaseTimer(room, remainingMs, enterDiscussionPhase);
+    else if (phase === 'dawn_sunrise' || phase === 'morning_eliminated' || phase === 'morning_saved') {
         schedulePhaseTimer(room, 1000, enterDiscussionPhase);
     } else if (phase === 'discussion') schedulePhaseTimer(room, remainingMs, resolveDiscussionVotes);
     else if (phase === 'ballot_count' || phase === 'exec_impact' || phase === 'gunda_killed' || phase === 'innocent_executed' || phase === 'item_accel') {
@@ -1224,6 +1351,18 @@ async function startServer() {
     const app = express();
     app.set('trust proxy', 1);
     app.use(express.json({ limit: '64kb' }));
+    app.use((req, res, next) => {
+        const origin = req.headers.origin;
+        if (origin && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+            res.setHeader('Access-Control-Allow-Origin', origin);
+            res.setHeader('Vary', 'Origin');
+            res.setHeader('Access-Control-Allow-Credentials', 'true');
+            res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+            res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Session-Token');
+        }
+        if (req.method === 'OPTIONS') return res.sendStatus(204);
+        next();
+    });
 
     app.get('/healthz', (req, res) => {
         res.json({ ok: true, db: db.getDbMode(), activeRooms: rooms.size });

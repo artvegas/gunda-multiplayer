@@ -1188,6 +1188,101 @@
         .det-shield-ripple {
             animation: detShieldRipple 3.75s ease-out both;
         }
+        @keyframes htpBeamSweep {
+            0%, 100% { transform: translateY(-22px); opacity: 0.35; }
+            50% { transform: translateY(22px); opacity: 1; }
+        }
+        .htp-beam-loop {
+            animation: htpBeamSweep 1.9s ease-in-out infinite;
+        }
+        @keyframes htpPopSoft {
+            0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0px) scale(1); }
+        }
+        .htp-pop-soft {
+            animation: htpPopSoft 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes htpGlowPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 12px rgba(52, 211, 153, 0.25); }
+            50% { transform: scale(1.03); box-shadow: 0 0 22px rgba(52, 211, 153, 0.55); }
+        }
+        .htp-glow-loop {
+            animation: htpGlowPulse 2.2s ease-in-out infinite;
+        }
+        @keyframes htpFloatSoft {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .htp-float-loop {
+            animation: htpFloatSoft 2.4s ease-in-out infinite;
+        }
+        @keyframes htpSlideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0px); }
+        }
+        .htp-slide-anim {
+            animation: htpSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes htpArrowChase {
+            0%, 100% { opacity: 0.25; transform: translateX(-3px); }
+            50% { opacity: 1; transform: translateX(4px); }
+        }
+        .htp-chase-1 { animation: htpArrowChase 1.2s ease-in-out 0s infinite; }
+        .htp-chase-2 { animation: htpArrowChase 1.2s ease-in-out 0.22s infinite; }
+        .htp-chase-3 { animation: htpArrowChase 1.2s ease-in-out 0.44s infinite; }
+        @keyframes htpTimerDrain {
+            0% { width: 100%; background-color: #38bdf8; }
+            55% { width: 42%; background-color: #fbbf24; }
+            85%, 100% { width: 8%; background-color: #f43f5e; }
+        }
+        .htp-timer-drain {
+            animation: htpTimerDrain 4.5s linear infinite;
+        }
+        @keyframes htpDiceWobble {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-16deg) scale(1.12); }
+            50% { transform: rotate(18deg) scale(1.08); }
+            75% { transform: rotate(-10deg) scale(1.12); }
+        }
+        .htp-dice-loop {
+            display: inline-block;
+            animation: htpDiceWobble 1.8s ease-in-out infinite;
+        }
+        @keyframes htpTagCycleA {
+            0%, 44% { opacity: 1; transform: scale(1); }
+            48%, 94% { opacity: 0; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes htpTagCycleB {
+            0%, 46% { opacity: 0; transform: scale(0.92); }
+            50%, 94% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.92); }
+        }
+        .htp-swap-a { animation: htpTagCycleA 3.6s ease-in-out infinite; }
+        .htp-swap-b { animation: htpTagCycleB 3.6s ease-in-out infinite; }
+        @keyframes htpScaleRock {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+        .htp-scale-loop {
+            display: inline-block;
+            animation: htpScaleRock 2.4s ease-in-out infinite;
+        }
+        @keyframes htpMeterFill {
+            0% { width: 18%; }
+            55%, 85% { width: 68%; }
+            100% { width: 18%; }
+        }
+        .htp-majority-bar {
+            animation: htpMeterFill 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        @keyframes htpHeroPulse {
+            0%, 100% { filter: drop-shadow(0 16px 34px rgba(225, 29, 72, 0.52)); transform: scale(1); }
+            50% { filter: drop-shadow(0 20px 44px rgba(244, 63, 94, 0.75)); transform: scale(1.03); }
+        }
+        .home-logo-pulse {
+            animation: htpHeroPulse 3.6s ease-in-out infinite;
+        }
     </style>
 </head>
 <body class="h-[100dvh] w-full p-2 sm:p-3 select-none">
@@ -1223,224 +1318,255 @@
             <div id="setup-world-stage" class="pointer-events-none absolute -inset-x-4 -inset-y-3 sm:-inset-x-8 sm:-inset-y-5 lg:-inset-x-12 lg:-inset-y-6 overflow-hidden"></div>
 
             <!-- Lobby UI Layer (Fades Smoothly Away When Starting) -->
-            <div class="setup-ui-layer relative z-10 flex-1 flex flex-col justify-between py-2 sm:py-3 min-h-0 max-w-6xl w-full mx-auto">
+            <div class="setup-ui-layer relative z-10 flex-1 flex flex-col justify-between py-2 sm:py-4 min-h-0 max-w-5xl w-full mx-auto">
                 <button type="button" id="btn-setup-sound-toggle" title="Toggle instrumental music & sound effects"
                     class="absolute top-1 right-1 z-20 text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 border border-white/10 transition cursor-pointer">
                     🔊 Audio
                 </button>
 
-            <!-- HERO TITLE & EMBLEM -->
-            <div class="relative z-10 text-center space-y-2.5 pt-1 sm:pt-2 setup-stagger-1">
-                <div class="setup-badge-float inline-flex items-center justify-center gap-4 sm:gap-5 px-2">
-                    <!-- Custom Noir Mystery Crest SVG -->
-                    <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center">
-                        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_12px_26px_rgba(225,29,72,0.5)]" aria-label="Gunda Official Emblem">
-                            <defs>
-                                <radialGradient id="crestGlow" cx="50%" cy="45%" r="52%">
-                                    <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.42"/>
-                                    <stop offset="65%" stop-color="#881337" stop-opacity="0.18"/>
-                                    <stop offset="100%" stop-color="#09090b" stop-opacity="0"/>
-                                </radialGradient>
-                                <linearGradient id="crestRim" x1="0" y1="0" x2="1" y2="1">
-                                    <stop offset="0%" stop-color="#fda4af"/>
-                                    <stop offset="45%" stop-color="#e11d48"/>
-                                    <stop offset="100%" stop-color="#4c0519"/>
-                                </linearGradient>
-                                <linearGradient id="crestCoat" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#27272a"/>
-                                    <stop offset="100%" stop-color="#09090b"/>
-                                </linearGradient>
-                            </defs>
-                            <!-- Moonlit Halo & Double Shield Ring -->
-                            <circle cx="60" cy="60" r="56" fill="url(#crestGlow)"/>
-                            <circle cx="60" cy="60" r="48" fill="#09090b" fill-opacity="0.82" stroke="url(#crestRim)" stroke-width="2.5"/>
-                            <circle cx="60" cy="60" r="42" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="5 4"/>
-
-                            <!-- Crossed Mystery Blades Behind Silhouette -->
-                            <g stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" opacity="0.55">
-                                <line x1="25" y1="92" x2="95" y2="28"/>
-                                <line x1="95" y1="92" x2="25" y2="28"/>
-                            </g>
-
-                            <!-- Noir Coat Collar & Shoulders -->
-                            <path d="M26 92 C28 74, 92 74, 94 92 C84 102, 72 106, 60 106 C48 106, 36 102, 26 92 Z" fill="url(#crestCoat)" stroke="#e11d48" stroke-width="1.4"/>
-                            <path d="M40 77 L54 96 L48 97 L34 81 Z" fill="#e11d48"/>
-                            <path d="M80 77 L66 96 L72 97 L86 81 Z" fill="#e11d48"/>
-
-                            <!-- Face & Tactical Mask -->
-                            <path d="M42 48 C42 32, 78 32, 78 48 C78 64, 70 73, 60 75 C50 73, 42 64, 42 48 Z" fill="#fde6d2"/>
-                            <path d="M43 57 Q60 54 77 57 L74 69 Q60 76 46 69 Z" fill="#18181b" stroke="#64748b" stroke-width="1.2"/>
-                            <path d="M51 63 Q60 65 69 63" fill="none" stroke="#e11d48" stroke-width="1.3" stroke-linecap="round"/>
-
-                            <!-- Glowing Crimson-Tinted Aviators -->
-                            <rect x="43" y="45" width="15" height="9" rx="2.5" fill="#09090b" stroke="#fda4af" stroke-width="1.2"/>
-                            <rect x="62" y="45" width="15" height="9" rx="2.5" fill="#09090b" stroke="#fda4af" stroke-width="1.2"/>
-                            <path d="M45 47 L51 47 L47 52 L44 52 Z" fill="#f43f5e" opacity="0.55"/>
-                            <path d="M64 47 L70 47 L66 52 L63 52 Z" fill="#f43f5e" opacity="0.55"/>
-                            <line x1="58" y1="49" x2="62" y2="49" stroke="#fda4af" stroke-width="1.6"/>
-
-                            <!-- Tilted Noir Fedora -->
-                            <g transform="rotate(-5 60 36)">
-                                <path d="M38 39 C38 20, 82 20, 82 39 Z" fill="#18181b" stroke="#52525b" stroke-width="1.3"/>
-                                <path d="M39 34 Q60 37 81 34 L81 37.5 Q60 40 39 37.5 Z" fill="#e11d48"/>
-                                <ellipse cx="60" cy="39" rx="31" ry="4.5" fill="#09090b" stroke="#71717a" stroke-width="1.2"/>
-                            </g>
-                        </svg>
-                    </div>
-                    <div class="text-left space-y-0.5">
-                        <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-[0.24em] text-rose-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                            SOCIAL DEDUCTION • FOREST CABIN
+                <!-- LARGE HOME HERO LOGO & CREST (HIDDEN ONCE ENTERING CREATE OR JOIN FLOW) -->
+                <div id="setup-hero-banner" class="relative z-10 my-auto text-center space-y-5 pt-4 pb-2 setup-stagger-1">
+                    <div class="setup-badge-float flex flex-col items-center justify-center gap-4 px-2">
+                        <!-- Large Custom Noir Mystery Crest SVG -->
+                        <div class="home-logo-pulse w-36 h-36 sm:w-48 sm:h-48 shrink-0 flex items-center justify-center">
+                            <svg viewBox="0 0 120 120" class="w-full h-full" aria-label="Gunda Official Emblem">
+                                <defs>
+                                    <radialGradient id="crestGlow" cx="50%" cy="45%" r="52%">
+                                        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.48"/>
+                                        <stop offset="65%" stop-color="#881337" stop-opacity="0.2"/>
+                                        <stop offset="100%" stop-color="#09090b" stop-opacity="0"/>
+                                    </radialGradient>
+                                    <linearGradient id="crestRim" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#fda4af"/>
+                                        <stop offset="45%" stop-color="#e11d48"/>
+                                        <stop offset="100%" stop-color="#4c0519"/>
+                                    </linearGradient>
+                                    <linearGradient id="crestCoat" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#27272a"/>
+                                        <stop offset="100%" stop-color="#09090b"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="60" cy="60" r="56" fill="url(#crestGlow)"/>
+                                <circle cx="60" cy="60" r="48" fill="#09090b" fill-opacity="0.86" stroke="url(#crestRim)" stroke-width="2.6"/>
+                                <circle cx="60" cy="60" r="42" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="5 4"/>
+                                <g stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" opacity="0.58">
+                                    <line x1="25" y1="92" x2="95" y2="28"/>
+                                    <line x1="95" y1="92" x2="25" y2="28"/>
+                                </g>
+                                <path d="M26 92 C28 74, 92 74, 94 92 C84 102, 72 106, 60 106 C48 106, 36 102, 26 92 Z" fill="url(#crestCoat)" stroke="#e11d48" stroke-width="1.4"/>
+                                <path d="M40 77 L54 96 L48 97 L34 81 Z" fill="#e11d48"/>
+                                <path d="M80 77 L66 96 L72 97 L86 81 Z" fill="#e11d48"/>
+                                <path d="M42 48 C42 32, 78 32, 78 48 C78 64, 70 73, 60 75 C50 73, 42 64, 42 48 Z" fill="#fde6d2"/>
+                                <path d="M43 57 Q60 54 77 57 L74 69 Q60 76 46 69 Z" fill="#18181b" stroke="#64748b" stroke-width="1.2"/>
+                                <path d="M51 63 Q60 65 69 63" fill="none" stroke="#e11d48" stroke-width="1.3" stroke-linecap="round"/>
+                                <rect x="43" y="45" width="15" height="9" rx="2.5" fill="#09090b" stroke="#fda4af" stroke-width="1.2"/>
+                                <rect x="62" y="45" width="15" height="9" rx="2.5" fill="#09090b" stroke="#fda4af" stroke-width="1.2"/>
+                                <path d="M45 47 L51 47 L47 52 L44 52 Z" fill="#f43f5e" opacity="0.58"/>
+                                <path d="M64 47 L70 47 L66 52 L63 52 Z" fill="#f43f5e" opacity="0.58"/>
+                                <line x1="58" y1="49" x2="62" y2="49" stroke="#fda4af" stroke-width="1.6"/>
+                                <g transform="rotate(-5 60 36)">
+                                    <path d="M38 39 C38 20, 82 20, 82 39 Z" fill="#18181b" stroke="#52525b" stroke-width="1.3"/>
+                                    <path d="M39 34 Q60 37 81 34 L81 37.5 Q60 40 39 37.5 Z" fill="#e11d48"/>
+                                    <ellipse cx="60" cy="39" rx="31" ry="4.5" fill="#09090b" stroke="#71717a" stroke-width="1.2"/>
+                                </g>
+                            </svg>
                         </div>
-                        <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-none bg-gradient-to-b from-white via-zinc-100 to-rose-400 bg-clip-text text-transparent drop-shadow-[0_6px_22px_rgba(225,29,72,0.28)]">
-                            GUNDA
-                        </h1>
-                        <p class="text-sm sm:text-base text-zinc-300 font-medium">
-                            Midnight Murder Mystery
-                        </p>
-                    </div>
-                </div>
-                <p class="text-sm sm:text-base text-zinc-200/90 max-w-2xl mx-auto leading-snug">
-                    Concealed suspects, duplicate-guaranteed weapons, and midnight strikes at the forest cabin.
-                </p>
-            </div>
-
-            <!-- MAIN MULTIPLAYER START SCREEN (NO BOTS • CREATE OR JOIN) -->
-            <div class="relative z-10 my-auto setup-stagger-2 overflow-y-auto overscroll-contain px-1 py-2 space-y-4">
-                <!-- Player Identity Bar (IP-Associated Zero-Signup Profile) -->
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
-                    <div class="flex items-center gap-3 flex-1 min-w-[210px]">
-                        <div class="field-open px-3.5 py-2 rounded-xl flex items-center gap-3 flex-1 max-w-sm">
-                            <label for="input-player-name" class="text-xs font-bold uppercase tracking-wider text-amber-400 shrink-0">Your Name</label>
-                            <input id="input-player-name" type="text" value="" placeholder="Enter display name…" maxlength="16"
-                                class="w-full bg-transparent text-base sm:text-lg font-extrabold text-white focus:outline-none">
+                        <div class="space-y-1.5">
+                            <h1 class="text-6xl sm:text-8xl font-black tracking-tight leading-none bg-gradient-to-b from-white via-zinc-100 to-rose-400 bg-clip-text text-transparent drop-shadow-[0_8px_28px_rgba(225,29,72,0.38)]">
+                                GUNDA
+                            </h1>
+                            <p class="text-base sm:text-lg text-zinc-200/90 font-medium">
+                                Midnight Murder Mystery
+                            </p>
                         </div>
-                        <button type="button" id="btn-save-name" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-bold text-zinc-100 transition cursor-pointer shrink-0">
-                            Save Name
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-2 text-xs sm:text-sm">
-                        <span id="setup-ip-badge" class="px-3 py-1 rounded-full bg-white/10 text-zinc-200 font-semibold tabular">IP Session: Linking…</span>
-                        <span id="setup-stats-badge" class="hidden px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-400/25 font-semibold tabular">0 Wins</span>
-                    </div>
-                </div>
-
-                <div id="setup-error-banner" class="hidden px-4 py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/45 text-rose-100 text-xs sm:text-sm font-bold text-center"></div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-6 lg:gap-8 items-start">
-                    <!-- Left: Create Online Room -->
-                    <div class="space-y-3.5">
-                        <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                            <span class="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-white">Create Game Room</span>
-                            <span class="text-xs sm:text-sm font-semibold text-emerald-300">Human Players Only</span>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="field-open px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
-                                <div>
-                                    <label for="input-gunda-count" class="block text-xs font-bold uppercase tracking-wider text-rose-400">Gundas (Mafia)</label>
-                                    <input id="input-gunda-count" type="number" min="1" max="3" value="2"
-                                        class="w-14 bg-transparent text-xl sm:text-2xl font-black text-white tabular focus:outline-none">
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <button type="button" data-step-target="input-gunda-count" data-step="-1" class="w-8 h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-base transition cursor-pointer">−</button>
-                                    <button type="button" data-step-target="input-gunda-count" data-step="1" class="w-8 h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-base transition cursor-pointer">+</button>
-                                </div>
-                            </div>
-
-                            <div class="field-open px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
-                                <div>
-                                    <label for="input-detective-count" class="block text-xs font-bold uppercase tracking-wider text-sky-400">Detectives</label>
-                                    <input id="input-detective-count" type="number" min="0" max="3" value="2"
-                                        class="w-14 bg-transparent text-xl sm:text-2xl font-black text-white tabular focus:outline-none">
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <button type="button" data-step-target="input-detective-count" data-step="-1" class="w-8 h-8 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold text-base transition cursor-pointer">−</button>
-                                    <button type="button" data-step-target="input-detective-count" data-step="1" class="w-8 h-8 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold text-base transition cursor-pointer">+</button>
-                                </div>
-                            </div>
-
-                            <div class="field-open px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
-                                <div>
-                                    <label for="input-medic-count" class="block text-xs font-bold uppercase tracking-wider text-emerald-400">Medics</label>
-                                    <input id="input-medic-count" type="number" min="0" max="3" value="2"
-                                        class="w-14 bg-transparent text-xl sm:text-2xl font-black text-white tabular focus:outline-none">
-                                </div>
-                                <div class="flex items-center gap-1">
-                                    <button type="button" data-step-target="input-medic-count" data-step="-1" class="w-8 h-8 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-base transition cursor-pointer">−</button>
-                                    <button type="button" data-step-target="input-medic-count" data-step="1" class="w-8 h-8 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-base transition cursor-pointer">+</button>
-                                </div>
-                            </div>
-
-                            <div class="field-open px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
-                                <div>
-                                    <label for="input-night-timeout" class="block text-xs font-bold uppercase tracking-wider text-indigo-300">Night Timeout</label>
-                                    <select id="input-night-timeout" class="bg-zinc-950/90 rounded-lg px-2 py-1 mt-0.5 text-base font-extrabold text-white focus:outline-none cursor-pointer">
-                                        <option value="30">30s</option>
-                                        <option value="45">45s</option>
-                                        <option value="60" selected>60s (1 min)</option>
-                                        <option value="90">90s</option>
-                                        <option value="120">120s</option>
-                                    </select>
-                                </div>
-                                <span class="text-xs font-semibold text-indigo-300/80 text-right">Random<br>Fallback</span>
-                            </div>
-                        </div>
-
-                        <div id="setup-squad-pills" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold"></div>
-                        <div id="setup-squad-summary" class="text-xs sm:text-sm font-semibold text-zinc-200"></div>
-
-                        <button type="button" id="btn-create-room"
-                            class="btn-shimmer relative overflow-hidden w-full py-3.5 px-6 rounded-2xl depth-btn-primary text-white font-black text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center justify-center gap-2">
-                            <span>🏠</span>
-                            <span>Create Game &amp; Get Room ID →</span>
-                        </button>
                     </div>
 
-                    <!-- Right: Join Room by Code & Multiplayer Rules -->
-                    <div class="space-y-4 lg:border-l lg:border-white/10 lg:pl-8">
-                        <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                            <span class="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-white">Join Friend's Game</span>
-                            <span class="text-xs sm:text-sm font-semibold text-amber-300">Room ID</span>
-                        </div>
-
-                        <div class="space-y-2.5">
-                            <div class="field-open px-4 py-3 rounded-xl">
-                                <label for="input-room-code" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Enter 6-Character Room ID</label>
-                                <input id="input-room-code" type="text" maxlength="8" placeholder="e.g. X7K9P2"
-                                    class="w-full bg-transparent text-2xl sm:text-3xl font-black uppercase tracking-[0.26em] text-white placeholder:text-zinc-500 placeholder:tracking-normal placeholder:text-base placeholder:font-semibold focus:outline-none font-mono">
-                            </div>
-
-                            <button type="button" id="btn-join-room"
-                                class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-base sm:text-lg shadow-[0_8px_24px_rgba(79,70,229,0.35)] transition cursor-pointer inline-flex items-center justify-center gap-2">
+                    <!-- SIMPLE HOME ACTIONS: CREATE LOBBY / JOIN LOBBY / HOW TO PLAY -->
+                    <div id="setup-step-home" class="pt-3 flex flex-col items-center gap-3.5 max-w-md mx-auto w-full setup-stagger-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                            <button type="button" id="btn-go-create"
+                                class="btn-shimmer relative overflow-hidden py-4 px-6 rounded-2xl depth-btn-primary text-white font-black text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center justify-center gap-2">
+                                <span>🏠</span>
+                                <span>Create Lobby</span>
+                            </button>
+                            <button type="button" id="btn-go-join"
+                                class="py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-base sm:text-lg tracking-wide shadow-[0_10px_28px_rgba(79,70,229,0.38)] transition cursor-pointer inline-flex items-center justify-center gap-2">
                                 <span>🚪</span>
-                                <span>Join Room →</span>
+                                <span>Join Lobby</span>
                             </button>
                         </div>
+                        <button type="button" id="btn-how-to-play"
+                            class="w-full sm:w-auto px-7 py-2.5 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-amber-200 font-bold text-sm sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-2">
+                            <span>📖</span>
+                            <span>How to Play</span>
+                        </button>
+                    </div>
+                </div>
 
-                        <div class="space-y-2.5 text-xs sm:text-sm text-zinc-200/95 leading-relaxed pt-2 border-t border-white/10">
-                            <div class="flex items-start gap-2">
-                                <span class="text-base leading-none mt-0.5">👥</span>
-                                <div><strong class="text-white">No Bots Allowed:</strong> Every seat is a real human player connecting across any network.</div>
+                <div id="setup-error-banner" class="hidden relative z-10 max-w-xl w-full mx-auto px-4 py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/45 text-rose-100 text-xs sm:text-sm font-bold text-center"></div>
+
+                <!-- STEP 1 (FOR CREATE OR JOIN): ENTER PLAYER NAME FIRST -->
+                <div id="setup-step-name" class="hidden relative z-10 my-auto max-w-lg w-full mx-auto space-y-6 py-4 px-2 setup-stagger-2">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <button type="button" id="btn-back-home-from-name" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-bold text-zinc-200 transition cursor-pointer">
+                            ← Back
+                        </button>
+                        <span id="setup-name-step-badge" class="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-amber-300">
+                            Step 1 of 2 • Your Name
+                        </span>
+                    </div>
+
+                    <div class="text-center space-y-1.5">
+                        <h2 class="text-3xl sm:text-4xl font-black text-white">Enter Your Player Name</h2>
+                        <p id="setup-name-subtitle" class="text-sm sm:text-base text-zinc-300">
+                            Choose how friends will see you in the cabin lobby.
+                        </p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="field-open px-5 py-3.5 rounded-2xl">
+                            <label for="input-player-name" class="block text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">Display Name</label>
+                            <input id="input-player-name" type="text" value="" placeholder="Type your name…" maxlength="16"
+                                class="w-full bg-transparent text-2xl sm:text-3xl font-black text-white placeholder:text-zinc-500 focus:outline-none">
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+                            <span id="setup-ip-badge" class="px-3 py-1 rounded-full bg-white/10 text-zinc-200 font-semibold tabular">IP Session: Linking…</span>
+                            <span id="setup-stats-badge" class="hidden px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-400/25 font-semibold tabular">0 Wins</span>
+                        </div>
+                    </div>
+
+                    <button type="button" id="btn-name-continue"
+                        class="btn-shimmer relative overflow-hidden w-full py-4 px-6 rounded-2xl depth-btn-primary text-white font-black text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center justify-center gap-2">
+                        <span id="btn-name-continue-label">Continue →</span>
+                    </button>
+                </div>
+
+                <!-- STEP 2A: CREATE LOBBY CONFIGURE SCREEN (NO LARGE LOGO, CLEAN & COMPACT) -->
+                <div id="setup-step-create" class="hidden relative z-10 my-auto max-w-2xl w-full mx-auto space-y-5 overflow-y-auto overscroll-contain py-2 px-1 setup-stagger-2">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <button type="button" id="btn-back-name-from-create" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-bold text-zinc-200 transition cursor-pointer">
+                            ← Change Name
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <span id="setup-create-player-pill" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 text-xs font-bold"></span>
+                            <span class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">No Bots • Humans Only</span>
+                        </div>
+                    </div>
+
+                    <div class="text-center space-y-1">
+                        <h2 class="text-2xl sm:text-4xl font-black text-white">Configure Game Lobby</h2>
+                        <p class="text-xs sm:text-sm text-zinc-300">Set secret roles and night timeout before creating your room code.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
+                            <div>
+                                <label for="input-gunda-count" class="block text-xs font-bold uppercase tracking-wider text-rose-400">Gundas</label>
+                                <input id="input-gunda-count" type="number" min="1" max="3" value="2"
+                                    class="w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
                             </div>
-                            <div class="flex items-start gap-2">
-                                <span class="text-base leading-none mt-0.5">🤝</span>
-                                <div><strong class="text-white">Unanimous Night Consensus:</strong> Gundas, Detectives &amp; Medics must each unanimously agree on 1 player within the timeout (default <strong class="text-amber-300">1 min</strong>), or the server picks randomly.</div>
+                            <div class="flex items-center gap-1">
+                                <button type="button" data-step-target="input-gunda-count" data-step="-1" class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-base transition cursor-pointer">−</button>
+                                <button type="button" data-step-target="input-gunda-count" data-step="1" class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-base transition cursor-pointer">+</button>
                             </div>
-                            <div class="flex items-start gap-2">
-                                <span class="text-base leading-none mt-0.5">🎭</span>
-                                <div><strong class="text-white">Town Disguise Vote:</strong> Every 2 rounds, Town strips Hat, Shades, or Mask; executing a Gunda speeds it up by 1 round.</div>
+                        </div>
+
+                        <div class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
+                            <div>
+                                <label for="input-detective-count" class="block text-xs font-bold uppercase tracking-wider text-sky-400">Detectives</label>
+                                <input id="input-detective-count" type="number" min="0" max="3" value="2"
+                                    class="w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button type="button" data-step-target="input-detective-count" data-step="-1" class="w-7 h-7 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold text-base transition cursor-pointer">−</button>
+                                <button type="button" data-step-target="input-detective-count" data-step="1" class="w-7 h-7 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold text-base transition cursor-pointer">+</button>
+                            </div>
+                        </div>
+
+                        <div class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2">
+                            <div>
+                                <label for="input-medic-count" class="block text-xs font-bold uppercase tracking-wider text-emerald-400">Medics</label>
+                                <input id="input-medic-count" type="number" min="0" max="3" value="2"
+                                    class="w-12 bg-transparent text-2xl font-black text-white tabular focus:outline-none">
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button type="button" data-step-target="input-medic-count" data-step="-1" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-base transition cursor-pointer">−</button>
+                                <button type="button" data-step-target="input-medic-count" data-step="1" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-base transition cursor-pointer">+</button>
+                            </div>
+                        </div>
+
+                        <div class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 sm:col-span-1">
+                            <div class="w-full">
+                                <label for="input-night-timeout" class="block text-xs font-bold uppercase tracking-wider text-indigo-300">Night Timeout</label>
+                                <select id="input-night-timeout" class="w-full bg-zinc-950/95 rounded-lg px-2 py-1 mt-1 text-sm sm:text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                    <option value="30">30s</option>
+                                    <option value="45">45s</option>
+                                    <option value="60" selected>60s (1 min)</option>
+                                    <option value="90">90s</option>
+                                    <option value="120">120s</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 col-span-2">
+                            <div class="w-full">
+                                <label for="input-discussion-timeout" class="block text-xs font-bold uppercase tracking-wider text-amber-300">Day Discussion Timeout (4–10 min)</label>
+                                <select id="input-discussion-timeout" class="w-full bg-zinc-950/95 rounded-lg px-2 py-1 mt-1 text-sm sm:text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                    <option value="240" selected>4 min (240s Default)</option>
+                                    <option value="300">5 min (300s)</option>
+                                    <option value="360">6 min (360s)</option>
+                                    <option value="420">7 min (420s)</option>
+                                    <option value="480">8 min (480s)</option>
+                                    <option value="540">9 min (540s)</option>
+                                    <option value="600">10 min (600s)</option>
+                                </select>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- FOOTER NOTE -->
-            <div class="relative z-10 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 setup-stagger-3 shrink-0 text-xs sm:text-sm text-zinc-300">
-                <span>Zero sign-up — your IP session &amp; display name restore automatically on refresh.</span>
-                <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready</span>
-            </div>
+                    <div id="setup-squad-pills" class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-bold"></div>
+                    <div id="setup-squad-summary" class="text-center text-xs sm:text-sm font-semibold text-zinc-200"></div>
+
+                    <button type="button" id="btn-create-room"
+                        class="btn-shimmer relative overflow-hidden w-full py-4 px-6 rounded-2xl depth-btn-primary text-white font-black text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center justify-center gap-2">
+                        <span>🏠</span>
+                        <span>Create Lobby &amp; Get Room ID →</span>
+                    </button>
+                </div>
+
+                <!-- STEP 2B: JOIN LOBBY ENTER GAME NUMBER SCREEN (NO LARGE LOGO) -->
+                <div id="setup-step-join" class="hidden relative z-10 my-auto max-w-lg w-full mx-auto space-y-6 py-4 px-2 setup-stagger-2">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <button type="button" id="btn-back-name-from-join" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-bold text-zinc-200 transition cursor-pointer">
+                            ← Change Name
+                        </button>
+                        <span id="setup-join-player-pill" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 text-xs font-bold"></span>
+                    </div>
+
+                    <div class="text-center space-y-1.5">
+                        <h2 class="text-3xl sm:text-4xl font-black text-white">Enter Lobby Number</h2>
+                        <p class="text-sm sm:text-base text-zinc-300">Ask the host for their 6-character game room ID.</p>
+                    </div>
+
+                    <div class="field-open px-5 py-4 rounded-2xl">
+                        <label for="input-room-code" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">Lobby / Game Room ID</label>
+                        <input id="input-room-code" type="text" maxlength="8" placeholder="e.g. X7K9P2"
+                            class="w-full bg-transparent text-3xl sm:text-4xl text-center font-black uppercase tracking-[0.28em] text-white placeholder:text-zinc-500 placeholder:tracking-normal placeholder:text-lg placeholder:font-semibold focus:outline-none font-mono">
+                    </div>
+
+                    <button type="button" id="btn-join-room"
+                        class="w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-base sm:text-lg shadow-[0_10px_28px_rgba(79,70,229,0.4)] transition cursor-pointer inline-flex items-center justify-center gap-2">
+                        <span>🚪</span>
+                        <span>Join Lobby →</span>
+                    </button>
+                </div>
+
+                <!-- FOOTER NOTE -->
+                <div class="relative z-10 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 setup-stagger-3 shrink-0 text-xs sm:text-sm text-zinc-300">
+                    <span>Zero sign-up — your IP session restores automatically.</span>
+                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready</span>
+                </div>
             </div>
         </section>
 
@@ -1519,6 +1645,17 @@
                             <div class="flex gap-1 host-only-ctrl">
                                 <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="-15" class="w-7 h-7 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 font-bold cursor-pointer">−</button>
                                 <button type="button" data-lobby-cfg="nightTimeoutSec" data-delta="15" class="w-7 h-7 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 font-bold cursor-pointer">+</button>
+                            </div>
+                        </div>
+
+                        <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between col-span-2">
+                            <div>
+                                <div class="text-xs font-bold uppercase text-amber-300">Discussion Timer (4–10m)</div>
+                                <div id="lobby-val-disc-timeout" class="text-xl font-black text-white tabular">4m</div>
+                            </div>
+                            <div class="flex gap-1 host-only-ctrl">
+                                <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="-60" class="w-7 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold cursor-pointer">−</button>
+                                <button type="button" data-lobby-cfg="discussionTimeoutSec" data-delta="60" class="w-7 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 font-bold cursor-pointer">+</button>
                             </div>
                         </div>
                     </div>
@@ -1822,8 +1959,45 @@
         </section>
 
         <!-- NIGHT ENDED TRANSITION OVERLAY -->
-        <div id="night-ended-overlay" class="hidden absolute inset-0 z-30 rounded-[20px] sm:rounded-[24px] flex flex-col items-center justify-center bg-zinc-950 pointer-events-none overflow-hidden text-center">
-            <div id="night-ended-content" class="w-full h-full flex flex-col items-center justify-center"></div>
+        <div id="night-ended-overlay" class="hidden absolute inset-0 z-30 rounded-[20px] sm:rounded-[24px] flex flex-col items-center justify-between bg-zinc-950 pointer-events-none overflow-hidden text-center">
+            <div id="night-ended-content" class="w-full flex-1 min-h-0 flex flex-col items-center justify-center"></div>
+            <div id="night-ended-actions" class="hidden relative z-40 w-full px-6 pb-5 pt-3 flex flex-col sm:flex-row items-center justify-center gap-3 shrink-0 bg-zinc-950/95 border-t border-white/10">
+                <span id="reveal-ready-status" class="text-xs sm:text-sm font-semibold text-zinc-300 tabular"></span>
+                <button type="button" id="btn-reveal-continue"
+                    class="w-full sm:w-auto min-w-[230px] px-7 py-3 rounded-2xl depth-btn-primary disabled:opacity-55 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-base tracking-wide cursor-pointer">
+                    Continue (15s) →
+                </button>
+            </div>
+        </div>
+
+        <!-- ANIMATED HOW-TO-PLAY WALKTHROUGH MODAL -->
+        <div id="howtoplay-modal" class="hidden absolute inset-0 z-40 rounded-[20px] sm:rounded-[24px] bg-[#090b12]/[0.98] backdrop-blur-xl flex flex-col justify-between p-4 sm:p-8 overflow-hidden border border-white/15">
+            <div class="flex items-center justify-between gap-3 pb-3 border-b border-zinc-800 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl sm:text-2xl">📖</span>
+                    <h2 class="text-lg sm:text-2xl font-black text-white tracking-tight">How to Play Gunda</h2>
+                </div>
+                <button type="button" id="btn-close-howtoplay"
+                    class="px-3.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-rose-700 border border-zinc-600 text-xs sm:text-sm font-bold text-zinc-100 hover:text-white transition cursor-pointer">
+                    ✕ Close
+                </button>
+            </div>
+
+            <div id="htp-tabs" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 py-2.5 shrink-0"></div>
+
+            <div id="htp-stage" class="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col items-center justify-start sm:justify-center px-1 py-2"></div>
+
+            <div class="pt-3 border-t border-zinc-800 flex items-center justify-between gap-3 shrink-0">
+                <button type="button" id="btn-htp-prev"
+                    class="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 disabled:opacity-35 disabled:cursor-not-allowed text-sm font-bold text-white transition cursor-pointer">
+                    ← Prev
+                </button>
+                <div id="htp-dots" class="flex items-center gap-2"></div>
+                <button type="button" id="btn-htp-next"
+                    class="px-6 py-2.5 rounded-xl depth-btn-primary text-sm font-extrabold text-white transition cursor-pointer">
+                    Next →
+                </button>
+            </div>
         </div>
 
     </main>
@@ -1902,6 +2076,7 @@
                 wins: 0
             };
             let activeRoomCode = '';
+            let apiBase = '';
             let ws = null;
             let wsReconnectTimer = null;
             let serverClockOffsetMs = 0;
@@ -5060,18 +5235,28 @@
                 SoundEngine.clearDelayedSfx();
                 const overlay = $('night-ended-overlay');
                 const content = $('night-ended-content');
-                if (overlay) overlay.classList.add('hidden');
+                const actions = $('night-ended-actions');
+                if (overlay) {
+                    overlay.classList.add('hidden');
+                    overlay.classList.add('pointer-events-none');
+                    overlay.classList.remove('pointer-events-auto');
+                }
+                if (actions) actions.classList.add('hidden');
                 if (content) content.innerHTML = '';
             }
 
-            function showPhaseOverlay(htmlContent, animClass = 'scene-hold-anim', durationMs = 3150) {
+            function showPhaseOverlay(htmlContent, animClass = 'scene-hold-anim', durationMs = 3150, interactiveContinue = false) {
                 clearSunriseLoop();
                 clearTimeout(nightAutoTimer);
                 const overlay = $('night-ended-overlay');
                 const content = $('night-ended-content');
+                const actions = $('night-ended-actions');
                 if (!overlay || !content) return;
                 content.innerHTML = htmlContent;
                 overlay.classList.remove('hidden');
+                overlay.classList.toggle('pointer-events-none', !interactiveContinue);
+                overlay.classList.toggle('pointer-events-auto', interactiveContinue);
+                if (actions) actions.classList.toggle('hidden', !interactiveContinue);
                 content.classList.remove('scene-stage-anim', 'scene-hold-anim', 'sunrise-stage-anim', 'night-ended-anim');
                 void content.offsetWidth;
                 content.classList.add(animClass);
@@ -5968,6 +6153,7 @@
                 const detEl = $('input-detective-count');
                 const medEl = $('input-medic-count');
                 const timeoutEl = $('input-night-timeout');
+                const discEl = $('input-discussion-timeout');
                 const summaryEl = $('setup-squad-summary');
                 if (!gundaEl || !detEl || !medEl) return;
 
@@ -5975,6 +6161,7 @@
                 const d = Math.max(0, Math.min(3, parseInt(detEl.value, 10) || 0));
                 const m = Math.max(0, Math.min(3, parseInt(medEl.value, 10) || 0));
                 const t = timeoutEl ? (parseInt(timeoutEl.value, 10) || 60) : 60;
+                const dtMin = Math.round((discEl ? (parseInt(discEl.value, 10) || 240) : 240) / 60);
                 gundaEl.value = String(g);
                 detEl.value = String(d);
                 medEl.value = String(m);
@@ -5993,7 +6180,7 @@
                 }
 
                 if (summaryEl) {
-                    summaryEl.textContent = `Requires at least ${minPlayers} human players (max 12) • ${t}s night timeout (No bots).`;
+                    summaryEl.textContent = `Requires ${minPlayers}+ human players (max 12) • ${t}s night • ${dtMin}m discussion (No bots).`;
                 }
             }
 
@@ -6011,7 +6198,7 @@
                 });
             });
 
-            ['input-gunda-count', 'input-detective-count', 'input-medic-count', 'input-night-timeout'].forEach(id => {
+            ['input-gunda-count', 'input-detective-count', 'input-medic-count', 'input-night-timeout', 'input-discussion-timeout'].forEach(id => {
                 $(id)?.addEventListener('input', syncConfigInputs);
                 $(id)?.addEventListener('change', syncConfigInputs);
             });
@@ -6237,7 +6424,8 @@
                 if (identity.sessionToken) {
                     headers['X-Session-Token'] = identity.sessionToken;
                 }
-                const resp = await fetch(url, Object.assign({}, options, { headers }));
+                const targetUrl = /^https?:\/\//i.test(url) ? url : `${apiBase}${url}`;
+                const resp = await fetch(targetUrl, Object.assign({}, options, { headers }));
                 const data = await resp.json().catch(() => ({}));
                 if (data && data.sessionToken) {
                     identity.sessionToken = data.sessionToken;
@@ -6282,6 +6470,67 @@
                     const aliveCount = (state?.players || []).filter(p => p.alive).length;
                     const el = $('vote-result-progress');
                     if (el) el.textContent = `Ready for night: ${readyCount} / ${aliveCount} • Auto-advancing in ${formatTimer(remSec)}`;
+                } else if (phase === 'detective_inspect' || phase === 'morning_weapon_clue' || phase === 'morning_trait_clue') {
+                    updateRevealContinueBar(phase, remSec);
+                }
+            }
+
+            function updateRevealContinueBar(phase, remSecOverride = null) {
+                const actions = $('night-ended-actions');
+                const btn = $('btn-reveal-continue');
+                const statusEl = $('reveal-ready-status');
+                if (!actions || !btn || !serverView) return;
+
+                const endsAt = serverView.phaseEndsAt;
+                const remSec = remSecOverride !== null
+                    ? remSecOverride
+                    : (endsAt ? Math.max(0, Math.ceil((endsAt - (Date.now() + serverClockOffsetMs)) / 1000)) : 15);
+                const me = state?.me;
+                const readySet = new Set(state?.readyPlayerIds || []);
+                const imReady = !!(me && readySet.has(me.id));
+
+                if (phase === 'detective_inspect') {
+                    const canContinue = !!(me && me.alive && me.role === 'detective' && state?.detectiveLatestInspection);
+                    actions.classList.toggle('hidden', !canContinue);
+                    const overlay = $('night-ended-overlay');
+                    if (overlay) {
+                        overlay.classList.toggle('pointer-events-none', !canContinue);
+                        overlay.classList.toggle('pointer-events-auto', canContinue);
+                    }
+                    if (!canContinue) return;
+                    const totalDets = 1 + (state?.partyTeammates || []).filter(t => t.alive).length;
+                    if (statusEl) {
+                        statusEl.textContent = totalDets > 1
+                            ? `Detectives Ready: ${readySet.size} / ${totalDets}`
+                            : 'Inspecting clues…';
+                    }
+                    btn.disabled = imReady;
+                    btn.textContent = imReady
+                        ? `✓ Ready — Continuing in ${remSec}s`
+                        : `Continue (${remSec}s) →`;
+                    return;
+                }
+
+                // Public clue reveals (morning_weapon_clue & morning_trait_clue)
+                const alivePlayers = (state?.players || []).filter(p => p.alive);
+                const canClick = !!(me && me.alive);
+                actions.classList.remove('hidden');
+                const overlay = $('night-ended-overlay');
+                if (overlay) {
+                    overlay.classList.toggle('pointer-events-none', !canClick);
+                    overlay.classList.toggle('pointer-events-auto', canClick);
+                }
+                if (statusEl) {
+                    statusEl.textContent = `Ready: ${readySet.size} / ${alivePlayers.length}`;
+                }
+                if (!canClick) {
+                    btn.disabled = true;
+                    btn.textContent = `Continuing in ${remSec}s…`;
+                } else {
+                    btn.disabled = imReady;
+                    btn.textContent = imReady
+                        ? `✓ Ready — Continuing in ${remSec}s`
+                        : `Continue (${remSec}s) →`;
                 }
             }
 
@@ -6299,10 +6548,12 @@
                 const d = cfg.detectiveCount ?? 2;
                 const m = cfg.medicCount ?? 2;
                 const t = cfg.nightTimeoutSec ?? 60;
+                const dtMin = Math.round((cfg.discussionTimeoutSec ?? 240) / 60);
                 if ($('lobby-val-gunda')) $('lobby-val-gunda').textContent = String(g);
                 if ($('lobby-val-detective')) $('lobby-val-detective').textContent = String(d);
                 if ($('lobby-val-medic')) $('lobby-val-medic').textContent = String(m);
                 if ($('lobby-val-timeout')) $('lobby-val-timeout').textContent = `${t}s`;
+                if ($('lobby-val-disc-timeout')) $('lobby-val-disc-timeout').textContent = `${dtMin}m`;
 
                 document.querySelectorAll('.host-only-ctrl').forEach(el => {
                     el.classList.toggle('hidden', !view.isHost);
@@ -6500,9 +6751,9 @@
                 }
 
                 if (phase === 'detective_inspect') {
+                    const insp = state?.detectiveLatestInspection;
                     if (isNewPhase) {
                         SoundEngine.setMusicTheme('night');
-                        const insp = state?.detectiveLatestInspection;
                         if (insp) {
                             const targetPlayer = state.players.find(p => p.id === insp.targetId) || {
                                 id: insp.targetId,
@@ -6518,11 +6769,12 @@
                             });
                             SoundEngine.playSfx('inspect_scan');
                             SoundEngine.playSfxDelayed(insp.isGunda ? 'inspect_gunda' : 'inspect_clear', 1620);
-                            showPhaseOverlay(renderDetectiveInspectionScene(inspTarget), 'scene-hold-anim');
+                            showPhaseOverlay(renderDetectiveInspectionScene(inspTarget), 'scene-hold-anim', 15000, !!(state?.me?.alive && state?.me?.role === 'detective'));
                         } else {
-                            showPhaseOverlay(renderNightfallScreenSVG(round, 'Night investigation underway before dawn…'), 'scene-hold-anim');
+                            showPhaseOverlay(renderNightfallScreenSVG(round, 'Night investigation underway before dawn…'), 'scene-hold-anim', 15000, false);
                         }
                     }
+                    updateRevealContinueBar(phase);
                     return;
                 }
 
@@ -6573,8 +6825,9 @@
                         const victim = state.morningReveal.killedId ? state.players.find(p => p.id === state.morningReveal.killedId) : null;
                         SoundEngine.playSfx('inspect_scan');
                         SoundEngine.playSfxDelayed('clue', 1580);
-                        showPhaseOverlay(renderPublicWeaponRevealScene(state.morningReveal.leakedWeapon, victim), 'scene-hold-anim');
+                        showPhaseOverlay(renderPublicWeaponRevealScene(state.morningReveal.leakedWeapon, victim), 'scene-hold-anim', 15000, true);
                     }
+                    updateRevealContinueBar(phase);
                     return;
                 }
 
@@ -6583,8 +6836,9 @@
                         lastMorningHadEvent = true;
                         SoundEngine.playSfx('inspect_scan');
                         SoundEngine.playSfxDelayed('clue', 1580);
-                        showPhaseOverlay(renderPublicCharacteristicRevealScene(state.morningReveal.witnessClue), 'scene-hold-anim');
+                        showPhaseOverlay(renderPublicCharacteristicRevealScene(state.morningReveal.witnessClue), 'scene-hold-anim', 15000, true);
                     }
+                    updateRevealContinueBar(phase);
                     return;
                 }
 
@@ -6681,8 +6935,15 @@
                 activeRoomCode = roomCode;
                 try { sessionStorage.setItem('gunda_active_room', roomCode); } catch (_) {}
 
-                const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-                const wsUrl = `${proto}//${location.host}/ws?room=${encodeURIComponent(roomCode)}&token=${encodeURIComponent(identity.sessionToken)}`;
+                let wsUrl;
+                if (apiBase) {
+                    const parsed = new URL(apiBase);
+                    const proto = parsed.protocol === 'https:' ? 'wss:' : 'ws:';
+                    wsUrl = `${proto}//${parsed.host}/ws?room=${encodeURIComponent(roomCode)}&token=${encodeURIComponent(identity.sessionToken)}`;
+                } else {
+                    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+                    wsUrl = `${proto}//${location.host}/ws?room=${encodeURIComponent(roomCode)}&token=${encodeURIComponent(identity.sessionToken)}`;
+                }
                 const sock = new WebSocket(wsUrl);
                 ws = sock;
 
@@ -6724,6 +6985,382 @@
                 });
             }
 
+            let pendingSetupFlow = 'create';
+            let currentSetupStep = 'home';
+            let htpSlideIdx = 0;
+            let htpRoleIdx = 0;
+            let htpAutoTimer = null;
+
+            function setSetupStep(step, flow = null) {
+                if (flow) pendingSetupFlow = flow;
+                currentSetupStep = step;
+                showSetupError('');
+
+                const hero = $('setup-hero-banner');
+                const stepName = $('setup-step-name');
+                const stepCreate = $('setup-step-create');
+                const stepJoin = $('setup-step-join');
+
+                if (hero) hero.classList.toggle('hidden', step !== 'home');
+                if (stepName) stepName.classList.toggle('hidden', step !== 'name');
+                if (stepCreate) stepCreate.classList.toggle('hidden', step !== 'create');
+                if (stepJoin) stepJoin.classList.toggle('hidden', step !== 'join');
+
+                const nameDisplay = ($('input-player-name')?.value || identity.displayName || 'Player').trim() || 'Player';
+                if (step === 'name') {
+                    const isJoin = pendingSetupFlow === 'join';
+                    const inviteRoom = ($('input-room-code')?.value || '').trim().toUpperCase();
+                    if ($('setup-name-step-badge')) {
+                        $('setup-name-step-badge').textContent = isJoin
+                            ? 'Join Lobby • Step 1 of 2'
+                            : 'Create Lobby • Step 1 of 2';
+                    }
+                    if ($('setup-name-subtitle')) {
+                        $('setup-name-subtitle').textContent = isJoin && inviteRoom
+                            ? `Joining Room ${inviteRoom} — enter your player name first.`
+                            : isJoin
+                                ? 'Enter your name first, then enter the lobby number.'
+                                : 'Enter your name first, then configure the lobby roles.';
+                    }
+                    if ($('btn-name-continue-label')) {
+                        $('btn-name-continue-label').textContent = isJoin
+                            ? 'Continue to Lobby Number →'
+                            : 'Continue to Lobby Setup →';
+                    }
+                    setTimeout(() => $('input-player-name')?.focus(), 50);
+                } else if (step === 'create') {
+                    if ($('setup-create-player-pill')) $('setup-create-player-pill').textContent = `Host: ${nameDisplay}`;
+                    syncConfigInputs();
+                } else if (step === 'join') {
+                    if ($('setup-join-player-pill')) $('setup-join-player-pill').textContent = `Player: ${nameDisplay}`;
+                    setTimeout(() => $('input-room-code')?.focus(), 50);
+                }
+            }
+
+            const HTP_SLIDES = [
+                {
+                    tab: '1. The Cabin',
+                    title: 'Human-Only Disguised Deduction',
+                    subtitle: 'No bots — every suspect starts hidden under 3 disguises and shares duplicate traits & weapons.',
+                    renderVisual: () => `
+                        <div class="htp-slide-anim w-full max-w-2xl space-y-4 text-center">
+                            <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/95 border border-zinc-700/90 flex flex-wrap items-center justify-center gap-4 sm:gap-7 shadow-xl">
+                                <div class="htp-float-loop flex flex-col items-center gap-2">
+                                    ${renderAvatarSVG({ shirt: '#e11d48', pants: '#18181b', hairColor: '#18181b', eyeColor: '#3b82f6', beard: 'full' }, 'w-24 h-28 sm:w-28 sm:h-32', 'knife', { hat: true, sunglasses: true, mask: true })}
+                                    <span class="px-3 py-1 rounded-full bg-rose-950 text-rose-200 text-xs font-extrabold border border-rose-500/60">🎩 🕶️ 😷 Start Disguised</span>
+                                </div>
+                                <div class="flex flex-col items-center gap-1.5">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Unmasked</span>
+                                    <div class="flex items-center gap-1 text-xl sm:text-2xl font-black text-amber-300">
+                                        <span class="htp-chase-1">❯</span>
+                                        <span class="htp-chase-2">❯</span>
+                                        <span class="htp-chase-3">❯</span>
+                                    </div>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-zinc-800 border border-zinc-600 text-[11px] font-bold text-zinc-200">3+ Shared Traits</span>
+                                </div>
+                                <div class="htp-float-loop flex flex-col items-center gap-2" style="animation-delay:0.55s">
+                                    ${renderAvatarSVG({ shirt: '#2563eb', pants: '#18181b', hairColor: '#b91c1c', eyeColor: '#22c55e', beard: 'mustache' }, 'w-24 h-28 sm:w-28 sm:h-32', 'pistol', { hat: false, sunglasses: false, mask: false })}
+                                    <span class="px-3 py-1 rounded-full bg-emerald-950 text-emerald-200 text-xs font-extrabold border border-emerald-500/60">Traits Visible!</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left text-xs sm:text-sm">
+                                <div class="htp-pop-soft p-3.5 rounded-xl bg-zinc-900/95 border border-zinc-700/90 shadow">
+                                    <div class="font-extrabold text-white">🎩 Hat / Baldness</div>
+                                    <div class="text-zinc-300 mt-1">Hides hair color or baldness until Town votes Hats off.</div>
+                                </div>
+                                <div class="htp-pop-soft p-3.5 rounded-xl bg-zinc-900/95 border border-zinc-700/90 shadow" style="animation-delay:0.08s">
+                                    <div class="font-extrabold text-white">🕶️ Shades &amp; Eyes</div>
+                                    <div class="text-zinc-300 mt-1">Conceals eye color (Blue, Green, Brown) until removed.</div>
+                                </div>
+                                <div class="htp-pop-soft p-3.5 rounded-xl bg-zinc-900/95 border border-zinc-700/90 shadow" style="animation-delay:0.16s">
+                                    <div class="font-extrabold text-white">😷 Mask &amp; Balanced Clues</div>
+                                    <div class="text-zinc-300 mt-1">Traits &amp; weapons are duplicated so 1 clue narrows suspects fairly!</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+                {
+                    tab: '2. Night Votes',
+                    title: 'Unanimous Partner Voting & 60s Timeout',
+                    subtitle: 'Every alive Gunda, Detective, and Medic team must agree on the same target.',
+                    renderVisual: () => `
+                        <div class="htp-slide-anim w-full max-w-2xl space-y-4 text-center">
+                            <div class="p-5 rounded-2xl bg-slate-900/95 border border-indigo-500/50 flex flex-col items-center gap-3.5 shadow-xl">
+                                <div class="w-full max-w-sm space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs font-black text-amber-200 tabular">
+                                        <span>⏱ NIGHT CONSENSUS TIMER</span>
+                                        <span>Default 01:00</span>
+                                    </div>
+                                    <div class="w-full h-2.5 rounded-full bg-zinc-800 overflow-hidden border border-zinc-700">
+                                        <div class="htp-timer-drain h-full rounded-full"></div>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-center gap-3">
+                                    <span class="htp-float-loop px-4 py-2 rounded-xl bg-sky-950 border border-sky-500/60 text-sky-100 text-sm font-bold">
+                                        🕵️ Detective A ➔ Suspect #4
+                                    </span>
+                                    <span class="text-emerald-300 font-black text-xl">+</span>
+                                    <span class="htp-float-loop px-4 py-2 rounded-xl bg-sky-950 border border-sky-500/60 text-sky-100 text-sm font-bold" style="animation-delay:0.4s">
+                                        🕵️ Detective B ➔ Suspect #4
+                                    </span>
+                                </div>
+                                <div class="htp-glow-loop px-5 py-1.5 rounded-full bg-emerald-950 border border-emerald-400/70 text-emerald-200 font-black text-xs sm:text-sm">
+                                    ✓ Unanimous Match Locked!
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-xs sm:text-sm">
+                                <div class="p-4 rounded-xl bg-zinc-900/95 border border-zinc-700/90 shadow">
+                                    <div class="font-extrabold text-amber-300 mb-1">🤝 Must Agree on 1 Player</div>
+                                    <p class="text-zinc-200">Teams see each teammate's live proposal in real time and can switch picks until everyone selects the same player.</p>
+                                </div>
+                                <div class="p-4 rounded-xl bg-zinc-900/95 border border-zinc-700/90 shadow">
+                                    <div class="font-extrabold text-rose-300 mb-1"><span class="htp-dice-loop">🎲</span> Timeout Random Fallback</div>
+                                    <p class="text-zinc-200">If a role fails to reach unanimity before timeout (default 1 min), the server randomly picks an eligible player for them.</p>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+                {
+                    tab: '3. Roles Guide',
+                    title: 'How Every Cabin Role Works',
+                    subtitle: 'Select any role below to preview its animated abilities.',
+                    renderVisual: () => {
+                        const roles = [
+                            {
+                                key: 'gunda',
+                                name: 'Gunda (Mafia)',
+                                badge: 'Kill + 1-Time Trait Swap',
+                                animHtml: `
+                                    <div class="relative flex flex-col items-center gap-2">
+                                        <div class="htp-float-loop">${renderRoleSVG('gunda')}</div>
+                                        <div class="relative w-32 h-6 flex items-center justify-center">
+                                            <span class="htp-swap-a absolute px-2.5 py-0.5 rounded-lg bg-zinc-800 border border-rose-500/60 text-zinc-100 text-[11px] font-extrabold whitespace-nowrap">Black Hair</span>
+                                            <span class="htp-swap-b absolute px-2.5 py-0.5 rounded-lg bg-rose-950 border border-amber-400/70 text-amber-200 text-[11px] font-extrabold whitespace-nowrap">🧬 Auburn Hair!</span>
+                                        </div>
+                                    </div>
+                                `,
+                                bullets: [
+                                    'Unanimously select 1 non-Gunda to eliminate each night.',
+                                    'Knows fellow Gundas from the start of the match.',
+                                    'Once per game at ANY night round (right after locking your kill vote), you can randomly change 1 characteristic (Hair, Eyes, or Beard) to throw off clues!'
+                                ]
+                            },
+                            {
+                                key: 'detective',
+                                name: 'Detective',
+                                badge: 'Scan & Leak Weapons',
+                                animHtml: `
+                                    <div class="relative flex flex-col items-center gap-2">
+                                        <div class="relative w-16 h-16 rounded-full overflow-hidden flex items-center justify-center">
+                                            ${renderRoleSVG('detective')}
+                                            <div class="htp-beam-loop pointer-events-none absolute inset-x-0 z-20 h-1 bg-sky-300 shadow-[0_0_12px_#38bdf8]"></div>
+                                        </div>
+                                        <span class="htp-float-loop px-2.5 py-0.5 rounded-lg bg-sky-950 border border-sky-400/70 text-sky-200 text-[11px] font-extrabold">🔫 Weapon Leak!</span>
+                                    </div>
+                                `,
+                                bullets: [
+                                    'Detectives unanimously inspect 1 suspect per night.',
+                                    'Finding a Gunda unmasks all their traits privately for Detectives AND publicly leaks their weapon the next morning.',
+                                    'Shared "Inspected So Far" tracker saves past inspection results.'
+                                ]
+                            },
+                            {
+                                key: 'medic',
+                                name: 'Medic',
+                                badge: 'Protect & Trigger Clues',
+                                animHtml: `
+                                    <div class="relative flex flex-col items-center gap-2">
+                                        <div class="medic-save-anim p-1.5 rounded-full border-2 border-emerald-400/75 bg-emerald-950/60">${renderRoleSVG('medic')}</div>
+                                        <span class="htp-float-loop px-2.5 py-0.5 rounded-lg bg-emerald-950 border border-emerald-400/70 text-emerald-200 text-[11px] font-extrabold">👁️ Witness Clue!</span>
+                                    </div>
+                                `,
+                                bullets: [
+                                    'Medics unanimously choose 1 player to protect each night.',
+                                    'Cannot protect the exact same player two nights in a row.',
+                                    'Saving the Gundas’ target prevents the kill AND reveals a public Witness Clue trait!'
+                                ]
+                            },
+                            {
+                                key: 'citizen',
+                                name: 'Citizen',
+                                badge: 'Strip Disguises & Vote',
+                                animHtml: `
+                                    <div class="relative flex flex-col items-center gap-2">
+                                        <div class="htp-float-loop">${renderRoleSVG('citizen')}</div>
+                                        <span class="px-2.5 py-0.5 rounded-lg bg-amber-950 border border-amber-400/70 text-amber-200 text-[11px] font-extrabold">🎭 Unmask &amp; Vote</span>
+                                    </div>
+                                `,
+                                bullets: [
+                                    'Sleeps safely at night while tracking morning Weapon & Witness clues.',
+                                    'Votes every 2 rounds (alongside Detectives & Medics) to strip Hat, Sunglasses, or Mouth Mask off every player.',
+                                    'Filters suspects by revealed traits & weapons to vote out Gundas!'
+                                ]
+                            }
+                        ];
+                        const r = roles[htpRoleIdx % roles.length];
+                        const roleBtns = roles.map((item, idx) => `
+                            <button type="button" data-htp-role="${idx}"
+                                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border transition cursor-pointer ${
+                                    idx === htpRoleIdx
+                                        ? 'bg-white text-zinc-950 border-white shadow-lg scale-[1.03]'
+                                        : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-700'
+                                }">
+                                ${ROLE_META[item.key]?.icon || ''} ${item.name}
+                            </button>
+                        `).join('');
+                        return `
+                            <div class="htp-slide-anim w-full max-w-2xl space-y-4 text-center">
+                                <div class="flex flex-wrap items-center justify-center gap-2">${roleBtns}</div>
+                                <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/95 border border-zinc-700/90 flex flex-col sm:flex-row items-center gap-5 text-left shadow-xl">
+                                    <div class="flex flex-col items-center justify-center shrink-0 min-w-[140px] gap-2">
+                                        ${r.animHtml}
+                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-zinc-800 border border-zinc-600 text-zinc-100">${r.badge}</span>
+                                    </div>
+                                    <div class="space-y-2 flex-1">
+                                        <div class="text-xl sm:text-2xl font-black text-white">${r.name}</div>
+                                        <ul class="space-y-1.5 text-xs sm:text-sm text-zinc-200 list-disc pl-4">
+                                            ${r.bullets.map(b => `<li>${b}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                },
+                {
+                    tab: '4. Clues & Unmask',
+                    title: 'How Clues & Disguise Votes Work',
+                    subtitle: 'Two ways clues leak — and how executing a Gunda speeds up unmasking!',
+                    renderVisual: () => `
+                        <div class="htp-slide-anim w-full max-w-2xl space-y-3.5 text-left text-xs sm:text-sm">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="p-4 rounded-2xl bg-sky-950/95 border border-sky-500/60 space-y-1.5 shadow-lg">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm sm:text-base font-black text-sky-200">🕵️ Detective Hit</span>
+                                        <span class="htp-float-loop px-2 py-0.5 rounded-md bg-sky-900 border border-sky-400/50 text-[11px] font-bold text-sky-100">🔪 Weapon Leak</span>
+                                    </div>
+                                    <p class="text-zinc-100 leading-relaxed">Whenever Detectives inspect a Gunda at night, that Gunda's <strong>Weapon</strong> leaks publicly at dawn as a clickable filter pill.</p>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-emerald-950/95 border border-emerald-500/60 space-y-1.5 shadow-lg">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm sm:text-base font-black text-emerald-200">🩺 Medic Save</span>
+                                        <span class="htp-float-loop px-2 py-0.5 rounded-md bg-emerald-900 border border-emerald-400/50 text-[11px] font-bold text-emerald-100" style="animation-delay:0.4s">👁️ Witness Clue</span>
+                                    </div>
+                                    <p class="text-zinc-100 leading-relaxed">Whenever Medics save the Gundas' target, a <strong>Witness Clue</strong> leaks 1 Gunda trait (Hair, Eye, or Beard) — unlocked once that covering is removed!</p>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-purple-950/95 border border-purple-500/60 space-y-2.5 shadow-lg">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="text-sm sm:text-base font-black text-purple-200">🎭 Town Disguise Removal Vote (Every 2 Rounds)</div>
+                                    <div class="relative w-48 h-6 flex items-center justify-end">
+                                        <span class="htp-swap-a absolute px-3 py-0.5 rounded-full bg-zinc-800 border border-purple-400/50 text-purple-100 text-xs font-black">Next Unmask: 2 Rounds</span>
+                                        <span class="htp-swap-b absolute px-3 py-0.5 rounded-full bg-emerald-900 border border-emerald-400/80 text-emerald-100 text-xs font-black">⚡ Gunda Executed: -1R!</span>
+                                    </div>
+                                </div>
+                                <p class="text-zinc-100 leading-relaxed">
+                                    Every 2 rounds, <strong>Citizens, Detectives &amp; Medics</strong> vote to strip <strong>🎩 Hats</strong>, <strong>🕶️ Sunglasses</strong>, or <strong>😷 Mouth Masks</strong> off every player, exposing characteristics on the roster.
+                                </p>
+                                <div class="px-3.5 py-2 rounded-xl bg-zinc-900 border border-purple-400/45 text-purple-100 font-semibold">
+                                    ⚡ <strong>Speed Bonus:</strong> Voting out the right Gunda during Day Discussion cuts the Disguise Vote countdown by <strong>1 full round</strong> so Town unmasks characteristics faster!
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+                {
+                    tab: '5. Day & Win',
+                    title: 'Majority Execution & Win Conditions',
+                    subtitle: 'Discuss for 4–10 minutes, lock ballots (>50% majority), and eliminate all Gundas.',
+                    renderVisual: () => `
+                        <div class="htp-slide-anim w-full max-w-2xl space-y-4 text-center">
+                            <div class="p-4 rounded-2xl bg-zinc-900/95 border border-zinc-700/90 space-y-2.5 shadow-lg">
+                                <div class="flex items-center justify-between text-xs font-black text-zinc-200">
+                                    <span><span class="htp-scale-loop">⚖️</span> DAY TRIBUNAL BALLOTS</span>
+                                    <span class="text-amber-300">Strictly &gt;50% Required</span>
+                                </div>
+                                <div class="relative w-full h-3 rounded-full bg-zinc-800 overflow-hidden border border-zinc-700">
+                                    <div class="htp-majority-bar h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-500"></div>
+                                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-white/80"></div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="htp-float-loop p-4 rounded-2xl bg-emerald-950/95 border border-emerald-500/60 space-y-1.5 shadow-lg">
+                                    <div class="text-xl sm:text-2xl font-black text-emerald-300">Gunda Killed!</div>
+                                    <p class="text-xs sm:text-sm text-zinc-100">Executing a Gunda permanently removes them AND cuts the Disguise Vote timer by <strong>-1 Round</strong>.</p>
+                                </div>
+                                <div class="htp-float-loop p-4 rounded-2xl bg-sky-950/95 border border-sky-500/60 space-y-1.5 shadow-lg" style="animation-delay:0.45s">
+                                    <div class="text-xl sm:text-2xl font-black text-sky-300">Not a Gunda!</div>
+                                    <p class="text-xs sm:text-sm text-zinc-100">Wrongful executions shrink Town numbers while Gundas remain hidden.</p>
+                                </div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-zinc-900/95 border border-zinc-700/90 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-xs sm:text-sm shadow-lg">
+                                <div>
+                                    <div class="font-extrabold text-emerald-300">🏆 Town Wins If:</div>
+                                    <div class="text-zinc-200 mt-1">All Gundas are eliminated by majority day votes.</div>
+                                </div>
+                                <div>
+                                    <div class="font-extrabold text-rose-400">☠️ Gundas Win If:</div>
+                                    <div class="text-zinc-200 mt-1">Surviving Gundas equal or outnumber remaining players.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+                }
+            ];
+
+            function renderHowToPlaySlide() {
+                const slide = HTP_SLIDES[htpSlideIdx] || HTP_SLIDES[0];
+                const tabsEl = $('htp-tabs');
+                if (tabsEl) {
+                    tabsEl.innerHTML = HTP_SLIDES.map((s, idx) => `
+                        <button type="button" data-htp-tab="${idx}"
+                            class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer ${
+                                idx === htpSlideIdx
+                                    ? 'bg-amber-400 text-zinc-950 shadow'
+                                    : 'bg-white/10 hover:bg-white/15 text-zinc-300'
+                            }">
+                            ${s.tab}
+                        </button>
+                    `).join('');
+                }
+                const stage = $('htp-stage');
+                if (stage) {
+                    stage.innerHTML = `
+                        <div class="text-center space-y-1 mb-4">
+                            <h3 class="text-2xl sm:text-3xl font-black text-white">${slide.title}</h3>
+                            <p class="text-xs sm:text-sm text-zinc-300">${slide.subtitle}</p>
+                        </div>
+                        ${slide.renderVisual()}
+                    `;
+                }
+                const dots = $('htp-dots');
+                if (dots) {
+                    dots.innerHTML = HTP_SLIDES.map((_, idx) => `
+                        <span class="h-2 rounded-full transition-all ${idx === htpSlideIdx ? 'w-6 bg-rose-500' : 'w-2 bg-white/25'}"></span>
+                    `).join('');
+                }
+                if ($('btn-htp-prev')) $('btn-htp-prev').disabled = htpSlideIdx === 0;
+                if ($('btn-htp-next')) {
+                    $('btn-htp-next').textContent = htpSlideIdx === HTP_SLIDES.length - 1 ? 'Got It! ✓' : 'Next →';
+                }
+            }
+
+            function openHowToPlay() {
+                htpSlideIdx = 0;
+                htpRoleIdx = 0;
+                clearInterval(htpAutoTimer);
+                $('howtoplay-modal')?.classList.remove('hidden');
+                renderHowToPlaySlide();
+            }
+
+            function closeHowToPlay() {
+                clearInterval(htpAutoTimer);
+                $('howtoplay-modal')?.classList.add('hidden');
+            }
+
             async function leaveCurrentRoom() {
                 const codeToLeave = activeRoomCode;
                 activeRoomCode = '';
@@ -6744,6 +7381,7 @@
                 try { history.replaceState(null, '', '/'); } catch (_) {}
                 hidePhaseOverlay();
                 clearTimers();
+                setSetupStep('home');
                 showScreen('screen-setup');
             }
 
@@ -6754,15 +7392,21 @@
                 if (btn) btn.disabled = true;
                 try {
                     const displayName = ($('input-player-name')?.value || '').trim();
+                    const gParsed = parseInt($('input-gunda-count')?.value, 10);
+                    const dParsed = parseInt($('input-detective-count')?.value, 10);
+                    const mParsed = parseInt($('input-medic-count')?.value, 10);
+                    const tParsed = parseInt($('input-night-timeout')?.value, 10);
+                    const dtParsed = parseInt($('input-discussion-timeout')?.value, 10);
                     const res = await apiFetch('/api/rooms', {
                         method: 'POST',
                         body: JSON.stringify({
                             displayName,
                             config: {
-                                gundaCount: parseInt($('input-gunda-count')?.value, 10) || 2,
-                                detectiveCount: parseInt($('input-detective-count')?.value, 10) || 2,
-                                medicCount: parseInt($('input-medic-count')?.value, 10) || 2,
-                                nightTimeoutSec: parseInt($('input-night-timeout')?.value, 10) || 60
+                                gundaCount: Number.isFinite(gParsed) ? gParsed : 2,
+                                detectiveCount: Number.isFinite(dParsed) ? dParsed : 2,
+                                medicCount: Number.isFinite(mParsed) ? mParsed : 2,
+                                nightTimeoutSec: Number.isFinite(tParsed) ? tParsed : 60,
+                                discussionTimeoutSec: Number.isFinite(dtParsed) ? dtParsed : 240
                             }
                         })
                     });
@@ -6783,7 +7427,7 @@
                 SoundEngine.unlock();
                 const rawCode = (explicitCode || $('input-room-code')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
                 if (!rawCode) {
-                    showSetupError('Please enter a Room ID to join.');
+                    showSetupError('Please enter a Lobby / Game Room ID to join.');
                     return;
                 }
                 const btn = $('btn-join-room');
@@ -6820,7 +7464,22 @@
                         $('input-room-code').value = urlRoom;
                     }
 
-                    const data = await apiFetch('/api/identity');
+                    let data;
+                    try {
+                        data = await apiFetch('/api/identity');
+                    } catch (primaryErr) {
+                        const isLocalPreview = /^(localhost|127\.0\.0\.1)$/i.test(location.hostname) && location.port !== '3000';
+                        if (!isLocalPreview) throw primaryErr;
+                        const candidateBase = `http://${location.hostname}:3000`;
+                        const healthResp = await fetch(`${candidateBase}/healthz`);
+                        if (!healthResp.ok) throw primaryErr;
+                        apiBase = candidateBase;
+                        data = await apiFetch('/api/identity');
+                    }
+                    if ($('setup-server-status')) {
+                        $('setup-server-status').textContent = '● Online Ready';
+                        $('setup-server-status').className = 'font-semibold text-emerald-300';
+                    }
                     identity = Object.assign({}, identity, data);
                     if ($('input-player-name') && !($('input-player-name').value || '').trim()) {
                         $('input-player-name').value = identity.displayName || '';
@@ -6833,11 +7492,15 @@
                         $('setup-stats-badge').classList.remove('hidden');
                     }
 
-                    // Auto-rejoin only if returning mid-session via sessionStorage (so players always have a chance to set name when first opening an invite link)
                     let savedRoom = '';
                     try { savedRoom = (sessionStorage.getItem('gunda_active_room') || '').trim().toUpperCase(); } catch (_) {}
                     if (savedRoom && (!urlRoom || urlRoom === savedRoom)) {
                         handleJoinRoomClick(savedRoom);
+                    } else if (urlRoom) {
+                        // Opened via share link -> go straight to Name entry first for Join Lobby
+                        setSetupStep('name', 'join');
+                    } else {
+                        setSetupStep('home');
                     }
                 } catch (err) {
                     if ($('setup-server-status')) {
@@ -6868,9 +7531,60 @@
                 SoundEngine.playSfx('btn_click');
             }, { passive: true });
 
-            $('btn-save-name')?.addEventListener('click', async () => {
+            $('btn-go-create')?.addEventListener('click', () => {
+                SoundEngine.unlock();
+                setSetupStep('name', 'create');
+            });
+            $('btn-go-join')?.addEventListener('click', () => {
+                SoundEngine.unlock();
+                setSetupStep('name', 'join');
+            });
+            $('btn-how-to-play')?.addEventListener('click', () => {
+                SoundEngine.unlock();
+                openHowToPlay();
+            });
+            $('btn-close-howtoplay')?.addEventListener('click', closeHowToPlay);
+            $('htp-tabs')?.addEventListener('click', (e) => {
+                const tab = e.target.closest('[data-htp-tab]');
+                if (!tab) return;
+                htpSlideIdx = parseInt(tab.getAttribute('data-htp-tab'), 10) || 0;
+                renderHowToPlaySlide();
+            });
+            $('htp-stage')?.addEventListener('click', (e) => {
+                const roleBtn = e.target.closest('[data-htp-role]');
+                if (!roleBtn) return;
+                htpRoleIdx = parseInt(roleBtn.getAttribute('data-htp-role'), 10) || 0;
+                renderHowToPlaySlide();
+            });
+            $('btn-htp-prev')?.addEventListener('click', () => {
+                if (htpSlideIdx > 0) {
+                    htpSlideIdx -= 1;
+                    renderHowToPlaySlide();
+                }
+            });
+            $('btn-htp-next')?.addEventListener('click', () => {
+                if (htpSlideIdx < HTP_SLIDES.length - 1) {
+                    htpSlideIdx += 1;
+                    renderHowToPlaySlide();
+                } else {
+                    closeHowToPlay();
+                }
+            });
+
+            $('btn-back-home-from-name')?.addEventListener('click', () => setSetupStep('home'));
+            $('btn-back-name-from-create')?.addEventListener('click', () => setSetupStep('name', 'create'));
+            $('btn-back-name-from-join')?.addEventListener('click', () => setSetupStep('name', 'join'));
+
+            async function handleNameContinue() {
+                showSetupError('');
                 const raw = ($('input-player-name')?.value || '').trim();
-                if (!raw) return;
+                if (!raw) {
+                    showSetupError('Please enter your player name first.');
+                    $('input-player-name')?.focus();
+                    return;
+                }
+                const btn = $('btn-name-continue');
+                if (btn) btn.disabled = true;
                 try {
                     const res = await apiFetch('/api/identity/name', {
                         method: 'POST',
@@ -6878,14 +7592,17 @@
                     });
                     identity.displayName = res.displayName;
                     if ($('input-player-name')) $('input-player-name').value = res.displayName;
-                    const btn = $('btn-save-name');
-                    if (btn) {
-                        btn.textContent = 'Saved ✓';
-                        setTimeout(() => { btn.textContent = 'Save Name'; }, 1200);
-                    }
-                } catch (err) {
-                    showSetupError(err.message);
+                } catch (_) {
+                    // Proceed cleanly even if offline preview
+                } finally {
+                    if (btn) btn.disabled = false;
                 }
+                setSetupStep(pendingSetupFlow === 'join' ? 'join' : 'create');
+            }
+
+            $('btn-name-continue')?.addEventListener('click', handleNameContinue);
+            $('input-player-name')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') handleNameContinue();
             });
 
             $('btn-create-room')?.addEventListener('click', handleCreateRoomClick);
@@ -6896,7 +7613,7 @@
 
             $('btn-copy-invite')?.addEventListener('click', async () => {
                 if (!activeRoomCode) return;
-                const url = `${location.origin}/?room=${activeRoomCode}`;
+                const url = `${apiBase || location.origin}/?room=${activeRoomCode}`;
                 try {
                     await navigator.clipboard.writeText(url);
                     const fb = $('lobby-copy-feedback');
@@ -6931,6 +7648,10 @@
 
             $('btn-begin-night')?.addEventListener('click', () => {
                 wsSend({ type: 'ready_for_night' });
+            });
+
+            $('btn-reveal-continue')?.addEventListener('click', () => {
+                wsSend({ type: 'ready_reveal' });
             });
 
             $('roster-grid')?.addEventListener('click', (e) => {
