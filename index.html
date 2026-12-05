@@ -3100,6 +3100,23 @@
                     silentHostTimer = null;
                 }
 
+                function syncHostWidgetPosition() {
+                    const widget = $('narrator-host-widget');
+                    if (!widget) return;
+                    const demoBarVisible = !$('demo-control-bar')?.classList.contains('hidden');
+                    widget.classList.toggle('sm:bottom-20', demoBarVisible);
+                    widget.classList.toggle('sm:bottom-5', !demoBarVisible);
+                    if (window.innerWidth < 640) {
+                        const hud = $('top-hud');
+                        const hudVisible = !!(hud && !hud.classList.contains('hidden'));
+                        const hudRect = hudVisible ? hud.getBoundingClientRect() : null;
+                        const topPx = (hudRect && hudRect.bottom > 20) ? Math.ceil(hudRect.bottom + 6) : 92;
+                        widget.style.top = `${Math.max(12, topPx)}px`;
+                    } else {
+                        widget.style.top = '';
+                    }
+                }
+
                 function applyHostTransitionOut(immediate = false) {
                     const widget = $('narrator-host-widget');
                     if (!widget) return;
@@ -3110,6 +3127,7 @@
                         hostMode = 'hidden';
                         return;
                     }
+                    syncHostWidgetPosition();
                     widget.classList.add('narrator-host-silent');
                     const dot = $('narrator-host-dot');
                     const badge = $('narrator-host-badge');
@@ -3144,17 +3162,7 @@
                     const widget = $('narrator-host-widget');
                     if (!widget) return;
                     clearHostFadeTimers();
-                    const demoBarVisible = !$('demo-control-bar')?.classList.contains('hidden');
-                    widget.classList.toggle('sm:bottom-20', demoBarVisible);
-                    widget.classList.toggle('sm:bottom-5', !demoBarVisible);
-                    if (window.innerWidth < 640) {
-                        const hud = $('top-hud');
-                        const hudVisible = !!(hud && !hud.classList.contains('hidden'));
-                        const topPx = hudVisible ? Math.ceil(hud.getBoundingClientRect().bottom + 6) : 92;
-                        widget.style.top = `${Math.max(12, topPx)}px`;
-                    } else {
-                        widget.style.top = '';
-                    }
+                    syncHostWidgetPosition();
                     const box = $('narrator-host-avatar-box');
                     if (box && !box.innerHTML) {
                         box.innerHTML = renderHostMcAvatarSVG();
@@ -3635,6 +3643,9 @@
                     fadeOutHost(immediate = false) {
                         clearTimeout(silentHostTimer);
                         applyHostTransitionOut(immediate);
+                    },
+                    repositionHost() {
+                        syncHostWidgetPosition();
                     },
                     isMuted() {
                         return !!voiceMuted;
@@ -4142,6 +4153,9 @@
                 $('hud-role-label').textContent = rolePeekVisible && human && ROLE_META[human.role]
                     ? ROLE_META[human.role].label
                     : 'Hidden';
+                if (typeof NarratorEngine?.repositionHost === 'function') {
+                    requestAnimationFrame(() => NarratorEngine.repositionHost());
+                }
             }
 
             function revealBriefingScreen(view) {
@@ -8239,7 +8253,7 @@
                 if (list) {
                     list.innerHTML = members.map((mem, idx) => {
                         const color = SHIRTS[idx % SHIRTS.length];
-                        const initial = mem.isBot ? '🤖' : (Array.from(mem.name || '?')[0] || '?').toUpperCase();
+                        const initial = (Array.from(mem.name || '?')[0] || '?').toUpperCase();
                         return `
                             <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.045] border ${mem.isMe ? 'border-amber-400/45' : 'border-white/10'} flex items-center justify-between gap-2.5">
                                 <div class="flex items-center gap-2.5 min-w-0">
@@ -8249,7 +8263,7 @@
                                             ${esc(mem.name)}${mem.isMe ? ' (You)' : ''}
                                         </div>
                                         <div class="text-xs font-semibold ${mem.isBot ? 'text-violet-300' : (mem.isConnected ? 'text-emerald-300' : 'text-zinc-400')}">
-                                            ${mem.isBot ? '🤖 AI Bot Ready' : (mem.isConnected ? '● Connected' : '○ Reconnecting…')}
+                                            ${mem.isBot ? '● AI Bot Ready' : (mem.isConnected ? '● Connected' : '○ Reconnecting…')}
                                         </div>
                                     </div>
                                 </div>
@@ -8520,7 +8534,7 @@
                     return;
                 }
                 if (isNewPhase && (phase === 'night_actions' || phase === 'discussion' || phase === 'nightfall' || phase === 'coverup' || phase === 'vote_result')) {
-                    NarratorEngine.fadeOutHost(false);
+                    NarratorEngine.fadeOutHost(true);
                 }
                 if (!uiState.chatUserToggled) {
                     uiState.chatDrawerOpen = window.innerWidth >= 768;
@@ -8697,7 +8711,7 @@
                                     'Night Report',
                                     'DEAD',
                                     `${victim.name} Eliminated!!`,
-                                    `<div class="px-4 py-2 rounded-2xl bg-black/60 border border-rose-400/40 text-sm sm:text-base text-rose-100 font-bold">💀 ${esc(victim.name)} was eliminated during the night.</div>`
+                                    `<div class="px-4 py-2 rounded-2xl bg-black/60 border border-rose-400/40 text-sm sm:text-base text-rose-100 font-bold">${esc(victim.name)} was eliminated during the night.</div>`
                                 ),
                                 'scene-hold-anim'
                             );
@@ -10071,7 +10085,7 @@
                     { title: '7/11 • Day Discussion + 💀 Report + Chat', holdMs: 6200, view: makeView('discussion', 1, {
                         priyaAlive: false,
                         clues: [expClue],
-                        morningText: `${baseStoryKill} Forensic clue: Weapon Type: Explosive Weapon.`,
+                        morningText: 'Priya died overnight. Clue: Weapon Type: Explosive Weapon.',
                         lockedVoterIds: ['d1', 'd2', 'd6'],
                         chat: {
                             aliveMessages: [

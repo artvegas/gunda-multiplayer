@@ -174,7 +174,7 @@ function syncBotsInLobby(room) {
         let baseName = BOT_NAMES[poolIdx % BOT_NAMES.length];
         if (poolIdx >= BOT_NAMES.length) baseName = `${baseName} ${Math.floor(poolIdx / BOT_NAMES.length) + 1}`;
         poolIdx += 1;
-        let label = `🤖 ${baseName}`;
+        let label = baseName;
         if (takenNames.has(baseName.toLowerCase()) || takenNames.has(label.toLowerCase())) continue;
         takenNames.add(label.toLowerCase());
         room.lobby.push({
@@ -1238,7 +1238,7 @@ function resolveNightActions(room) {
                 witnessClue
             });
             match.morningIcon = '🩺';
-            match.morningText = `🩺 Medic saved ${gundaTarget.name}! Everyone survived the night.${leakedClue ? ` Clue: ${leakedClue.label}.` : ''}${witnessClue ? ` Clue: ${witnessClue.label}.` : ''}`;
+            match.morningText = `Medic saved ${gundaTarget.name}! Everyone survived the night.${leakedClue ? ` Clue: ${leakedClue.label}.` : ''}${witnessClue ? ` Clue: ${witnessClue.label}.` : ''}`;
         } else {
             killedPlayer = gundaTarget;
             killedPlayer.alive = false;
@@ -1250,7 +1250,7 @@ function resolveNightActions(room) {
                 witnessClue: null
             });
             match.morningIcon = '💀';
-            match.morningText = `💀 ${killedPlayer.name} died overnight.${leakedClue ? ` Clue: ${leakedClue.label}.` : ''}`;
+            match.morningText = `${killedPlayer.name} died overnight.${leakedClue ? ` Clue: ${leakedClue.label}.` : ''}`;
         }
     } else {
         morningStory = synthesizeNightStory({
@@ -1261,7 +1261,7 @@ function resolveNightActions(room) {
             witnessClue: null
         });
         match.morningIcon = '🌙';
-        match.morningText = `🌙 Quiet night — everyone survived.${leakedClue ? ` Clue: ${leakedClue.label}.` : ''}`;
+        match.morningText = `Quiet night — everyone survived.${leakedClue ? ` Clue: ${leakedClue.label}.` : ''}`;
     }
 
     match.lastMorningEvents = {
