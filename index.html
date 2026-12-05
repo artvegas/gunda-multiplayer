@@ -1787,7 +1787,7 @@
                 <!-- FOOTER NOTE -->
                 <div class="relative z-10 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 setup-stagger-3 shrink-0 text-xs sm:text-sm text-zinc-300">
                     <span>Zero sign-up — your IP session restores automatically.</span>
-                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.9.0</span>
+                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.10.0</span>
                 </div>
             </div>
         </section>
@@ -2275,7 +2275,7 @@
                     <h2 id="gameover-title" class="text-3xl sm:text-5xl font-extrabold text-white">Town Wins!</h2>
                     <p id="gameover-desc" class="text-sm sm:text-base text-zinc-200 max-w-lg mx-auto"></p>
 
-                    <div id="gameover-winners-stage" class="w-full flex items-center justify-center gap-5 flex-wrap pt-2"></div>
+                    <div id="gameover-winners-stage" class="w-full flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap pt-2"></div>
 
                     <div id="gameover-roles-list" class="w-full grid grid-cols-1 lg:grid-cols-2 gap-2.5 max-w-2xl mx-auto text-left text-sm sm:text-base pt-3 border-t border-white/10"></div>
                 </div>
@@ -2503,7 +2503,7 @@
                 sunglasses: { label: 'Sunglasses', reveals: 'Eye Color' },
                 mask: { label: 'Mouth Masks', reveals: 'Beard / No Beard' }
             };
-            const FRONTEND_VERSION = '1.9.0';
+            const FRONTEND_VERSION = '1.10.0';
             const ROLE_META = {
                 citizen: {
                     label: 'Citizen',
@@ -8061,17 +8061,18 @@
 
                 const stage = $('gameover-winners-stage');
                 stage.innerHTML = (winnersList || []).map((p, idx) => `
-                    <div style="animation-delay: ${idx * 120}ms" class="winner-card-float p-2 flex flex-col items-center min-w-[104px]">
-                        ${renderAvatarSVG(p.avatar, 'w-20 h-24', p.weapon ? p.weapon.key : 'none')}
-                        <span class="text-sm sm:text-base font-bold text-white truncate max-w-[110px] mt-1">${esc(p.name)}</span>
+                    <div style="animation-delay: ${idx * 120}ms" class="winner-card-float p-1 sm:p-1.5 flex flex-col items-center min-w-[96px]">
+                        ${renderAvatarSVG(p.avatar, 'w-28 h-32 sm:w-36 sm:h-40', p.weapon ? p.weapon.key : 'none', { hat: false, sunglasses: false, mask: false })}
+                        <span class="text-sm sm:text-base font-bold text-white truncate max-w-[116px] mt-1">${esc(p.name)}</span>
                         <span class="text-xs sm:text-sm ${side === 'gunda' ? 'text-rose-300' : 'text-emerald-300'} inline-flex items-center gap-1 mt-0.5">${renderRoleBadgeIcon(p.role, 'w-4 h-4')} <span>${ROLE_META[p.role]?.label || ''}</span></span>
                     </div>
                 `).join('');
 
-                $('gameover-roles-list').innerHTML = state.players.map(p => `
+                $('gameover-roles-list').innerHTML = state.players.map((p, idx) => `
                     <div class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-2 min-w-0">
-                        <span class="font-semibold text-white flex items-center gap-1.5 min-w-0 flex-1">
-                            <span class="shrink-0">${esc(p.avatarEmoji || '🧑')}</span>
+                        <span class="font-semibold text-white flex items-center gap-2 min-w-0 flex-1">
+                            ${p.avatar ? renderAvatarSVG(p.avatar, 'w-7 h-8 shrink-0', 'none', { hat: false, sunglasses: false, mask: false }) : ''}
+                            <span class="shrink-0">${esc(p.avatarEmoji || ['🦊', '🐼', '🦁', '🐯', '🐸', '🐙', '🦄', '🐢'][idx % 8])}</span>
                             <span class="truncate">${esc(p.name)}${p.isMe ? ' (You)' : ''}</span>
                             ${p.alive ? '' : '<span class="text-[11px] text-zinc-400 shrink-0">(Out)</span>'}
                         </span>
@@ -10391,9 +10392,10 @@
                     { id: 'd5', name: 'Kabir', role: 'gunda', weapon: wPistol, shirt: '#7c3aed', av: ['Black Hair', '#18181b', 'Blue Eyes', '#3b82f6', 'Full Beard', false], alive: overrides.kabirAlive ?? true, revealedRolePublic: overrides.kabirRevealed ?? false, traits: [{ key: 'hair:black', label: 'Black Hair', category: 'Hair Color' }, { key: 'eye:blue', label: 'Blue Eyes', category: 'Eye Color' }, { key: 'beard:full', label: 'Full Beard', category: 'Facial Hair' }] },
                     { id: 'd6', name: 'Nadia', role: 'citizen', weapon: wBat, shirt: '#0891b2', av: ['Bald', null, 'Green Eyes', '#22c55e', 'No Beard', true], alive: true, traits: [{ key: 'bald', label: 'Bald', category: 'Hair Color' }, { key: 'eye:green', label: 'Green Eyes', category: 'Eye Color' }, { key: 'beard:none', label: 'No Beard', category: 'Facial Hair' }] }
                 ];
-                return defs.map(p => ({
+                return defs.map((p, idx) => ({
                     id: p.id,
                     name: p.name,
+                    avatarEmoji: ['🦊', '🐼', '🦁', '🐸', '🐯', '🦄'][idx % 6],
                     alive: p.alive,
                     isBot: false,
                     isHost: p.id === 'd1',

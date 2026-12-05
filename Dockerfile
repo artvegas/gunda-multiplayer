@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install --omit=dev
 
-COPY server.js db.js index.html ./
+COPY server.js db.js stories.js index.html ./
 
 ENV NODE_ENV=production
 EXPOSE 3000

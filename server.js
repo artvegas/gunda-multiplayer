@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const express = require('express');
 const { WebSocketServer } = require('ws');
 const db = require('./db');
+const { formatNightStory } = require('./stories');
 
 // Lightweight zero-dependency .env loader for local runs
 try {
@@ -29,7 +30,7 @@ try {
 
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 const BACKEND_VERSION = (() => {
-    try { return require('./package.json').version || '1.9.0'; } catch (_) { return '1.9.0'; }
+    try { return require('./package.json').version || '1.10.0'; } catch (_) { return '1.10.0'; }
 })();
 
 const WEAPONS = [
@@ -913,6 +914,9 @@ function startMatchInRoom(room) {
         itemVoteDoneRound: 0,
         clues: [],
         roundKillSummaries: {},
+        usedKillStoryIds: [],
+        usedSaveStoryIds: [],
+        usedQuietStoryIds: [],
         detectiveHistory: [],
         detectiveLatestInspection: null,
         lastSavedId: null,
@@ -1160,47 +1164,8 @@ function finishMatch(room, outcome) {
     broadcastRoom(room);
 }
 
-function synthesizeNightStory({ type, targetName, round, leakedWeapon, witnessClue }) {
-    const intros = [
-        'YOOO deadass what is going ON in this cabin my boy?!',
-        'Nah son — Coulda Been NYC does NOT insure cabins like this!',
-        'Hold up, pause the beat... WHY are y\'all still unlocking doors at midnight, bro?!',
-        'Bro I stood straight up outta my chair watching this mess!',
-        'Word is bond, do NOT play with me right now, I\'m dead serious!'
-    ];
-    const comedyKills = [
-        `${targetName} heard one tiny squeak by the snacks, tiptoed downstairs in socks thinking they was tough, and got folded like a lawn chair before they could even yell "yo who that?!"`,
-        `${targetName} really tried to play main character, walked straight into a pitch-black hallway talking loud like a rookie, and got written clean outta the tracklist!`,
-        `${targetName} stepped onto the porch in Timbs talking spicy about "nobody touching me," tripped over they own ego, and got packed straight outta the borough before breakfast!`,
-        `${targetName} went lurking around the pantry like it was a 3 AM bodega run and walked straight into a whole menace posted behind the coat rack!`,
-        `${targetName} tried to hit a superhero sprint up the cabin stairs, slipped on the rug like a cartoon, and took an all-time comedy L in Round ${round}!`
-    ];
-    const noWeaponEndings = [
-        `By sunrise, all they left behind was one loose Timb, spilled ramen, and an empty chair — ${targetName} is officially OUTTA HERE!`,
-        `When everybody woke up, ${targetName}'s pillow was still warm and they fitted cap was upside down by the fridge — straight goofy exit, deadass!`,
-        `Dawn hit the block and the cabin went quiet as church — everybody pretending they ain't hear ${targetName} yelling "WAIT TIMEOUT!" at 2 AM!`
-    ];
-    const saveComedy = [
-        `${targetName} was two seconds from getting packed up like bacon-egg-and-cheese leftovers, when the Medic kicked the door off the hinges screaming "NOT MY MANS!" and dragged them to safety!`,
-        `Somebody swung at ${targetName} in pitch darkness, and the Medic slid across the oak floor like prime D-Wade with the emergency pack — straight miracle save!`,
-        `${targetName} got ambushed right next to the snack table, only for the Medic to pull up like club security and clear the whole room!`
-    ];
-    const quietComedy = [
-        `Hold up... EVERYBODY actually stayed in bed and minded their business in Round ${round}?! Security finally earned they bread tonight, word!`,
-        `Rain pouring, thunder booming, and somehow ZERO fools walked into a dark hallway tonight — whole squad woke up alive!`
-    ];
-
-    const opener = pickRandom(intros);
-    if (type === 'killed') {
-        const body = pickRandom(comedyKills);
-        const end = pickRandom(noWeaponEndings);
-        return `${opener} ${body} ${end}`;
-    }
-    if (type === 'saved') {
-        const saveBody = pickRandom(saveComedy);
-        return `${opener} ${saveBody}`;
-    }
-    return `${opener} ${pickRandom(quietComedy)}`;
+function synthesizeNightStory({ type, targetName, round, leakedWeapon, witnessClue, match }) {
+    return formatNightStory({ type, targetName, round, match });
 }
 
 function resolveNightActions(room) {
@@ -1294,7 +1259,8 @@ function resolveNightActions(room) {
                 targetName: gundaTarget.name,
                 round: room.round,
                 leakedWeapon,
-                witnessClue
+                witnessClue,
+                match
             });
             match.morningIcon = '🩺';
             baseMorningText = `Medic saved ${gundaTarget.name}! Everyone survived the night.`;
@@ -1306,7 +1272,8 @@ function resolveNightActions(room) {
                 targetName: killedPlayer.name,
                 round: room.round,
                 leakedWeapon,
-                witnessClue: null
+                witnessClue: null,
+                match
             });
             match.morningIcon = '💀';
             baseMorningText = `${killedPlayer.name} died overnight.`;
@@ -1317,7 +1284,8 @@ function resolveNightActions(room) {
             targetName: '',
             round: room.round,
             leakedWeapon,
-            witnessClue: null
+            witnessClue: null,
+            match
         });
         match.morningIcon = '🌙';
         baseMorningText = `Quiet night — everyone survived.`;
