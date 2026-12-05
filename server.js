@@ -29,7 +29,7 @@ try {
 
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 const BACKEND_VERSION = (() => {
-    try { return require('./package.json').version || '1.6.0'; } catch (_) { return '1.6.0'; }
+    try { return require('./package.json').version || '1.7.0'; } catch (_) { return '1.7.0'; }
 })();
 
 const WEAPONS = [
@@ -975,7 +975,7 @@ function enterNightfallPhase(room) {
         getRemainingCoverings(match.coverings).length > 0 &&
         match.itemVoteDoneRound !== room.round;
 
-    schedulePhaseTimer(room, 2100, (r) => {
+    schedulePhaseTimer(room, 3600, (r) => {
         if (needItemVote) {
             enterItemVotePhase(r);
         } else {
@@ -1032,7 +1032,7 @@ function resolveItemVote(room) {
     };
 
     room.phase = 'item_strip_reveal';
-    schedulePhaseTimer(room, 4000, enterNightActionsPhase);
+    schedulePhaseTimer(room, 4800, enterNightActionsPhase);
     broadcastRoom(room);
 }
 
@@ -1533,7 +1533,7 @@ function resolveDiscussionVotes(room) {
     const winOutcome = checkWinConditions(room);
 
     room.phase = 'ballot_count';
-    schedulePhaseTimer(room, 2100, (r) => {
+    schedulePhaseTimer(room, 3600, (r) => {
         if (!executedPlayer) {
             enterVoteResultPhase(r);
             return;
@@ -1542,7 +1542,7 @@ function resolveDiscussionVotes(room) {
         schedulePhaseTimer(r, 1850, (r2) => {
             if (isGundaExecuted) {
                 r2.phase = 'gunda_killed';
-                schedulePhaseTimer(r2, 2250, (r3) => {
+                schedulePhaseTimer(r2, 3900, (r3) => {
                     if (winOutcome) {
                         finishMatch(r3, winOutcome);
                     } else if (showItemBonusAnim) {
@@ -1556,7 +1556,7 @@ function resolveDiscussionVotes(room) {
                 broadcastRoom(r2);
             } else {
                 r2.phase = 'innocent_executed';
-                schedulePhaseTimer(r2, 2250, (r3) => {
+                schedulePhaseTimer(r2, 4100, (r3) => {
                     if (winOutcome) {
                         finishMatch(r3, winOutcome);
                     } else {

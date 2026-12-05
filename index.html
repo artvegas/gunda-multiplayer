@@ -124,6 +124,24 @@
                 0 2px 0 #881337,
                 0 6px 14px rgba(225, 29, 72, 0.35);
         }
+        .depth-btn-indigo {
+            background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow:
+                0 5px 0 #312e81,
+                0 12px 24px rgba(79, 70, 229, 0.42),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+        }
+        .depth-btn-indigo:hover:not(:disabled) {
+            filter: brightness(1.07);
+        }
+        .depth-btn-indigo:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow:
+                0 2px 0 #312e81,
+                0 6px 14px rgba(79, 70, 229, 0.35);
+        }
         .depth-btn-secondary {
             background: linear-gradient(180deg, rgba(63, 63, 70, 0.75) 0%, rgba(39, 39, 42, 0.85) 100%);
             border-top: 1px solid rgba(255, 255, 255, 0.18);
@@ -1494,7 +1512,7 @@
                                 GUNDA
                             </h1>
                             <p class="text-base sm:text-lg text-zinc-200/90 font-medium">
-                                Midnight Murder Mystery
+                                Online Murder Mystery
                             </p>
                         </div>
                     </div>
@@ -1508,7 +1526,7 @@
                                 <span>Create Lobby</span>
                             </button>
                             <button type="button" id="btn-go-join"
-                                class="py-3.5 sm:py-4 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-base sm:text-lg tracking-wide shadow-[0_10px_28px_rgba(79,70,229,0.38)] transition cursor-pointer inline-flex items-center justify-center gap-2">
+                                class="btn-shimmer relative overflow-hidden py-3.5 sm:py-4 px-5 rounded-2xl depth-btn-indigo text-white font-black text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center justify-center gap-2">
                                 <span>🚪</span>
                                 <span>Join Lobby</span>
                             </button>
@@ -1769,7 +1787,7 @@
                 <!-- FOOTER NOTE -->
                 <div class="relative z-10 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 setup-stagger-3 shrink-0 text-xs sm:text-sm text-zinc-300">
                     <span>Zero sign-up — your IP session restores automatically.</span>
-                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.6.0</span>
+                    <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.7.0</span>
                 </div>
             </div>
         </section>
@@ -2485,7 +2503,7 @@
                 sunglasses: { label: 'Sunglasses', reveals: 'Eye Color' },
                 mask: { label: 'Mouth Masks', reveals: 'Beard / No Beard' }
             };
-            const FRONTEND_VERSION = '1.6.0';
+            const FRONTEND_VERSION = '1.7.0';
             const ROLE_META = {
                 citizen: {
                     label: 'Citizen',
@@ -2951,35 +2969,38 @@
                                 playTone(293.66, { dur: 0.55, type: 'sine', vol: 0.20, delay: 0.30, attack: 0.04 });
                                 break;
                             case 'nightfall':
-                                playTone(73.42, { dur: 0.90, type: 'sine', vol: 0.24, slideTo: 55.00, attack: 0.08, directMaster: true });
-                                // Night wind blowing gently through the pine woods
-                                playNoiseBand({ dur: 2.25, filterType: 'bandpass', startHz: 240, endHz: 520, q: 1.9, vol: 0.20, delay: 0.05, attack: 0.60, directMaster: true });
-                                playNoiseBand({ dur: 1.40, filterType: 'bandpass', startHz: 460, endHz: 220, q: 1.5, vol: 0.14, delay: 1.25, attack: 0.35, directMaster: true });
-                                // Distant nocturnal crickets (3-pulse trills)
-                                [0.22, 0.96, 1.58].forEach((baseDelay, cIdx) => {
+                                // Breathy "SHHH" whisper before nocturnal ambience
+                                playNoiseBand({ dur: 0.90, filterType: 'bandpass', startHz: 3400, endHz: 4600, q: 2.2, vol: 0.28, delay: 0.02, attack: 0.14, directMaster: true });
+                                playNoiseBand({ dur: 0.85, filterType: 'bandpass', startHz: 5200, endHz: 2900, q: 1.6, vol: 0.20, delay: 0.06, attack: 0.16, directMaster: true });
+                                playTone(73.42, { dur: 0.85, type: 'sine', vol: 0.18, slideTo: 55.00, delay: 0.05, attack: 0.08, directMaster: true });
+                                // Gentle pine wind & nocturnal crickets fading in smoothly after whisper
+                                playNoiseBand({ dur: 1.85, filterType: 'bandpass', startHz: 240, endHz: 480, q: 1.8, vol: 0.12, delay: 1.05, attack: 0.50, directMaster: true });
+                                [1.15, 1.85, 2.55].forEach((baseDelay, cIdx) => {
                                     const hz = cIdx === 1 ? 4250 : 3950;
                                     [0, 0.052, 0.104].forEach(pulse => {
-                                        playTone(hz, { dur: 0.042, type: 'sine', vol: 0.085, delay: baseDelay + pulse, attack: 0.006, directMaster: true });
+                                        playTone(hz, { dur: 0.042, type: 'sine', vol: 0.075, delay: baseDelay + pulse, attack: 0.006, directMaster: true });
                                     });
                                 });
                                 break;
                             case 'morning_sunrise':
-                                // Delicate morning birds chirping
-                                playTone(2250, { dur: 0.09, type: 'sine', vol: 0.09, slideTo: 3150, delay: 0.08, attack: 0.012, directMaster: true });
-                                playTone(2950, { dur: 0.08, type: 'sine', vol: 0.08, slideTo: 2450, delay: 0.20, attack: 0.01, directMaster: true });
-                                playTone(2600, { dur: 0.10, type: 'sine', vol: 0.09, slideTo: 3400, delay: 0.34, attack: 0.012, directMaster: true });
-                                // Rooster morning crow ("cock-a-doodle-doo" soft cadence)
-                                playTone(560, { dur: 0.11, type: 'sawtooth', vol: 0.07, slideTo: 720, delay: 0.65, attack: 0.015 });
-                                playTone(680, { dur: 0.11, type: 'sawtooth', vol: 0.08, slideTo: 810, delay: 0.80, attack: 0.015 });
-                                playTone(760, { dur: 0.13, type: 'sawtooth', vol: 0.09, slideTo: 920, delay: 0.95, attack: 0.015 });
-                                playTone(910, { dur: 0.56, type: 'sawtooth', vol: 0.10, slideTo: 540, delay: 1.11, attack: 0.025 });
-                                // Second distant songbird reply
-                                playTone(2450, { dur: 0.09, type: 'sine', vol: 0.08, slideTo: 3250, delay: 1.95, attack: 0.01, directMaster: true });
-                                playTone(3100, { dur: 0.11, type: 'sine', vol: 0.08, slideTo: 2650, delay: 2.09, attack: 0.01, directMaster: true });
+                                // Unmistakable Rooster Crow ("Cock-a-doodle-doooo!") right as dawn breaks
+                                playTone(640, { dur: 0.14, type: 'sawtooth', vol: 0.20, slideTo: 820, delay: 0.05, attack: 0.015, directMaster: true });
+                                playTone(1280, { dur: 0.14, type: 'triangle', vol: 0.12, slideTo: 1640, delay: 0.05, attack: 0.015, directMaster: true });
+                                playTone(740, { dur: 0.11, type: 'sawtooth', vol: 0.20, slideTo: 880, delay: 0.22, attack: 0.012, directMaster: true });
+                                playTone(820, { dur: 0.14, type: 'sawtooth', vol: 0.22, slideTo: 980, delay: 0.36, attack: 0.015, directMaster: true });
+                                playTone(1040, { dur: 0.78, type: 'sawtooth', vol: 0.24, slideTo: 590, delay: 0.54, attack: 0.02, directMaster: true });
+                                playTone(2080, { dur: 0.74, type: 'triangle', vol: 0.12, slideTo: 1180, delay: 0.54, attack: 0.025, directMaster: true });
+                                // Morning songbirds following the rooster call
+                                playTone(2250, { dur: 0.09, type: 'sine', vol: 0.09, slideTo: 3150, delay: 1.48, attack: 0.012, directMaster: true });
+                                playTone(2950, { dur: 0.08, type: 'sine', vol: 0.08, slideTo: 2450, delay: 1.60, attack: 0.01, directMaster: true });
+                                playTone(2450, { dur: 0.10, type: 'sine', vol: 0.08, slideTo: 3350, delay: 1.76, attack: 0.012, directMaster: true });
                                 break;
                             case 'knife_slice':
-                                playNoiseBand({ dur: 0.13, filterType: 'bandpass', startHz: 1700, endHz: 4800, q: 2.4, vol: 0.34, delay: 0.0, attack: 0.008, directMaster: true });
-                                playTone(2450, { dur: 0.12, type: 'sine', vol: 0.16, slideTo: 920, delay: 0.01, attack: 0.008, directMaster: true });
+                                // Sharp blade whip + metallic steel ring + clean slice impact
+                                playNoiseBand({ dur: 0.24, filterType: 'bandpass', startHz: 2200, endHz: 5800, q: 2.5, vol: 0.36, delay: 0.00, attack: 0.006, directMaster: true });
+                                playTone(3600, { dur: 0.16, type: 'sine', vol: 0.18, slideTo: 1400, delay: 0.01, attack: 0.005, directMaster: true });
+                                playTone(2650, { dur: 0.22, type: 'triangle', vol: 0.14, slideTo: 980, delay: 0.03, attack: 0.008, directMaster: true });
+                                playTone(125, { dur: 0.18, type: 'triangle', vol: 0.24, slideTo: 52, delay: 0.10, attack: 0.008, directMaster: true });
                                 break;
                             case 'innocent_executed':
                                 playTone(293.66, { dur: 0.55, type: 'sine', vol: 0.22, delay: 0.00, attack: 0.04 });
@@ -2991,8 +3012,12 @@
                                 playTone(440.00, { dur: 0.45, type: 'sine', vol: 0.16, delay: 0.14, attack: 0.05 });
                                 break;
                             case 'inspect_scan':
-                                playTone(196.00, { dur: 0.26, type: 'sine', vol: 0.16, slideTo: 246.94, attack: 0.04 });
-                                playTone(261.63, { dur: 0.28, type: 'sine', vol: 0.14, delay: 0.38, slideTo: 329.63, attack: 0.04 });
+                                // Crisp forensic body scanner sweep (laser sonar pulses)
+                                playNoiseBand({ dur: 0.85, filterType: 'bandpass', startHz: 1100, endHz: 3200, q: 3.2, vol: 0.12, delay: 0.02, attack: 0.04, directMaster: true });
+                                playTone(660.00, { dur: 0.18, type: 'sine', vol: 0.18, slideTo: 1120, delay: 0.00, attack: 0.015, directMaster: true });
+                                playTone(880.00, { dur: 0.18, type: 'sine', vol: 0.18, slideTo: 1480, delay: 0.24, attack: 0.015, directMaster: true });
+                                playTone(1046.50, { dur: 0.18, type: 'sine', vol: 0.18, slideTo: 1760, delay: 0.48, attack: 0.015, directMaster: true });
+                                playTone(1318.51, { dur: 0.24, type: 'triangle', vol: 0.16, slideTo: 2093, delay: 0.72, attack: 0.015, directMaster: true });
                                 break;
                             case 'inspect_gunda':
                                 playTone(146.83, { dur: 0.50, type: 'triangle', vol: 0.32, slideTo: 103.83, attack: 0.015, directMaster: true });
@@ -3031,15 +3056,16 @@
                                 playTone(523.25, { dur: 0.45, type: 'sine', vol: 0.22, delay: 0.22, attack: 0.03 });
                                 break;
                             case 'saved':
-                                // Warm holy choir / angelic organ shimmer + delicate ascending harp
-                                playTone(261.63, { dur: 1.45, type: 'sine', vol: 0.15, delay: 0.00, attack: 0.22 });
-                                playTone(329.63, { dur: 1.45, type: 'sine', vol: 0.14, delay: 0.04, attack: 0.22 });
-                                playTone(392.00, { dur: 1.45, type: 'sine', vol: 0.13, delay: 0.08, attack: 0.22 });
-                                playTone(523.25, { dur: 1.35, type: 'sine', vol: 0.12, delay: 0.12, attack: 0.24 });
-                                playTone(659.25, { dur: 0.36, type: 'sine', vol: 0.12, delay: 0.08, attack: 0.02, directMaster: true });
-                                playTone(783.99, { dur: 0.40, type: 'sine', vol: 0.12, delay: 0.22, attack: 0.02, directMaster: true });
-                                playTone(987.77, { dur: 0.50, type: 'sine', vol: 0.12, delay: 0.36, attack: 0.02, directMaster: true });
-                                playTone(1046.50, { dur: 0.72, type: 'sine', vol: 0.11, delay: 0.52, attack: 0.03, directMaster: true });
+                                // Radiant angelic choir triad + celestial ascending harp shimmer
+                                playTone(261.63, { dur: 1.25, type: 'sine', vol: 0.20, delay: 0.00, attack: 0.18, directMaster: true });
+                                playTone(329.63, { dur: 1.25, type: 'sine', vol: 0.18, delay: 0.04, attack: 0.18, directMaster: true });
+                                playTone(392.00, { dur: 1.25, type: 'sine', vol: 0.18, delay: 0.08, attack: 0.18, directMaster: true });
+                                playTone(523.25, { dur: 1.20, type: 'triangle', vol: 0.14, delay: 0.10, attack: 0.20, directMaster: true });
+                                playTone(659.25, { dur: 0.34, type: 'sine', vol: 0.16, delay: 0.06, attack: 0.02, directMaster: true });
+                                playTone(783.99, { dur: 0.38, type: 'sine', vol: 0.16, delay: 0.18, attack: 0.02, directMaster: true });
+                                playTone(987.77, { dur: 0.44, type: 'sine', vol: 0.16, delay: 0.30, attack: 0.02, directMaster: true });
+                                playTone(1046.50, { dur: 0.56, type: 'sine', vol: 0.17, delay: 0.44, attack: 0.02, directMaster: true });
+                                playTone(1318.51, { dur: 0.65, type: 'sine', vol: 0.15, delay: 0.58, attack: 0.03, directMaster: true });
                                 break;
                             case 'clue':
                                 playTone(440.00, { dur: 0.30, type: 'sine', vol: 0.20, delay: 0.00, attack: 0.03 });
@@ -4105,7 +4131,7 @@
                             }, 1600);
                         }, 1450);
                     }, 1550);
-                }, 2650);
+                }, 3600);
             }
 
             function finishCardDealIntoBriefing(view, instant = true) {
@@ -7664,7 +7690,7 @@
                     hidePhaseOverlay();
                     if (!res.executedId) {
                         SoundEngine.playSfx('no_majority');
-                        NarratorEngine.speak('Man y\'all couldn\'t agree on nobody?! Zero votes hit majority, everybody awkward as hell right now.');
+                        NarratorEngine.speakDelayed('Man y\'all couldn\'t agree on nobody?! Zero votes hit majority, everybody awkward as hell right now.', 700, () => serverView?.phase === 'vote_result' || demoState?.active);
                     }
                     SoundEngine.setMusicTheme('discussion');
                     showScreen('screen-vote-result');
@@ -7793,7 +7819,7 @@
                     clearTimers();
                     SoundEngine.playSfx(side === 'gunda' ? 'defeat' : 'victory');
                     SoundEngine.setMusicTheme(side === 'gunda' ? 'defeat' : 'victory');
-                    NarratorEngine.speak(`${outcome.title || 'Game Over'}! What a wild night at the cabin bro! ${outcome.desc || ''}`);
+                    NarratorEngine.speakDelayed(`${outcome.title || 'Game Over'}! What a wild night at the cabin bro! ${outcome.desc || ''}`, 1200, () => serverView?.phase === 'gameover' || demoState?.active);
                     showScreen('screen-gameover');
                 }
                 updateHud();
@@ -8673,7 +8699,7 @@
                         SoundEngine.unlock();
                         SoundEngine.playSfx('car_start');
                         SoundEngine.setMusicTheme('travel');
-                        NarratorEngine.speak('Ayoo, what is going ON in this cabin bro?! Night is closing in, everybody stay woke!');
+                        NarratorEngine.speakDelayed('Ayoo, what is going ON in this cabin bro?! Night is closing in, everybody stay woke!', 720, () => lastRenderedPhaseKey === phaseKey);
                         showScreen('screen-setup');
                         const driver = state?.players?.[0] || null;
                         const stageEl = $('setup-world-stage');
@@ -8698,7 +8724,7 @@
                     if (isNewPhase) {
                         hidePhaseOverlay();
                         playCardShuffleAndDeal(view);
-                        NarratorEngine.speak('Shuffling the secret cards! See what card you pulled, then put on your disguise!');
+                        NarratorEngine.speakDelayed('Shuffling the secret cards! See what card you pulled, then put on your disguise!', 1080, () => lastRenderedPhaseKey === phaseKey);
                     }
                     updateHud();
                     const readySet = new Set(state?.readyPlayerIds || []);
@@ -8743,7 +8769,7 @@
                         const nightSub = needItem
                             ? 'Gather in the dark — Town Disguise Vote begins as night falls…'
                             : 'The sun sets as the moon rises over the cabin…';
-                        NarratorEngine.speak(needItem ? 'Lights out! Town gotta snatch somebody disguise off tonight. Lock in!' : 'Lights out in the cabin! Somebody finna do something crazy tonight, lock your doors bro!');
+                        NarratorEngine.speakDelayed(needItem ? 'Lights out! Town gotta snatch somebody disguise off tonight. Lock in!' : 'Lights out in the cabin! Somebody finna do something crazy tonight, lock your doors bro!', 1020, () => lastRenderedPhaseKey === phaseKey);
                         showPhaseOverlay(renderNightfallScreenSVG(round, nightSub), 'scene-hold-anim');
                     }
                     updateHud();
@@ -8765,7 +8791,7 @@
                         SoundEngine.playSfxDelayed('item_removed', 1820);
                         SoundEngine.setMusicTheme('night');
                         const meta = COVERING_META[res.winningKey];
-                        if (meta) NarratorEngine.speak(`Town just snatched the ${meta.label} right off y'all! ${meta.reveals} are wide open now, no hiding!`);
+                        if (meta) NarratorEngine.speakDelayed(`Town just snatched the ${meta.label} right off y'all! ${meta.reveals} are wide open now, no hiding!`, 2400, () => lastRenderedPhaseKey === phaseKey);
                         showPhaseOverlay(renderPublicCoveringStripScene(res.winningKey, summaryText), 'scene-hold-anim');
                     }
                     updateHud();
@@ -8825,8 +8851,8 @@
                         if (victim) {
                             const story = state.morningReveal.story || `Ayoo somebody check on ${victim.name} bro, they did NOT make it through the night!`;
                             SoundEngine.playSfx('knife_slice');
-                            SoundEngine.playSfxDelayed('gavel', 120);
-                            NarratorEngine.speak(story);
+                            SoundEngine.playSfxDelayed('gavel', 320);
+                            NarratorEngine.speakDelayed(story, 850, () => lastRenderedPhaseKey === phaseKey);
                             showPhaseOverlay(
                                 renderComicImpactScene(
                                     'eliminated',
@@ -8851,7 +8877,7 @@
                         if (saved) {
                             const story = state.morningReveal.story || `Medic pulled up clutch as hell and dragged ${saved.name} back from the edge!`;
                             SoundEngine.playSfx('saved');
-                            NarratorEngine.speak(story);
+                            NarratorEngine.speakDelayed(story, 1380, () => lastRenderedPhaseKey === phaseKey);
                             showPhaseOverlay(renderSavedReviveScene(saved), 'scene-hold-anim');
                         }
                     }
@@ -8866,8 +8892,8 @@
                         const leaked = state.morningReveal.leakedWeapon;
                         const article = /^[aeiou]/i.test(leaked.label || '') ? 'an' : 'a';
                         SoundEngine.playSfx('inspect_scan');
-                        SoundEngine.playSfxDelayed('clue', 1580);
-                        NarratorEngine.speakDelayed(`WAIT A MINUTE! Detective forensics came back! A Gunda is carrying ${article} ${leaked.label} out here! Coulda Been NYC is shaking!`, 1350, () => lastRenderedPhaseKey === phaseKey);
+                        SoundEngine.playSfxDelayed('clue', 1120);
+                        NarratorEngine.speakDelayed(`WAIT A MINUTE! Detective forensics came back! A Gunda is carrying ${article} ${leaked.label} out here! Coulda Been NYC is shaking!`, 1680, () => lastRenderedPhaseKey === phaseKey);
                         showPhaseOverlay(renderPublicWeaponRevealScene(leaked, victim), 'scene-hold-anim', 15000, true);
                     }
                     updateRevealContinueBar(phase);
@@ -8879,8 +8905,8 @@
                         lastMorningHadEvent = true;
                         const wClue = state.morningReveal.witnessClue;
                         SoundEngine.playSfx('inspect_scan');
-                        SoundEngine.playSfxDelayed('clue', 1580);
-                        NarratorEngine.speakDelayed(`Ayoo right after the Medic rescue, a witness spotted a real clue! Look out for ${wClue.label}!`, 1350, () => lastRenderedPhaseKey === phaseKey);
+                        SoundEngine.playSfxDelayed('clue', 1120);
+                        NarratorEngine.speakDelayed(`Ayoo right after the Medic rescue, a witness spotted a real clue! Look out for ${wClue.label}!`, 1680, () => lastRenderedPhaseKey === phaseKey);
                         showPhaseOverlay(renderPublicCharacteristicRevealScene(wClue), 'scene-hold-anim', 15000, true);
                     }
                     updateRevealContinueBar(phase);
@@ -8915,7 +8941,8 @@
                         const execP = state.players.find(p => p.id === res.executedId);
                         if (execP) {
                             const votesGot = res.tallies?.[execP.id] || 0;
-                            SoundEngine.playSfx('gavel');
+                            SoundEngine.playSfx('knife_slice');
+                            SoundEngine.playSfxDelayed('gavel', 360);
                             showPhaseOverlay(
                                 renderComicImpactScene('executed', execP, 'Execution Tribunal', 'DEAD', `${execP.name} Executed!!`, `Majority verdict reached (${votesGot}/${res.totalAlive} votes).`),
                                 'scene-hold-anim'
@@ -8930,8 +8957,8 @@
                         const execP = state.players.find(p => p.id === state.discussion.lastVoteResult.executedId);
                         if (execP) {
                             SoundEngine.playSfx('knife_slice');
-                            SoundEngine.playSfxDelayed('gunda_killed', 140);
-                            NarratorEngine.speak(`BOOOOM! Pack it up! ${execP.name} was a whole Gunda! Get up outta here!`);
+                            SoundEngine.playSfxDelayed('gunda_killed', 380);
+                            NarratorEngine.speakDelayed(`BOOOOM! Pack it up! ${execP.name} was a whole Gunda! Get up outta here!`, 980, () => lastRenderedPhaseKey === phaseKey);
                             showPhaseOverlay(renderGundaKilledScene(execP), 'scene-hold-anim');
                         }
                     }
@@ -8942,8 +8969,9 @@
                     if (isNewPhase && state?.discussion?.lastVoteResult?.executedId) {
                         const execP = state.players.find(p => p.id === state.discussion.lastVoteResult.executedId);
                         if (execP) {
-                            SoundEngine.playSfx('innocent_executed');
-                            NarratorEngine.speak(`Bro WHAT?! Y'all really just voted out ${execP.name} and they were innocent?! Come on man, y'all selling!`);
+                            SoundEngine.playSfx('knife_slice');
+                            SoundEngine.playSfxDelayed('innocent_executed', 380);
+                            NarratorEngine.speakDelayed(`Bro WHAT?! Y'all really just voted out ${execP.name} and they were innocent?! Come on man, y'all selling!`, 1320, () => lastRenderedPhaseKey === phaseKey);
                             showPhaseOverlay(renderInnocentExecutedScene(execP), 'scene-hold-anim');
                         }
                     }
