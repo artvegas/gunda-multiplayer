@@ -773,7 +773,13 @@ function buildSanitizedView(room, viewerId) {
                 citizen: {
                     enabled: isAbilityEnabled(room.config, 'citizenDoubleVote'),
                     doubleVoteUsedRound: match.doubleVoteUsedRound || 0,
-                    roundDoubleVote: match.roundDoubleVote || null,
+                    roundDoubleVote: (
+                        match.roundDoubleVote &&
+                        (
+                            ['vote_result', 'exec_impact', 'gunda_killed', 'innocent_executed', 'item_accel', 'gameover'].includes(room.phase) ||
+                            (viewer && match.roundDoubleVote.voterId === viewer.id)
+                        )
+                    ) ? match.roundDoubleVote : null,
                     myUsedDoubleVote: !!(viewer && viewer.usedDoubleVote)
                 }
             },
@@ -789,7 +795,13 @@ function buildSanitizedView(room, viewerId) {
                 lockedVoterIds,
                 myLockedChoice: match.lockedVotes[viewerId] || null,
                 lastVoteResult: match.lastVoteResult || null,
-                roundDoubleVote: match.roundDoubleVote || null
+                roundDoubleVote: (
+                    match.roundDoubleVote &&
+                    (
+                        ['vote_result', 'exec_impact', 'gunda_killed', 'innocent_executed', 'item_accel', 'gameover'].includes(room.phase) ||
+                        (viewer && match.roundDoubleVote.voterId === viewer.id)
+                    )
+                ) ? match.roundDoubleVote : null
             },
             morningReveal: match.lastMorningEvents || null,
             gameover: match.gameover || null,
@@ -2088,29 +2100,54 @@ function resolveDiscussionVotes(room) {
     const match = room.match;
     const alive = match.players.filter(p => p.alive);
 
-    const tallies = { abstain: 0 };
+    const activeSlam = (match.roundDoubleVote && match.roundDoubleVote.round === room.round) ? match.roundDoubleVote : null;
+    const slamVoterId = activeSlam ? activeSlam.voterId : null;
+    const slamChoiceRaw = (slamVoterId && match.lockedVotes[slamVoterId]) || (activeSlam && activeSlam.targetId) || null;
+    const slamTargetId = (slamChoiceRaw && slamChoiceRaw !== 'abstain' && alive.some(p => p.id === slamChoiceRaw)) ? slamChoiceRaw : null;
+
+    const baseCounts = { abstain: 0 };
     const votersByTarget = { abstain: [] };
     alive.forEach(p => {
-        tallies[p.id] = 0;
+        baseCounts[p.id] = 0;
         votersByTarget[p.id] = [];
     });
 
     alive.forEach(voter => {
         const key = match.lockedVotes[voter.id] || 'abstain';
         const normalizedKey = (key !== 'abstain' && alive.some(p => p.id === key)) ? key : 'abstain';
-        const bonus = (match.roundDoubleVote && match.roundDoubleVote.round === room.round && match.roundDoubleVote.voterId === voter.id) ? 1 : 0;
-        tallies[normalizedKey] = (tallies[normalizedKey] || 0) + 1 + bonus;
-        votersByTarget[normalizedKey].push({ id: voter.id, name: voter.name, bonusVote: bonus });
+        baseCounts[normalizedKey] = (baseCounts[normalizedKey] || 0) + 1;
+        const triggeredSlam = Boolean(activeSlam && slamVoterId === voter.id && normalizedKey === slamTargetId);
+        votersByTarget[normalizedKey].push({ id: voter.id, name: voter.name, bonusVote: triggeredSlam ? 1 : 0 });
     });
 
-    const needed = Math.floor(alive.length / 2) + 1;
-    let executedPlayer = null;
-    for (const p of alive) {
-        if ((tallies[p.id] || 0) >= needed) {
-            executedPlayer = p;
-            break;
-        }
+    const tallies = Object.assign({}, baseCounts);
+    let jurySlam = null;
+    if (activeSlam && slamTargetId && (baseCounts[slamTargetId] || 0) > 0) {
+        const beforeVotes = baseCounts[slamTargetId];
+        const afterVotes = beforeVotes * 2;
+        tallies[slamTargetId] = afterVotes;
+        jurySlam = {
+            round: room.round,
+            voterId: activeSlam.voterId,
+            voterName: activeSlam.voterName,
+            targetId: slamTargetId,
+            targetName: alive.find(p => p.id === slamTargetId)?.name || 'Unknown',
+            baseVotes: beforeVotes,
+            finalVotes: afterVotes
+        };
     }
+
+    const needed = Math.floor(alive.length / 2) + 1;
+    const eligibleExecuted = alive
+        .filter(p => (tallies[p.id] || 0) >= needed)
+        .sort((a, b) => {
+            const diff = (tallies[b.id] || 0) - (tallies[a.id] || 0);
+            if (diff !== 0) return diff;
+            if (jurySlam && a.id === jurySlam.targetId) return -1;
+            if (jurySlam && b.id === jurySlam.targetId) return 1;
+            return 0;
+        });
+    const executedPlayer = eligibleExecuted[0] || null;
 
     const isGundaExecuted = !!(executedPlayer && executedPlayer.role === 'gunda');
     if (executedPlayer) {
@@ -2150,6 +2187,8 @@ function resolveDiscussionVotes(room) {
         isGundaExecuted,
         executedWeapon: executedPlayer ? executedPlayer.weapon : null,
         tallies,
+        baseCounts,
+        jurySlam,
         votersByTarget,
         showItemBonusAnim,
         bonusCutFrom,
@@ -2623,7 +2662,7 @@ function handleWsAction(room, playerId, msg) {
         if (match.doubleVoteUsedRound === room.round) {
             sendToPlayer(room.roomCode, playerId, {
                 type: 'toast',
-                message: `Jury +1 Slam was already claimed this round by ${match.roundDoubleVote?.voterName || 'another Citizen'}!`,
+                message: 'A 2x Jury Slam was already secretly armed by another Citizen this round!',
                 tone: 'error'
             });
             return;
@@ -2632,7 +2671,11 @@ function handleWsAction(room, playerId, msg) {
         match.doubleVoteUsedRound = room.round;
         match.roundDoubleVote = { round: room.round, voterId: player.id, voterName: player.name, targetId: target.id };
         match.lockedVotes[playerId] = target.id;
-        broadcastToast(room, `⚖️ JURY SLAM! ${player.name} added +1 extra vote on ${target.name}!`, 'warn');
+        sendToPlayer(room.roomCode, playerId, {
+            type: 'toast',
+            message: `⚖️ Jury Slam armed on ${target.name} (doubles their ballot votes at results!)`,
+            tone: 'info'
+        });
         const alive = match.players.filter(p => p.alive);
         if (alive.every(p => Boolean(match.lockedVotes[p.id]))) {
             resolveDiscussionVotes(room);

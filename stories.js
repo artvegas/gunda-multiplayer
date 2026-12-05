@@ -233,6 +233,12 @@ const QUIET_STORIES = [
 ];
 
 const KILL_ANIM_CATALOG = {
+    stairs_ambush: {
+        key: 'stairs_ambush',
+        label: 'Stairwell & Basement Ambush',
+        badge: '🪜 STAIRWELL AMBUSH',
+        sfx: 'knife_slice'
+    },
     kitchen_snack: {
         key: 'kitchen_snack',
         label: 'Kitchen & Snack Raid',
@@ -299,14 +305,15 @@ function classifyKillStoryAnim(text) {
     const s = String(text || '').toLowerCase();
     if (/raccoon|squeaky dog toy|goldfish/.test(s)) return 'wildlife_chaos';
     if (/circuit box|hall lamp|hallway bulb|shutting off all the lights|kitchen breaker/.test(s)) return 'breaker_blackout';
+    if (/stairwell|top of the stairs|down the stairs|basement hallway|upstairs|spiral staircase|walked downstairs|went downstairs|bannister|bottom step|down to the dryer|down to the dock|wine cellar/.test(s)) return 'stairs_ambush';
     if (/sectional sofa|recliner|pool table|folding chairs|folded like a laundromat/.test(s)) return 'folded_couch';
     if (/thirst trap|tiktok|ring light|facetime|airpods|ring doorbell|wi-fi|headphones|earbud|pac-man|beat tag|group chat|reply 'lol/.test(s)) return 'tech_distracted';
     if (/neon glow-in-the-dark|squeaky basketball|sneezed|snored|singing r&b|whistling|monologue|humming|voice cracked|doritos flavors out loud/.test(s)) return 'spotlight_exposed';
     if (/mudroom|linen closet|coat closet|shower curtain|attic hatch|bathroom door|wardrobe|bedroom knob|recliner|behind the curtains|curtain/.test(s)) return 'door_closet';
     if (/freezer|fridge|shredded cheese|cheddar|microwav|chicken parm|tupperware|wings|kettle chips|bacon|garlic powder|ice cream|oreos|soup pot|waffles|ramen|snack jar|pantry|cereal/.test(s)) return 'kitchen_snack';
     if (/porch|driveway|hot tub|balcony|glizzies|smoke break|altima|wet deck|mailbox|dock|rooftop|radiator|hiking boots|window|patio|uber eats/.test(s)) return 'freeze_out';
-    if (/socks on polished oak|spiral staircase|slippers|crocs|bannister|screen door|peloton|creakiest plank|chapstick|tangled|bottom step|extra blankets/.test(s)) return 'slip_fall';
-    if (/thud|sauna|fantasy football|uno|fireplace|lint-roll|wine cellar|bar cart|scented candle|garage workbench|conservatory|doorway|shadow move/.test(s)) return 'trap_bonk';
+    if (/socks on polished oak|slippers|crocs|screen door|peloton|creakiest plank|chapstick|tangled|extra blankets/.test(s)) return 'slip_fall';
+    if (/thud|sauna|fantasy football|uno|fireplace|lint-roll|bar cart|scented candle|garage workbench|conservatory|doorway|shadow move/.test(s)) return 'trap_bonk';
     return 'trap_bonk';
 }
 

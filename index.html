@@ -936,169 +936,217 @@
             transform-origin: center;
             animation: blessTouchSpark 1.65s ease-out both;
         }
-        /* Pre-Created Story-Matched Avatar Death Stage Animations */
-        @keyframes deadEyesHide {
-            0%, 42% { opacity: 1; }
-            48%, 100% { opacity: 0; }
-        }
+        /* Story-Acted Multi-Character Death Choreography Stage (Victim + Gunda Logo Attacker) */
+        @keyframes deadEyesHide { 0%, 54% { opacity: 1; } 60%, 100% { opacity: 0; } }
         @keyframes deadXPop {
-            0%, 44% { opacity: 0; transform: scale(0.4); }
-            54% { opacity: 1; transform: scale(1.25); }
-            65%, 100% { opacity: 1; transform: scale(1); }
+            0%, 56% { opacity: 0; transform: scale(0.35); }
+            68% { opacity: 1; transform: scale(1.28); }
+            78%, 100% { opacity: 1; transform: scale(1); }
         }
-        .dead-eyes-live { animation: deadEyesHide 1.6s ease both; }
-        .dead-eyes-ko {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: deadXPop 1.6s ease both;
+        .dead-eyes-live { animation: deadEyesHide 2.4s ease both; }
+        .dead-eyes-ko { transform-box: fill-box; transform-origin: center; animation: deadXPop 2.4s ease both; }
+        @keyframes deathImpactBubblePop {
+            0%, 48% { opacity: 0; transform: scale(0.3); }
+            62% { opacity: 1; transform: scale(1.18); }
+            74%, 100% { opacity: 1; transform: scale(1); }
         }
+        .choreo-fx-pop { transform-box: fill-box; transform-origin: center; animation: deathImpactBubblePop 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
         @keyframes deathDizzyOrbit {
-            0%, 45% { opacity: 0; transform: scale(0.4) rotate(0deg); }
-            58% { opacity: 1; transform: scale(1.05) rotate(35deg); }
-            100% { opacity: 1; transform: scale(1) rotate(395deg); }
+            0%, 58% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+            72% { opacity: 1; transform: scale(1.05) rotate(30deg); }
+            100% { opacity: 1; transform: scale(1) rotate(390deg); }
         }
-        .death-dizzy-stars {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: deathDizzyOrbit 2.4s linear both;
-        }
-        @keyframes deathPropPop {
-            0% { opacity: 0; transform: scale(0.6) translateY(8px); }
-            24% { opacity: 1; transform: scale(1.06) translateY(0px); }
-            100% { opacity: 1; transform: scale(1) translateY(0px); }
-        }
-        .death-prop-anim { animation: deathPropPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .death-dizzy-stars { transform-box: fill-box; transform-origin: center; animation: deathDizzyOrbit 2.6s linear both; }
 
-        @keyframes deathSlipFall {
-            0% { transform: translate(0, 0) rotate(0deg); }
-            22% { transform: translate(-18px, -4px) rotate(-11deg); }
-            42% { transform: translate(16px, -18px) rotate(16deg); }
-            62% { transform: translate(22px, 14px) rotate(72deg); }
-            78% { transform: translate(18px, 20px) rotate(88deg) scale(0.95); }
-            100% { transform: translate(16px, 18px) rotate(84deg) scale(0.96); filter: drop-shadow(0 12px 24px rgba(0,0,0,0.8)); }
+        /* 1. Stairs Choke Ambush */
+        @keyframes choreoVStairs {
+            0% { transform: translate(22px, 12px); }
+            18% { transform: translate(60px, 40px); }
+            36% { transform: translate(98px, 68px); }
+            50% { transform: translate(132px, 88px); }
+            58% { transform: translate(129px, 84px) rotate(-5deg); }
+            66% { transform: translate(135px, 83px) rotate(5deg); }
+            74% { transform: translate(129px, 85px) rotate(-6deg); }
+            88%, 100% { transform: translate(128px, 114px) rotate(-78deg); filter: brightness(0.92); }
         }
-        .death-anim-slip_fall {
-            transform-origin: center 75%;
-            animation: deathSlipFall 1.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        @keyframes choreoGStairs {
+            0%, 38% { opacity: 0.28; transform: translate(278px, 86px); }
+            52% { opacity: 1; transform: translate(186px, 84px) scale(1.04); filter: drop-shadow(0 0 18px rgba(244,63,94,0.8)); }
+            76% { opacity: 1; transform: translate(184px, 84px); }
+            90%, 100% { opacity: 0.96; transform: translate(212px, 86px); }
         }
+        .choreo-v-stairs_ambush { transform-box: fill-box; transform-origin: 42px 72px; animation: choreoVStairs 2.5s cubic-bezier(0.25, 0.9, 0.3, 1) both; }
+        .choreo-g-stairs_ambush { animation: choreoGStairs 2.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-        @keyframes deathKitchenSnack {
-            0% { transform: translate(0, 0) scale(1); filter: brightness(1.08); }
-            30% { transform: translate(-6px, -4px) rotate(-4deg); filter: brightness(1.12); }
-            50% { transform: translate(4px, 0px) rotate(3deg); filter: brightness(0.45); }
-            72% { transform: translate(46px, 12px) rotate(26deg) scale(0.88); filter: brightness(0.95) drop-shadow(0 0 20px rgba(244,63,94,0.65)); }
-            100% { transform: translate(22px, 14px) rotate(20deg) scale(0.92); opacity: 0.92; }
+        /* 2. Kitchen Snack / Fridge Raid */
+        @keyframes choreoVKitchen {
+            0% { transform: translate(34px, 86px); }
+            34% { transform: translate(116px, 86px); }
+            48% { transform: translate(112px, 86px) rotate(-4deg); filter: brightness(0.5); }
+            72% { transform: translate(202px, 92px) rotate(24deg) scale(0.9); }
+            90%, 100% { transform: translate(196px, 110px) rotate(82deg) scale(0.88); }
         }
-        .death-anim-kitchen_snack {
-            transform-origin: center bottom;
-            animation: deathKitchenSnack 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        @keyframes choreoGKitchen {
+            0%, 34% { opacity: 0; transform: translate(282px, 84px); }
+            54% { opacity: 1; transform: translate(172px, 84px) scale(1.05); filter: drop-shadow(0 0 18px rgba(244,63,94,0.75)); }
+            84%, 100% { opacity: 1; transform: translate(224px, 86px); }
         }
+        .choreo-v-kitchen_snack { transform-box: fill-box; transform-origin: 42px 70px; animation: choreoVKitchen 2.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .choreo-g-kitchen_snack { animation: choreoGKitchen 2.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-        @keyframes deathDoorCloset {
-            0% { transform: translate(0, 0) scale(1); }
-            36% { transform: translate(0, -5px) scale(1.05); }
-            56% { transform: translate(-8px, 2px) scale(0.95) rotate(-6deg); }
-            82%, 100% { transform: translate(0px, 12px) scale(0.78) rotate(8deg); filter: brightness(0.78) drop-shadow(0 0 24px rgba(225,29,72,0.75)); }
+        /* 3. Door / Closet Ambush */
+        @keyframes choreoVDoor {
+            0% { transform: translate(48px, 88px); }
+            34% { transform: translate(122px, 88px); }
+            52% { transform: translate(114px, 84px) scale(1.05); }
+            80%, 100% { transform: translate(204px, 96px) scale(0.76) rotate(12deg); opacity: 0.72; }
         }
-        .death-anim-door_closet {
-            transform-origin: center center;
-            animation: deathDoorCloset 1.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        @keyframes choreoGDoor {
+            0%, 30% { opacity: 0; transform: translate(232px, 86px) scale(0.8); }
+            50% { opacity: 1; transform: translate(168px, 86px) scale(1.05); filter: drop-shadow(0 0 20px rgba(225,29,72,0.85)); }
+            82%, 100% { opacity: 0.92; transform: translate(218px, 86px) scale(0.92); }
         }
-        @keyframes doorCreepEyes {
-            0%, 15% { opacity: 0; transform: scaleX(0.2); }
-            35%, 72% { opacity: 1; transform: scaleX(1); }
-            100% { opacity: 0.65; transform: scaleX(0.9); }
+        @keyframes choreoDoorSwing {
+            0%, 24% { transform: scaleX(1); }
+            46%, 72% { transform: scaleX(0.22); }
+            86%, 100% { transform: scaleX(0.92); }
         }
-        .door-creep-eyes { transform-box: fill-box; transform-origin: center; animation: doorCreepEyes 1.7s ease both; }
+        .choreo-v-door_closet { transform-box: fill-box; transform-origin: center center; animation: choreoVDoor 2.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .choreo-g-door_closet { animation: choreoGDoor 2.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .choreo-door-panel { transform-box: fill-box; transform-origin: right center; animation: choreoDoorSwing 2.45s ease both; }
 
-        @keyframes deathTechDistracted {
-            0% { transform: translate(0, 0) rotate(0deg); }
-            35% { transform: translate(0, 2px) rotate(-3deg); filter: drop-shadow(0 0 18px rgba(56,189,248,0.6)); }
-            55% { transform: translate(8px, -6px) rotate(8deg); filter: brightness(1.3); }
-            78%, 100% { transform: translate(6px, 16px) rotate(-24deg) scale(0.94); filter: drop-shadow(0 12px 24px rgba(244,63,94,0.6)); }
+        /* 4. Phone / Tech Distracted */
+        @keyframes choreoVTech {
+            0%, 42% { transform: translate(98px, 88px); filter: drop-shadow(0 0 14px rgba(56,189,248,0.65)); }
+            58% { transform: translate(92px, 82px) rotate(-8deg); filter: brightness(1.3); }
+            84%, 100% { transform: translate(90px, 110px) rotate(-78deg); }
         }
-        .death-anim-tech_distracted {
-            transform-origin: center bottom;
-            animation: deathTechDistracted 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        @keyframes choreoGTech {
+            0%, 15% { opacity: 0.2; transform: translate(296px, 86px); }
+            48% { opacity: 1; transform: translate(152px, 86px) scale(1.04); filter: drop-shadow(0 0 18px rgba(244,63,94,0.8)); }
+            84%, 100% { opacity: 0.95; transform: translate(190px, 88px); }
         }
+        .choreo-v-tech_distracted { transform-box: fill-box; transform-origin: 42px 72px; animation: choreoVTech 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .choreo-g-tech_distracted { animation: choreoGTech 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-        @keyframes deathFreezeOut {
-            0% { transform: translate(0, 0); }
-            12% { transform: translate(-4px, 0); }
-            24% { transform: translate(4px, 0); }
-            36% { transform: translate(-4px, 0); filter: saturate(0.8) hue-rotate(155deg) brightness(1.12); }
-            54% { transform: translate(0, -3px) rotate(-8deg); filter: saturate(0.75) hue-rotate(175deg) brightness(1.22) drop-shadow(0 0 22px rgba(56,189,248,0.8)); }
-            82%, 100% { transform: translate(-10px, 20px) rotate(-74deg) scale(0.95); filter: saturate(0.65) hue-rotate(175deg) brightness(1.1) drop-shadow(0 10px 22px rgba(56,189,248,0.65)); }
+        /* 5. Freeze Outside Ambush */
+        @keyframes choreoVFreeze {
+            0% { transform: translate(42px, 88px); }
+            24% { transform: translate(98px, 88px); }
+            34% { transform: translate(95px, 88px); }
+            42% { transform: translate(101px, 88px); filter: saturate(0.8) hue-rotate(165deg) brightness(1.15); }
+            56% { transform: translate(96px, 84px) rotate(-10deg); filter: saturate(0.75) hue-rotate(175deg) brightness(1.22); }
+            84%, 100% { transform: translate(88px, 114px) rotate(-80deg); filter: saturate(0.65) hue-rotate(175deg) brightness(1.1); }
         }
-        .death-anim-freeze_out {
-            transform-origin: center 78%;
-            animation: deathFreezeOut 1.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+        @keyframes choreoGFreeze {
+            0%, 28% { opacity: 0; transform: translate(292px, 86px); }
+            54% { opacity: 1; transform: translate(154px, 86px) scale(1.05); filter: drop-shadow(0 0 18px rgba(56,189,248,0.7)); }
+            86%, 100% { opacity: 0.95; transform: translate(198px, 86px); }
         }
+        .choreo-v-freeze_out { transform-box: fill-box; transform-origin: 42px 74px; animation: choreoVFreeze 2.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .choreo-g-freeze_out { animation: choreoGFreeze 2.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-        @keyframes deathBreakerBlackout {
-            0%, 28% { transform: scale(1); filter: brightness(0.45); }
-            38% { transform: translate(-5px, -6px) scale(1.07); filter: brightness(2.1) contrast(1.4) drop-shadow(0 0 28px rgba(250,204,21,0.95)); }
-            48% { transform: translate(5px, -2px) scale(1.03); filter: brightness(0.35); }
-            60% { transform: translate(-3px, 2px); filter: brightness(1.65) drop-shadow(0 0 22px rgba(244,63,94,0.8)); }
-            82%, 100% { transform: translate(4px, 18px) rotate(18deg) scale(0.92); filter: brightness(0.92) drop-shadow(0 10px 24px rgba(0,0,0,0.9)); }
+        /* 6. Circuit Breaker Blackout */
+        @keyframes choreoVBreaker {
+            0%, 32% { transform: translate(82px, 88px); filter: brightness(0.7); }
+            46% { transform: translate(86px, 80px) scale(1.06); filter: brightness(2.0) drop-shadow(0 0 24px rgba(250,204,21,0.95)); }
+            58% { transform: translate(80px, 86px); filter: brightness(0.45); }
+            82%, 100% { transform: translate(82px, 112px) rotate(-75deg); filter: brightness(0.95); }
         }
-        .death-anim-breaker_blackout {
-            transform-origin: center bottom;
-            animation: deathBreakerBlackout 1.65s ease-out both;
+        @keyframes choreoGBreaker {
+            0%, 36% { opacity: 0; transform: translate(284px, 86px); }
+            54% { opacity: 1; transform: translate(144px, 86px) scale(1.05); filter: drop-shadow(0 0 20px rgba(250,204,21,0.85)); }
+            86%, 100% { opacity: 0.95; transform: translate(188px, 88px); }
         }
+        .choreo-v-breaker_blackout { transform-box: fill-box; transform-origin: 42px 72px; animation: choreoVBreaker 2.4s ease-out both; }
+        .choreo-g-breaker_blackout { animation: choreoGBreaker 2.4s ease-out both; }
 
-        @keyframes deathFoldedCouch {
-            0% { transform: translateY(0) scale(1, 1); }
-            28% { transform: translateY(-22px) scale(0.94, 1.08); }
-            54% { transform: translateY(36px) scale(1.38, 0.32) rotate(8deg); filter: drop-shadow(0 0 24px rgba(244,63,94,0.75)); }
-            72% { transform: translateY(26px) scale(1.18, 0.48) rotate(5deg); }
-            100% { transform: translateY(28px) scale(1.24, 0.42) rotate(7deg); filter: drop-shadow(0 12px 22px rgba(0,0,0,0.8)); }
+        /* 7. Folded / Sofa Ambush */
+        @keyframes choreoVFolded {
+            0% { transform: translate(58px, 88px); }
+            30% { transform: translate(118px, 60px) scale(0.95, 1.06); }
+            56% { transform: translate(106px, 134px) scale(1.36, 0.34) rotate(8deg); filter: drop-shadow(0 0 18px rgba(244,63,94,0.8)); }
+            82%, 100% { transform: translate(108px, 128px) scale(1.24, 0.42) rotate(6deg); }
         }
-        .death-anim-folded_couch {
-            transform-origin: center bottom;
-            animation: deathFoldedCouch 1.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        @keyframes choreoGFolded {
+            0%, 26% { opacity: 0; transform: translate(284px, 84px); }
+            50% { opacity: 1; transform: translate(168px, 84px) scale(1.06); }
+            84%, 100% { opacity: 0.96; transform: translate(204px, 86px); }
         }
+        .choreo-v-folded_couch { transform-box: fill-box; transform-origin: 42px 78px; animation: choreoVFolded 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .choreo-g-folded_couch { animation: choreoGFolded 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-        @keyframes deathSpotlightExposed {
-            0% { transform: scale(1); filter: brightness(0.75); }
-            30% { transform: translateY(-10px) scale(1.06); filter: brightness(1.35) drop-shadow(0 0 28px rgba(250,204,21,0.9)); }
-            55% { transform: translateY(2px) rotate(-10deg); filter: drop-shadow(0 0 28px rgba(244,63,94,0.9)); }
-            82%, 100% { transform: translateY(16px) rotate(-22deg) scale(0.94); filter: drop-shadow(0 10px 24px rgba(244,63,94,0.65)); }
+        /* 8. Slip & Takedown */
+        @keyframes choreoVSlip {
+            0% { transform: translate(26px, 88px) rotate(0deg); }
+            24% { transform: translate(78px, 80px) rotate(-18deg); }
+            46% { transform: translate(134px, 64px) rotate(18deg); }
+            68%, 100% { transform: translate(122px, 114px) rotate(86deg); }
         }
-        .death-anim-spotlight_exposed {
-            transform-origin: center bottom;
-            animation: deathSpotlightExposed 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        @keyframes choreoGSlip {
+            0%, 28% { opacity: 0.3; transform: translate(272px, 86px); }
+            50% { opacity: 1; transform: translate(186px, 84px) scale(1.05); }
+            84%, 100% { opacity: 0.96; transform: translate(212px, 86px); }
         }
+        .choreo-v-slip_fall { transform-box: fill-box; transform-origin: 42px 70px; animation: choreoVSlip 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .choreo-g-slip_fall { animation: choreoGSlip 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-        @keyframes deathWildlifeChaos {
-            0% { transform: translate(0, 0) rotate(0deg); }
-            26% { transform: translate(0, -32px) rotate(-14deg) scale(1.05); }
-            52% { transform: translate(-14px, 8px) rotate(35deg); }
-            78%, 100% { transform: translate(-16px, 22px) rotate(96deg) scale(0.93); filter: drop-shadow(0 10px 22px rgba(0,0,0,0.85)); }
+        /* 9. Cover Blown / Spotlight Ambush */
+        @keyframes choreoVSpot {
+            0%, 34% { transform: translate(110px, 88px); }
+            48% { transform: translate(106px, 76px) scale(1.06); filter: drop-shadow(0 0 20px rgba(250,204,21,0.9)); }
+            80%, 100% { transform: translate(96px, 112px) rotate(-78deg); }
         }
-        .death-anim-wildlife_chaos {
-            transform-origin: center 70%;
-            animation: deathWildlifeChaos 1.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        @keyframes choreoGSpot {
+            0%, 30% { opacity: 0; transform: translate(294px, 86px); }
+            54% { opacity: 1; transform: translate(162px, 86px) scale(1.05); filter: drop-shadow(0 0 20px rgba(244,63,94,0.85)); }
+            84%, 100% { opacity: 0.96; transform: translate(200px, 86px); }
         }
+        .choreo-v-spotlight_exposed { transform-box: fill-box; transform-origin: 42px 72px; animation: choreoVSpot 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .choreo-g-spotlight_exposed { animation: choreoGSpot 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-        @keyframes deathTrapBonk {
-            0% { transform: translateY(0) scale(1); }
-            42% { transform: translateY(0) scale(1); }
-            54% { transform: translateY(16px) scale(1.18, 0.72); filter: drop-shadow(0 0 26px rgba(244,63,94,0.9)); }
-            74% { transform: translateY(8px) scale(1.04, 0.9) rotate(11deg); }
-            100% { transform: translateY(10px) scale(1, 0.94) rotate(12deg); }
+        /* 10. Wildlife / Squeaky Toy Ambush */
+        @keyframes choreoVWild {
+            0% { transform: translate(40px, 88px); }
+            30% { transform: translate(98px, 88px); }
+            48% { transform: translate(108px, 46px) rotate(-16deg); }
+            76%, 100% { transform: translate(104px, 114px) rotate(-84deg); }
         }
-        .death-anim-trap_bonk {
-            transform-origin: center bottom;
-            animation: deathTrapBonk 1.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        @keyframes choreoGWild {
+            0%, 32% { opacity: 0; transform: translate(284px, 86px); }
+            54% { opacity: 1; transform: translate(164px, 86px) scale(1.05); }
+            84%, 100% { opacity: 0.96; transform: translate(202px, 86px); }
         }
-        @keyframes bonkWeightDrop {
-            0%, 24% { opacity: 0; transform: translateY(-75px) scale(0.9); }
-            45% { opacity: 1; transform: translateY(-6px) scale(1.05); }
-            56% { opacity: 1; transform: translateY(6px) scale(1.1); }
-            85%, 100% { opacity: 0.78; transform: translateY(-2px) scale(0.96); }
+        .choreo-v-wildlife_chaos { transform-box: fill-box; transform-origin: 42px 70px; animation: choreoVWild 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .choreo-g-wildlife_chaos { animation: choreoGWild 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+        /* 11. Sudden Ambush / Heavy Bonk */
+        @keyframes choreoVBonk {
+            0%, 34% { transform: translate(108px, 88px); }
+            54% { transform: translate(108px, 100px) scale(1.16, 0.72); filter: drop-shadow(0 0 22px rgba(244,63,94,0.85)); }
+            80%, 100% { transform: translate(100px, 114px) rotate(-75deg); }
         }
-        .bonk-weight-anim { transform-box: fill-box; transform-origin: center; animation: bonkWeightDrop 1.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        @keyframes choreoGBonk {
+            0%, 26% { opacity: 0; transform: translate(284px, 78px); }
+            50% { opacity: 1; transform: translate(162px, 84px) scale(1.06); }
+            84%, 100% { opacity: 0.96; transform: translate(202px, 86px); }
+        }
+        .choreo-v-trap_bonk { transform-box: fill-box; transform-origin: 42px 72px; animation: choreoVBonk 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .choreo-g-trap_bonk { animation: choreoGBonk 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+        /* 12. Executed Verdict */
+        @keyframes choreoVExec {
+            0%, 35% { transform: translate(136px, 86px); }
+            55% { transform: translate(136px, 98px) scale(1.1, 0.85) rotate(8deg); }
+            84%, 100% { transform: translate(136px, 108px) rotate(16deg); }
+        }
+        @keyframes choreoGavelDrop {
+            0%, 24% { opacity: 0; transform: translate(140px, -40px) rotate(-35deg); }
+            50% { opacity: 1; transform: translate(140px, 28px) rotate(12deg); }
+            85%, 100% { opacity: 0.85; transform: translate(140px, 16px) rotate(-8deg); }
+        }
+        .choreo-v-executed { transform-box: fill-box; transform-origin: center bottom; animation: choreoVExec 2.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .choreo-gavel-drop { transform-box: fill-box; transform-origin: center; animation: choreoGavelDrop 2.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
         /* Idle City Car & Seamless City-to-Cabin Departure */
         @keyframes carEngineIdle {
             0%, 100% { transform: translateY(0px); }
@@ -2561,7 +2609,7 @@
                 <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:ml-auto">
                     <button type="button" id="btn-citizen-slam"
                         class="hidden min-h-[46px] flex-1 sm:flex-initial px-3.5 sm:px-4 py-2.5 rounded-2xl bg-amber-600/90 hover:bg-amber-500 border border-amber-300/45 text-xs sm:text-sm font-extrabold text-white transition cursor-pointer whitespace-nowrap">
-                        ⚖️ +1 Jury Slam
+                        ⚖️ 2x Jury Slam
                     </button>
                     <button type="button" id="btn-skip-lock"
                         class="min-h-[46px] flex-1 sm:flex-initial px-4 sm:px-5 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-sm sm:text-base font-bold text-zinc-100 transition cursor-pointer">
@@ -3050,9 +3098,9 @@
                 {
                     key: 'citizenDoubleVote',
                     icon: '⚖️',
-                    label: 'Citizen +1 Jury Slam',
-                    shortLabel: '+1 Jury Slam',
-                    desc: '1/game double vote weight during Day (max 1/round across Town).',
+                    label: 'Citizen 2x Jury Slam',
+                    shortLabel: '2x Jury Slam',
+                    desc: '1/game secret ability in Day Discussion: doubles (2x) ballot votes on your chosen suspect (max 1/round across Town). Revealed at Vote Results.',
                     autoRule: 'Recommended: 2+ Citizens'
                 },
                 {
@@ -6644,153 +6692,259 @@
                 `;
             }
 
+            function renderGundaAttackerSVG(uid) {
+                return `
+                    <ellipse cx="53" cy="119" rx="25" ry="4" fill="rgba(225,29,72,0.45)"/>
+                    <g>
+                        <!-- Dark Boots & Trousers -->
+                        <path d="M38 89 L49 89 L48 112 L37 112 Z" fill="#09090b"/>
+                        <path d="M56 89 L67 89 L68 112 L57 112 Z" fill="#09090b"/>
+                        <path d="M35 111 L48 111 L48 116 L34 115 Z" fill="#18181b" stroke="#e11d48" stroke-width="0.9"/>
+                        <path d="M57 111 L70 111 L65 116 L57 116 Z" fill="#18181b" stroke="#e11d48" stroke-width="0.9"/>
+
+                        <!-- Black Trench Coat & Crossed Crimson Lapels (from Gunda Crest Logo) -->
+                        <path d="M27 66 C27 56, 79 56, 79 66 L76 92 L30 92 Z" fill="#18181b" stroke="#e11d48" stroke-width="1.6"/>
+                        <path d="M38 59 L53 84 L46 86 L32 63 Z" fill="#e11d48"/>
+                        <path d="M68 59 L53 84 L60 86 L74 63 Z" fill="#e11d48"/>
+
+                        <!-- Extending Forward Gloved Ambush / Choke Arms (pointing left toward victim) -->
+                        <path d="M32 67 L-6 58" stroke="#18181b" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M32 67 L-6 58" stroke="#e11d48" stroke-width="1.4" stroke-linecap="round"/>
+                        <circle cx="-8" cy="58" r="5" fill="#09090b" stroke="#f43f5e" stroke-width="1.4"/>
+                        <path d="M35 76 L-2 72" stroke="#18181b" stroke-width="8.5" stroke-linecap="round"/>
+                        <circle cx="-4" cy="72" r="4.6" fill="#09090b" stroke="#f43f5e" stroke-width="1.4"/>
+
+                        <!-- Neck & Head -->
+                        <rect x="47" y="51" width="12" height="10" rx="3" fill="#eab38f"/>
+                        <path d="M34 33 C34 17, 72 17, 72 33 C72 47, 63 55, 53 57 C43 55, 34 47, 34 33 Z" fill="#fde6d2"/>
+
+                        <!-- Gunda Crest Logo Mask with Crimson Seam -->
+                        <path d="M35.5 43 Q53 40 70.5 43 L68 53.5 Q53 59 38 53.5 Z" fill="#18181b" stroke="#64748b" stroke-width="1.2"/>
+                        <path d="M43 47.8 Q53 50 63 47.8" fill="none" stroke="#e11d48" stroke-width="1.5" stroke-linecap="round"/>
+
+                        <!-- Menacing Crimson-Glinted Crest Sunglasses -->
+                        <rect x="35.5" y="30" width="15" height="9" rx="2.5" fill="#09090b" stroke="#fda4af" stroke-width="1.3"/>
+                        <rect x="55.5" y="30" width="15" height="9" rx="2.5" fill="#09090b" stroke="#fda4af" stroke-width="1.3"/>
+                        <path d="M38 32 L44 32 L40 37 L36.5 37 Z" fill="#f43f5e" opacity="0.72"/>
+                        <path d="M58 32 L64 32 L60 37 L56.5 37 Z" fill="#f43f5e" opacity="0.72"/>
+                        <line x1="50.5" y1="34" x2="55.5" y2="34" stroke="#fda4af" stroke-width="1.5"/>
+
+                        <!-- Tilted Fedora with Crimson Ribbon -->
+                        <g transform="rotate(-5 53 26)">
+                            <path d="M32 27 C32 10, 74 10, 74 27 Z" fill="#18181b" stroke="#52525b" stroke-width="1.2"/>
+                            <path d="M33 23.5 Q53 26 73 23.5 L73 26.5 Q53 29 33 26.5 Z" fill="#e11d48"/>
+                            <ellipse cx="53" cy="27" rx="29" ry="4.2" fill="#09090b" stroke="#71717a" stroke-width="1.1"/>
+                        </g>
+                    </g>
+                `;
+            }
+
             const DEATH_STAGE_META = {
+                stairs_ambush: {
+                    pill: '🪜 STAIRWELL AMBUSH',
+                    hasGunda: true,
+                    bgSvg: `
+                        <rect x="0" y="0" width="360" height="210" fill="#090b12"/>
+                        <polygon points="150,8 280,188 20,188" fill="rgba(251,191,36,0.06)"/>
+                        <!-- Diagonal Descending Wooden Steps -->
+                        <path d="M8,66 L66,66 L66,94 L106,94 L106,122 L146,122 L146,150 L186,150 L186,184 L352,184" fill="none" stroke="#92400e" stroke-width="5" stroke-linejoin="round"/>
+                        <polygon points="8,66 66,66 66,94 106,94 106,122 146,122 146,150 186,150 186,184 352,184 352,210 0,210" fill="#1c120c" opacity="0.9"/>
+                        <line x1="18" y1="36" x2="180" y2="146" stroke="#b45309" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+                    `,
+                    fxSvg: `
+                        <g class="choreo-fx-pop">
+                            <rect x="116" y="42" width="74" height="24" rx="8" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
+                            <text x="153" y="58" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="900">CHOKED!</text>
+                            <text x="86" y="88" font-size="18">💥</text>
+                        </g>
+                    `
+                },
                 kitchen_snack: {
                     pill: '🍕 KITCHEN AMBUSH',
-                    animClass: 'death-anim-kitchen_snack',
-                    propHtml: `
-                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                            <polygon points="8,18 148,54 148,156 8,162" fill="rgba(253,224,71,0.14)"/>
-                            <rect x="4" y="22" width="22" height="132" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-                            <text x="140" y="54" font-size="26">🍕</text>
-                            <text x="18" y="48" font-size="22">🧀</text>
-                        </svg>
-                    `
-                },
-                slip_fall: {
-                    pill: '💫 WIPEOUT EXIT',
-                    animClass: 'death-anim-slip_fall',
-                    propHtml: `
-                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                            <ellipse cx="92" cy="154" rx="58" ry="12" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5 4"/>
-                            <g class="death-dizzy-stars">
-                                <text x="42" y="34" font-size="20">💫</text>
-                                <text x="118" y="30" font-size="18">⭐</text>
-                                <text x="82" y="18" font-size="16">✨</text>
-                            </g>
-                        </svg>
-                    `
-                },
-                tech_distracted: {
-                    pill: '📱 DISTRACTED BY TECH',
-                    animClass: 'death-anim-tech_distracted',
-                    propHtml: `
-                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                            <rect x="122" y="72" width="28" height="46" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
-                            <rect x="126" y="78" width="20" height="32" rx="2" fill="#38bdf8" opacity="0.55"/>
-                            <path d="M128 84 L144 102 M143 82 L130 98" stroke="#f43f5e" stroke-width="2" stroke-linecap="round"/>
-                            <g class="death-dizzy-stars">
-                                <rect x="14" y="24" width="66" height="22" rx="8" fill="#18181b" stroke="#38bdf8" stroke-width="1.5"/>
-                                <text x="47" y="39" text-anchor="middle" fill="#bae6fd" font-size="10" font-weight="bold">lol word 💬</text>
-                            </g>
-                        </svg>
+                    hasGunda: true,
+                    bgSvg: `
+                        <rect x="0" y="0" width="360" height="210" fill="#0c0e14"/>
+                        <polygon points="22,36 230,96 230,188 22,186" fill="rgba(253,224,71,0.16)"/>
+                        <rect x="8" y="34" width="38" height="148" rx="5" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+                        <line x1="14" y1="92" x2="40" y2="92" stroke="#475569" stroke-width="2"/>
+                        <line x1="0" y1="184" x2="360" y2="184" stroke="#334155" stroke-width="3"/>
+                        <text x="52" y="102" font-size="22">🍕</text>
+                        <text x="56" y="70" font-size="18">🧀</text>
+                    `,
+                    fxSvg: `
+                        <g class="choreo-fx-pop">
+                            <rect x="128" y="34" width="84" height="24" rx="8" fill="#be123c" stroke="#fde047" stroke-width="2"/>
+                            <text x="170" y="50" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">SNATCHED!</text>
+                        </g>
                     `
                 },
                 door_closet: {
                     pill: '🚪 DOORWAY AMBUSH',
-                    animClass: 'death-anim-door_closet',
-                    propHtml: `
-                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                            <rect x="26" y="16" width="128" height="148" rx="8" fill="#09090b" stroke="#71717a" stroke-width="2.5" opacity="0.65"/>
-                            <g class="door-creep-eyes">
-                                <ellipse cx="76" cy="54" rx="6" ry="3.5" fill="#f43f5e"/>
-                                <ellipse cx="104" cy="54" rx="6" ry="3.5" fill="#f43f5e"/>
-                            </g>
-                        </svg>
+                    hasGunda: true,
+                    bgSvg: `
+                        <rect x="0" y="0" width="360" height="210" fill="#08080c"/>
+                        <rect x="206" y="28" width="96" height="156" rx="6" fill="#020204" stroke="#52525b" stroke-width="3"/>
+                        <rect x="206" y="28" width="96" height="156" rx="4" fill="#27272a" stroke="#71717a" stroke-width="2" class="choreo-door-panel"/>
+                        <line x1="0" y1="184" x2="360" y2="184" stroke="#3f3f46" stroke-width="3"/>
+                    `,
+                    fxSvg: `
+                        <g class="choreo-fx-pop">
+                            <rect x="134" y="36" width="70" height="24" rx="8" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
+                            <text x="169" y="52" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900">SLAM!!</text>
+                        </g>
+                    `
+                },
+                tech_distracted: {
+                    pill: '📱 DISTRACTED BY TECH',
+                    hasGunda: true,
+                    bgSvg: `
+                        <rect x="0" y="0" width="360" height="210" fill="#070a14"/>
+                        <ellipse cx="140" cy="126" rx="76" ry="52" fill="rgba(56,189,248,0.16)"/>
+                        <rect x="76" y="96" width="22" height="36" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                        <rect x="79" y="100" width="16" height="26" rx="2" fill="#38bdf8" opacity="0.6"/>
+                        <rect x="20" y="54" width="66" height="22" rx="8" fill="#18181b" stroke="#38bdf8" stroke-width="1.5"/>
+                        <text x="53" y="69" text-anchor="middle" fill="#bae6fd" font-size="10" font-weight="bold">lol word 💬</text>
+                        <line x1="0" y1="184" x2="360" y2="184" stroke="#1e293b" stroke-width="3"/>
+                    `,
+                    fxSvg: `
+                        <g class="choreo-fx-pop">
+                            <rect x="116" y="36" width="98" height="24" rx="8" fill="#0f172a" stroke="#f43f5e" stroke-width="2"/>
+                            <text x="165" y="52" text-anchor="middle" fill="#fda4af" font-size="10.5" font-weight="900">SIGNAL LOST 📵</text>
+                        </g>
                     `
                 },
                 freeze_out: {
                     pill: '❄️ CAUGHT OUTSIDE',
-                    animClass: 'death-anim-freeze_out',
-                    propHtml: `
-                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                            <circle cx="90" cy="94" r="68" fill="rgba(56,189,248,0.14)"/>
-                            <text x="16" y="38" font-size="20">❄️</text>
-                            <text x="140" y="42" font-size="20">❄️</text>
-                            <text x="22" y="132" font-size="18">🧊</text>
-                            <text x="136" y="136" font-size="18">🌬️</text>
-                        </svg>
+                    hasGunda: true,
+                    bgSvg: `
+                        <rect x="0" y="0" width="360" height="210" fill="#061224"/>
+                        <rect x="0" y="176" width="360" height="34" fill="#1e3a5f"/>
+                        <line x1="0" y1="176" x2="360" y2="176" stroke="#bae6fd" stroke-width="3"/>
+                        <text x="26" y="42" font-size="18">❄️</text>
+                        <text x="152" y="28" font-size="16">❄️</text>
+                        <text x="304" y="44" font-size="18">❄️</text>
+                        <text x="48" y="164" font-size="18">🧊</text>
+                    `,
+                    fxSvg: `
+                        <g class="choreo-fx-pop">
+                            <rect x="118" y="40" width="84" height="24" rx="8" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
+                            <text x="160" y="56" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">ICED OUT!</text>
+                        </g>
                     `
                 },
                 breaker_blackout: {
                     pill: '⚡ LIGHTS CUT',
-                    animClass: 'death-anim-breaker_blackout',
-                    propHtml: `
-                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                            <polygon points="16,18 148,142 74,158" fill="rgba(250,204,21,0.14)"/>
-                            <text x="18" y="42" font-size="26">⚡</text>
-                            <text x="134" y="44" font-size="24">⚡</text>
-                            <text x="132" y="136" font-size="22">🔦</text>
-                        </svg>
+                    hasGunda: true,
+                    bgSvg: `
+                        <rect x="0" y="0" width="360" height="210" fill="#040509"/>
+                        <polygon points="94,124 22,58 22,158" fill="rgba(250,204,21,0.16)"/>
+                        <rect x="18" y="72" width="34" height="52" rx="4" fill="#27272a" stroke="#71717a" stroke-width="2"/>
+                        <text x="35" y="106" text-anchor="middle" font-size="20">⚡</text>
+                        <line x1="0" y1="184" x2="360" y2="184" stroke="#27272a" stroke-width="3"/>
+                    `,
+                    fxSvg: `
+                        <g class="choreo-fx-pop">
+                            <text x="116" y="64" font-size="24">⚡</text>
+                            <rect x="142" y="40" width="82" height="24" rx="8" fill="#ca8a04" stroke="#fef08a" stroke-width="2"/>
+                            <text x="183" y="56" text-anchor="middle" fill="#09090b" font-size="11" font-weight="900">BLACKOUT!</text>
+                        </g>
                     `
                 },
                 folded_couch: {
                     pill: '🛋️ FOLDED FLAT',
-                    animClass: 'death-anim-folded_couch',
-                    propHtml: `
-                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                            <path d="M24 148 Q90 132 156 148" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="6 4"/>
-                            <g class="death-dizzy-stars">
-                                <text x="32" y="44" font-size="20">💥</text>
-                                <text x="128" y="44" font-size="20">💫</text>
-                            </g>
-                        </svg>
+                    hasGunda: true,
+                    bgSvg: `
+                        <rect x="0" y="0" width="360" height="210" fill="#100b14"/>
+                        <rect x="86" y="138" width="136" height="44" rx="10" fill="#3f1d2e" stroke="#be123c" stroke-width="2"/>
+                        <rect x="78" y="148" width="18" height="36" rx="5" fill="#4c0519"/>
+                        <rect x="214" y="148" width="18" height="36" rx="5" fill="#4c0519"/>
+                        <line x1="0" y1="184" x2="360" y2="184" stroke="#3f3f46" stroke-width="3"/>
+                    `,
+                    fxSvg: `
+                        <g class="choreo-fx-pop">
+                            <rect x="122" y="38" width="82" height="24" rx="8" fill="#e11d48" stroke="#fde047" stroke-width="2"/>
+                            <text x="163" y="54" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900">FOLDED!!</text>
+                        </g>
+                    `
+                },
+                slip_fall: {
+                    pill: '💫 SLIP & TAKEDOWN',
+                    hasGunda: true,
+                    bgSvg: `
+                        <rect x="0" y="0" width="360" height="210" fill="#0b0e18"/>
+                        <ellipse cx="146" cy="184" rx="78" ry="11" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5 4"/>
+                        <line x1="0" y1="184" x2="360" y2="184" stroke="#475569" stroke-width="3"/>
+                    `,
+                    fxSvg: `
+                        <g class="choreo-fx-pop">
+                            <rect x="108" y="40" width="82" height="24" rx="8" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
+                            <text x="149" y="56" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="900">WIPEOUT!</text>
+                            <g class="death-dizzy-stars"><text x="110" y="96" font-size="18">💫</text><text x="166" y="94" font-size="16">⭐</text></g>
+                        </g>
                     `
                 },
                 spotlight_exposed: {
-                    pill: '📢 BLEW THEIR COVER',
-                    animClass: 'death-anim-spotlight_exposed',
-                    propHtml: `
-                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                            <polygon points="90,4 166,166 14,166" fill="rgba(250,204,21,0.18)"/>
-                            <text x="18" y="42" font-size="22">🎵</text>
-                            <text x="136" y="38" font-size="22">🚨</text>
-                            <g class="death-dizzy-stars">
-                                <text x="124" y="88" font-size="20">💥</text>
-                            </g>
-                        </svg>
+                    pill: '📢 COVER BLOWN AMBUSH',
+                    hasGunda: true,
+                    bgSvg: `
+                        <rect x="0" y="0" width="360" height="210" fill="#06070d"/>
+                        <polygon points="150,4 236,186 64,186" fill="rgba(250,204,21,0.20)"/>
+                        <text x="72" y="64" font-size="20">🎵</text>
+                        <text x="192" y="58" font-size="20">🚨</text>
+                        <line x1="0" y1="184" x2="360" y2="184" stroke="#3f3f46" stroke-width="3"/>
+                    `,
+                    fxSvg: `
+                        <g class="choreo-fx-pop">
+                            <rect x="118" y="38" width="88" height="24" rx="8" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
+                            <text x="162" y="54" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900">EXPOSED!!</text>
+                        </g>
                     `
                 },
                 wildlife_chaos: {
-                    pill: '🦝 WILDLIFE SETUP',
-                    animClass: 'death-anim-wildlife_chaos',
-                    propHtml: `
-                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                            <text x="18" y="142" font-size="24">🦝</text>
-                            <text x="136" y="140" font-size="22">🦴</text>
-                            <g class="death-dizzy-stars">
-                                <text x="42" y="32" font-size="20">💫</text>
-                                <text x="122" y="34" font-size="18">⭐</text>
-                            </g>
-                        </svg>
+                    pill: '🦝 CRITTER AMBUSH',
+                    hasGunda: true,
+                    bgSvg: `
+                        <rect x="0" y="0" width="360" height="210" fill="#09100e"/>
+                        <text x="150" y="176" font-size="26">🦝</text>
+                        <line x1="0" y1="184" x2="360" y2="184" stroke="#3f3f46" stroke-width="3"/>
+                    `,
+                    fxSvg: `
+                        <g class="choreo-fx-pop">
+                            <rect x="108" y="36" width="82" height="24" rx="8" fill="#f59e0b" stroke="#09090b" stroke-width="2"/>
+                            <text x="149" y="52" text-anchor="middle" fill="#09090b" font-size="11" font-weight="900">SQUEAK!!</text>
+                        </g>
                     `
                 },
                 trap_bonk: {
-                    pill: '💥 LIGHTS OUT HIT',
-                    animClass: 'death-anim-trap_bonk',
-                    propHtml: `
-                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                            <g class="bonk-weight-anim">
-                                <rect x="52" y="8" width="76" height="24" rx="6" fill="#27272a" stroke="#fde047" stroke-width="2.5"/>
-                                <text x="90" y="24" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900">BONK!</text>
-                            </g>
-                            <g class="death-dizzy-stars">
-                                <text x="34" y="54" font-size="20">⭐</text>
-                                <text x="126" y="54" font-size="20">💫</text>
-                            </g>
-                        </svg>
+                    pill: '💥 AMBUSHED BY GUNDA',
+                    hasGunda: true,
+                    bgSvg: `
+                        <rect x="0" y="0" width="360" height="210" fill="#0d0a12"/>
+                        <ellipse cx="180" cy="184" rx="135" ry="12" fill="rgba(244,63,94,0.16)"/>
+                        <line x1="0" y1="184" x2="360" y2="184" stroke="#3f3f46" stroke-width="3"/>
+                    `,
+                    fxSvg: `
+                        <g class="choreo-fx-pop">
+                            <rect x="122" y="40" width="76" height="24" rx="8" fill="#dc2626" stroke="#fde047" stroke-width="2"/>
+                            <text x="160" y="56" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900">WHAM!!</text>
+                            <g class="death-dizzy-stars"><text x="108" y="96" font-size="18">⭐</text><text x="166" y="96" font-size="18">💫</text></g>
+                        </g>
                     `
                 },
                 executed: {
                     pill: '⚖️ TRIBUNAL VERDICT',
-                    animClass: 'comic-avatar-slam',
-                    propHtml: `
-                        <svg viewBox="0 0 180 180" class="death-prop-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-                            <g class="death-dizzy-stars">
-                                <text x="34" y="42" font-size="20">⚖️</text>
-                                <text x="128" y="42" font-size="20">💫</text>
-                            </g>
-                        </svg>
+                    hasGunda: false,
+                    bgSvg: `
+                        <rect x="0" y="0" width="360" height="210" fill="#160a14"/>
+                        <rect x="76" y="174" width="208" height="16" rx="4" fill="#3f2e22" stroke="#f59e0b" stroke-width="1.5"/>
+                    `,
+                    fxSvg: `
+                        <g class="choreo-gavel-drop">
+                            <text x="0" y="0" font-size="38">⚖️</text>
+                        </g>
+                        <g class="choreo-fx-pop">
+                            <g class="death-dizzy-stars"><text x="130" y="64" font-size="18">💫</text><text x="206" y="64" font-size="18">⭐</text></g>
+                        </g>
                     `
                 }
             };
@@ -6799,14 +6953,52 @@
                 const s = String(storyText || '').toLowerCase();
                 if (/raccoon|squeaky dog toy|goldfish/.test(s)) return 'wildlife_chaos';
                 if (/circuit box|hall lamp|hallway bulb|shutting off all the lights|kitchen breaker/.test(s)) return 'breaker_blackout';
+                if (/stairwell|top of the stairs|down the stairs|basement hallway|upstairs|spiral staircase|walked downstairs|went downstairs|bannister|bottom step|down to the dryer|down to the dock|wine cellar/.test(s)) return 'stairs_ambush';
                 if (/sectional sofa|recliner|pool table|folding chairs|folded like a laundromat/.test(s)) return 'folded_couch';
                 if (/thirst trap|tiktok|ring light|facetime|airpods|ring doorbell|wi-fi|headphones|earbud|pac-man|beat tag|group chat|reply 'lol/.test(s)) return 'tech_distracted';
                 if (/neon glow-in-the-dark|squeaky basketball|sneezed|snored|singing r&b|whistling|monologue|humming|voice cracked|doritos flavors/.test(s)) return 'spotlight_exposed';
                 if (/mudroom|linen closet|coat closet|shower curtain|attic hatch|bathroom door|wardrobe|bedroom knob|behind the curtains|curtain/.test(s)) return 'door_closet';
                 if (/freezer|fridge|shredded cheese|cheddar|microwav|chicken parm|tupperware|wings|kettle chips|bacon|garlic powder|ice cream|oreos|soup pot|waffles|ramen|snack jar|pantry|cereal/.test(s)) return 'kitchen_snack';
                 if (/porch|driveway|hot tub|balcony|glizzies|smoke break|altima|wet deck|mailbox|dock|rooftop|radiator|hiking boots|window|patio|uber eats/.test(s)) return 'freeze_out';
-                if (/socks on polished oak|spiral staircase|slippers|crocs|bannister|screen door|peloton|creakiest plank|chapstick|tangled|bottom step|extra blankets/.test(s)) return 'slip_fall';
+                if (/socks on polished oak|slippers|crocs|screen door|peloton|creakiest plank|chapstick|tangled|extra blankets/.test(s)) return 'slip_fall';
                 return 'trap_bonk';
+            }
+
+            function renderDeathChoreographyStage(stageKey, stageMeta, victims) {
+                const gUid = ++avatarUidCounter;
+                const coverings = (state && state.coverings) ? state.coverings : { hat: true, sunglasses: true, mask: true };
+                const actorScale = victims.length >= 2 ? 0.66 : 0.74;
+                const victimActorsHtml = victims.map((v, vIdx) => {
+                    const aUid = ++avatarUidCounter;
+                    const xOffset = vIdx === 0 ? 0 : -28;
+                    const yOffset = vIdx === 0 ? 0 : 6;
+                    return `
+                        <g class="choreo-v-${stageKey}" style="animation-delay: ${vIdx * 90}ms;">
+                            <g transform="translate(${xOffset}, ${yOffset}) scale(${actorScale})">
+                                ${renderAvatarInnerSVG(aUid, v.avatar || {}, v.weapon ? v.weapon.key : 'none', coverings, false, true)}
+                            </g>
+                        </g>
+                    `;
+                }).join('');
+
+                const gundaActorHtml = stageMeta.hasGunda ? `
+                    <g class="choreo-g-${stageKey}">
+                        <g transform="scale(0.76)">
+                            ${renderGundaAttackerSVG(gUid)}
+                        </g>
+                    </g>
+                ` : '';
+
+                return `
+                    <div class="relative w-[300px] sm:w-[360px] h-[175px] sm:h-[210px] rounded-2xl overflow-hidden border border-white/15 bg-black/60 shadow-[0_12px_32px_rgba(0,0,0,0.75)] shrink-0">
+                        <svg viewBox="0 0 360 210" class="w-full h-full" aria-hidden="true">
+                            ${stageMeta.bgSvg || ''}
+                            ${victimActorsHtml}
+                            ${gundaActorHtml}
+                            ${stageMeta.fxSvg || ''}
+                        </svg>
+                    </div>
+                `;
             }
 
             function renderComicImpactScene(kind, playerOrPlayers, badgeText, actionWord, headlineText, subText, cctvStory = null, deathAnimKey = null) {
@@ -6821,7 +7013,7 @@
                     : 'radial-gradient(circle at 50% 45%, rgba(244, 63, 94, 0.36) 0%, #0d1124 58%, #05070e 100%)';
 
                 return `
-                    <div class="comic-shake-anim relative w-full h-full flex-1 overflow-hidden flex flex-col justify-between py-5 sm:py-8" style="background: ${bgGradient};">
+                    <div class="comic-shake-anim relative w-full h-full flex-1 overflow-hidden flex flex-col justify-between py-4 sm:py-6" style="background: ${bgGradient};">
                         <!-- Comic Speed Lines + Halftone Backdrop -->
                         <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" class="comic-speedlines-anim absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
                             <g stroke="#fbbf24" stroke-opacity="0.22" stroke-width="3">
@@ -6858,21 +7050,14 @@
                             <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-[11px] font-extrabold text-rose-200 tracking-wide">${stageMeta.pill}</span>
                         </div>
 
-                        <!-- Center Stage: Staged Death Props + Animated Avatar(s) + Comic Starburst BAM!! + Sash -->
-                        <div class="relative z-10 my-auto w-full flex flex-col items-center justify-center gap-3">
-                            <div class="relative flex items-center justify-center w-full max-w-3xl px-4">
-                                <div class="relative flex items-center justify-center gap-1 sm:gap-3 px-4 py-2 rounded-3xl bg-black/25 border border-white/10">
-                                    ${stageMeta.propHtml}
-                                    ${victims.map((v, vIdx) => `
-                                        <div class="${stageMeta.animClass} relative z-10" style="animation-delay: ${vIdx * 120}ms;">
-                                            ${renderAvatarSVG(v.avatar, victims.length >= 2 ? 'w-28 h-36 sm:w-36 sm:h-44' : 'w-36 h-44 sm:w-48 sm:h-56', v.weapon ? v.weapon.key : 'none', null, false, true)}
-                                        </div>
-                                    `).join('')}
-                                </div>
+                        <!-- Center Stage: Story-Choreographed Multi-Actor Theater + Comic Starburst BAM!! -->
+                        <div class="relative z-10 my-auto w-full flex flex-col items-center justify-center gap-2.5">
+                            <div class="relative flex items-center justify-center w-full max-w-3xl px-3">
+                                ${renderDeathChoreographyStage(resolvedAnimKey, stageMeta, victims)}
 
-                                <!-- Comic Starburst "DEAD" + Skull Overlapping Beside/Across Avatar -->
-                                <div class="comic-bam-anim relative -ml-6 sm:-ml-10 -mt-12 sm:-mt-16 z-20 shrink-0">
-                                    <svg viewBox="0 0 270 160" class="w-44 h-28 sm:w-64 sm:h-40 drop-shadow-[0_10px_0_#09090b] overflow-visible" aria-hidden="true">
+                                <!-- Comic Starburst "DEAD" + Skull -->
+                                <div class="comic-bam-anim relative -ml-8 sm:-ml-12 -mt-20 sm:-mt-24 z-20 shrink-0">
+                                    <svg viewBox="0 0 270 160" class="w-36 h-24 sm:w-56 sm:h-36 drop-shadow-[0_10px_0_#09090b] overflow-visible" aria-hidden="true">
                                         <polygon points="135,6 164,36 216,14 206,56 262,62 222,92 254,128 198,122 192,154 148,130 108,156 100,122 42,136 64,98 10,78 62,56 40,18 96,38"
                                                  fill="#fde047" stroke="#09090b" stroke-width="6" stroke-linejoin="round"/>
                                         <polygon points="135,18 160,44 202,26 194,60 242,66 208,90 234,118 188,114 182,140 146,120 112,142 106,114 58,124 76,94 30,78 76,60 58,30 102,46"
@@ -6897,8 +7082,8 @@
 
                             <!-- Full-Width Sweeping Comic Banner Across the Screen -->
                             <div class="w-full overflow-hidden py-1">
-                                <div class="comic-sweep-anim w-[108%] -ml-[4%] bg-gradient-to-r from-rose-600 via-amber-400 to-rose-600 border-y-4 border-zinc-950 py-2.5 sm:py-3.5 shadow-[0_10px_0_#09090b]">
-                                    <div class="comic-word-stroke text-center text-2xl sm:text-5xl font-black italic uppercase tracking-wider text-white px-4">
+                                <div class="comic-sweep-anim w-[108%] -ml-[4%] bg-gradient-to-r from-rose-600 via-amber-400 to-rose-600 border-y-4 border-zinc-950 py-2 sm:py-3 shadow-[0_10px_0_#09090b]">
+                                    <div class="comic-word-stroke text-center text-xl sm:text-4xl font-black italic uppercase tracking-wider text-white px-4">
                                         ${headlineText}
                                     </div>
                                 </div>
@@ -7636,7 +7821,7 @@
                                         Jammed scanner failure!
                                     </div>
                                     <p class="text-sm sm:text-base text-zinc-200 leading-relaxed">
-                                        A Gunda Jammer scrambled your inspection on <span class="font-extrabold text-white">${esc(target.name)}</span>. Their role was <span class="font-bold text-rose-300">not revealed</span> — you may re-scan them in a future round.
+                                        A Gunda Jammer scrambled your inspection on <span class="font-extrabold text-white">${esc(target.name)}</span>. The selected player was <span class="font-bold text-rose-300">not able to be scanned</span> — you may re-scan them in a future round.
                                     </p>
                                 </div>
                             </div>
@@ -8270,7 +8455,7 @@
                                 waitAbilityBox.innerHTML = `
                                     <button type="button" data-ability-lock-id="citizen_slam"
                                         class="w-full px-4 py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border ${used ? 'border-white/15 opacity-70' : 'border-amber-400/40'} text-xs sm:text-sm font-bold text-amber-100 transition cursor-pointer">
-                                        ${used ? '🔒 ⚖️ +1 Jury Slam (Used 1/1 this match)' : '⚖️ +1 Jury Slam Ready (Available During Day Discussion — Tap for Rules)'}
+                                        ${used ? '🔒 ⚖️ 2x Jury Slam (Used 1/1 this match)' : '⚖️ 2x Jury Slam Ready (Secret until Vote Results — Tap for Rules)'}
                                     </button>
                                 `;
                             } else {
@@ -9100,17 +9285,17 @@
                             slamBtn.setAttribute('aria-disabled', 'true');
                             slamBtn.setAttribute('data-ability-lock-id', 'citizen_slam_claimed_round');
                             slamBtn.className = 'min-h-[46px] flex-1 sm:flex-initial px-3.5 py-2.5 rounded-2xl bg-zinc-900 border border-dashed border-amber-400/35 text-xs sm:text-sm font-bold text-amber-300/80 opacity-85 cursor-pointer whitespace-nowrap';
-                            slamBtn.textContent = '🔒 ⚖️ Claimed This Round';
+                            slamBtn.textContent = '🔒 ⚖️ Slam Unavailable (1/R)';
                         } else if (!sel) {
                             slamBtn.setAttribute('aria-disabled', 'true');
                             slamBtn.setAttribute('data-ability-lock-id', 'citizen_slam_need_target');
                             slamBtn.className = 'min-h-[46px] flex-1 sm:flex-initial px-3.5 py-2.5 rounded-2xl bg-amber-500/15 border border-dashed border-amber-400/45 text-xs sm:text-sm font-extrabold text-amber-200 cursor-pointer whitespace-nowrap';
-                            slamBtn.textContent = '⚖️ +1 Slam (Pick Suspect)';
+                            slamBtn.textContent = '⚖️ 2x Jury Slam';
                         } else {
                             slamBtn.removeAttribute('aria-disabled');
                             slamBtn.removeAttribute('data-ability-lock-id');
                             slamBtn.className = 'min-h-[46px] flex-1 sm:flex-initial px-3.5 sm:px-4 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-500 border border-amber-300/55 shadow-[0_0_16px_rgba(245,158,11,0.35)] text-xs sm:text-sm font-black text-white transition cursor-pointer whitespace-nowrap';
-                            slamBtn.textContent = `⚖️ +1 Slam: ${sel.name}`;
+                            slamBtn.textContent = `⚖️ 2x Slam: ${sel.name}`;
                         }
                     } else {
                         slamBtn.classList.add('hidden');
@@ -9156,9 +9341,9 @@
                         alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-100 text-xs sm:text-sm font-extrabold">⚡ GOD MODE ACTIVATED! Medics exposed one of the Gundas!</span>`);
                     }
                     const dv = state.discussion?.roundDoubleVote;
-                    if (dv && dv.round === state.round) {
-                        const tName = state.players.find(p => p.id === dv.targetId)?.name || 'a suspect';
-                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-600/25 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-extrabold">⚖️ JURY SLAM: ${esc(dv.voterName)} dropped +1 extra vote on ${esc(tName)}!</span>`);
+                    if (dv && dv.round === state.round && dv.voterId === state.me?.id) {
+                        const tName = state.players.find(p => p.id === dv.targetId)?.name || 'your target';
+                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-600/25 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-extrabold">⚖️ Secret 2× Jury Slam Armed on ${esc(tName)} (revealed when Vote Results tally!)</span>`);
                     }
                     if (alertPills.length) {
                         alertsBar.classList.remove('hidden');
@@ -9311,9 +9496,9 @@
                         alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-100 text-xs sm:text-sm font-extrabold">⚡ GOD MODE ACTIVATED! Medics exposed one of the Gundas!</span>`);
                     }
                     const dv = state.discussion?.roundDoubleVote;
-                    if (dv && dv.round === state.round) {
-                        const tName = state.players.find(p => p.id === dv.targetId)?.name || 'a suspect';
-                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-600/25 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-extrabold">⚖️ JURY SLAM: ${esc(dv.voterName)} dropped +1 extra vote on ${esc(tName)}!</span>`);
+                    if (dv && dv.round === state.round && dv.voterId === state.me?.id) {
+                        const tName = state.players.find(p => p.id === dv.targetId)?.name || 'your target';
+                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-600/25 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-extrabold">⚖️ Secret 2× Jury Slam Armed on ${esc(tName)} (revealed when Vote Results tally!)</span>`);
                     }
                     if (alertPills.length) {
                         alertsBar.classList.remove('hidden');
@@ -9584,9 +9769,13 @@
                 const cardsHtml = candidates.map(p => {
                     const voters = (res.votersByTarget && res.votersByTarget[p.id]) || [];
                     const voteCount = res.tallies?.[p.id] ?? voters.length;
+                    const wasSlammedTarget = Boolean(res.jurySlam && res.jurySlam.targetId === p.id);
+                    const baseVoteCount = res.baseCounts?.[p.id] ?? voters.length;
                     const isExecuted = res.executedId === p.id;
                     const cardTone = isExecuted
                         ? 'bg-rose-500/12 ring-1 ring-rose-400/35'
+                        : wasSlammedTarget
+                            ? 'bg-amber-500/12 ring-1 ring-amber-400/45'
                         : voteCount > 0
                             ? 'bg-white/[0.045]'
                             : 'bg-white/[0.025]';
@@ -9600,7 +9789,7 @@
                                         ? 'bg-rose-500/25 text-rose-100'
                                         : 'bg-white/10 text-zinc-200'
                             }">
-                                ${esc(v.name)}${v.id === state.me?.id ? ' (You)' : ''}${v.bonusVote ? ' ⚖️+1' : ''}
+                                ${esc(v.name)}${v.id === state.me?.id ? ' (You)' : ''}${v.bonusVote ? ' ⚖️ 2x' : ''}
                             </span>
                         `).join('')
                         : `<span class="text-xs italic text-zinc-400">No votes</span>`;
@@ -9615,8 +9804,8 @@
                                 <div class="text-sm sm:text-base font-extrabold text-white truncate shrink-0">
                                     ${esc(p.name)}${p.isMe ? ' (You)' : ''}
                                 </div>
-                                <div class="text-xs sm:text-sm font-bold shrink-0 ${isExecuted ? 'text-rose-300' : voteCount > 0 ? 'text-amber-300' : 'text-zinc-400'}">
-                                    ${voteCount} ${voteCount === 1 ? 'vote' : 'votes'}
+                                <div class="text-xs sm:text-sm font-bold shrink-0 ${isExecuted ? 'text-rose-300' : wasSlammedTarget ? 'text-amber-300' : voteCount > 0 ? 'text-amber-300' : 'text-zinc-400'}">
+                                    ${voteCount} ${voteCount === 1 ? 'vote' : 'votes'}${wasSlammedTarget ? ` <span class="text-[11px] text-amber-200">(⚖️ 2x from ${baseVoteCount})</span>` : ''}
                                 </div>
                             </div>
                             <div class="w-full pt-1.5 border-t border-white/10 flex flex-col items-center gap-1">
@@ -9643,8 +9832,18 @@
                     </div>
                 ` : '';
 
+                const jurySlamHtml = res.jurySlam ? `
+                    <div class="mb-3 px-4 py-2.5 rounded-2xl bg-amber-500/20 border border-amber-400/55 text-center shadow-[0_0_24px_rgba(245,158,11,0.25)]">
+                        <div class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300">⚖️ Jury Slam Activated!</div>
+                        <div class="text-sm sm:text-base font-bold text-white mt-0.5">
+                            ${esc(res.jurySlam.voterName)} doubled all ballot votes on <span class="text-amber-200 font-black">${esc(res.jurySlam.targetName)}</span> (${res.jurySlam.baseVotes} → ${res.jurySlam.finalVotes} votes)!
+                        </div>
+                    </div>
+                ` : '';
+
                 $('vote-tally-box').innerHTML = `
                     <div class="my-auto w-full">
+                        ${jurySlamHtml}
                         <div class="grid grid-cols-[repeat(auto-fill,minmax(138px,1fr))] gap-3 px-2 py-1 w-full content-start">
                             ${cardsHtml}
                         </div>
@@ -12464,20 +12663,20 @@
                         desc: 'God Mode has already been activated this match — the exposed Gunda remains visible to all Medics with masks/disguises off.'
                     },
                     citizen_slam: {
-                        icon: '⚖️', badge: cit.myUsedDoubleVote ? 'Used (1/1)' : 'Day Ability (1/Game)', title: 'Reckless Jury +1 Slam',
-                        desc: 'Once per match during Day Discussion, select a suspect and hit ⚖️ +1 Jury Slam to add +1 extra ballot weight onto them (max 1 Slam per round across Town). Your identity is publicly revealed!'
+                        icon: '⚖️', badge: cit.myUsedDoubleVote ? 'Used (1/1)' : 'Day Ability (1/Game)', title: 'Reckless 2x Jury Slam',
+                        desc: 'Once per match during Day Discussion, select a suspect and hit ⚖️ 2x Jury Slam to silently double all ballot votes cast on them (max 1 Slam per round across Town). Revealed together with Vote Results!'
                     },
                     citizen_slam_used: {
-                        icon: '🔒', badge: 'Used (1/1)', title: 'Jury +1 Slam Used',
-                        desc: 'You already used your once-per-game ⚖️ +1 Jury Slam earlier this match.'
+                        icon: '🔒', badge: 'Used (1/1)', title: '2x Jury Slam Used',
+                        desc: 'You already used your once-per-game ⚖️ 2x Jury Slam earlier this match.'
                     },
                     citizen_slam_claimed_round: {
                         icon: '⏳', badge: '1 Per Round Limit', title: 'Jury Slam Already Claimed',
-                        desc: `${cit.roundDoubleVote?.voterName || 'Another Citizen'} already slammed a +1 Jury Vote this round! Only 1 Citizen Slam can be active per Discussion round (your 1/game charge is still saved).`
+                        desc: 'Another Citizen already armed a secret 2x Jury Slam for this round! Only 1 Citizen Slam can be active per Discussion round (revealed at Vote Results; your 1/game charge is still saved).'
                     },
                     citizen_slam_need_target: {
                         icon: '⚖️', badge: 'Select a Suspect', title: 'Pick a Suspect First',
-                        desc: 'Click any living player card first, then tap ⚖️ +1 Jury Slam to lock your vote with double vote weight (once per game; max 1 per round across Town; reveals your name).'
+                        desc: 'Click any living player card first, then tap ⚖️ 2x Jury Slam to lock your vote and double ballot votes on them (secret until Vote Results; max 1/round across Town).'
                     }
                 };
                 return map[lockId] || { icon: '🔒', badge: 'Locked', title: 'Ability Unavailable', desc: 'Conditions for this special ability are not currently met.' };

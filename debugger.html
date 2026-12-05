@@ -540,7 +540,7 @@
                             <label class="check-pill"><input type="checkbox" id="ab-reverseScan" checked> 🔮 Reverse Scan</label>
                             <label class="check-pill"><input type="checkbox" id="ab-doubleStrike" checked> 💀 Double Strike</label>
                             <label class="check-pill"><input type="checkbox" id="ab-medicGodMode" checked> ⚡ Medic God Mode</label>
-                            <label class="check-pill"><input type="checkbox" id="ab-citizenDoubleVote" checked> ⚖️ Citizen +1 Slam</label>
+                            <label class="check-pill"><input type="checkbox" id="ab-citizenDoubleVote" checked> ⚖️ Citizen 2x Slam</label>
                             <label class="check-pill"><input type="checkbox" id="ab-factionChat" checked> 🔒 Team Private Chat</label>
                         </div>
 
@@ -601,7 +601,7 @@
                                 <option value="detective_clear">🕵️ Detective Scan — CLEARED</option>
                                 <option value="detective_jammed">📡 Detective Scan — JAMMED FAILURE</option>
                                 <option value="discussion_godmode">⚡ Discussion — Medic God Mode Activated</option>
-                                <option value="discussion_doublevote">⚖️ Discussion — Citizen +1 Jury Slam Banner</option>
+                                <option value="vote_result_jury_slam">⚖️ Vote Results — Secret 2x Jury Slam Revealed</option>
                                 <option value="item_vote">🎭 Midnight Disguise Removal Vote</option>
                                 <option value="gunda_killed">🎉 Day Tribunal — Gunda Executed</option>
                                 <option value="innocent_executed">😬 Day Tribunal — Innocent Executed</option>
@@ -648,7 +648,7 @@
                         </div>
 
                         <div class="field" style="margin-bottom: 10px;">
-                            <label for="sb-death-anim">Death Animation Stage (10 Pre-Built)</label>
+                            <label for="sb-death-anim">Death Animation Stage (11 Pre-Built)</label>
                             <select id="sb-death-anim" class="input">
                                 <option value="auto">✨ Auto-Match Story Script</option>
                             </select>
@@ -754,8 +754,8 @@
                 },
                 {
                     key: 'citizen_jury_slam',
-                    name: '⚖️ Citizen +1 Jury Slam (Day)',
-                    desc: '6P • Jumps straight to Discussion so Citizen can slam +1 Vote Weight & test 1/round lock.',
+                    name: '⚖️ Citizen 2x Jury Slam (Day)',
+                    desc: '6P • Starts in Discussion so Citizen can secretly arm 2x target votes (revealed at Vote Results).',
                     totalPlayers: 6,
                     humanSeatCount: 4,
                     forcedRoles: ['gunda', 'detective', 'medic', 'citizen', 'citizen', 'gunda'],
@@ -1077,7 +1077,7 @@
                     <div class="kv-row"><span>Reverse Scanner</span><strong>${esc(nameOf(m.gundaReverseScannerId))} (Next R${m.reverseScanNextRound})</strong></div>
                     <div class="kv-row"><span>Jammer</span><strong>${m.usedJammer ? `USED (R${m.jammedRound})` : 'Ready'}</strong></div>
                     <div class="kv-row"><span>Medic Saves / God Mode</span><strong>${m.medicSaveCount}/2 • ${m.godModeActivated ? `ON (Exposed: ${esc(nameOf(m.godModeExposedGundaId))})` : 'Locked'}</strong></div>
-                    <div class="kv-row"><span>Citizen +1 Slam</span><strong>${m.doubleVoteUsedRound ? `Used R${m.doubleVoteUsedRound}` : 'Ready'}</strong></div>
+                    <div class="kv-row"><span>Citizen 2x Slam</span><strong>${m.doubleVoteUsedRound ? `Used R${m.doubleVoteUsedRound}` : 'Ready'}</strong></div>
                     <div class="kv-row"><span>Coverings</span><strong class="mono">Hat:${m.coverings?.hat ? 'ON' : 'OFF'} Shades:${m.coverings?.sunglasses ? 'ON' : 'OFF'} Mask:${m.coverings?.mask ? 'ON' : 'OFF'}</strong></div>
                     <div class="kv-row"><span>Night Resolved</span><strong class="mono">G:${esc(nameOf(m.nightResolvedTargets?.gunda))}${m.nightResolvedTargets?.gunda2 ? '+' + esc(nameOf(m.nightResolvedTargets.gunda2)) : ''} D:${esc(nameOf(m.nightResolvedTargets?.detective))} M:${esc(nameOf(m.nightResolvedTargets?.medic))}</strong></div>
                     <div class="kv-row" style="margin-bottom: 8px;"><span>Enabled Abilities</span><span style="text-align:right; color:#e4e4e7;">${esc(enabledAbilities)}</span></div>
@@ -1368,10 +1368,26 @@
                     godModeActivated = true;
                     godModeExposedGundaId = 'sb4';
                     morningText = '⚡ GOD MODE ACTIVATED! Medics have unmasked a Gunda!';
-                } else if (scene === 'discussion_doublevote') {
-                    phase = 'discussion';
-                    roundDoubleVote = { round, voterId: 'sb1', voterName: subjName };
-                    morningText = `⚖️ ${subjName} slammed a +1 Jury Slam (2x vote weight this round)!`;
+                } else if (scene === 'vote_result_jury_slam') {
+                    phase = 'vote_result';
+                    otherPlayers[2].alive = false;
+                    otherPlayers[2].revealedRolePublic = true;
+                    lastVoteResult = {
+                        round,
+                        needed: 4,
+                        totalAlive: 6,
+                        executedId: 'sb4',
+                        executedName: 'Kabir',
+                        isGundaExecuted: true,
+                        baseCounts: { sb4: 2, sb5: 2, abstain: 2 },
+                        tallies: { sb4: 4, sb5: 2, abstain: 2 },
+                        jurySlam: { round, voterId: 'sb1', voterName: subjName, targetId: 'sb4', targetName: 'Kabir', baseVotes: 2, finalVotes: 4 },
+                        votersByTarget: {
+                            sb4: [{ id: 'sb1', name: subjName, bonusVote: 1 }, { id: 'sb2', name: 'Maya', bonusVote: 0 }],
+                            sb5: [{ id: 'sb3', name: 'Rohan', bonusVote: 0 }, { id: 'sb6', name: 'Zayn', bonusVote: 0 }],
+                            abstain: [{ id: 'sb4', name: 'Kabir' }, { id: 'sb5', name: 'Nadia' }]
+                        }
+                    };
                 } else if (scene === 'item_vote') {
                     phase = 'item_vote';
                 } else if (scene === 'gunda_killed' || scene === 'innocent_executed') {
