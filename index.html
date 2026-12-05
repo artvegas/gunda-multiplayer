@@ -1427,13 +1427,18 @@
                             </button>
                         </div>
                         <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
+                            <button type="button" id="btn-watch-demo"
+                                class="w-full sm:w-auto px-6 py-2.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-100 font-extrabold text-sm sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(16,185,129,0.22)]">
+                                <span>🎬</span>
+                                <span>Watch Simulated Game (Live AI Narration)</span>
+                            </button>
                             <button type="button" id="btn-how-to-play"
-                                class="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-amber-200 font-bold text-sm sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-2">
+                                class="flex-1 sm:flex-initial px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-amber-200 font-bold text-sm sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-2">
                                 <span>📖</span>
                                 <span>How to Play</span>
                             </button>
                             <button type="button" id="btn-narrator-examples"
-                                class="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-100 font-bold text-sm sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-2">
+                                class="flex-1 sm:flex-initial px-5 py-2.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-100 font-bold text-sm sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-2">
                                 <span>🎙️</span>
                                 <span>AI Narrator Examples</span>
                             </button>
@@ -2124,7 +2129,11 @@
                     <span class="text-lg sm:text-2xl">🎙️</span>
                     <h2 class="text-base sm:text-2xl font-black text-white tracking-tight truncate">Druski AI Narrator Samples</h2>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                    <button type="button" id="btn-modal-watch-demo"
+                        class="min-h-[36px] px-3 py-1.5 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 border border-emerald-400/50 text-xs sm:text-sm font-extrabold text-white transition cursor-pointer">
+                        🎬 Watch Full Match Demo
+                    </button>
                     <button type="button" id="btn-stop-narrator-sample"
                         class="min-h-[36px] px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs sm:text-sm font-bold text-zinc-200 transition cursor-pointer">
                         ⏹ Stop
@@ -2173,6 +2182,20 @@
             </div>
 
             <div id="narrator-examples-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-2.5 pr-1 py-1"></div>
+        </div>
+
+        <!-- FLOATING SIMULATED MATCH DEMO CONTROLS -->
+        <div id="demo-control-bar" class="hidden fixed bottom-2.5 left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-1rem)] max-w-2xl rounded-2xl bg-zinc-950/[0.96] border border-emerald-400/45 shadow-[0_14px_40px_rgba(0,0,0,0.85)] backdrop-blur-xl px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span id="demo-step-label" class="text-xs sm:text-sm font-extrabold text-emerald-200 truncate">🎬 Simulated Match Demo</span>
+            </div>
+            <div class="flex items-center gap-1.5 ml-auto shrink-0">
+                <button type="button" id="btn-demo-prev" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-100 cursor-pointer">⏮ Prev</button>
+                <button type="button" id="btn-demo-pause" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-xs font-bold text-amber-200 cursor-pointer">⏸ Pause</button>
+                <button type="button" id="btn-demo-next" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white cursor-pointer">⏭ Next</button>
+                <button type="button" id="btn-demo-exit" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-xs font-bold text-white cursor-pointer">✕ Exit</button>
+            </div>
         </div>
 
         <!-- ANIMATED HOW-TO-PLAY WALKTHROUGH MODAL -->
@@ -2816,7 +2839,15 @@
                 let serverNeuralInfo = { neuralEnabled: false, provider: 'browser', voice: null };
                 let activeAudio = null;
                 let playbackSeq = 0;
+                let speechActive = false;
+                let speechDoneResolvers = [];
                 const audioBlobUrlCache = new Map();
+
+                function resolveSpeechWaiters() {
+                    speechActive = false;
+                    const pending = speechDoneResolvers.splice(0, speechDoneResolvers.length);
+                    pending.forEach(fn => { try { fn(); } catch (_) {} });
+                }
                 try {
                     voiceMuted = localStorage.getItem('gunda_narrator_muted') === '1';
                     selectedVoiceURI = localStorage.getItem('gunda_narrator_voice') || '';
@@ -2995,10 +3026,16 @@
                             }
                             utt.volume = 0.94;
                             utt.onend = () => {
-                                if (seqId === playbackSeq) setTimeout(speakNext, 65);
+                                if (seqId === playbackSeq) {
+                                    if (idx >= beats.length) resolveSpeechWaiters();
+                                    else setTimeout(speakNext, 65);
+                                }
                             };
                             utt.onerror = () => {
-                                if (seqId === playbackSeq) speakNext();
+                                if (seqId === playbackSeq) {
+                                    if (idx >= beats.length) resolveSpeechWaiters();
+                                    else speakNext();
+                                }
                             };
                             window.speechSynthesis.speak(utt);
                         };
@@ -3037,6 +3074,12 @@
                     }
                     const audio = new Audio(blobUrl);
                     audio.volume = 0.95;
+                    audio.onended = () => {
+                        if (seqId === playbackSeq) resolveSpeechWaiters();
+                    };
+                    audio.onerror = () => {
+                        if (seqId === playbackSeq) resolveSpeechWaiters();
+                    };
                     activeAudio = audio;
                     await audio.play();
                 }
@@ -3046,6 +3089,7 @@
                     if (!clean) return false;
                     if (!ignoreMute && (voiceMuted || SoundEngine.isMuted())) return false;
                     stopInternal();
+                    speechActive = true;
                     const seqId = playbackSeq;
 
                     if (serverNeuralInfo.neuralEnabled || customAiKey) {
@@ -3056,11 +3100,14 @@
                             if (seqId !== playbackSeq) return false;
                         }
                     }
-                    return speakBrowserWithCadence(clean, seqId);
+                    const ok = speakBrowserWithCadence(clean, seqId);
+                    if (!ok && seqId === playbackSeq) resolveSpeechWaiters();
+                    return ok;
                 }
 
                 function stopInternal() {
                     playbackSeq += 1;
+                    resolveSpeechWaiters();
                     if (activeAudio) {
                         try {
                             activeAudio.pause();
@@ -3087,6 +3134,20 @@
                     },
                     preview(text) {
                         return playInternal(text, true);
+                    },
+                    waitForSpeechDone(maxMs = 20000) {
+                        if (!speechActive) return Promise.resolve();
+                        return new Promise((resolve) => {
+                            let settled = false;
+                            const finish = () => {
+                                if (settled) return;
+                                settled = true;
+                                clearTimeout(t);
+                                resolve();
+                            };
+                            const t = setTimeout(finish, maxMs);
+                            speechDoneResolvers.push(finish);
+                        });
                     },
                     stop() {
                         stopInternal();
@@ -6109,7 +6170,7 @@
                 $('detective-result-banner').classList.add('hidden');
                 $('detective-result-banner').textContent = '';
 
-                const teammates = night.teammateIds.map(id => state.players.find(p => p.id === id)).filter(Boolean);
+                const teammates = (night.teammateIds || []).map(id => state.players.find(p => p.id === id)).filter(Boolean);
                 const otherTeammates = teammates.filter(t => t.id !== me.id);
                 const candidates = getEligibleNightCandidates(night);
 
@@ -7187,6 +7248,7 @@
             }
 
             function wsSend(payload) {
+                if (typeof demoState !== 'undefined' && demoState.active) return false;
                 if (!ws || ws.readyState !== 1) return false;
                 ws.send(JSON.stringify(payload));
                 return true;
@@ -8400,6 +8462,10 @@
             }
 
             async function leaveCurrentRoom() {
+                if (typeof demoState !== 'undefined' && demoState.active) {
+                    stopSimulatedDemo();
+                    return;
+                }
                 const codeToLeave = activeRoomCode;
                 activeRoomCode = '';
                 serverView = null;
@@ -8648,6 +8714,19 @@
                 SoundEngine.unlock();
                 openNarratorExamples();
             });
+            $('btn-watch-demo')?.addEventListener('click', () => {
+                SoundEngine.unlock();
+                startSimulatedDemo();
+            });
+            $('btn-modal-watch-demo')?.addEventListener('click', () => {
+                SoundEngine.unlock();
+                closeNarratorExamples();
+                startSimulatedDemo();
+            });
+            $('btn-demo-prev')?.addEventListener('click', () => stepSimulatedDemo(-1));
+            $('btn-demo-next')?.addEventListener('click', () => stepSimulatedDemo(1));
+            $('btn-demo-pause')?.addEventListener('click', () => toggleSimulatedDemoPause());
+            $('btn-demo-exit')?.addEventListener('click', () => stopSimulatedDemo());
             $('btn-close-narrator-examples')?.addEventListener('click', closeNarratorExamples);
             $('btn-stop-narrator-sample')?.addEventListener('click', () => NarratorEngine.stop());
             $('btn-reroll-narrator-samples')?.addEventListener('click', () => {
@@ -8985,6 +9064,245 @@
                     input.value = '';
                 }
             });
+
+            const demoState = {
+                active: false,
+                paused: false,
+                stepIdx: 0,
+                runToken: 0,
+                scenes: []
+            };
+
+            function buildDemoPlayers(round, overrides = {}) {
+                const revealW = round >= 3 || !!overrides.revealAll;
+                const wPistol = { key: 'pistol', label: 'Pistol', icon: '🔫', categoryKey: 'explosive', categoryLabel: 'Explosive Weapon', categoryIcon: '💥' };
+                const wBat = { key: 'cricket_bat', label: 'Cricket Bat', icon: '🏏', categoryKey: 'blunt', categoryLabel: 'Blunt Object', categoryIcon: '🪵' };
+                const makeAv = (shirt, hair, hairHex, eye, eyeHex, beard, isBald = false) => ({
+                    shirt, pants: '#18181b', hairLabel: hair, hairColor: hairHex,
+                    eyeLabel: eye, eyeColor: eyeHex, beardLabel: beard, isBald
+                });
+                const defs = [
+                    { id: 'd1', name: 'Maya', role: 'citizen', weapon: wPistol, shirt: '#e11d48', av: ['Auburn Hair', '#b91c1c', 'Blue Eyes', '#3b82f6', 'No Beard', false], alive: true, traits: [{ key: 'hair:auburn', label: 'Auburn Hair', category: 'Hair Color' }, { key: 'eye:blue', label: 'Blue Eyes', category: 'Eye Color' }, { key: 'beard:none', label: 'No Beard', category: 'Facial Hair' }] },
+                    { id: 'd2', name: 'Aarav', role: 'detective', weapon: wBat, shirt: '#2563eb', av: ['Black Hair', '#18181b', 'Brown Eyes', '#92400e', 'Mustache', false], alive: true, traits: [{ key: 'hair:black', label: 'Black Hair', category: 'Hair Color' }, { key: 'eye:brown', label: 'Brown Eyes', category: 'Eye Color' }, { key: 'beard:mustache', label: 'Mustache', category: 'Facial Hair' }] },
+                    { id: 'd3', name: 'Rohan', role: 'gunda', weapon: wPistol, shirt: '#059669', av: ['Brown Hair', '#713f12', 'Green Eyes', '#22c55e', 'Full Beard', false], alive: overrides.rohanAlive ?? true, traits: [{ key: 'hair:brown', label: 'Brown Hair', category: 'Hair Color' }, { key: 'eye:green', label: 'Green Eyes', category: 'Eye Color' }, { key: 'beard:full', label: 'Full Beard', category: 'Facial Hair' }] },
+                    { id: 'd4', name: 'Priya', role: 'medic', weapon: wBat, shirt: '#d97706', av: ['Black Hair', '#18181b', 'Brown Eyes', '#92400e', 'No Beard', false], alive: overrides.priyaAlive ?? true, traits: [{ key: 'hair:black', label: 'Black Hair', category: 'Hair Color' }, { key: 'eye:brown', label: 'Brown Eyes', category: 'Eye Color' }, { key: 'beard:none', label: 'No Beard', category: 'Facial Hair' }] },
+                    { id: 'd5', name: 'Kabir', role: 'gunda', weapon: wPistol, shirt: '#7c3aed', av: ['Black Hair', '#18181b', 'Blue Eyes', '#3b82f6', 'Full Beard', false], alive: overrides.kabirAlive ?? true, revealedRolePublic: overrides.kabirRevealed ?? false, traits: [{ key: 'hair:black', label: 'Black Hair', category: 'Hair Color' }, { key: 'eye:blue', label: 'Blue Eyes', category: 'Eye Color' }, { key: 'beard:full', label: 'Full Beard', category: 'Facial Hair' }] },
+                    { id: 'd6', name: 'Nadia', role: 'citizen', weapon: wBat, shirt: '#0891b2', av: ['Bald', null, 'Green Eyes', '#22c55e', 'No Beard', true], alive: true, traits: [{ key: 'bald', label: 'Bald', category: 'Hair Color' }, { key: 'eye:green', label: 'Green Eyes', category: 'Eye Color' }, { key: 'beard:none', label: 'No Beard', category: 'Facial Hair' }] }
+                ];
+                return defs.map(p => ({
+                    id: p.id,
+                    name: p.name,
+                    alive: p.alive,
+                    isBot: false,
+                    isHost: p.id === 'd1',
+                    isSelf: p.id === 'd1',
+                    isBald: p.av[5],
+                    revealedRolePublic: !!p.revealedRolePublic,
+                    role: (overrides.revealAll || p.revealedRolePublic || p.id === 'd1') ? p.role : 'hidden',
+                    weapon: (p.id === 'd1' || revealW || p.revealedRolePublic) ? p.weapon : null,
+                    avatar: makeAv(p.shirt, p.av[0], p.av[1], p.av[2], p.av[3], p.av[4], p.av[5]),
+                    traits: p.id === 'd1' || overrides.revealAll ? p.traits : []
+                }));
+            }
+
+            function buildSimulatedDemoScenes() {
+                const expClue = { key: 'weapon_cat:explosive', label: 'Weapon Type: 💥 Explosive Weapon', category: 'Weapon Class', type: 'weapon_cat', icon: '💥' };
+                const expWeapon = { key: 'weapon_cat:explosive', label: 'Explosive Weapon', icon: '💥', categoryKey: 'explosive' };
+                const brownHairClue = { key: 'hair:brown', label: 'Brown Hair', category: 'Hair Color', type: 'trait' };
+                const baseStoryKill = 'YOOO deadass what is going ON in this cabin my boy?! Priya heard one tiny squeak by the snacks, tiptoed downstairs in socks thinking they was tough, and got folded like a lawn chair before they could even yell "yo who that?!" By sunrise, half the drywall was blown into the woods — forensics confirmed it was an Explosive Weapon (either a Pistol or RPG), no cap!';
+                const baseStorySave = 'Nah son — Coulda Been NYC does NOT insure cabins like this! Aarav was two seconds from getting packed up like bacon-egg-and-cheese leftovers, when the Medic kicked the door off the hinges screaming "NOT MY MANS!" and dragged them to safety! Even wilder — somebody squinted through the smoke and spotted a real clue: Brown Hair!';
+                const makeView = (phase, round, opts = {}) => {
+                    const players = buildDemoPlayers(round, opts);
+                    const me = players[0];
+                    const now = Date.now();
+                    return {
+                        roomCode: 'DEMO99',
+                        phase,
+                        round,
+                        serverNow: now,
+                        phaseEndsAt: now + (opts.durationMs || 240000),
+                        isHost: true,
+                        lobbyChat: [],
+                        lobby: [],
+                        config: { gundaCount: 2, detectiveCount: 1, medicCount: 1, nightTimeoutSec: 60, discussionTimeoutSec: 240 },
+                        match: {
+                            round,
+                            me,
+                            players,
+                            coverings: opts.coverings || { hat: true, sunglasses: true, mask: true },
+                            itemVoteCountdown: opts.itemVoteCountdown ?? 2,
+                            itemVoteBonusBank: opts.itemVoteBonusBank ?? 0,
+                            itemVoteDoneRound: opts.itemVoteDoneRound ?? 0,
+                            clues: opts.clues || [],
+                            detectiveHistory: [],
+                            detectiveLatestInspection: null,
+                            knownGundaIds: [],
+                            partyTeammates: [],
+                            morningIcon: '💀',
+                            morningText: opts.morningText || '',
+                            morningReveal: opts.morningReveal || null,
+                            night: { role: me.role, sleeping: me.role === 'citizen', submittedCount: 4, totalRequired: 4, lockedIn: true, teammateIds: [], candidateIds: [], teamVotes: {} },
+                            itemVote: {},
+                            discussion: {
+                                lockedVoterIds: opts.lockedVoterIds || [],
+                                voteMap: {},
+                                abstainIds: [],
+                                readyNextNightIds: [],
+                                lastVoteResult: opts.lastVoteResult || null
+                            },
+                            chat: opts.chat || { aliveMessages: [], deadMessages: [], isDeadOnly: false },
+                            gameover: opts.gameover || null,
+                            readyPlayerIds: opts.readyPlayerIds || []
+                        }
+                    };
+                };
+
+                return [
+                    { title: '1/10 • Van Drive Intro', holdMs: 4200, view: makeView('intro', 1) },
+                    { title: '2/10 • Secret Role Briefing', holdMs: 4200, view: makeView('briefing', 1) },
+                    { title: '3/10 • Round 1 Nightfall', holdMs: 4200, view: makeView('night_actions', 1) },
+                    { title: '4/10 • Dawn Sunrise', holdMs: 3200, view: makeView('dawn_sunrise', 1) },
+                    { title: '5/10 • 💀 Night Kill + Narration', holdMs: 6500, view: makeView('morning_eliminated', 1, {
+                        priyaAlive: false,
+                        morningReveal: { killedId: 'd4', story: baseStoryKill, leakedWeapon: expWeapon }
+                    }) },
+                    { title: '6/10 • 💥 Explosive Weapon Leak', holdMs: 5500, view: makeView('morning_weapon_clue', 1, {
+                        priyaAlive: false,
+                        clues: [expClue],
+                        morningReveal: { killedId: 'd4', leakedWeapon: expWeapon }
+                    }) },
+                    { title: '7/10 • Day Discussion + 💀 Report + Chat', holdMs: 6200, view: makeView('discussion', 1, {
+                        priyaAlive: false,
+                        clues: [expClue],
+                        morningText: baseStoryKill,
+                        lockedVoterIds: ['d1', 'd2', 'd6'],
+                        chat: {
+                            aliveMessages: [
+                                { id: 'c1', senderId: 'd2', senderName: 'Aarav', channel: 'alive', text: 'Yo forensics confirmed an Explosive Weapon!! Watch Pistol/RPG people in R3!' },
+                                { id: 'c2', senderId: 'd5', senderName: 'Kabir', channel: 'alive', text: 'Bro why everybody staring at me deadass I was asleep 😭' }
+                            ],
+                            deadMessages: [],
+                            isDeadOnly: false
+                        }
+                    }) },
+                    { title: '8/10 • ⚖️ Kabir Executed (Gunda!)', holdMs: 5000, view: makeView('gunda_killed', 1, {
+                        priyaAlive: false,
+                        kabirAlive: false,
+                        kabirRevealed: true,
+                        itemVoteCountdown: 0,
+                        lastVoteResult: { executedId: 'd5', isGundaExecuted: true, tallies: { d5: 4 }, totalAlive: 5 }
+                    }) },
+                    { title: '9/10 • R2 Medic Save Story', holdMs: 6500, view: makeView('morning_saved', 2, {
+                        priyaAlive: false,
+                        kabirAlive: false,
+                        kabirRevealed: true,
+                        clues: [expClue, brownHairClue],
+                        morningReveal: { savedId: 'd2', story: baseStorySave, witnessClue: brownHairClue }
+                    }) },
+                    { title: '10/10 • 🏆 Final Victory (All Weapons Unlocked)', holdMs: 7000, view: makeView('gameover', 3, {
+                        priyaAlive: false,
+                        kabirAlive: false,
+                        rohanAlive: false,
+                        revealAll: true,
+                        gameover: {
+                            side: 'town',
+                            iconKind: 'trophy',
+                            badge: 'TOWN VICTORY',
+                            title: 'Town Eliminated All Gundas!',
+                            desc: 'Round 3 unlocked everyone’s weapons and caught Rohan holding the Pistol!',
+                            winnersIds: ['d1', 'd2', 'd4', 'd6']
+                        }
+                    }) }
+                ];
+            }
+
+            function renderDemoControlBar() {
+                const bar = $('demo-control-bar');
+                if (!bar) return;
+                bar.classList.toggle('hidden', !demoState.active);
+                if (!demoState.active) return;
+                const sc = demoState.scenes[demoState.stepIdx];
+                const lbl = $('demo-step-label');
+                if (lbl && sc) lbl.textContent = `🎬 Demo • ${sc.title}`;
+                const pauseBtn = $('btn-demo-pause');
+                if (pauseBtn) pauseBtn.textContent = demoState.paused ? '▶ Auto' : '⏸ Pause';
+                $('night-ended-content')?.classList.toggle('pb-24', !!demoState.active);
+                document.querySelector('main')?.classList.toggle('pb-20', !!demoState.active);
+            }
+
+            async function runSimulatedDemoStep(idx) {
+                if (!demoState.active) return;
+                const token = ++demoState.runToken;
+                const clamped = Math.max(0, Math.min(idx, demoState.scenes.length - 1));
+                demoState.stepIdx = clamped;
+                renderDemoControlBar();
+
+                const sc = demoState.scenes[clamped];
+                lastRenderedPhaseKey = '';
+                applyServerState(sc.view);
+                if (sc.view.phase === 'discussion') {
+                    setIngameChatOpen(true);
+                } else {
+                    setIngameChatOpen(false);
+                }
+
+                // Wait for active ElevenLabs/browser voice to finish cleanly before auto-advancing
+                await Promise.all([
+                    new Promise(r => setTimeout(r, sc.holdMs || 3500)),
+                    NarratorEngine.waitForSpeechDone(22000)
+                ]);
+                if (!demoState.active || token !== demoState.runToken || demoState.paused) return;
+                if (clamped < demoState.scenes.length - 1) {
+                    await new Promise(r => setTimeout(r, 900));
+                    if (!demoState.active || token !== demoState.runToken || demoState.paused) return;
+                    runSimulatedDemoStep(clamped + 1);
+                }
+            }
+
+            function startSimulatedDemo() {
+                closeHowToPlay();
+                closeNarratorExamples();
+                NarratorEngine.refreshNeuralStatus();
+                demoState.active = true;
+                demoState.paused = false;
+                demoState.scenes = buildSimulatedDemoScenes();
+                demoState.stepIdx = 0;
+                renderDemoControlBar();
+                runSimulatedDemoStep(0);
+            }
+
+            function stepSimulatedDemo(delta) {
+                if (!demoState.active) return;
+                NarratorEngine.stop();
+                const next = Math.max(0, Math.min(demoState.stepIdx + delta, demoState.scenes.length - 1));
+                runSimulatedDemoStep(next);
+            }
+
+            function toggleSimulatedDemoPause() {
+                if (!demoState.active) return;
+                demoState.paused = !demoState.paused;
+                renderDemoControlBar();
+                if (!demoState.paused) {
+                    stepSimulatedDemo(demoState.stepIdx < demoState.scenes.length - 1 ? 1 : 0);
+                }
+            }
+
+            function stopSimulatedDemo() {
+                demoState.active = false;
+                demoState.runToken += 1;
+                NarratorEngine.stop();
+                setIngameChatOpen(false);
+                serverView = null;
+                state = null;
+                lastRenderedPhaseKey = '';
+                hidePhaseOverlay();
+                clearTimers();
+                $('night-ended-content')?.classList.remove('pb-24');
+                document.querySelector('main')?.classList.remove('pb-20');
+                renderDemoControlBar();
+                setSetupStep('home');
+                showScreen('screen-setup');
+            }
 
             initIdentity();
         })();
