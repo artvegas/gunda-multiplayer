@@ -1634,14 +1634,26 @@ async function startServer() {
                 return res.status(elRes.status).json({ error: `ElevenLabs auth/fetch error: ${txt.slice(0, 140)}` });
             }
             const data = await elRes.json();
-            const voices = (data.voices || []).map(v => ({
-                voiceId: v.voice_id,
-                name: v.name,
-                category: v.category || '',
-                accent: v.labels?.accent || '',
-                gender: v.labels?.gender || '',
-                description: v.labels?.description || v.labels?.['use case'] || ''
-            }));
+            const RECOMMENDED_ORDER = {
+                'TX3LPaxmHKxFdv7VOQHJ': 1, // Liam - Energetic, Social Media Creator
+                'N2lVS1w4EtoT3dr4eOWO': 2, // Callum - Husky Trickster
+                'CwhRBWXzGAHq8TQ4Fs17': 3, // Roger - Laid-Back, Casual, Resonant
+                'iP95p4xoKVk53GoZ742B': 4, // Chris - Charming, Down-to-Earth
+                'nPczCjzI2devNBz1zQrb': 5, // Brian - Deep, Resonant
+                'SOYHLrjzK2X1ezoPC6cr': 6  // Harry - Fierce Warrior
+            };
+            const voices = (data.voices || [])
+                .filter(v => (v.category || 'premade') === 'premade')
+                .map(v => ({
+                    voiceId: v.voice_id,
+                    name: v.name,
+                    category: v.category || '',
+                    accent: v.labels?.accent || '',
+                    gender: v.labels?.gender || '',
+                    description: v.labels?.description || v.labels?.['use case'] || '',
+                    recommendedRank: RECOMMENDED_ORDER[v.voice_id] || 999
+                }))
+                .sort((a, b) => a.recommendedRank - b.recommendedRank || a.name.localeCompare(b.name));
             return res.json({ voices });
         } catch (err) {
             return res.status(500).json({ error: 'Could not load ElevenLabs voices.' });
@@ -1689,7 +1701,7 @@ async function startServer() {
                     body: JSON.stringify({
                         text: rawText,
                         model_id: String(process.env.ELEVENLABS_MODEL_ID || 'eleven_flash_v2_5').trim(),
-                        voice_settings: { stability: 0.34, similarity_boost: 0.78, style: 0.68, use_speaker_boost: true }
+                        voice_settings: { stability: 0.28, similarity_boost: 0.78, style: 0.75, use_speaker_boost: true }
                     })
                 });
                 if (!elRes.ok) {

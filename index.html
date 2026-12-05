@@ -2879,6 +2879,11 @@
                     sel.innerHTML = opts.join('');
                 }
 
+                function getActiveElevenVoiceObj() {
+                    const id = selectedElevenVoiceId || serverNeuralInfo.voice || 'TX3LPaxmHKxFdv7VOQHJ';
+                    return elevenVoicesList.find(v => v.voiceId === id) || null;
+                }
+
                 function populateElevenVoiceSelect() {
                     const row = $('narrator-el-voice-row');
                     const sel = $('narrator-el-voice-select');
@@ -2886,10 +2891,12 @@
                     const showEl = customProv === 'elevenlabs' || serverNeuralInfo.provider === 'elevenlabs';
                     if (row) row.classList.toggle('hidden', !showEl);
                     if (!sel || !showEl || !elevenVoicesList.length) return;
+                    const activeId = selectedElevenVoiceId || serverNeuralInfo.voice || elevenVoicesList[0]?.voiceId || '';
                     sel.innerHTML = elevenVoicesList.map(v => {
-                        const meta = [v.accent, v.gender, v.description].filter(Boolean).join(', ');
-                        const label = meta ? `${v.name} (${meta})` : v.name;
-                        const selAttr = v.voiceId === selectedElevenVoiceId ? ' selected' : '';
+                        const star = (v.recommendedRank && v.recommendedRank <= 4) ? '★ NYC/Druski Vibe: ' : '';
+                        const meta = [v.accent, v.gender].filter(Boolean).join(', ');
+                        const label = meta ? `${star}${v.name} (${meta})` : `${star}${v.name}`;
+                        const selAttr = v.voiceId === activeId ? ' selected' : '';
                         return `<option value="${esc(v.voiceId)}"${selAttr}>${esc(label)}</option>`;
                     }).join('');
                 }
@@ -2900,15 +2907,19 @@
                     const clearBtn = $('btn-clear-openai-key');
                     const hasCustom = !!customAiKey;
                     const customProv = detectCustomProvider(customAiKey);
+                    const elVoiceObj = getActiveElevenVoiceObj();
+                    const elVoiceLabel = elVoiceObj ? elVoiceObj.name : (selectedElevenVoiceId || serverNeuralInfo.voice || 'Liam (TX3LPaxmHKxFdv7VOQHJ)');
                     if (badge) {
                         if (hasCustom) {
                             badge.className = 'text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200';
                             badge.textContent = customProv === 'elevenlabs'
-                                ? '🟢 ElevenLabs Free/Studio AI Active'
-                                : '🟢 OpenAI Studio Neural AI Active';
+                                ? `🟢 Game Narrator Enabled: ElevenLabs — ${elVoiceLabel}`
+                                : '🟢 Game Narrator Enabled: OpenAI Neural AI';
                         } else if (serverNeuralInfo.neuralEnabled) {
                             badge.className = 'text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200';
-                            badge.textContent = `🟢 Studio Neural AI Active (${serverNeuralInfo.provider === 'elevenlabs' ? 'ElevenLabs' : 'OpenAI ' + (serverNeuralInfo.voice || 'onyx')})`;
+                            badge.textContent = serverNeuralInfo.provider === 'elevenlabs'
+                                ? `🟢 Game Narrator Enabled: ElevenLabs — ${elVoiceLabel}`
+                                : `🟢 Game Narrator Enabled: OpenAI (${serverNeuralInfo.voice || 'onyx'})`;
                         } else {
                             const best = pickPreferredVoice();
                             const isNatural = best && /natural|neural|google/i.test(best.name || '');
@@ -3102,6 +3113,7 @@
                                     selectedElevenVoiceId = elevenVoicesList.some(v => v.voiceId === fallbackVoice) ? fallbackVoice : elevenVoicesList[0].voiceId;
                                 }
                                 populateElevenVoiceSelect();
+                                updateEngineStatusUI();
                             }
                         } catch (_) {}
                     },
