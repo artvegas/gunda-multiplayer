@@ -1240,12 +1240,13 @@
             90%, 100% { transform: translate(-25px, -204px) scale(1.24); }
         }
         @keyframes fsVStairs {
-            0% { transform: translate(46px, 86px); }
-            36% { transform: translate(352px, 310px); }
-            46% { transform: translate(678px, 386px); }
-            56% { transform: translate(681px, 384px) rotate(-3deg); }
-            66% { transform: translate(677px, 383px) rotate(2deg); }
-            75% { transform: translate(681px, 384px) rotate(-4deg); }
+            0% { transform: translate(148px, 114px); }
+            28% { transform: translate(368px, 274px); }
+            38% { transform: translate(452px, 326px); }
+            48% { transform: translate(678px, 386px); }
+            58% { transform: translate(681px, 384px) rotate(-3deg); }
+            67% { transform: translate(677px, 383px) rotate(2deg); }
+            76% { transform: translate(681px, 384px) rotate(-4deg); }
             88%, 100% { transform: translate(745px, 376px) rotate(-88deg); }
         }
         @keyframes fsGStairs {
@@ -7684,6 +7685,24 @@
                         <circle cx="32" cy="5" r="1.1" fill="#64748b" opacity="0.55"/>
                         <circle cx="78" cy="9" r="1.2" fill="#475569" opacity="0.45"/>
                     </pattern>
+                    <!-- Warm Honey-Pine Tongue-and-Groove Plank Wall (Stairway & Entry Lobby Reference) -->
+                    <pattern id="honeyPinePlankWall_${uid}" width="260" height="24" patternUnits="userSpaceOnUse">
+                        <rect x="0" y="0" width="260" height="24" fill="#6b3e1b"/>
+                        <rect x="0" y="1" width="260" height="10.5" fill="#9c6430"/>
+                        <rect x="0" y="12.5" width="260" height="10.5" fill="#8b5626"/>
+                        <line x1="0" y1="3.5" x2="260" y2="3.5" stroke="#c89054" stroke-width="1.2" opacity="0.52"/>
+                        <line x1="0" y1="15" x2="260" y2="15" stroke="#b98146" stroke-width="1.1" opacity="0.48"/>
+                        <ellipse cx="64" cy="6.5" rx="4" ry="2.2" fill="#5c3416" opacity="0.55"/>
+                        <ellipse cx="192" cy="18" rx="4.5" ry="2.2" fill="#5c3416" opacity="0.52"/>
+                    </pattern>
+                    <!-- Irregular Natural Charcoal-Slate Flagstone Foyer Tiles -->
+                    <pattern id="slateFlagstone_${uid}" width="112" height="68" patternUnits="userSpaceOnUse">
+                        <rect x="0" y="0" width="112" height="68" fill="#1e293b"/>
+                        <polygon points="4,4 44,2 52,28 24,34 2,24" fill="#334155" stroke="#64748b" stroke-width="1"/>
+                        <polygon points="48,4 106,3 108,30 76,34 55,26" fill="#273549" stroke="#64748b" stroke-width="1"/>
+                        <polygon points="3,28 26,38 56,31 48,64 6,62" fill="#2d3b4f" stroke="#64748b" stroke-width="1"/>
+                        <polygon points="58,31 108,33 105,64 52,63" fill="#3f4d63" stroke="#64748b" stroke-width="1"/>
+                    </pattern>
                     <!-- Pitched Wooden Shingle Cabin Roof Pattern -->
                     <pattern id="cabinRoof_${uid}" width="44" height="20" patternUnits="userSpaceOnUse">
                         <rect x="0" y="0" width="44" height="20" fill="#1a110b"/>
@@ -7898,39 +7917,7 @@
             function renderStageFeatureOverlaySVG(stageKey, floorY, uid, roomKey, beat = {}) {
                 switch (stageKey) {
                     case 'stairs_ambush':
-                        return `
-                            <g transform="translate(888, 344)">
-                                <rect x="-4" y="-4" width="88" height="92" rx="3" fill="#451a03" stroke="#b45309" stroke-width="3"/>
-                                <rect x="0" y="0" width="80" height="84" fill="#071124"/>
-                                ${renderPineTreeSVG(18, 84, 56, 15, '#0d263e', '#081829', true)}
-                                ${renderPineTreeSVG(44, 84, 68, 17, '#102d48', '#0a1d31', true)}
-                                ${renderPineTreeSVG(68, 84, 50, 14, '#0c2238', '#071524', true)}
-                                <circle cx="60" cy="20" r="7" fill="#fef08a" opacity="0.78"/>
-                                <line x1="40" y1="0" x2="40" y2="84" stroke="#78350f" stroke-width="3"/>
-                                <line x1="0" y1="42" x2="80" y2="42" stroke="#78350f" stroke-width="3"/>
-                            </g>
-                            <circle cx="190" cy="180" r="220" fill="rgba(253,224,71,0.16)"/>
-                            <g transform="translate(178, 154)">
-                                <rect x="6" y="22" width="14" height="32" rx="4" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/>
-                                <polygon points="0,22 26,22 20,0 6,0" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5"/>
-                            </g>
-                            <g>
-                                ${[0, 1, 2, 3, 4, 5, 6].map(i => {
-                                    const sx = 16 + i * 56;
-                                    const sy = 228 + i * 44;
-                                    const h = i === 6 ? 26 : 36;
-                                    const ch = i === 6 ? 40 : 50;
-                                    return `
-                                        <rect x="${sx}" y="${sy}" width="112" height="14" rx="2" fill="#b45309" stroke="#451a03" stroke-width="1.5"/>
-                                        <rect x="${sx + 6}" y="${sy + 14}" width="100" height="${h}" fill="#5c280b"/>
-                                        <rect x="${sx + 32}" y="${sy}" width="48" height="${ch}" fill="#7f1d1d" opacity="0.92"/>
-                                        <line x1="${sx + 28}" y1="${sy + 14}" x2="${sx + 84}" y2="${sy + 14}" stroke="#fbbf24" stroke-width="2.2"/>
-                                    `;
-                                }).join('')}
-                                <polygon points="0,264 434,552 434,760 0,760" fill="#150a04"/>
-                                <polygon points="10,238 486,534 426,534 0,274" fill="#3b1b0b" stroke="#78350f" stroke-width="2"/>
-                            </g>
-                        `;
+                        return '';
                     case 'spotlight_exposed':
                         return `
                             <polygon points="560,0 790,${floorY + 2} 330,${floorY + 2}" fill="rgba(250,204,21,0.18)"/>
@@ -8296,7 +8283,101 @@
                         break;
                     }
                     case 'stairwell': {
-                        parts.push(drawCabinShell(true, `oakFloor_${uid}`, '#451a03', false));
+                        const ceilY = floorY - 300;
+                        parts.push(`
+                            <!-- Natural Honey-Pine Plank Walls + Ceiling + Recessed Puck Lights -->
+                            <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="url(#honeyPinePlankWall_${uid})"/>
+                            <rect x="-120" y="-120" width="1440" height="${ceilY + 120}" fill="#5c3416"/>
+                            ${[76, 110, 144, 178, 208].map(cy => `<line x1="-120" y1="${cy}" x2="1320" y2="${cy}" stroke="#46250f" stroke-width="1.6" opacity="0.78"/><line x1="-120" y1="${cy + 2}" x2="1320" y2="${cy + 2}" stroke="#8b5324" stroke-width="1" opacity="0.45"/>`).join('')}
+                            <rect x="-120" y="${ceilY - 8}" width="1440" height="12" fill="#7c4b26" stroke="#3b1d0b" stroke-width="1.8"/>
+                            <ellipse cx="360" cy="${ceilY - 6}" rx="12" ry="3.5" fill="#fef08a"/>
+                            <ellipse cx="660" cy="${ceilY - 6}" rx="12" ry="3.5" fill="#fef08a"/>
+                            <ellipse cx="360" cy="${ceilY + 10}" rx="95" ry="22" fill="rgba(253,224,71,0.16)" class="fs-lantern-pulse"/>
+                            <ellipse cx="660" cy="${ceilY + 10}" rx="85" ry="20" fill="rgba(253,224,71,0.14)" class="fs-lantern-pulse"/>
+                            <!-- Open Bedroom / Hallway Doorway on Left Beyond Log Column -->
+                            <g transform="translate(52, ${floorY - 196})">
+                                <rect x="-6" y="-6" width="84" height="202" rx="2" fill="#c8945c" stroke="#78481d" stroke-width="2.2"/>
+                                <rect x="0" y="0" width="72" height="196" fill="#2e1709"/>
+                                <rect x="8" y="34" width="38" height="28" fill="#cbd5e1" stroke="#451a03" stroke-width="1.5"/>
+                                <rect x="12" y="128" width="56" height="68" fill="#7f1d1d" stroke="#451a03" stroke-width="1.5"/>
+                                <ellipse cx="48" cy="24" rx="28" ry="18" fill="rgba(253,224,71,0.22)"/>
+                            </g>
+                            <!-- Framed Cabin Sunset/Lake Art Above Stairs + Small Forest Art Visible Behind Open Risers -->
+                            <g transform="translate(416, ${floorY - 268})">
+                                <rect x="-5" y="-5" width="98" height="72" rx="2" fill="#1e0d04" stroke="#78350f" stroke-width="2.2"/>
+                                <rect x="0" y="0" width="88" height="62" fill="#334155"/>
+                                <rect x="0" y="0" width="88" height="28" fill="#d97706" opacity="0.52"/>
+                                <polygon points="0,42 26,24 52,36 74,22 88,42 88,62 0,62" fill="#0f172a"/>
+                            </g>
+                            <g transform="translate(218, ${floorY - 144})">
+                                <rect x="-4" y="-4" width="72" height="54" rx="2" fill="#1e0d04" stroke="#78350f" stroke-width="2"/>
+                                <rect x="0" y="0" width="64" height="46" fill="#1e293b"/>
+                                ${renderPineTreeSVG(22, 46, 32, 10, '#1e4631', '#10261b', false)}
+                                ${renderPineTreeSVG(46, 46, 36, 11, '#25543b', '#10261b', false)}
+                            </g>
+                            <!-- Slate Flagstone Foyer Floor + Left Hardwood Floor Transition -->
+                            <rect x="-120" y="${floorY}" width="380" height="280" fill="url(#oakFloor_${uid})"/>
+                            <rect x="240" y="${floorY}" width="1080" height="280" fill="url(#slateFlagstone_${uid})"/>
+                            <line x1="-120" y1="${floorY}" x2="1320" y2="${floorY}" stroke="#46250f" stroke-width="3"/>
+                            <!-- Floor-to-Ceiling Peeled Round Log Support Columns (Left & Stair Landing) -->
+                            <rect x="132" y="${ceilY}" width="20" height="${floorY - ceilY}" rx="4" fill="#a87038" stroke="#5c3416" stroke-width="1.8"/>
+                            <line x1="138" y1="${ceilY + 4}" x2="138" y2="${floorY - 4}" stroke="#d9a566" stroke-width="3.5" opacity="0.65"/>
+                            <rect x="466" y="${ceilY}" width="20" height="${floorY - ceilY}" rx="4" fill="#a87038" stroke="#5c3416" stroke-width="1.8"/>
+                            <line x1="472" y1="${ceilY + 4}" x2="472" y2="${floorY - 4}" stroke="#d9a566" stroke-width="3.5" opacity="0.65"/>
+                            <!-- Lower Horizontal Peeled-Log Safety Balustrade + Carved Wood Accent Table & Cascading Houseplant -->
+                            <g>
+                                <rect x="150" y="${floorY - 108}" width="318" height="12" rx="4" fill="#b07b42" stroke="#5c3416" stroke-width="1.6"/>
+                                <rect x="150" y="${floorY - 24}" width="318" height="12" rx="4" fill="#9c6430" stroke="#5c3416" stroke-width="1.6"/>
+                                ${[168, 204, 240, 276, 312, 348, 384, 420, 448].map(sx => `
+                                    <rect x="${sx}" y="${floorY - 96}" width="12" height="72" rx="4" fill="#b47b42" stroke="#6b3e1b" stroke-width="1.2"/>
+                                    <line x1="${sx + 4}" y1="${floorY - 94}" x2="${sx + 4}" y2="${floorY - 26}" stroke="#e2b478" stroke-width="2" opacity="0.5"/>
+                                `).join('')}
+                                <g transform="translate(160, ${floorY - 82})">
+                                    <rect x="6" y="34" width="66" height="6" rx="2" fill="#5c3416"/>
+                                    <line x1="16" y1="40" x2="12" y2="82" stroke="#46250f" stroke-width="3.5"/>
+                                    <line x1="62" y1="40" x2="66" y2="82" stroke="#46250f" stroke-width="3.5"/>
+                                    <ellipse cx="38" cy="28" rx="24" ry="12" fill="#15803d"/>
+                                    <ellipse cx="22" cy="36" rx="16" ry="10" fill="#16a34a"/>
+                                    <ellipse cx="52" cy="38" rx="18" ry="12" fill="#22c55e" opacity="0.88"/>
+                                    <path d="M20 34 Q14 54 18 66 M38 34 Q42 56 36 68 M54 36 Q60 54 56 64" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
+                                </g>
+                            </g>
+                            <!-- Diagonal Peeled-Log Stringer + 7 Open-Riser Half-Round Log Treads + Turned Bottom Foyer Steps -->
+                            <g>
+                                <polygon points="150,264 472,494 466,512 146,282" fill="#9c6430" stroke="#5c3416" stroke-width="2"/>
+                                ${[0, 1, 2, 3, 4, 5, 6].map(i => {
+                                    const sx = 154 + i * 44;
+                                    const sy = 256 + i * 32;
+                                    return `
+                                        <path d="M${sx + 4},${sy + 8} Q${sx + 32},${sy + 26} ${sx + 60},${sy + 8} Z" fill="#8b5324" stroke="#46250f" stroke-width="1.4"/>
+                                        <rect x="${sx}" y="${sy}" width="64" height="8" rx="2" fill="#d4a373" stroke="#5c3416" stroke-width="1.3"/>
+                                    `;
+                                }).join('')}
+                                <!-- Turned Warm-Lit Mid-Landing + 2 Broad Wooden Steps Down to Slate Foyer -->
+                                <ellipse cx="508" cy="${floorY - 12}" rx="42" ry="16" fill="rgba(253,224,71,0.22)"/>
+                                <rect x="476" y="${floorY - 56}" width="54" height="10" rx="2" fill="#d4a373" stroke="#5c3416" stroke-width="1.4"/>
+                                <rect x="476" y="${floorY - 30}" width="60" height="10" rx="2" fill="#c89254" stroke="#5c3416" stroke-width="1.4"/>
+                                <rect x="478" y="${floorY - 10}" width="64" height="10" rx="2" fill="#b47b42" stroke="#5c3416" stroke-width="1.4"/>
+                            </g>
+                            <!-- Right Entry Bay: Thick Peeled-Log Framed Forest Window + Dried Pine Branch Planter + Front Entry Door -->
+                            <g transform="translate(822, ${floorY - 216})">
+                                <rect x="-14" y="-12" width="122" height="148" rx="6" fill="#a87038" stroke="#5c3416" stroke-width="2.4"/>
+                                <rect x="0" y="0" width="94" height="122" fill="#334155"/>
+                                ${renderPineTreeSVG(24, 122, 92, 20, '#1e4631', '#10261b', false)}
+                                ${renderPineTreeSVG(66, 122, 108, 22, '#25543b', '#173625', false)}
+                                <line x1="47" y1="0" x2="47" y2="122" stroke="#8b5324" stroke-width="4"/>
+                                <rect x="-16" y="118" width="126" height="14" rx="4" fill="#c8945c" stroke="#5c3416" stroke-width="1.8"/>
+                                <ellipse cx="47" cy="116" rx="22" ry="6" fill="#451a03"/>
+                                <path d="M34 114 L24 96 M44 114 L42 92 M54 114 L64 94 M48 114 L52 98" stroke="#15803d" stroke-width="2.2"/>
+                            </g>
+                            <g transform="translate(952, ${floorY - 218})">
+                                <rect x="-8" y="-8" width="84" height="226" rx="3" fill="#8b5324" stroke="#46250f" stroke-width="2.4"/>
+                                <rect x="0" y="0" width="68" height="218" fill="#2e180b" stroke="#5c3416" stroke-width="2"/>
+                                <rect x="10" y="14" width="48" height="72" fill="#1e293b" stroke="#78350f" stroke-width="2"/>
+                                <rect x="10" y="108" width="48" height="84" fill="#231208" stroke="#5c3416" stroke-width="1.6"/>
+                                <circle cx="54" cy="100" r="4.5" fill="#fbbf24"/>
+                            </g>
+                        `);
                         break;
                     }
                     case 'hallway': {
@@ -9614,13 +9695,15 @@
                     `,
                     fgSvg: `
                         <g>
-                            <g fill="#78350f" stroke="#b45309" stroke-width="1">
-                                ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${42 + i * 56}" y="${168 + i * 44}" width="11" height="72" rx="3"/>`).join('')}
+                            <g fill="#b47b42" stroke="#5c3416" stroke-width="1.4">
+                                ${[0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${168 + i * 44}" y="${188 + i * 32}" width="11" height="72" rx="4"/>`).join('')}
                             </g>
-                            <line x1="12" y1="152" x2="492" y2="492" stroke="#92400e" stroke-width="14" stroke-linecap="round"/>
-                            <line x1="12" y1="148" x2="492" y2="488" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" opacity="0.72"/>
-                            <rect x="398" y="402" width="18" height="122" rx="4" fill="#78350f" stroke="#d97706" stroke-width="2"/>
-                            <circle cx="407" cy="396" r="12" fill="#b45309" stroke="#fbbf24" stroke-width="2"/>
+                            <line x1="152" y1="184" x2="482" y2="424" stroke="#a87038" stroke-width="14" stroke-linecap="round"/>
+                            <line x1="152" y1="180" x2="482" y2="420" stroke="#e2b478" stroke-width="3.5" stroke-linecap="round" opacity="0.72"/>
+                            <!-- Bottom Landing Turn Handrail & Peeled Newel Post -->
+                            <line x1="482" y1="428" x2="542" y2="472" stroke="#a87038" stroke-width="12" stroke-linecap="round"/>
+                            <rect x="530" y="454" width="16" height="80" rx="5" fill="#b47b42" stroke="#5c3416" stroke-width="1.8"/>
+                            <line x1="535" y1="458" x2="535" y2="530" stroke="#e2b478" stroke-width="3" opacity="0.62"/>
                         </g>
                     `
                 },
