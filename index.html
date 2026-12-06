@@ -7660,12 +7660,12 @@
                     </pattern>
                     <!-- Interior Peeled Honey-Pine Log Wall Pattern for Cabin Kitchen -->
                     <pattern id="cabinLogKitchen_${uid}" width="260" height="28" patternUnits="userSpaceOnUse">
-                        <rect x="0" y="0" width="260" height="28" fill="#2b1608"/>
-                        <rect x="0" y="1.5" width="260" height="12" rx="4" fill="#6b3e1b"/>
-                        <rect x="0" y="15" width="260" height="12" rx="4" fill="#5c3416"/>
-                        <line x1="0" y1="4" x2="260" y2="4" stroke="#9e6330" stroke-width="1.6" opacity="0.55"/>
-                        <line x1="0" y1="17.5" x2="260" y2="17.5" stroke="#8c5527" stroke-width="1.4" opacity="0.5"/>
-                        <path d="M18 8 Q82 6 156 9 M40 21 Q130 19 230 22" stroke="#3c200b" stroke-width="1" fill="none" opacity="0.6"/>
+                        <rect x="0" y="0" width="260" height="28" fill="#3a200d"/>
+                        <rect x="0" y="1.5" width="260" height="12" rx="4" fill="#8b5324"/>
+                        <rect x="0" y="15" width="260" height="12" rx="4" fill="#78461d"/>
+                        <line x1="0" y1="4" x2="260" y2="4" stroke="#c08446" stroke-width="1.8" opacity="0.62"/>
+                        <line x1="0" y1="17.5" x2="260" y2="17.5" stroke="#ad733d" stroke-width="1.6" opacity="0.56"/>
+                        <path d="M18 8 Q82 6 156 9 M40 21 Q130 19 230 22" stroke="#4f2c12" stroke-width="1.1" fill="none" opacity="0.55"/>
                     </pattern>
                     <!-- Warm Cream Subway Tile Backsplash -->
                     <pattern id="creamTileBacksplash_${uid}" width="36" height="18" patternUnits="userSpaceOnUse">
@@ -7822,85 +7822,73 @@
                     wallRuns.push(buildCabRun(426, 114, { withSink: false, withUppers: true, withBacksplash: true }));
                 }
 
-                // Right-side walnut lower drawer counter behind pine bay corner + leaning mountain artwork
-                wallRuns.push(buildCabRun(648, 152, { withSink: false, withUppers: false, withBacksplash: false }));
-
-                const rx = 804;
-                const rangeHtml = `
-                    <g transform="translate(${rx}, ${upperTopY})">
-                        <polygon points="16,0 54,0 70,42 0,42" fill="#475569" stroke="#94a3b8" stroke-width="1.6"/>
-                        <rect x="22" y="-16" width="26" height="16" fill="#334155" stroke="#64748b" stroke-width="1.4"/>
-                        <rect x="0" y="42" width="70" height="6" rx="1.5" fill="#94a3b8"/>
-                        <rect x="2" y="48" width="66" height="${counterTopY - upperTopY - 48}" fill="url(#creamTileBacksplash_${uid})"/>
-                        <rect x="0" y="${counterTopY - upperTopY}" width="70" height="70" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="1.8"/>
-                        <rect x="6" y="${counterTopY - upperTopY + 3}" width="58" height="9" rx="2" fill="#0f172a"/>
-                        <rect x="8" y="${counterTopY - upperTopY + 18}" width="54" height="36" rx="2" fill="#18181b" stroke="#cbd5e1" stroke-width="1.4"/>
-                    </g>
-                `;
+                // Right-side walnut lower drawer counter behind pine bay corner + leaning mountain artwork (NO brick chimney stove!)
+                wallRuns.push(buildCabRun(648, 224, { withSink: false, withUppers: false, withBacksplash: false }));
 
                 const leaningArtHtml = `
                     <g transform="translate(652, ${counterTopY - 76})">
                         <rect x="0" y="0" width="58" height="74" rx="1.5" fill="#291408" stroke="#78350f" stroke-width="2"/>
-                        <rect x="4" y="4" width="50" height="66" fill="#1e293b"/>
-                        <rect x="4" y="4" width="50" height="34" fill="#94a3b8" opacity="0.55"/>
-                        <polygon points="4,46 22,30 38,40 54,28 54,70 4,70" fill="#7c2d12" opacity="0.65"/>
+                        <rect x="4" y="4" width="50" height="66" fill="#475569"/>
+                        <rect x="4" y="4" width="50" height="32" fill="#cbd5e1" opacity="0.55"/>
+                        <polygon points="4,46 22,30 38,40 54,28 54,70 4,70" fill="#7c2d12" opacity="0.72"/>
                         <line x1="16" y1="6" x2="16" y2="68" stroke="#09090b" stroke-width="1.5" opacity="0.7"/>
                         <line x1="34" y1="8" x2="34" y2="68" stroke="#09090b" stroke-width="1.2" opacity="0.55"/>
                     </g>
                 `;
 
-                return `${wallRuns.join('')}${leaningArtHtml}${rangeHtml}`;
+                return `${wallRuns.join('')}${leaningArtHtml}`;
             }
 
-            // Foreground Cream Cabin Island w/ Open Left Bookshelf, Marble Slab, Wine/Fruit & 3 Warm Oak Woven Barstools
+            // Prominent Cream Cabin Center Island w/ Open Left Shelf Endcap, Marble Slab, Wine/Fruit & 4 Warm Oak Woven Barstools
             function renderKitchenIslandSVG(uid, floorY = 550) {
-                const ix = 640;
-                const iy = floorY + 10; // Starts below feet line so characters stay clear on walkway!
-                const barstools = [700, 764, 828].map(bx => `
-                    <g transform="translate(${bx}, ${iy - 6})">
+                const ix = 618;
+                const iy = floorY - 18; // Tall realistic 88px island (y=532..620), cleanly right of main action aisle
+                const barstools = [674, 726, 778, 830].map(bx => `
+                    <g transform="translate(${bx}, ${iy + 4})">
                         <!-- Warm Light-Oak Ladder-Back Barstool w/ Woven Rush Seat -->
-                        <line x1="4" y1="22" x2="4" y2="66" stroke="#b07b42" stroke-width="4" stroke-linecap="round"/>
-                        <line x1="34" y1="22" x2="34" y2="66" stroke="#b07b42" stroke-width="4" stroke-linecap="round"/>
-                        <line x1="10" y1="30" x2="10" y2="64" stroke="#8c5e30" stroke-width="3" stroke-linecap="round"/>
-                        <line x1="28" y1="30" x2="28" y2="64" stroke="#8c5e30" stroke-width="3" stroke-linecap="round"/>
-                        <line x1="5" y1="46" x2="33" y2="46" stroke="#9a6835" stroke-width="2.6"/>
-                        <line x1="5" y1="56" x2="33" y2="56" stroke="#8c5e30" stroke-width="2.2"/>
-                        <rect x="2" y="20" width="34" height="7" rx="2" fill="#d9b98c" stroke="#9a6835" stroke-width="1.4"/>
+                        <line x1="4" y1="26" x2="4" y2="82" stroke="#b07b42" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="34" y1="26" x2="34" y2="82" stroke="#b07b42" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="10" y1="36" x2="10" y2="80" stroke="#8c5e30" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="28" y1="36" x2="28" y2="80" stroke="#8c5e30" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="5" y1="56" x2="33" y2="56" stroke="#9a6835" stroke-width="2.6"/>
+                        <line x1="5" y1="68" x2="33" y2="68" stroke="#8c5e30" stroke-width="2.2"/>
+                        <rect x="2" y="24" width="34" height="7" rx="2" fill="#d9b98c" stroke="#9a6835" stroke-width="1.4"/>
                         <!-- Ladder Back Rails -->
-                        <line x1="5" y1="-2" x2="5" y2="22" stroke="#c28e54" stroke-width="3.4" stroke-linecap="round"/>
-                        <line x1="33" y1="-2" x2="33" y2="22" stroke="#c28e54" stroke-width="3.4" stroke-linecap="round"/>
-                        <rect x="5" y="1" width="28" height="4.5" rx="1" fill="#c28e54"/>
-                        <rect x="5" y="9" width="28" height="4.5" rx="1" fill="#c28e54"/>
+                        <line x1="5" y1="-2" x2="5" y2="26" stroke="#c28e54" stroke-width="3.6" stroke-linecap="round"/>
+                        <line x1="33" y1="-2" x2="33" y2="26" stroke="#c28e54" stroke-width="3.6" stroke-linecap="round"/>
+                        <rect x="5" y="1" width="28" height="4.8" rx="1" fill="#c28e54"/>
+                        <rect x="5" y="10" width="28" height="4.8" rx="1" fill="#c28e54"/>
                     </g>
                 `).join('');
                 return `
                     <g transform="translate(${ix}, ${iy})">
                         <!-- Warm Cream Shaker Island Body & Open Left Shelf Endcap -->
-                        <rect x="6" y="8" width="234" height="56" rx="2" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.6"/>
+                        <rect x="6" y="10" width="260" height="78" rx="2" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.8"/>
                         <!-- Left Open Shelving Unit w/ Red Pot, Glass Pitchers & Cobalt Vases -->
-                        <rect x="8" y="10" width="38" height="52" fill="#d6d3d1" stroke="#a8a29e" stroke-width="1.2"/>
-                        <line x1="9" y1="27" x2="45" y2="27" stroke="#a8a29e" stroke-width="2"/>
-                        <line x1="9" y1="44" x2="45" y2="44" stroke="#a8a29e" stroke-width="2"/>
-                        <rect x="14" y="14" width="16" height="12" rx="2" fill="#dc2626"/>
-                        <rect x="31" y="16" width="10" height="10" rx="1.5" fill="#94a3b8"/>
-                        <rect x="13" y="31" width="9" height="12" rx="2" fill="#bae6fd" opacity="0.8"/>
-                        <rect x="26" y="30" width="12" height="13" rx="2" fill="#cbd5e1" opacity="0.8"/>
-                        <circle cx="19" cy="54" r="5" fill="#1d4ed8"/><circle cx="34" cy="54" r="4.5" fill="#1e3a8a"/>
+                        <rect x="8" y="12" width="42" height="72" fill="#d6d3d1" stroke="#a8a29e" stroke-width="1.2"/>
+                        <line x1="9" y1="35" x2="49" y2="35" stroke="#a8a29e" stroke-width="2.2"/>
+                        <line x1="9" y1="58" x2="49" y2="58" stroke="#a8a29e" stroke-width="2.2"/>
+                        <rect x="14" y="17" width="18" height="16" rx="2" fill="#dc2626"/>
+                        <rect x="34" y="19" width="11" height="14" rx="1.5" fill="#94a3b8"/>
+                        <rect x="13" y="40" width="11" height="16" rx="2" fill="#bae6fd" opacity="0.82"/>
+                        <rect x="28" y="39" width="14" height="17" rx="2" fill="#cbd5e1" opacity="0.82"/>
+                        <circle cx="20" cy="71" r="6" fill="#1d4ed8"/><circle cx="36" cy="71" r="5.5" fill="#1e3a8a"/>
                         <!-- Cream Shaker Front Doors w/ Black Pulls -->
-                        ${[52, 98, 144, 190].map(px => `
-                            <rect x="${px}" y="12" width="42" height="44" rx="1.5" fill="#f5f5f4" stroke="#d6d3d1" stroke-width="1.2"/>
-                            <rect x="${px + 5}" y="16" width="32" height="36" rx="1" fill="none" stroke="#d6d3d1" stroke-width="1"/>
-                            <rect x="${px + 34}" y="18" width="2.5" height="9" rx="1" fill="#18181b"/>
+                        ${[56, 108, 160, 212].map(px => `
+                            <rect x="${px}" y="15" width="46" height="62" rx="1.5" fill="#f5f5f4" stroke="#d6d3d1" stroke-width="1.2"/>
+                            <rect x="${px + 5}" y="20" width="36" height="52" rx="1" fill="none" stroke="#d6d3d1" stroke-width="1"/>
+                            <rect x="${px + 37}" y="22" width="2.8" height="11" rx="1" fill="#18181b"/>
                         `).join('')}
-                        <!-- Overhanging Marble Countertop + Wine Bottle, Cutting Board, Fruit Bowl & Herbs -->
-                        <rect x="0" y="0" width="246" height="10" rx="2.5" fill="url(#marbleCounter_${uid})" stroke="#94a3b8" stroke-width="1.4"/>
-                        <line x1="4" y1="2" x2="242" y2="2" stroke="#ffffff" stroke-width="1.2" opacity="0.65"/>
-                        <ellipse cx="38" cy="-2" rx="14" ry="4" fill="#78350f"/>
-                        <circle cx="34" cy="-5" r="3" fill="#ef4444"/><circle cx="41" cy="-5" r="3" fill="#22c55e"/><circle cx="38" cy="-7" r="2.8" fill="#fbbf24"/>
-                        <rect x="70" y="-14" width="6" height="14" rx="1.5" fill="#450a0a"/>
-                        <rect x="82" y="-8" width="4" height="8" fill="#e2e8f0" opacity="0.7"/>
-                        <rect x="176" y="-8" width="12" height="8" rx="2" fill="#f8fafc"/>
-                        <ellipse cx="182" cy="-10" rx="7" ry="4" fill="#22c55e"/>
+                        <!-- Overhanging Marble Countertop + Flush Cooktop + Wine Bottle, Cutting Board, Fruit Bowl & Herbs -->
+                        <rect x="-2" y="0" width="274" height="11" rx="2.5" fill="url(#marbleCounter_${uid})" stroke="#94a3b8" stroke-width="1.5"/>
+                        <line x1="4" y1="2.5" x2="268" y2="2.5" stroke="#ffffff" stroke-width="1.3" opacity="0.72"/>
+                        <rect x="108" y="0.5" width="66" height="4" rx="1" fill="#1e293b"/>
+                        <ellipse cx="40" cy="-2" rx="15" ry="4.5" fill="#78350f"/>
+                        <circle cx="36" cy="-5.5" r="3.2" fill="#ef4444"/><circle cx="43" cy="-5.5" r="3.2" fill="#22c55e"/><circle cx="40" cy="-8" r="3" fill="#fbbf24"/>
+                        <rect x="74" y="-16" width="6.5" height="16" rx="1.5" fill="#450a0a"/>
+                        <rect x="86" y="-9" width="4.5" height="9" fill="#e2e8f0" opacity="0.75"/>
+                        <rect x="196" y="-9" width="13" height="9" rx="2" fill="#f8fafc"/>
+                        <ellipse cx="202.5" cy="-11" rx="8" ry="4.5" fill="#22c55e"/>
                     </g>
                     ${barstools}
                 `;
@@ -8248,58 +8236,61 @@
                         const drawOakWindow = (wx, wy, w, h, withVase = false) => `
                             <g transform="translate(${wx}, ${wy})">
                                 <rect x="-6" y="-6" width="${w + 12}" height="${h + 12}" rx="2" fill="#c8945c" stroke="#8f5e32" stroke-width="2"/>
-                                <rect x="0" y="0" width="${w}" height="${h}" fill="#071124"/>
-                                ${renderPineTreeSVG(Math.round(w * 0.25), h, Math.round(h * 0.84), 16, '#0f2b45', '#081829', true)}
-                                ${renderPineTreeSVG(Math.round(w * 0.62), h, Math.round(h * 0.92), 18, '#133554', '#0b1e33', true)}
-                                ${renderPineTreeSVG(Math.round(w * 0.86), h, Math.round(h * 0.72), 14, '#0c233a', '#071524', true)}
-                                <circle cx="${Math.round(w * 0.78)}" cy="${Math.round(h * 0.22)}" r="6" fill="#fef08a" opacity="0.72"/>
+                                <rect x="0" y="0" width="${w}" height="${h}" fill="#334155"/>
+                                <rect x="0" y="${Math.round(h * 0.42)}" width="${w}" height="${Math.round(h * 0.58)}" fill="#1e293b" opacity="0.5"/>
+                                <!-- Tall Cabin Pine Trunks & Evergreen Woods Matching Reference Photo -->
+                                <rect x="${Math.round(w * 0.18)}" y="0" width="7" height="${h}" fill="#3b2212"/>
+                                <rect x="${Math.round(w * 0.72)}" y="0" width="6" height="${h}" fill="#3b2212"/>
+                                ${renderPineTreeSVG(Math.round(w * 0.34), h, Math.round(h * 0.88), 18, '#1e4631', '#122b1e', false)}
+                                ${renderPineTreeSVG(Math.round(w * 0.56), h, Math.round(h * 0.94), 20, '#25543b', '#173625', false)}
+                                ${renderPineTreeSVG(Math.round(w * 0.84), h, Math.round(h * 0.78), 16, '#1b3d2b', '#10261b', false)}
                                 <line x1="${w / 2}" y1="0" x2="${w / 2}" y2="${h}" stroke="#b07b42" stroke-width="3.5"/>
                                 <rect x="-8" y="${h - 1}" width="${w + 16}" height="7" rx="1.5" fill="#d4a373" stroke="#8f5e32" stroke-width="1"/>
                                 ${withVase ? `
-                                    <ellipse cx="${Math.round(w * 0.72)}" cy="${h - 9}" rx="6" ry="7" fill="#bae6fd" opacity="0.7"/>
+                                    <ellipse cx="${Math.round(w * 0.72)}" cy="${h - 9}" rx="6" ry="7" fill="#bae6fd" opacity="0.78"/>
                                     <path d="M${Math.round(w * 0.72)} ${h - 15} L${Math.round(w * 0.68)} ${h - 28} M${Math.round(w * 0.72)} ${h - 15} L${Math.round(w * 0.77)} ${h - 26}" stroke="#86efac" stroke-width="1.6"/>
                                 ` : ''}
                             </g>
                         `;
                         parts.push(`
-                            <!-- Honey-Pine Horizontal Log Kitchen Walls + Sloped Plank Ceiling + Honey-Oak Plank Floor -->
+                            <!-- Warm Honey-Pine Horizontal Log Kitchen Walls + Sloped Plank Ceiling + Honey-Oak Plank Floor -->
                             <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="url(#cabinLogKitchen_${uid})"/>
-                            <!-- Sloped Wood-Plank Ceiling Deck & Heavy Diagonal Log Rafter Beams -->
-                            <polygon points="-120,-120 1320,-120 1320,${floorY - 224} -120,${floorY - 268}" fill="#361c0b"/>
-                            <line x1="-120" y1="${floorY - 268}" x2="1320" y2="${floorY - 224}" stroke="#7c4b26" stroke-width="6"/>
-                            <!-- Massive Exposed Round Log Ceiling Rafters -->
-                            <polygon points="150,188 1020,276 1020,308 150,224" fill="#6b3e1b" stroke="#2b1608" stroke-width="2.5"/>
-                            <line x1="150" y1="196" x2="1020" y2="284" stroke="#a16634" stroke-width="3.5" opacity="0.65"/>
-                            <line x1="210" y1="228" x2="620" y2="294" stroke="#5c3416" stroke-width="16" stroke-linecap="round"/>
-                            <line x1="420" y1="224" x2="880" y2="314" stroke="#5c3416" stroke-width="16" stroke-linecap="round"/>
-                            <line x1="650" y1="242" x2="1040" y2="332" stroke="#5c3416" stroke-width="16" stroke-linecap="round"/>
+                            <!-- Sloped Tongue-and-Groove Wood Plank Ceiling Deck & Massive Diagonal Round Log Rafters -->
+                            <polygon points="-120,-120 1320,-120 1320,${floorY - 224} -120,${floorY - 268}" fill="#4d2a12"/>
+                            <line x1="-120" y1="${floorY - 268}" x2="1320" y2="${floorY - 224}" stroke="#8b5324" stroke-width="6"/>
+                            <!-- Massive Exposed Round Honey-Pine Ceiling Log Rafters -->
+                            <polygon points="150,188 1020,276 1020,308 150,224" fill="#7d4a20" stroke="#2b1608" stroke-width="2.5"/>
+                            <line x1="150" y1="196" x2="1020" y2="284" stroke="#c08446" stroke-width="4" opacity="0.72"/>
+                            <line x1="210" y1="228" x2="620" y2="294" stroke="#6b3e1b" stroke-width="17" stroke-linecap="round"/>
+                            <line x1="420" y1="224" x2="880" y2="314" stroke="#6b3e1b" stroke-width="17" stroke-linecap="round"/>
+                            <line x1="650" y1="242" x2="1040" y2="332" stroke="#6b3e1b" stroke-width="17" stroke-linecap="round"/>
                             <!-- Left & Right Cabin Bounds + Notched Corner Log Column beside Bay Windows -->
                             <rect x="-120" y="-120" width="298" height="${floorY + 120}" fill="rgba(4,5,10,0.44)"/>
                             <rect x="888" y="-120" width="432" height="${floorY + 120}" fill="rgba(4,5,10,0.44)"/>
-                            <rect x="626" y="${floorY - 236}" width="16" height="236" fill="#46250f" stroke="#2b1608" stroke-width="1.6"/>
-                            ${Array.from({ length: 9 }, (_, li) => `<circle cx="634" cy="${floorY - 216 + li * 24}" r="6.5" fill="#7c4b26" stroke="#2b1608" stroke-width="1.2"/>`).join('')}
+                            <rect x="626" y="${floorY - 236}" width="16" height="236" fill="#5c3416" stroke="#2b1608" stroke-width="1.6"/>
+                            ${Array.from({ length: 9 }, (_, li) => `<circle cx="634" cy="${floorY - 216 + li * 24}" r="6.8" fill="#8b5324" stroke="#2b1608" stroke-width="1.2"/>`).join('')}
                             <!-- Honey-Oak Wide Plank Hardwood Kitchen Floor -->
                             <rect x="-120" y="${floorY - 8}" width="1440" height="8" fill="#46250f"/>
                             <rect x="-120" y="${floorY}" width="1440" height="280" fill="url(#oakFloor_${uid})"/>
                             <line x1="-120" y1="${floorY}" x2="1320" y2="${floorY}" stroke="#7c4b26" stroke-width="2.5"/>
-                            <!-- Light-Oak Clerestory Upper Window + Left Sink Forest Window + Bay Corner Windows + Right Window -->
+                            <!-- Light-Oak Clerestory Upper Window + Left Sink Forest Window + Bay Corner Windows + Wide Right Twin Window -->
                             ${drawOakWindow(198, floorY - 282, 98, 42, false)}
                             ${drawOakWindow(198, floorY - 196, 98, 86, true)}
                             ${drawOakWindow(546, floorY - 208, 72, 118, false)}
-                            ${fx !== 'window_stuck' ? drawOakWindow(722, floorY - 186, 72, 86, false) : ''}
+                            ${fx !== 'window_stuck' ? drawOakWindow(728, floorY - 184, 128, 82, false) : ''}
                         `);
                         parts.push(renderDetailedKitchenCabinetsSVG(uid, floorY, fx === 'pantry_door', fx === 'fridge'));
                         if (fx !== 'fridge' && fx !== 'pantry_door') {
                             parts.push(renderDetailedFridgeSVG(342, floorY - 142, false));
                         }
-                        // Three Clear-Glass Bell Pendant Lights Suspended from Log Rafters
-                        parts.push([460, 588, 716].map(lx => `
-                            <g transform="translate(${lx}, ${floorY - 310})">
-                                <line x1="0" y1="0" x2="0" y2="56" stroke="#18181b" stroke-width="2.2"/>
-                                <rect x="-4" y="54" width="8" height="7" rx="1" fill="#78350f"/>
-                                <path d="M-12 86 Q-12 61 0 61 Q12 61 12 86 Z" fill="rgba(241,245,249,0.16)" stroke="#cbd5e1" stroke-width="1.4"/>
-                                <circle cx="0" cy="76" r="4" fill="#fef08a"/>
-                                <circle cx="0" cy="78" r="24" fill="rgba(253,224,71,0.16)" class="fs-lantern-pulse"/>
+                        // Three Clear-Glass Bell Pendant Lights Aligned Directly Over the Cream Marble Island
+                        parts.push([656, 738, 820].map(lx => `
+                            <g transform="translate(${lx}, ${floorY - 294})">
+                                <line x1="0" y1="0" x2="0" y2="58" stroke="#18181b" stroke-width="2.2"/>
+                                <rect x="-4" y="56" width="8" height="7" rx="1" fill="#78350f"/>
+                                <path d="M-13 90 Q-13 63 0 63 Q13 63 13 90 Z" fill="rgba(241,245,249,0.22)" stroke="#e2e8f0" stroke-width="1.5"/>
+                                <circle cx="0" cy="79" r="4.5" fill="#fef08a"/>
+                                <circle cx="0" cy="80" r="28" fill="rgba(253,224,71,0.22)" class="fs-lantern-pulse"/>
                             </g>
                         `).join(''));
                         break;
