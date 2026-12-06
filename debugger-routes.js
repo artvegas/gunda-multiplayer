@@ -318,6 +318,7 @@ module.exports = function registerDebuggerRoutes(ctx) {
             quietStories: stories.QUIET_STORIES || [],
             killAnimCatalog: stories.KILL_ANIM_CATALOG || {},
             killStoryAnims: stories.KILL_STORY_ANIMS || [],
+            killStoryBeats: stories.KILL_STORY_BEATS || [],
             existingRooms: existingRooms.slice(0, 20)
         });
     });

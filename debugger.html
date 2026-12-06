@@ -1365,13 +1365,14 @@
 
                 const storyIdx = parseInt($('sb-story-idx')?.value, 10) || 0;
                 const resolvedDeathAnim = catalog?.killStoryAnims?.[storyIdx] || $('sb-death-anim')?.value || 'trap_bonk';
+                const resolvedStoryBeat = catalog?.killStoryBeats?.[storyIdx] || null;
 
                 if (scene === 'morning_eliminated') {
                     phase = 'morning_eliminated';
-                    morningReveal = { killedId: 'sb1', killedIds: ['sb1'], killedNames: [subjName], story, deathAnim: resolvedDeathAnim, doubleStrike: false };
+                    morningReveal = { killedId: 'sb1', killedIds: ['sb1'], killedNames: [subjName], story, storyIdx, storyBeat: resolvedStoryBeat, deathAnim: resolvedDeathAnim, doubleStrike: false };
                 } else if (scene === 'morning_double_strike') {
                     phase = 'morning_eliminated';
-                    morningReveal = { killedId: 'sb1', killedIds: ['sb1', 'sb2'], killedNames: [subjName, 'Maya'], story, deathAnim: resolvedDeathAnim, doubleStrike: true };
+                    morningReveal = { killedId: 'sb1', killedIds: ['sb1', 'sb2'], killedNames: [subjName, 'Maya'], story, storyIdx, storyBeat: resolvedStoryBeat, deathAnim: resolvedDeathAnim, doubleStrike: true };
                 } else if (scene === 'morning_death_scan') {
                     phase = 'morning_death_scan';
                     otherPlayers[4].isMe = true;

@@ -1876,7 +1876,7 @@ function resolveNightActions(room) {
     const savedTarget = savedTargets[0] || null;
     let witnessClue = null;
     let morningStory = '';
-    let morningStoryMeta = { deathAnim: null, storyIdx: -1 };
+    let morningStoryMeta = { deathAnim: null, storyIdx: -1, storyBeat: null };
     let baseMorningText = '';
 
     if (savedTarget) {
@@ -1989,6 +1989,7 @@ function resolveNightActions(room) {
         story: morningStory,
         deathAnim: morningStoryMeta.deathAnim || null,
         storyIdx: morningStoryMeta.storyIdx ?? -1,
+        storyBeat: morningStoryMeta.storyBeat || null,
         gundaTimeoutPicked: !!match.nightTimeoutPicked.gunda,
         medicTimeoutPicked: !!match.nightTimeoutPicked.medic
     };
