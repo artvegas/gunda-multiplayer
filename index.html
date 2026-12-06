@@ -7743,15 +7743,17 @@
             }
 
             // Stage overlays (stair treads/landing, spotlight beam, tech screen halo, puddle+cone, tribunal podium+gavel)
-            function renderStageFeatureOverlaySVG(stageKey, floorY, uid, roomKey) {
+            function renderStageFeatureOverlaySVG(stageKey, floorY, uid, roomKey, beat = {}) {
                 switch (stageKey) {
                     case 'stairs_ambush':
                         return `
                             <g transform="translate(860, 315)">
                                 <rect x="-4" y="-4" width="92" height="100" rx="3" fill="#451a03" stroke="#b45309" stroke-width="3"/>
-                                <rect x="0" y="0" width="84" height="92" fill="#0f172a"/>
-                                <polygon points="0,92 26,48 48,70 68,44 84,92" fill="#1e293b"/>
-                                <circle cx="64" cy="24" r="8" fill="#fef08a" opacity="0.72"/>
+                                <rect x="0" y="0" width="84" height="92" fill="#071124"/>
+                                ${renderPineTreeSVG(18, 92, 62, 16, '#0d263e', '#081829', true)}
+                                ${renderPineTreeSVG(46, 92, 74, 18, '#102d48', '#0a1d31', true)}
+                                ${renderPineTreeSVG(72, 92, 54, 15, '#0c2238', '#071524', true)}
+                                <circle cx="64" cy="22" r="7.5" fill="#fef08a" opacity="0.78"/>
                                 <line x1="42" y1="0" x2="42" y2="92" stroke="#78350f" stroke-width="3"/>
                                 <line x1="0" y1="46" x2="84" y2="46" stroke="#78350f" stroke-width="3"/>
                             </g>
@@ -7786,7 +7788,7 @@
                     case 'tech_distracted':
                         return `<ellipse cx="520" cy="445" rx="165" ry="95" fill="rgba(56,189,248,0.16)"/>`;
                     case 'slip_fall':
-                        if (roomKey === 'walkway_ice') return '';
+                        if (roomKey === 'walkway_ice' || beat?.fixture === 'peloton') return '';
                         return `
                             <ellipse cx="520" cy="${floorY + 16}" rx="145" ry="18" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="10 6"/>
                             <polygon points="340,${floorY + 2} 355,${floorY - 38} 370,${floorY + 2}" fill="#f59e0b" stroke="#09090b" stroke-width="2"/>
@@ -7811,6 +7813,57 @@
                 }
             }
 
+            // Layered Multi-Tier Northern Evergreen Pine / Spruce Silhouette Helper
+            function renderPineTreeSVG(cx, baseY, height = 180, halfW = 40, bodyColor = '#0c233a', shadeColor = '#071626', snowCap = true) {
+                const trunkH = Math.round(height * 0.14);
+                const trunkW = Math.max(6, Math.round(halfW * 0.24));
+                const boughBase = baseY - trunkH;
+                const h = height - trunkH;
+                const y4 = Math.round(boughBase);
+                const y3 = Math.round(boughBase - h * 0.26);
+                const y2 = Math.round(boughBase - h * 0.52);
+                const y1 = Math.round(boughBase - h * 0.76);
+                const top = Math.round(boughBase - h);
+                const snow = snowCap ? `
+                    <path d="M${cx} ${top} L${cx - halfW * 0.28} ${y1 - 8} Q${cx} ${y1 - 4} ${cx + halfW * 0.28} ${y1 - 8} Z" fill="#cbd5e1" opacity="0.34"/>
+                    <path d="M${cx - halfW * 0.52} ${y2 - 2} L${cx - halfW * 0.34} ${y2 - 14} M${cx + halfW * 0.52} ${y2 - 2} L${cx + halfW * 0.34} ${y2 - 14}" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" opacity="0.28"/>
+                ` : '';
+                return `
+                    <g>
+                        <rect x="${cx - trunkW / 2}" y="${boughBase - 4}" width="${trunkW}" height="${trunkH + 4}" fill="#2b170b"/>
+                        <polygon points="${cx},${y2 - 12} ${cx - halfW},${y4} ${cx + halfW},${y4}" fill="${shadeColor}"/>
+                        <polygon points="${cx},${y1 - 12} ${cx - halfW * 0.82},${y3} ${cx + halfW * 0.82},${y3}" fill="${bodyColor}"/>
+                        <polygon points="${cx},${top + Math.round(h * 0.14)} ${cx - halfW * 0.62},${y2} ${cx + halfW * 0.62},${y2}" fill="${shadeColor}"/>
+                        <polygon points="${cx},${top} ${cx - halfW * 0.38},${y1} ${cx + halfW * 0.38},${y1}" fill="${bodyColor}"/>
+                        ${snow}
+                    </g>
+                `;
+            }
+
+            // Deep Multi-Plane Evergreen Pine Forest Canopy for All Outdoor & Cabin-Window Vistas
+            function renderForestBackdropSVG(horizonY, mode = 'full') {
+                const ridge = `
+                    <polygon points="-120,${horizonY} 80,${horizonY - 115} 290,${horizonY - 40} 520,${horizonY - 135} 790,${horizonY - 55} 1020,${horizonY - 145} 1320,${horizonY - 40} 1320,${horizonY}" fill="#081426"/>
+                `;
+                const farTrees = mode === 'rooftop'
+                    ? [-40, 45, 130, 225, 315, 405, 490, 585, 675, 765, 855, 950, 1045, 1140].map((tx, idx) =>
+                        renderPineTreeSVG(tx, horizonY + 12, 130 + (idx % 3) * 32, 34 + (idx % 2) * 8, idx % 2 === 0 ? '#0d263e' : '#0a1d31', '#071524', true)
+                    ).join('')
+                    : [
+                        renderPineTreeSVG(40, horizonY, 225, 48, '#0a1d32', '#071424', true),
+                        renderPineTreeSVG(135, horizonY, 185, 40, '#0d2640', '#08182b', false),
+                        renderPineTreeSVG(245, horizonY, 210, 44, '#091a2d', '#06111e', true),
+                        renderPineTreeSVG(410, horizonY, 155, 34, '#091829', '#06101c', false),
+                        renderPineTreeSVG(575, horizonY, 175, 38, '#0a1e33', '#071424', false),
+                        renderPineTreeSVG(745, horizonY, 195, 42, '#0c2238', '#081626', true),
+                        renderPineTreeSVG(865, horizonY, 265, 56, '#0f2b45', '#0a1d30', true),
+                        renderPineTreeSVG(975, horizonY, 295, 62, '#0b2238', '#071626', true),
+                        renderPineTreeSVG(1085, horizonY, 240, 52, '#0d2842', '#081a2c', true),
+                        renderPineTreeSVG(1170, horizonY, 210, 48, '#091b2e', '#061220', false)
+                    ].join('');
+                return `${ridge}${farTrees}`;
+            }
+
             // Full Architectural & Exterior Setting Renderer across all 16 distinct room environments
             function renderRoomEnvironmentSVG(roomKey, floorY = 550, uid = 1, stageKey = '', beat = {}) {
                 const fx = beat?.fixture || 'none';
@@ -7819,9 +7872,11 @@
                 const drawWindow = (wx, wy, w = 84, h = 92) => `
                     <g transform="translate(${wx}, ${wy})">
                         <rect x="-5" y="-5" width="${w + 10}" height="${h + 10}" rx="3" fill="#3f1e0a" stroke="#92400e" stroke-width="2.5"/>
-                        <rect x="0" y="0" width="${w}" height="${h}" fill="#091124"/>
-                        <polygon points="0,${h} ${Math.round(w * 0.3)},${Math.round(h * 0.52)} ${Math.round(w * 0.57)},${Math.round(h * 0.76)} ${Math.round(w * 0.8)},${Math.round(h * 0.46)} ${w},${h}" fill="#172554" opacity="0.88"/>
-                        <circle cx="${Math.round(w * 0.76)}" cy="${Math.round(h * 0.25)}" r="8" fill="#fef08a" opacity="0.72"/>
+                        <rect x="0" y="0" width="${w}" height="${h}" fill="#071124"/>
+                        ${renderPineTreeSVG(Math.round(w * 0.22), h, Math.round(h * 0.68), 16, '#0e2842', '#08182b', true)}
+                        ${renderPineTreeSVG(Math.round(w * 0.56), h, Math.round(h * 0.82), 18, '#112f4c', '#0b1e33', true)}
+                        ${renderPineTreeSVG(Math.round(w * 0.85), h, Math.round(h * 0.60), 14, '#0d253d', '#071626', true)}
+                        <circle cx="${Math.round(w * 0.78)}" cy="${Math.round(h * 0.22)}" r="7" fill="#fef08a" opacity="0.78"/>
                         <line x1="${w / 2}" y1="0" x2="${w / 2}" y2="${h}" stroke="#78350f" stroke-width="3"/>
                         <line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#78350f" stroke-width="3"/>
                         <rect x="-8" y="${h - 2}" width="${w + 16}" height="8" rx="2" fill="#78350f" stroke="#b45309" stroke-width="1"/>
@@ -7834,8 +7889,10 @@
                         <rect x="-120" y="${floorY - 96}" width="1440" height="84" fill="url(#wainscotWall_${uid})"/>
                         <rect x="-120" y="${floorY - 102}" width="1440" height="7" fill="${trimColor}" stroke="#78350f" stroke-width="1"/>
                     ` : ''}
-                    <rect x="-120" y="-120" width="1440" height="275" fill="rgba(4,6,14,0.65)"/>
-                    <rect x="-120" y="148" width="1440" height="12" fill="#2c160a" stroke="#5c280b" stroke-width="1.5"/>
+                    <rect x="-120" y="-120" width="1440" height="275" fill="rgba(4,6,14,0.62)"/>
+                    <!-- Exposed Heavy Cabin Timber Ceiling Beam & Brackets -->
+                    <rect x="-120" y="146" width="1440" height="16" fill="#2c160a" stroke="#633417" stroke-width="1.6"/>
+                    ${[140, 420, 740, 1020].map(bx => `<polygon points="${bx},162 ${bx + 26},162 ${bx},190" fill="#291408" stroke="#5c280b" stroke-width="1"/>`).join('')}
                     <rect x="-120" y="${floorY - 12}" width="1440" height="12" fill="${trimColor}" stroke="#78350f" stroke-width="1"/>
                     <rect x="-120" y="${floorY}" width="1440" height="280" fill="url(#${floorPattern})"/>
                     <line x1="-120" y1="${floorY}" x2="1320" y2="${floorY}" stroke="#78350f" stroke-width="3"/>
@@ -7872,8 +7929,8 @@
                             ${fx !== 'mirror_selfie' ? `
                                 <g transform="translate(182, 342) rotate(-2)">
                                     <rect x="0" y="0" width="52" height="64" rx="2" fill="#451a03" stroke="#b45309" stroke-width="2.5"/>
-                                    <rect x="6" y="6" width="40" height="52" fill="#172554"/>
-                                    <polygon points="8,54 24,26 42,54" fill="#0f172a"/>
+                                    <rect x="6" y="6" width="40" height="52" fill="#091529"/>
+                                    ${renderPineTreeSVG(26, 56, 40, 13, '#0f2b45', '#091b2e', true)}
                                 </g>
                             ` : ''}
                             <g transform="translate(744, 344)">
@@ -7890,20 +7947,20 @@
                     case 'living': {
                         parts.push(drawCabinShell(true, `oakFloor_${uid}`));
                         parts.push(`
-                            <rect x="190" y="152" width="22" height="90" fill="#2c160a" stroke="#5c280b" stroke-width="1.2"/>
-                            <rect x="860" y="152" width="22" height="90" fill="#2c160a" stroke="#5c280b" stroke-width="1.2"/>
+                            <rect x="190" y="154" width="22" height="90" fill="#2c160a" stroke="#5c280b" stroke-width="1.2"/>
+                            <rect x="860" y="154" width="22" height="90" fill="#2c160a" stroke="#5c280b" stroke-width="1.2"/>
                             <ellipse cx="560" cy="${floorY + 26}" rx="230" ry="20" fill="#7c2d12" stroke="#f59e0b" stroke-width="1.8" opacity="0.82"/>
                             <ellipse cx="560" cy="${floorY + 26}" rx="185" ry="13" fill="none" stroke="#fef08a" stroke-width="1" stroke-dasharray="14 8" opacity="0.5"/>
                         `);
                         if (fx !== 'fireplace') {
                             parts.push(`
-                                <g transform="translate(110, ${floorY - 122})">
-                                    <rect x="6" y="-44" width="96" height="44" fill="url(#cmuBlockWall_${uid})" stroke="#475569" stroke-width="1.5"/>
-                                    <rect x="0" y="0" width="108" height="122" rx="3" fill="#292524" stroke="#57534e" stroke-width="2.5"/>
-                                    <rect x="-6" y="4" width="120" height="10" rx="2" fill="#451a03" stroke="#92400e" stroke-width="1.5"/>
-                                    <rect x="22" y="62" width="64" height="60" rx="26" fill="#450a0a" stroke="#1c1917" stroke-width="2"/>
-                                    <path d="M54 78 Q64 94 54 108 Q44 94 54 78 Z" fill="#f97316"/>
-                                    <path d="M54 88 Q59 98 54 108 Q49 98 54 88 Z" fill="#fde047"/>
+                                <g transform="translate(106, ${floorY - 128})">
+                                    <rect x="10" y="-268" width="96" height="268" fill="url(#cmuBlockWall_${uid})" stroke="#475569" stroke-width="1.5"/>
+                                    <rect x="0" y="0" width="116" height="128" rx="3" fill="#292524" stroke="#57534e" stroke-width="2.5"/>
+                                    <rect x="-6" y="16" width="128" height="12" rx="2" fill="#451a03" stroke="#92400e" stroke-width="1.5"/>
+                                    <rect x="24" y="64" width="68" height="64" rx="26" fill="#450a0a" stroke="#1c1917" stroke-width="2"/>
+                                    <path d="M58 80 Q68 96 58 112 Q48 96 58 80 Z" fill="#f97316"/>
+                                    <path d="M58 92 Q63 102 58 112 Q53 102 58 92 Z" fill="#fde047"/>
                                 </g>
                             `);
                         }
@@ -7985,16 +8042,19 @@
                             <rect x="-120" y="${floorY - 82}" width="1440" height="82" fill="url(#cmuBlockWall_${uid})"/>
                             <rect x="-120" y="${floorY}" width="1440" height="280" fill="url(#concreteFloor_${uid})"/>
                             <line x1="-120" y1="${floorY}" x2="1320" y2="${floorY}" stroke="#475569" stroke-width="3"/>
-                            <g transform="translate(716, ${floorY - 178})">
-                                <rect x="-6" y="-6" width="276" height="184" fill="#0f172a" stroke="#64748b" stroke-width="4"/>
-                                ${[0, 1, 2, 3].map(r => `<rect x="0" y="${r * 44}" width="264" height="41" rx="2" fill="#273244" stroke="#475569" stroke-width="1.6"/>`).join('')}
-                                ${[18, 82, 146, 210].map(wx => `<rect x="${wx}" y="12" width="38" height="16" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>`).join('')}
+                            <!-- Sectional Roll-Up Garage Door w/ Overhead Track & Torsion Bar -->
+                            <g transform="translate(716, ${floorY - 180})">
+                                <line x1="-8" y1="-12" x2="274" y2="-12" stroke="#64748b" stroke-width="4"/>
+                                <rect x="-6" y="-6" width="276" height="186" fill="#0f172a" stroke="#64748b" stroke-width="4"/>
+                                ${[0, 1, 2, 3].map(r => `<rect x="0" y="${r * 45}" width="264" height="42" rx="2" fill="#273244" stroke="#475569" stroke-width="1.6"/>`).join('')}
+                                ${[18, 82, 146, 210].map(wx => `<rect x="${wx}" y="12" width="38" height="16" rx="2" fill="#071124" stroke="#64748b" stroke-width="1.5"/>`).join('')}
                             </g>
-                            <g transform="translate(148, ${floorY - 148})">
+                            <g transform="translate(148, ${floorY - 150})">
                                 <rect x="0" y="0" width="114" height="66" rx="3" fill="#7f1d1d" stroke="#ef4444" stroke-width="2"/>
                                 <line x1="22" y1="14" x2="22" y2="52" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
                                 <line x1="46" y1="12" x2="46" y2="48" stroke="#94a3b8" stroke-width="5"/>
                                 <rect x="68" y="16" width="28" height="16" rx="2" fill="#fbbf24"/>
+                                <circle cx="38" cy="126" r="22" fill="#09090b" stroke="#475569" stroke-width="6"/>
                             </g>
                         `);
                         break;
@@ -8002,13 +8062,19 @@
                     case 'sunroom': {
                         parts.push(`
                             <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="url(#woodWall_${uid})"/>
-                            <g transform="translate(140, 272)">
-                                <rect x="-10" y="-10" width="840" height="${floorY - 262}" rx="4" fill="#071022" stroke="#5c280b" stroke-width="8"/>
+                            <rect x="-120" y="146" width="1440" height="16" fill="#2c160a" stroke="#633417" stroke-width="1.6"/>
+                            <g transform="translate(140, 266)">
+                                <rect x="-10" y="-10" width="840" height="${floorY - 256}" rx="4" fill="#061021" stroke="#5c280b" stroke-width="8"/>
                                 <circle cx="120" cy="40" r="2" fill="#fde047"/><circle cx="380" cy="26" r="2.2" fill="#fef08a"/><circle cx="670" cy="48" r="1.8" fill="#e0f2fe"/>
-                                <circle cx="720" cy="44" r="14" fill="#fef08a" opacity="0.72"/>
-                                <polygon points="0,${floorY - 272} 90,140 180,${floorY - 272} 310,120 440,${floorY - 272} 620,130 760,${floorY - 272} 820,${floorY - 272}" fill="#0e223d"/>
-                                <line x1="274" y1="0" x2="274" y2="${floorY - 272}" stroke="#451a03" stroke-width="10"/>
-                                <line x1="548" y1="0" x2="548" y2="${floorY - 272}" stroke="#451a03" stroke-width="10"/>
+                                <circle cx="720" cy="44" r="14" fill="#fef08a" opacity="0.76"/>
+                                ${renderPineTreeSVG(76, floorY - 266, 178, 42, '#0d263f', '#071626', true)}
+                                ${renderPineTreeSVG(198, floorY - 266, 206, 48, '#102e4b', '#0a1e33', true)}
+                                ${renderPineTreeSVG(358, floorY - 266, 162, 38, '#0c233a', '#071524', true)}
+                                ${renderPineTreeSVG(492, floorY - 266, 214, 50, '#0f2b47', '#091b2e', true)}
+                                ${renderPineTreeSVG(658, floorY - 266, 186, 44, '#0c243c', '#071625', true)}
+                                ${renderPineTreeSVG(774, floorY - 266, 152, 36, '#0a1e33', '#061220', true)}
+                                <line x1="274" y1="0" x2="274" y2="${floorY - 266}" stroke="#451a03" stroke-width="10"/>
+                                <line x1="548" y1="0" x2="548" y2="${floorY - 266}" stroke="#451a03" stroke-width="10"/>
                                 <line x1="0" y1="${floorY - 340}" x2="820" y2="${floorY - 340}" stroke="#78350f" stroke-width="6"/>
                             </g>
                             <rect x="-120" y="${floorY - 12}" width="1440" height="12" fill="#451a03"/>
@@ -8059,12 +8125,15 @@
                     }
                     case 'porch': {
                         parts.push(`
-                            <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="#071529"/>
-                            <circle cx="960" cy="196" r="26" fill="#fef08a" opacity="0.82"/>
-                            <polygon points="820,475 910,205 1000,475" fill="#0f2942"/>
-                            <polygon points="940,475 1040,185 1140,475" fill="#0c2238"/>
+                            <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="#050e1f"/>
+                            <circle cx="960" cy="182" r="26" fill="#fef08a" opacity="0.82"/>
+                            <circle cx="510" cy="175" r="1.8" fill="#e0f2fe"/><circle cx="710" cy="160" r="2" fill="#fde047"/><circle cx="820" cy="198" r="1.6" fill="#e0f2fe"/>
+                            ${renderForestBackdropSVG(floorY - 62, 'full')}
+                            <!-- Cabin Exterior Clapboard Siding, Angled Timber Eave & Porch Post -->
                             <rect x="-120" y="-120" width="520" height="${floorY + 120}" fill="url(#clapboardWall_${uid})"/>
-                            <rect x="394" y="-120" width="12" height="${floorY + 120}" fill="#451a03"/>
+                            <rect x="394" y="138" width="14" height="${floorY - 138}" fill="#451a03"/>
+                            <polygon points="-120,126 436,154 422,172 -120,152" fill="#291408" stroke="#5c280b" stroke-width="1.5"/>
+                            <rect x="412" y="164" width="12" height="${floorY - 238}" fill="#5c280b" stroke="#92400e" stroke-width="1.2"/>
                             <g transform="translate(342, 344)">
                                 <circle cx="14" cy="22" r="64" fill="rgba(253,224,71,0.16)"/>
                                 <rect x="4" y="6" width="20" height="26" rx="3" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
@@ -8084,12 +8153,14 @@
                     case 'driveway': {
                         parts.push(`
                             <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="#040a17"/>
-                            <circle cx="960" cy="184" r="24" fill="#fef08a" opacity="0.8"/>
-                            <polygon points="40,465 130,225 220,465" fill="#0f2942"/>
-                            <polygon points="880,${floorY} 970,210 1070,${floorY}" fill="#0c2238"/>
-                            <rect x="-80" y="290" width="230" height="${floorY - 290}" fill="url(#clapboardWall_${uid})"/>
-                            <polygon points="150,295 450,${floorY} 40,${floorY}" fill="rgba(254,240,138,0.11)"/>
-                            <rect x="-120" y="${floorY - 14}" width="1440" height="18" fill="#cbd5e1" opacity="0.78"/>
+                            <circle cx="960" cy="184" r="24" fill="#fef08a" opacity="0.82"/>
+                            <circle cx="310" cy="178" r="2" fill="#fde047"/><circle cx="640" cy="164" r="1.8" fill="#e0f2fe"/>
+                            ${renderForestBackdropSVG(floorY - 10, 'full')}
+                            <!-- Cabin Garage/Siding Corner w/ Floodlight -->
+                            <rect x="-90" y="255" width="215" height="${floorY - 255}" fill="url(#clapboardWall_${uid})"/>
+                            <polygon points="-100,255 15,172 135,255" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                            <polygon points="122,272 420,${floorY} 40,${floorY}" fill="rgba(254,240,138,0.12)"/>
+                            <rect x="-120" y="${floorY - 14}" width="1440" height="18" fill="#cbd5e1" opacity="0.82"/>
                             <rect x="-120" y="${floorY}" width="1440" height="280" fill="#131822"/>
                             <line x1="-120" y1="${floorY + 26}" x2="1320" y2="${floorY + 26}" stroke="#334155" stroke-width="2" stroke-dasharray="28 24" opacity="0.5"/>
                         `);
@@ -8098,8 +8169,8 @@
                     case 'lake_dock': {
                         parts.push(`
                             <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="#030816"/>
-                            <circle cx="880" cy="204" r="28" fill="#fef08a" opacity="0.85"/>
-                            <polygon points="-40,445 60,335 160,445 270,350 380,445 640,445 780,340 910,445 1100,320 1240,445" fill="#0a192f"/>
+                            <circle cx="880" cy="184" r="26" fill="#fef08a" opacity="0.85"/>
+                            ${renderForestBackdropSVG(446, 'full')}
                             <rect x="-120" y="445" width="1440" height="240" fill="#082f49"/>
                             <ellipse cx="880" cy="485" rx="74" ry="8" fill="#fef08a" opacity="0.28"/>
                             <ellipse cx="880" cy="512" rx="48" ry="6" fill="#fef08a" opacity="0.22"/>
@@ -8113,15 +8184,18 @@
                     case 'walkway_ice': {
                         parts.push(`
                             <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="#040d1c"/>
-                            <polygon points="60,${floorY} 145,215 230,${floorY}" fill="#0f2942"/>
-                            <polygon points="890,${floorY} 985,195 1080,${floorY}" fill="#0c2238"/>
+                            ${renderForestBackdropSVG(floorY - 6, 'full')}
+                            <!-- Left Cabin Porch Corner + Frosted Lantern -->
+                            <rect x="-90" y="275" width="190" height="${floorY - 275}" fill="url(#clapboardWall_${uid})"/>
                             <g transform="translate(220, ${floorY - 122})">
                                 <rect x="8" y="24" width="7" height="98" fill="#1e293b"/>
                                 <rect x="0" y="0" width="23" height="26" rx="3" fill="#fef08a" stroke="#64748b" stroke-width="2"/>
                                 <circle cx="11.5" cy="13" r="48" fill="rgba(253,224,71,0.14)"/>
                             </g>
-                            <rect x="-120" y="${floorY - 12}" width="1440" height="22" fill="#e0f2fe" opacity="0.86"/>
+                            <rect x="-120" y="${floorY - 14}" width="1440" height="22" fill="#e0f2fe" opacity="0.86"/>
                             <rect x="-120" y="${floorY}" width="1440" height="280" fill="#bae6fd"/>
+                            <!-- Flagstone Ice Stepping Stones -->
+                            ${[210, 320, 445, 575, 705, 835].map(sx => `<ellipse cx="${sx}" cy="${floorY + 14}" rx="42" ry="9" fill="#475569" stroke="#7dd3fc" stroke-width="1.5" opacity="0.82"/>`).join('')}
                             <line x1="-120" y1="${floorY}" x2="1320" y2="${floorY}" stroke="#38bdf8" stroke-width="3"/>
                             <text x="190" y="160" font-size="30">❄️</text><text x="640" y="135" font-size="28">❄️</text>
                         `);
@@ -8130,8 +8204,10 @@
                     case 'rooftop': {
                         parts.push(`
                             <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="#040814"/>
-                            <circle cx="880" cy="192" r="24" fill="#fef08a" opacity="0.82"/>
-                            <circle cx="240" cy="210" r="2" fill="#fde047"/><circle cx="620" cy="182" r="2" fill="#e0f2fe"/>
+                            <circle cx="880" cy="182" r="24" fill="#fef08a" opacity="0.82"/>
+                            <circle cx="240" cy="195" r="2" fill="#fde047"/><circle cx="620" cy="175" r="2" fill="#e0f2fe"/>
+                            <!-- Forest Treetop Pine Canopy Rising Around the Cabin Roof -->
+                            ${renderForestBackdropSVG(floorY - 56, 'rooftop')}
                             <rect x="160" y="295" width="72" height="${floorY - 295}" fill="url(#cmuBlockWall_${uid})" stroke="#475569" stroke-width="2"/>
                             <rect x="152" y="288" width="88" height="10" rx="2" fill="#64748b"/>
                             <rect x="-120" y="${floorY - 60}" width="1440" height="60" fill="url(#cmuBlockWall_${uid})"/>
@@ -8147,7 +8223,7 @@
                     }
                 }
 
-                const overlay = renderStageFeatureOverlaySVG(stageKey, floorY, uid, roomKey);
+                const overlay = renderStageFeatureOverlaySVG(stageKey, floorY, uid, roomKey, beat);
                 if (overlay) parts.push(overlay);
 
                 return parts.join('');
@@ -8254,7 +8330,7 @@
             }
 
             // Human-scaled interactive room fixtures & Beat 1-2 narrative triggers (135px human = ~5'10" => ~23px/ft)
-            function renderStoryInteractiveSceneSVG(beat, floorY = 550, stageKey = '') {
+            function renderStoryInteractiveSceneSVG(beat, floorY = 550, stageKey = '', uid = 1) {
                 const ax = STAGE_ACTION_ANCHOR_X[stageKey] || 500;
                 const centerX = ax + 53;
                 const fx = beat?.fixture || 'none';
@@ -8312,15 +8388,15 @@
                         break;
                     }
                     case 'microwave': {
-                        const mx = stageKey === 'kitchen_snack' ? centerX - 96 : centerX - 96;
+                        const mx = centerX - 100;
                         bg.push(`
-                            <g transform="translate(${mx}, ${counterTopY - 28})">
-                                <rect x="0" y="0" width="46" height="28" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
-                                <rect x="4" y="4" width="27" height="20" rx="2" fill="#09090b" stroke="#f59e0b" stroke-width="1.2"/>
-                                <ellipse cx="17.5" cy="19" rx="9" ry="2.8" fill="#fef08a" opacity="0.88"/>
-                                <rect x="12" y="13" width="11" height="6" rx="2" fill="#ef4444"/>
-                                <rect x="34" y="5" width="9" height="5" rx="1" fill="#22c55e"/>
-                                <circle cx="38.5" cy="16" r="3" fill="#94a3b8"/>
+                            <g transform="translate(${mx}, ${counterTopY - 32})">
+                                <rect x="0" y="0" width="54" height="32" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+                                <rect x="4" y="4" width="32" height="24" rx="2" fill="#09090b" stroke="#f59e0b" stroke-width="1.3"/>
+                                <ellipse cx="20" cy="22" rx="11" ry="3" fill="#fef08a" opacity="0.9"/>
+                                <rect x="13" y="15" width="14" height="7" rx="2" fill="#ef4444"/>
+                                <rect x="40" y="5" width="10" height="6" rx="1" fill="#22c55e"/>
+                                <circle cx="45" cy="19" r="3.5" fill="#94a3b8"/>
                             </g>
                         `);
                         break;
@@ -8419,24 +8495,34 @@
                     }
                     case 'sofa_parkour': {
                         bg.push(`
-                            <g transform="translate(${centerX - 88}, ${floorY - 64})">
-                                <rect x="0" y="0" width="176" height="64" rx="10" fill="#4c0519" stroke="#be123c" stroke-width="2.5"/>
-                                <rect x="18" y="28" width="66" height="22" rx="4" fill="#881337" stroke="#be123c" stroke-width="1.4"/>
-                                <rect x="92" y="28" width="66" height="22" rx="4" fill="#881337" stroke="#be123c" stroke-width="1.4"/>
-                                <rect x="-8" y="18" width="22" height="46" rx="6" fill="#881337" stroke="#be123c" stroke-width="1.8"/>
-                                <rect x="162" y="18" width="22" height="46" rx="6" fill="#881337" stroke="#be123c" stroke-width="1.8"/>
+                            <g transform="translate(${centerX - 98}, ${floorY - 68})">
+                                <rect x="8" y="60" width="8" height="8" rx="1" fill="#291408"/>
+                                <rect x="180" y="60" width="8" height="8" rx="1" fill="#291408"/>
+                                <rect x="0" y="2" width="196" height="60" rx="10" fill="#4c0519" stroke="#be123c" stroke-width="2.5"/>
+                                <rect x="18" y="30" width="76" height="22" rx="4" fill="#881337" stroke="#be123c" stroke-width="1.4"/>
+                                <rect x="102" y="30" width="76" height="22" rx="4" fill="#881337" stroke="#be123c" stroke-width="1.4"/>
+                                <rect x="-8" y="18" width="22" height="44" rx="6" fill="#881337" stroke="#be123c" stroke-width="1.8"/>
+                                <rect x="182" y="18" width="22" height="44" rx="6" fill="#881337" stroke="#be123c" stroke-width="1.8"/>
+                                <rect x="22" y="12" width="16" height="16" rx="3" fill="#fbbf24" transform="rotate(-10 30 20)"/>
+                                <rect x="154" y="12" width="16" height="16" rx="3" fill="#f59e0b" transform="rotate(10 162 20)"/>
                             </g>
                         `);
                         break;
                     }
                     case 'pool_table': {
                         const ptSvg = `
-                            <g transform="translate(${centerX - 78}, ${floorY - 66})">
-                                <rect x="0" y="0" width="156" height="20" rx="4" fill="#15803d" stroke="#78350f" stroke-width="4.5"/>
-                                <rect x="14" y="20" width="13" height="46" fill="#451a03"/>
-                                <rect x="129" y="20" width="13" height="46" fill="#451a03"/>
-                                <circle cx="5" cy="4" r="3" fill="#09090b"/><circle cx="151" cy="4" r="3" fill="#09090b"/>
-                                <circle cx="46" cy="8" r="3.2" fill="#ffffff"/><circle cx="104" cy="7" r="3.2" fill="#ef4444"/><circle cx="111" cy="10" r="3.2" fill="#f59e0b"/><circle cx="112" cy="5" r="3.2" fill="#2563eb"/>
+                            <g transform="translate(${centerX - 96}, ${floorY - 64})">
+                                <rect x="14" y="24" width="18" height="40" rx="2" fill="#451a03" stroke="#78350f" stroke-width="1.5"/>
+                                <rect x="160" y="24" width="18" height="40" rx="2" fill="#451a03" stroke="#78350f" stroke-width="1.5"/>
+                                <rect x="0" y="0" width="192" height="26" rx="4" fill="#15803d" stroke="#78350f" stroke-width="5"/>
+                                <rect x="4" y="18" width="184" height="7" fill="#5c280b"/>
+                                <circle cx="5" cy="4" r="3.8" fill="#09090b" stroke="#fbbf24" stroke-width="1"/>
+                                <circle cx="96" cy="4" r="3.5" fill="#09090b" stroke="#fbbf24" stroke-width="1"/>
+                                <circle cx="187" cy="4" r="3.8" fill="#09090b" stroke="#fbbf24" stroke-width="1"/>
+                                <circle cx="48" cy="10" r="3.5" fill="#ffffff"/>
+                                <circle cx="128" cy="10" r="3.5" fill="#ef4444"/><circle cx="135" cy="7" r="3.5" fill="#f59e0b"/>
+                                <circle cx="135" cy="13" r="3.5" fill="#2563eb"/><circle cx="142" cy="10" r="3.5" fill="#09090b"/>
+                                <line x1="20" y1="64" x2="54" y2="2" stroke="#d97706" stroke-width="2.5" opacity="0.82"/>
                             </g>
                         `;
                         if (pose === 'slide_under') fg.push(ptSvg);
@@ -8445,11 +8531,14 @@
                     }
                     case 'recliner': {
                         bg.push(`
-                            <g transform="translate(${centerX - 38}, ${floorY - 82})">
-                                <rect x="6" y="42" width="70" height="40" rx="6" fill="#431407" stroke="#9a3412" stroke-width="2"/>
+                            <g transform="translate(${centerX - 104}, ${floorY - 88})">
+                                <rect x="8" y="48" width="76" height="40" rx="6" fill="#431407" stroke="#9a3412" stroke-width="2.2"/>
+                                <rect x="4" y="42" width="18" height="36" rx="5" fill="#7c2d12" stroke="#c2410c" stroke-width="1.6"/>
+                                <rect x="68" y="42" width="18" height="36" rx="5" fill="#7c2d12" stroke="#c2410c" stroke-width="1.6"/>
+                                <rect x="18" y="64" width="54" height="14" rx="3" fill="#9a3412" stroke="#c2410c" stroke-width="1.2"/>
                                 <g class="fs-fx-chair-tip">
-                                    <rect x="2" y="0" width="38" height="54" rx="8" fill="#7c2d12" stroke="#c2410c" stroke-width="2"/>
-                                    <rect x="6" y="10" width="28" height="32" rx="4" fill="#9a3412"/>
+                                    <rect x="6" y="0" width="46" height="54" rx="9" fill="#7c2d12" stroke="#c2410c" stroke-width="2"/>
+                                    <rect x="12" y="10" width="34" height="32" rx="4" fill="#9a3412"/>
                                 </g>
                             </g>
                         `);
@@ -8584,38 +8673,80 @@
                     }
                     case 'car_honda':
                     case 'car_altima': {
+                        const isAltima = fx === 'car_altima';
+                        const carBody = isAltima ? '#1f2937' : '#1e293b';
+                        const trunkX = isAltima ? 22 : 12;
                         bg.push(`
-                            <g transform="translate(${centerX - 185}, ${floorY - 84})">
-                                <path d="M10 48 L36 16 L118 16 L154 44 L188 48 L188 70 L8 70 Z" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
-                                <polygon points="42,20 112,20 140,44 32,44" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
-                                <circle cx="48" cy="70" r="16" fill="#09090b" stroke="#94a3b8" stroke-width="3"/>
-                                <circle cx="148" cy="70" r="16" fill="#09090b" stroke="#94a3b8" stroke-width="3"/>
-                                <polygon points="188,52 245,42 245,68 188,62" fill="rgba(254,240,138,0.22)"/>
-                                <circle cx="182" cy="54" r="5.5" fill="#fbbf24" class="fs-fx-hazards"/>
-                                <circle cx="14" cy="54" r="5" fill="#f59e0b" class="fs-fx-hazards"/>
+                            <g transform="translate(${centerX - 280}, ${floorY - 104})">
+                                <!-- Ground shadow -->
+                                <ellipse cx="160" cy="103" rx="154" ry="7" fill="rgba(0,0,0,0.55)"/>
+                                <!-- True 14.5ft-15.5ft Cabin-Scaled Sedan Silhouette (316x104, roof ~4.5ft) -->
+                                <path d="M${trunkX} 52 L24 44 L82 10 Q138 4 192 8 L244 42 L308 50 L314 78 L12 78 Z" fill="${carBody}" stroke="#64748b" stroke-width="2.6"/>
+                                <!-- Cabin Side Windows (A/B/C Pillars) -->
+                                <polygon points="88,16 148,14 148,42 54,42" fill="#0b1322" stroke="#475569" stroke-width="1.8"/>
+                                <polygon points="154,14 190,14 234,42 154,42" fill="#0b1322" stroke="#475569" stroke-width="1.8"/>
+                                <rect x="224" y="40" width="14" height="8" rx="2" fill="#334155"/>
+                                <!-- Door Seam & Chrome Handles -->
+                                <line x1="151" y1="43" x2="151" y2="76" stroke="#475569" stroke-width="1.6"/>
+                                <rect x="130" y="51" width="10" height="3.5" rx="1.2" fill="#cbd5e1"/>
+                                <rect x="196" y="51" width="10" height="3.5" rx="1.2" fill="#cbd5e1"/>
+                                <!-- Wheel Arches & 5-Spoke Alloy Wheels (r=22) -->
+                                <circle cx="72" cy="82" r="24" fill="#09090b"/>
+                                <circle cx="72" cy="82" r="21" fill="#18181b" stroke="#94a3b8" stroke-width="3.2"/>
+                                <circle cx="72" cy="82" r="10" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+                                <circle cx="246" cy="82" r="24" fill="#09090b"/>
+                                <circle cx="246" cy="82" r="21" fill="#18181b" stroke="#94a3b8" stroke-width="3.2"/>
+                                <circle cx="246" cy="82" r="10" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+                                <!-- Headlight Beams, Amber Hazards & Crimson Tail Lights -->
+                                <polygon points="312,56 410,40 410,82 312,68" fill="rgba(254,240,138,0.22)"/>
+                                <rect x="12" y="52" width="12" height="10" rx="2" fill="#dc2626"/>
+                                <circle cx="17" cy="64" r="5" fill="#fbbf24" class="fs-fx-hazards"/>
+                                <circle cx="305" cy="58" r="6" fill="#fef08a" class="fs-fx-hazards"/>
                             </g>
                         `);
                         break;
                     }
                     case 'hot_tub': {
                         bg.push(`
-                            <g transform="translate(${centerX - 122}, ${floorY - 56})">
-                                <rect x="0" y="10" width="118" height="46" rx="8" fill="#451a03" stroke="#92400e" stroke-width="2.5"/>
-                                <ellipse cx="59" cy="12" rx="54" ry="8" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
-                                <path d="M18 12 Q52 4 86 14" fill="none" stroke="#f43f5e" stroke-width="6" stroke-linecap="round"/>
+                            <g transform="translate(${centerX - 152}, ${floorY - 76})">
+                                <!-- Cedar Stairs Right Side -->
+                                <rect x="158" y="42" width="24" height="34" rx="2" fill="#5c280b" stroke="#92400e" stroke-width="1.6"/>
+                                <rect x="174" y="58" width="20" height="18" rx="2" fill="#78350f" stroke="#92400e" stroke-width="1.6"/>
+                                <!-- Cedar Staved Hot Tub Cabinet (162x76 = ~7ft wide x 3.3ft high) -->
+                                <rect x="0" y="12" width="162" height="64" rx="8" fill="#5c280b" stroke="#92400e" stroke-width="2.5"/>
+                                ${[24, 50, 78, 108, 136].map(sx => `<line x1="${sx}" y1="14" x2="${sx}" y2="74" stroke="#2e1506" stroke-width="2"/>`).join('')}
+                                <line x1="2" y1="28" x2="160" y2="28" stroke="#94a3b8" stroke-width="2.5"/>
+                                <line x1="2" y1="58" x2="160" y2="58" stroke="#94a3b8" stroke-width="2.5"/>
+                                <!-- Bubbling Glowing Aqua Rim & Pool Noodle -->
+                                <ellipse cx="81" cy="14" rx="76" ry="12" fill="#0284c7" stroke="#bae6fd" stroke-width="2.4"/>
+                                <ellipse cx="81" cy="15" rx="64" ry="8" fill="#38bdf8" opacity="0.65"/>
+                                <circle cx="48" cy="14" r="2.5" fill="#e0f2fe"/><circle cx="72" cy="17" r="3" fill="#e0f2fe"/><circle cx="110" cy="13" r="2.5" fill="#e0f2fe"/>
+                                <path d="M24 14 Q62 2 104 16" fill="none" stroke="#f43f5e" stroke-width="7" stroke-linecap="round"/>
+                                <path d="M40 -4 Q46 -18 38 -32 M86 -6 Q92 -20 84 -34 M124 -2 Q130 -16 122 -30" fill="none" stroke="#e0f2fe" stroke-width="2.5" opacity="0.45" stroke-linecap="round"/>
                             </g>
                         `);
                         break;
                     }
                     case 'grill': {
                         bg.push(`
-                            <g transform="translate(${centerX - 78}, ${floorY - 70})">
-                                <ellipse cx="26" cy="18" rx="22" ry="7" fill="#7f1d1d" stroke="#f97316" stroke-width="1.5"/>
-                                <rect x="4" y="18" width="44" height="22" rx="8" fill="#18181b" stroke="#71717a" stroke-width="2"/>
-                                <line x1="14" y1="40" x2="10" y2="70" stroke="#52525b" stroke-width="3"/>
-                                <line x1="38" y1="40" x2="42" y2="70" stroke="#52525b" stroke-width="3"/>
-                                <rect x="14" y="13" width="12" height="4" rx="2" fill="#f97316"/>
-                                <rect x="28" y="14" width="12" height="4" rx="2" fill="#ea580c"/>
+                            <g transform="translate(${centerX - 114}, ${floorY - 84})">
+                                <!-- Wheeled Cart Base & Propane Cylinder (102x84 = ~4.4ft wide x 3.6ft high) -->
+                                <line x1="26" y1="42" x2="22" y2="80" stroke="#64748b" stroke-width="4"/>
+                                <line x1="74" y1="42" x2="78" y2="80" stroke="#64748b" stroke-width="4"/>
+                                <circle cx="22" cy="79" r="5" fill="#09090b" stroke="#94a3b8" stroke-width="2"/>
+                                <rect x="38" y="48" width="24" height="30" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/>
+                                <!-- Side Prep Shelves + Condiments -->
+                                <rect x="0" y="34" width="24" height="6" rx="1.5" fill="#78350f" stroke="#d97706" stroke-width="1.2"/>
+                                <rect x="78" y="34" width="24" height="6" rx="1.5" fill="#78350f" stroke="#d97706" stroke-width="1.2"/>
+                                <rect x="86" y="22" width="7" height="12" rx="1.5" fill="#ef4444"/>
+                                <!-- Firebox & Hinged Open Steel Lid -->
+                                <rect x="20" y="26" width="62" height="22" rx="4" fill="#18181b" stroke="#94a3b8" stroke-width="2"/>
+                                <path d="M20 26 Q51 -8 82 22 Z" fill="#334155" stroke="#94a3b8" stroke-width="2" transform="rotate(-24 22 24)"/>
+                                <ellipse cx="51" cy="26" rx="28" ry="6" fill="#7f1d1d" stroke="#f97316" stroke-width="1.5"/>
+                                <rect x="30" y="22" width="12" height="4" rx="2" fill="#f97316"/>
+                                <rect x="45" y="21" width="12" height="4" rx="2" fill="#ea580c"/>
+                                <rect x="60" y="22" width="12" height="4" rx="2" fill="#f97316"/>
+                                <path d="M38 10 Q42 -2 36 -14 M58 10 Q62 -4 56 -16" fill="none" stroke="#e2e8f0" stroke-width="2.2" opacity="0.45" stroke-linecap="round"/>
                             </g>
                         `);
                         break;
@@ -8721,23 +8852,29 @@
                     }
                     case 'piano': {
                         bg.push(`
-                            <g transform="translate(${centerX - 115}, ${floorY - 96})">
-                                <rect x="0" y="0" width="98" height="96" rx="4" fill="#2e180c" stroke="#78350f" stroke-width="2.5"/>
-                                <rect x="6" y="42" width="86" height="14" rx="2" fill="#f8fafc" stroke="#18181b" stroke-width="1.5"/>
-                                <rect x="14" y="42" width="5" height="8" fill="#09090b"/><rect x="26" y="42" width="5" height="8" fill="#09090b"/>
-                                <rect x="44" y="42" width="5" height="8" fill="#09090b"/><rect x="56" y="42" width="5" height="8" fill="#09090b"/>
-                                <rect x="68" y="42" width="5" height="8" fill="#09090b"/>
-                                <rect x="6" y="56" width="86" height="40" fill="#1c1008"/>
+                            <g transform="translate(${centerX - 134}, ${floorY - 98})">
+                                <rect x="0" y="0" width="124" height="98" rx="4" fill="#2e180c" stroke="#78350f" stroke-width="2.5"/>
+                                <rect x="34" y="14" width="56" height="20" rx="2" fill="#f8fafc" opacity="0.85"/>
+                                <rect x="6" y="42" width="112" height="15" rx="2" fill="#f8fafc" stroke="#18181b" stroke-width="1.5"/>
+                                ${[16, 28, 46, 58, 70, 88, 100].map(kx => `<rect x="${kx}" y="42" width="5" height="9" fill="#09090b"/>`).join('')}
+                                <rect x="6" y="57" width="112" height="41" fill="#1c1008"/>
+                                <rect x="52" y="92" width="20" height="5" rx="1" fill="#fbbf24"/>
                             </g>
                         `);
                         break;
                     }
                     case 'peloton': {
                         bg.push(`
-                            <g transform="translate(${centerX - 60}, ${floorY - 78})">
-                                <circle cx="18" cy="62" r="14" fill="none" stroke="#e11d48" stroke-width="4"/>
-                                <path d="M18 62 L44 38 L62 62 M44 38 L58 18 L66 18 M24 28 L34 28 L28 46" fill="none" stroke="#18181b" stroke-width="5" stroke-linecap="round"/>
-                                <rect x="58" y="10" width="16" height="11" rx="2" fill="#09090b" stroke="#38bdf8" stroke-width="1.5"/>
+                            <g transform="translate(${centerX - 88}, ${floorY - 106})">
+                                <!-- Floor Stabilizer Base (48" footprint = ~92px) + Weighted Flywheel + Frame (53"-59" tall = 106px) -->
+                                <rect x="4" y="100" width="90" height="6" rx="2" fill="#334155"/>
+                                <circle cx="24" cy="74" r="18" fill="#09090b" stroke="#e11d48" stroke-width="4.5"/>
+                                <circle cx="24" cy="74" r="7" fill="#64748b"/>
+                                <path d="M24 74 L56 48 L80 100 M56 48 L36 22 M36 22 L44 16 M56 48 L72 78 L80 100" fill="none" stroke="#18181b" stroke-width="6" stroke-linecap="round"/>
+                                <ellipse cx="74" cy="40" rx="12" ry="4.5" fill="#09090b" stroke="#475569" stroke-width="1.5"/>
+                                <line x1="74" y1="44" x2="62" y2="74" stroke="#64748b" stroke-width="4"/>
+                                <rect x="20" y="0" width="28" height="20" rx="3" fill="#09090b" stroke="#38bdf8" stroke-width="2" transform="rotate(-14 34 10)"/>
+                                <rect x="24" y="4" width="20" height="12" rx="1.5" fill="#0ea5e9" opacity="0.45" transform="rotate(-14 34 10)"/>
                             </g>
                         `);
                         break;
@@ -8900,11 +9037,19 @@
                     }
                     case 'fireplace': {
                         bg.push(`
-                            <g transform="translate(${centerX - 120}, ${floorY - 104})">
-                                <rect x="0" y="0" width="96" height="104" rx="4" fill="#292524" stroke="#57534e" stroke-width="3"/>
-                                <rect x="18" y="46" width="60" height="58" rx="24" fill="#450a0a"/>
-                                <path d="M48 64 Q58 80 48 92 Q38 80 48 64 Z" fill="#f97316"/>
-                                <path d="M48 72 Q53 82 48 92 Q43 82 48 72 Z" fill="#fde047"/>
+                            <g transform="translate(${centerX - 146}, ${floorY - 134})">
+                                <rect x="12" y="-260" width="102" height="260" fill="url(#cmuBlockWall_${uid})" stroke="#475569" stroke-width="1.8"/>
+                                <!-- Framed Cabin Art Mounted Above Mantel -->
+                                <rect x="35" y="-54" width="56" height="44" rx="2" fill="#451a03" stroke="#b45309" stroke-width="2.5"/>
+                                <rect x="41" y="-48" width="44" height="32" fill="#091529"/>
+                                ${renderPineTreeSVG(56, -18, 26, 8, '#102e4b', '#071626', true)}
+                                ${renderPineTreeSVG(72, -18, 22, 7, '#0c233a', '#071626', true)}
+                                <rect x="0" y="0" width="126" height="134" rx="4" fill="#292524" stroke="#57534e" stroke-width="3"/>
+                                <rect x="-8" y="18" width="142" height="12" rx="2.5" fill="#451a03" stroke="#92400e" stroke-width="1.8"/>
+                                <rect x="24" y="64" width="78" height="70" rx="28" fill="#450a0a" stroke="#1c1917" stroke-width="2.2"/>
+                                <rect x="38" y="120" width="50" height="8" rx="3" fill="#451a03"/>
+                                <path d="M63 82 Q75 100 63 118 Q51 100 63 82 Z" fill="#f97316"/>
+                                <path d="M63 94 Q69 106 63 118 Q57 106 63 94 Z" fill="#fde047"/>
                             </g>
                         `);
                         break;
@@ -9269,7 +9414,7 @@
                 const floorY = stageMeta.floorY || 550;
                 const roomKey = beat.room || getDefaultRoomForStageClient(stageKey);
                 const roomBgHtml = renderRoomEnvironmentSVG(roomKey, floorY, gUid, stageKey, beat);
-                const interactiveScene = renderStoryInteractiveSceneSVG(beat, floorY, stageKey);
+                const interactiveScene = renderStoryInteractiveSceneSVG(beat, floorY, stageKey, gUid);
                 const victimActorsHtml = victims.map((v, vIdx) => {
                     const xOffset = vIdx === 0 ? 0 : -72;
                     const yOffset = vIdx === 0 ? 0 : 8;
