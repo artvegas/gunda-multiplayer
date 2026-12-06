@@ -1240,8 +1240,8 @@
             90%, 100% { transform: translate(-25px, -204px) scale(1.24); }
         }
         @keyframes fsVStairs {
-            0% { transform: translate(92px, 16px); }
-            40% { transform: translate(542px, 344px); }
+            0% { transform: translate(46px, 86px); }
+            36% { transform: translate(352px, 310px); }
             46% { transform: translate(678px, 386px); }
             56% { transform: translate(681px, 384px) rotate(-3deg); }
             66% { transform: translate(677px, 383px) rotate(2deg); }
@@ -7658,6 +7658,32 @@
                         <line x1="0" y1="14" x2="240" y2="14" stroke="#753d1a" stroke-width="1" opacity="0.45"/>
                         <path d="M18 6 Q65 4 118 6 M140 16 Q186 15 224 17" stroke="#351908" stroke-width="0.9" fill="none" opacity="0.6"/>
                     </pattern>
+                    <!-- Interior Peeled Honey-Pine Log Wall Pattern for Cabin Kitchen -->
+                    <pattern id="cabinLogKitchen_${uid}" width="260" height="28" patternUnits="userSpaceOnUse">
+                        <rect x="0" y="0" width="260" height="28" fill="#2b1608"/>
+                        <rect x="0" y="1.5" width="260" height="12" rx="4" fill="#6b3e1b"/>
+                        <rect x="0" y="15" width="260" height="12" rx="4" fill="#5c3416"/>
+                        <line x1="0" y1="4" x2="260" y2="4" stroke="#9e6330" stroke-width="1.6" opacity="0.55"/>
+                        <line x1="0" y1="17.5" x2="260" y2="17.5" stroke="#8c5527" stroke-width="1.4" opacity="0.5"/>
+                        <path d="M18 8 Q82 6 156 9 M40 21 Q130 19 230 22" stroke="#3c200b" stroke-width="1" fill="none" opacity="0.6"/>
+                    </pattern>
+                    <!-- Warm Cream Subway Tile Backsplash -->
+                    <pattern id="creamTileBacksplash_${uid}" width="36" height="18" patternUnits="userSpaceOnUse">
+                        <rect x="0" y="0" width="36" height="18" fill="#a8a29e"/>
+                        <rect x="1" y="1" width="16" height="7" rx="1" fill="#e7e5e4"/>
+                        <rect x="19" y="1" width="16" height="7" rx="1" fill="#f5f5f4"/>
+                        <rect x="-8" y="10" width="16" height="7" rx="1" fill="#f5f5f4"/>
+                        <rect x="10" y="10" width="16" height="7" rx="1" fill="#e7e5e4"/>
+                        <rect x="28" y="10" width="16" height="7" rx="1" fill="#f5f5f4"/>
+                    </pattern>
+                    <!-- Light Speckled Granite / Marble Countertop Slab -->
+                    <pattern id="marbleCounter_${uid}" width="120" height="14" patternUnits="userSpaceOnUse">
+                        <rect x="0" y="0" width="120" height="14" fill="#cbd5e1"/>
+                        <path d="M4 9 Q24 3 48 8 T96 6 M18 3 Q54 11 108 4" fill="none" stroke="#94a3b8" stroke-width="1.3" opacity="0.72"/>
+                        <path d="M12 6 Q40 2 76 10" fill="none" stroke="#f8fafc" stroke-width="1.2" opacity="0.8"/>
+                        <circle cx="32" cy="5" r="1.1" fill="#64748b" opacity="0.55"/>
+                        <circle cx="78" cy="9" r="1.2" fill="#475569" opacity="0.45"/>
+                    </pattern>
                     <!-- Pitched Wooden Shingle Cabin Roof Pattern -->
                     <pattern id="cabinRoof_${uid}" width="44" height="20" patternUnits="userSpaceOnUse">
                         <rect x="0" y="0" width="44" height="20" fill="#1a110b"/>
@@ -7721,87 +7747,163 @@
                 `;
             }
 
-            // Detailed Shaker Upper/Lower Kitchen Cabinets + Subway Backsplash + Granite Counter + Sink/Range
+            // Reference-Matched Log Cabin Kitchen: Walnut Shaker Cabinets, Cream Backsplash, Marble Counters, Built-In Fridge & Leaning Art
             function renderDetailedKitchenCabinetsSVG(uid, floorY = 550, openCenterForPantry = false, hasFridgeOpen = false) {
                 const counterTopY = floorY - 70;
                 const upperTopY = floorY - 200;
                 const wallRuns = [];
 
-                const buildCabRun = (x, w, withSink = false) => {
-                    const doorCount = Math.max(2, Math.round(w / 56));
+                const buildCabRun = (x, w, options = {}) => {
+                    const { withSink = false, withUppers = true, withBacksplash = true, upperH = 66 } = options;
+                    const doorCount = Math.max(2, Math.round(w / 52));
                     const dw = w / doorCount;
                     let upDoors = '';
                     let lowDoors = '';
                     for (let i = 0; i < doorCount; i++) {
                         const dx = x + i * dw;
-                        upDoors += `
-                            <rect x="${dx + 2}" y="${upperTopY + 8}" width="${dw - 4}" height="64" rx="2" fill="#4e2912" stroke="#7c421d" stroke-width="1.5"/>
-                            <rect x="${dx + 7}" y="${upperTopY + 13}" width="${dw - 14}" height="54" rx="1.5" fill="#381d0b" stroke="#603316" stroke-width="1.1"/>
-                            <rect x="${dx + dw - 10}" y="${upperTopY + 46}" width="3" height="12" rx="1.2" fill="#fbbf24"/>
-                        `;
+                        if (withUppers) {
+                            upDoors += `
+                                <rect x="${dx + 2}" y="${upperTopY + 8}" width="${dw - 4}" height="${upperH - 2}" rx="2" fill="#5c361a" stroke="#7c4b26" stroke-width="1.4"/>
+                                <rect x="${dx + 7}" y="${upperTopY + 13}" width="${dw - 14}" height="${upperH - 12}" rx="1.5" fill="#462812" stroke="#693e1e" stroke-width="1"/>
+                                <rect x="${dx + dw - 10}" y="${upperTopY + upperH - 18}" width="2.8" height="11" rx="1" fill="#18181b"/>
+                            `;
+                        }
                         lowDoors += `
-                            <rect x="${dx + 2}" y="${counterTopY + 8}" width="${dw - 4}" height="15" rx="1.5" fill="#4e2912" stroke="#7c421d" stroke-width="1.3"/>
-                            <rect x="${dx + dw * 0.38}" y="${counterTopY + 14}" width="${dw * 0.24}" height="3" rx="1" fill="#fbbf24"/>
-                            <rect x="${dx + 2}" y="${counterTopY + 25}" width="${dw - 4}" height="38" rx="1.5" fill="#46240f" stroke="#7c421d" stroke-width="1.3"/>
-                            <rect x="${dx + 7}" y="${counterTopY + 30}" width="${dw - 14}" height="28" rx="1" fill="#351b0b" stroke="#603316" stroke-width="1"/>
-                            <rect x="${dx + dw - 10}" y="${counterTopY + 33}" width="3" height="10" rx="1.2" fill="#fbbf24"/>
+                            <rect x="${dx + 2}" y="${counterTopY + 8}" width="${dw - 4}" height="15" rx="1.5" fill="#5c361a" stroke="#7c4b26" stroke-width="1.2"/>
+                            <rect x="${dx + dw * 0.36}" y="${counterTopY + 14}" width="${dw * 0.28}" height="2.8" rx="1" fill="#18181b"/>
+                            <rect x="${dx + 2}" y="${counterTopY + 25}" width="${dw - 4}" height="38" rx="1.5" fill="#4e2d15" stroke="#7c4b26" stroke-width="1.2"/>
+                            <rect x="${dx + 7}" y="${counterTopY + 30}" width="${dw - 14}" height="28" rx="1" fill="#3c220f" stroke="#693e1e" stroke-width="1"/>
+                            <rect x="${dx + dw - 10}" y="${counterTopY + 33}" width="2.8" height="10" rx="1" fill="#18181b"/>
                         `;
                     }
                     const sinkHtml = withSink ? `
-                        <g transform="translate(${x + w - 68}, ${counterTopY - 28})">
-                            <path d="M24 28 L24 8 Q24 0 32 0 Q40 0 40 10" fill="none" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>
-                            <rect x="6" y="25" width="44" height="5" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
-                            <rect x="44" y="22" width="4" height="6" rx="1" fill="#e2e8f0"/>
+                        <g transform="translate(${x + Math.round(w * 0.28)}, ${counterTopY - 28})">
+                            <path d="M22 28 L22 8 Q22 0 30 0 Q38 0 38 10" fill="none" stroke="#e2e8f0" stroke-width="3.2" stroke-linecap="round"/>
+                            <rect x="4" y="25" width="48" height="5" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+                            <rect x="44" y="22" width="4" height="6" rx="1" fill="#f1f5f9"/>
                         </g>
                     ` : '';
                     return `
                         <g>
-                            <rect x="${x - 3}" y="${upperTopY}" width="${w + 6}" height="7" rx="1.5" fill="#633417" stroke="#92400e" stroke-width="1.2"/>
-                            <rect x="${x}" y="${upperTopY + 6}" width="${w}" height="68" fill="#2b160a"/>
-                            ${upDoors}
-                            <rect x="${x}" y="${upperTopY + 74}" width="${w}" height="68" fill="url(#subwayBacksplash_${uid})" stroke="#0f172a" stroke-width="1.5"/>
-                            <rect x="${x + 4}" y="${upperTopY + 74}" width="${w - 8}" height="4" fill="#fef08a" opacity="0.28"/>
-                            <rect x="${x + 28}" y="${upperTopY + 102}" width="12" height="18" rx="1.5" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
-                            <rect x="${x}" y="${counterTopY + 5}" width="${w}" height="59" fill="#2b160a"/>
+                            ${withUppers ? `
+                                <rect x="${x - 3}" y="${upperTopY}" width="${w + 6}" height="7" rx="1.5" fill="#714320" stroke="#9e6330" stroke-width="1.2"/>
+                                <rect x="${x}" y="${upperTopY + 6}" width="${w}" height="${upperH + 2}" fill="#351d0c"/>
+                                ${upDoors}
+                                <rect x="${x + 4}" y="${upperTopY + upperH + 8}" width="${w - 8}" height="4" fill="#fef08a" opacity="0.28"/>
+                            ` : ''}
+                            ${withBacksplash ? (() => {
+                                const bsTop = withUppers ? (upperTopY + 74) : (floorY - 102);
+                                const bsH = Math.max(18, counterTopY - bsTop);
+                                return `
+                                    <rect x="${x}" y="${bsTop}" width="${w}" height="${bsH}" fill="url(#creamTileBacksplash_${uid})" stroke="#78716c" stroke-width="1"/>
+                                    <rect x="${x + 28}" y="${bsTop + Math.round(bsH * 0.4)}" width="11" height="14" rx="1.5" fill="#f5f5f4" stroke="#78716c" stroke-width="1"/>
+                                `;
+                            })() : ''}
+                            <rect x="${x}" y="${counterTopY + 5}" width="${w}" height="59" fill="#351d0c"/>
                             ${lowDoors}
-                            <rect x="${x + 2}" y="${floorY - 6}" width="${w - 4}" height="6" fill="#140903"/>
-                            <rect x="${x - 5}" y="${counterTopY - 2}" width="${w + 10}" height="9" rx="2.5" fill="#64748b" stroke="#cbd5e1" stroke-width="1.3"/>
-                            <line x1="${x}" y1="${counterTopY + 1}" x2="${x + w}" y2="${counterTopY + 1}" stroke="#e2e8f0" stroke-width="1.2" opacity="0.45"/>
+                            <rect x="${x + 2}" y="${floorY - 6}" width="${w - 4}" height="6" fill="#1a0d05"/>
+                            <rect x="${x + Math.round(w * 0.35)}" y="${floorY - 5}" width="22" height="4" rx="1" fill="#09090b"/>
+                            <rect x="${x - 5}" y="${counterTopY - 2}" width="${w + 10}" height="9" rx="2" fill="url(#marbleCounter_${uid})" stroke="#94a3b8" stroke-width="1.2"/>
+                            <line x1="${x}" y1="${counterTopY + 1}" x2="${x + w}" y2="${counterTopY + 1}" stroke="#ffffff" stroke-width="1.1" opacity="0.55"/>
                             ${sinkHtml}
                         </g>
                     `;
                 };
 
                 if (openCenterForPantry) {
-                    wallRuns.push(buildCabRun(248, 114, false));
-                    wallRuns.push(buildCabRun(476, 206, true));
+                    wallRuns.push(buildCabRun(190, 180, { withSink: true, withUppers: false, withBacksplash: true }));
+                    wallRuns.push(buildCabRun(506, 118, { withSink: false, withUppers: true, withBacksplash: true }));
                 } else if (hasFridgeOpen) {
-                    wallRuns.push(buildCabRun(164, 198, false));
-                    wallRuns.push(buildCabRun(524, 212, true));
+                    wallRuns.push(buildCabRun(190, 224, { withSink: true, withUppers: false, withBacksplash: true }));
+                    wallRuns.push(buildCabRun(524, 102, { withSink: false, withUppers: true, withBacksplash: true }));
                 } else {
-                    wallRuns.push(buildCabRun(252, 412, true));
+                    wallRuns.push(buildCabRun(190, 146, { withSink: true, withUppers: false, withBacksplash: true }));
+                    wallRuns.push(buildCabRun(336, 90, { withSink: false, withUppers: true, withBacksplash: true }));
+                    wallRuns.push(buildCabRun(426, 114, { withSink: false, withUppers: true, withBacksplash: true }));
                 }
 
-                const rx = openCenterForPantry ? 694 : (hasFridgeOpen ? 746 : 680);
+                // Right-side walnut lower drawer counter behind pine bay corner + leaning mountain artwork
+                wallRuns.push(buildCabRun(648, 152, { withSink: false, withUppers: false, withBacksplash: false }));
+
+                const rx = 804;
                 const rangeHtml = `
                     <g transform="translate(${rx}, ${upperTopY})">
-                        <polygon points="18,0 56,0 74,44 0,44" fill="#475569" stroke="#94a3b8" stroke-width="1.8"/>
-                        <rect x="24" y="-14" width="26" height="14" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
-                        <rect x="0" y="44" width="74" height="6" rx="1.5" fill="#94a3b8"/>
-                        <rect x="2" y="50" width="70" height="${counterTopY - upperTopY - 50}" fill="url(#subwayBacksplash_${uid})"/>
-                        <rect x="16" y="${counterTopY - upperTopY - 16}" width="26" height="16" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
-                        <line x1="12" y1="${counterTopY - upperTopY - 11}" x2="46" y2="${counterTopY - upperTopY - 11}" stroke="#cbd5e1" stroke-width="2"/>
-                        <rect x="0" y="${counterTopY - upperTopY}" width="74" height="70" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
-                        <rect x="6" y="${counterTopY - upperTopY + 3}" width="62" height="10" rx="2" fill="#0f172a"/>
-                        <circle cx="14" cy="${counterTopY - upperTopY + 8}" r="2.5" fill="#e2e8f0"/><circle cx="24" cy="${counterTopY - upperTopY + 8}" r="2.5" fill="#e2e8f0"/>
-                        <circle cx="50" cy="${counterTopY - upperTopY + 8}" r="2.5" fill="#e2e8f0"/><circle cx="60" cy="${counterTopY - upperTopY + 8}" r="2.5" fill="#e2e8f0"/>
-                        <rect x="10" y="${counterTopY - upperTopY + 18}" width="54" height="34" rx="2" fill="#090d16" stroke="#cbd5e1" stroke-width="1.5"/>
-                        <rect x="16" y="${counterTopY - upperTopY + 14}" width="42" height="3" rx="1" fill="#e2e8f0"/>
-                        <rect x="6" y="${counterTopY - upperTopY + 56}" width="62" height="11" rx="1.5" fill="#334155" stroke="#64748b" stroke-width="1"/>
+                        <polygon points="16,0 54,0 70,42 0,42" fill="#475569" stroke="#94a3b8" stroke-width="1.6"/>
+                        <rect x="22" y="-16" width="26" height="16" fill="#334155" stroke="#64748b" stroke-width="1.4"/>
+                        <rect x="0" y="42" width="70" height="6" rx="1.5" fill="#94a3b8"/>
+                        <rect x="2" y="48" width="66" height="${counterTopY - upperTopY - 48}" fill="url(#creamTileBacksplash_${uid})"/>
+                        <rect x="0" y="${counterTopY - upperTopY}" width="70" height="70" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="1.8"/>
+                        <rect x="6" y="${counterTopY - upperTopY + 3}" width="58" height="9" rx="2" fill="#0f172a"/>
+                        <rect x="8" y="${counterTopY - upperTopY + 18}" width="54" height="36" rx="2" fill="#18181b" stroke="#cbd5e1" stroke-width="1.4"/>
                     </g>
                 `;
 
-                return wallRuns.join('') + rangeHtml;
+                const leaningArtHtml = `
+                    <g transform="translate(652, ${counterTopY - 76})">
+                        <rect x="0" y="0" width="58" height="74" rx="1.5" fill="#291408" stroke="#78350f" stroke-width="2"/>
+                        <rect x="4" y="4" width="50" height="66" fill="#1e293b"/>
+                        <rect x="4" y="4" width="50" height="34" fill="#94a3b8" opacity="0.55"/>
+                        <polygon points="4,46 22,30 38,40 54,28 54,70 4,70" fill="#7c2d12" opacity="0.65"/>
+                        <line x1="16" y1="6" x2="16" y2="68" stroke="#09090b" stroke-width="1.5" opacity="0.7"/>
+                        <line x1="34" y1="8" x2="34" y2="68" stroke="#09090b" stroke-width="1.2" opacity="0.55"/>
+                    </g>
+                `;
+
+                return `${wallRuns.join('')}${leaningArtHtml}${rangeHtml}`;
+            }
+
+            // Foreground Cream Cabin Island w/ Open Left Bookshelf, Marble Slab, Wine/Fruit & 3 Warm Oak Woven Barstools
+            function renderKitchenIslandSVG(uid, floorY = 550) {
+                const ix = 640;
+                const iy = floorY + 10; // Starts below feet line so characters stay clear on walkway!
+                const barstools = [700, 764, 828].map(bx => `
+                    <g transform="translate(${bx}, ${iy - 6})">
+                        <!-- Warm Light-Oak Ladder-Back Barstool w/ Woven Rush Seat -->
+                        <line x1="4" y1="22" x2="4" y2="66" stroke="#b07b42" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="34" y1="22" x2="34" y2="66" stroke="#b07b42" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="10" y1="30" x2="10" y2="64" stroke="#8c5e30" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="28" y1="30" x2="28" y2="64" stroke="#8c5e30" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="5" y1="46" x2="33" y2="46" stroke="#9a6835" stroke-width="2.6"/>
+                        <line x1="5" y1="56" x2="33" y2="56" stroke="#8c5e30" stroke-width="2.2"/>
+                        <rect x="2" y="20" width="34" height="7" rx="2" fill="#d9b98c" stroke="#9a6835" stroke-width="1.4"/>
+                        <!-- Ladder Back Rails -->
+                        <line x1="5" y1="-2" x2="5" y2="22" stroke="#c28e54" stroke-width="3.4" stroke-linecap="round"/>
+                        <line x1="33" y1="-2" x2="33" y2="22" stroke="#c28e54" stroke-width="3.4" stroke-linecap="round"/>
+                        <rect x="5" y="1" width="28" height="4.5" rx="1" fill="#c28e54"/>
+                        <rect x="5" y="9" width="28" height="4.5" rx="1" fill="#c28e54"/>
+                    </g>
+                `).join('');
+                return `
+                    <g transform="translate(${ix}, ${iy})">
+                        <!-- Warm Cream Shaker Island Body & Open Left Shelf Endcap -->
+                        <rect x="6" y="8" width="234" height="56" rx="2" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.6"/>
+                        <!-- Left Open Shelving Unit w/ Red Pot, Glass Pitchers & Cobalt Vases -->
+                        <rect x="8" y="10" width="38" height="52" fill="#d6d3d1" stroke="#a8a29e" stroke-width="1.2"/>
+                        <line x1="9" y1="27" x2="45" y2="27" stroke="#a8a29e" stroke-width="2"/>
+                        <line x1="9" y1="44" x2="45" y2="44" stroke="#a8a29e" stroke-width="2"/>
+                        <rect x="14" y="14" width="16" height="12" rx="2" fill="#dc2626"/>
+                        <rect x="31" y="16" width="10" height="10" rx="1.5" fill="#94a3b8"/>
+                        <rect x="13" y="31" width="9" height="12" rx="2" fill="#bae6fd" opacity="0.8"/>
+                        <rect x="26" y="30" width="12" height="13" rx="2" fill="#cbd5e1" opacity="0.8"/>
+                        <circle cx="19" cy="54" r="5" fill="#1d4ed8"/><circle cx="34" cy="54" r="4.5" fill="#1e3a8a"/>
+                        <!-- Cream Shaker Front Doors w/ Black Pulls -->
+                        ${[52, 98, 144, 190].map(px => `
+                            <rect x="${px}" y="12" width="42" height="44" rx="1.5" fill="#f5f5f4" stroke="#d6d3d1" stroke-width="1.2"/>
+                            <rect x="${px + 5}" y="16" width="32" height="36" rx="1" fill="none" stroke="#d6d3d1" stroke-width="1"/>
+                            <rect x="${px + 34}" y="18" width="2.5" height="9" rx="1" fill="#18181b"/>
+                        `).join('')}
+                        <!-- Overhanging Marble Countertop + Wine Bottle, Cutting Board, Fruit Bowl & Herbs -->
+                        <rect x="0" y="0" width="246" height="10" rx="2.5" fill="url(#marbleCounter_${uid})" stroke="#94a3b8" stroke-width="1.4"/>
+                        <line x1="4" y1="2" x2="242" y2="2" stroke="#ffffff" stroke-width="1.2" opacity="0.65"/>
+                        <ellipse cx="38" cy="-2" rx="14" ry="4" fill="#78350f"/>
+                        <circle cx="34" cy="-5" r="3" fill="#ef4444"/><circle cx="41" cy="-5" r="3" fill="#22c55e"/><circle cx="38" cy="-7" r="2.8" fill="#fbbf24"/>
+                        <rect x="70" y="-14" width="6" height="14" rx="1.5" fill="#450a0a"/>
+                        <rect x="82" y="-8" width="4" height="8" fill="#e2e8f0" opacity="0.7"/>
+                        <rect x="176" y="-8" width="12" height="8" rx="2" fill="#f8fafc"/>
+                        <ellipse cx="182" cy="-10" rx="7" ry="4" fill="#22c55e"/>
+                    </g>
+                    ${barstools}
+                `;
             }
 
             // Stage overlays (stair treads/landing, spotlight beam, tech screen halo, puddle+cone, tribunal podium+gavel)
@@ -7809,36 +7911,36 @@
                 switch (stageKey) {
                     case 'stairs_ambush':
                         return `
-                            <g transform="translate(860, 315)">
-                                <rect x="-4" y="-4" width="92" height="100" rx="3" fill="#451a03" stroke="#b45309" stroke-width="3"/>
-                                <rect x="0" y="0" width="84" height="92" fill="#071124"/>
-                                ${renderPineTreeSVG(18, 92, 62, 16, '#0d263e', '#081829', true)}
-                                ${renderPineTreeSVG(46, 92, 74, 18, '#102d48', '#0a1d31', true)}
-                                ${renderPineTreeSVG(72, 92, 54, 15, '#0c2238', '#071524', true)}
-                                <circle cx="64" cy="22" r="7.5" fill="#fef08a" opacity="0.78"/>
-                                <line x1="42" y1="0" x2="42" y2="92" stroke="#78350f" stroke-width="3"/>
-                                <line x1="0" y1="46" x2="84" y2="46" stroke="#78350f" stroke-width="3"/>
+                            <g transform="translate(888, 344)">
+                                <rect x="-4" y="-4" width="88" height="92" rx="3" fill="#451a03" stroke="#b45309" stroke-width="3"/>
+                                <rect x="0" y="0" width="80" height="84" fill="#071124"/>
+                                ${renderPineTreeSVG(18, 84, 56, 15, '#0d263e', '#081829', true)}
+                                ${renderPineTreeSVG(44, 84, 68, 17, '#102d48', '#0a1d31', true)}
+                                ${renderPineTreeSVG(68, 84, 50, 14, '#0c2238', '#071524', true)}
+                                <circle cx="60" cy="20" r="7" fill="#fef08a" opacity="0.78"/>
+                                <line x1="40" y1="0" x2="40" y2="84" stroke="#78350f" stroke-width="3"/>
+                                <line x1="0" y1="42" x2="80" y2="42" stroke="#78350f" stroke-width="3"/>
                             </g>
-                            <circle cx="220" cy="140" r="245" fill="rgba(253,224,71,0.16)"/>
-                            <g transform="translate(207, 114)">
+                            <circle cx="190" cy="180" r="220" fill="rgba(253,224,71,0.16)"/>
+                            <g transform="translate(178, 154)">
                                 <rect x="6" y="22" width="14" height="32" rx="4" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/>
                                 <polygon points="0,22 26,22 20,0 6,0" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5"/>
                             </g>
                             <g>
                                 ${[0, 1, 2, 3, 4, 5, 6].map(i => {
-                                    const sx = 20 + i * 74;
-                                    const sy = 152 + i * 56;
-                                    const h = i === 6 ? 32 : 44;
-                                    const ch = i === 6 ? 48 : 60;
+                                    const sx = 16 + i * 56;
+                                    const sy = 228 + i * 44;
+                                    const h = i === 6 ? 26 : 36;
+                                    const ch = i === 6 ? 40 : 50;
                                     return `
-                                        <rect x="${sx}" y="${sy}" width="146" height="16" rx="2" fill="#b45309" stroke="#451a03" stroke-width="1.5"/>
-                                        <rect x="${sx + 8}" y="${sy + 16}" width="130" height="${h}" fill="#5c280b"/>
-                                        <rect x="${sx + 44}" y="${sy}" width="60" height="${ch}" fill="#7f1d1d" opacity="0.92"/>
-                                        <line x1="${sx + 40}" y1="${sy + 16}" x2="${sx + 108}" y2="${sy + 16}" stroke="#fbbf24" stroke-width="2.5"/>
+                                        <rect x="${sx}" y="${sy}" width="112" height="14" rx="2" fill="#b45309" stroke="#451a03" stroke-width="1.5"/>
+                                        <rect x="${sx + 6}" y="${sy + 14}" width="100" height="${h}" fill="#5c280b"/>
+                                        <rect x="${sx + 32}" y="${sy}" width="48" height="${ch}" fill="#7f1d1d" opacity="0.92"/>
+                                        <line x1="${sx + 28}" y1="${sy + 14}" x2="${sx + 84}" y2="${sy + 14}" stroke="#fbbf24" stroke-width="2.2"/>
                                     `;
                                 }).join('')}
-                                <polygon points="0,192 504,558 504,760 0,760" fill="#150a04"/>
-                                <polygon points="10,168 575,534 508,534 0,202" fill="#3b1b0b" stroke="#78350f" stroke-width="2"/>
+                                <polygon points="0,264 434,552 434,760 0,760" fill="#150a04"/>
+                                <polygon points="10,238 486,534 426,534 0,274" fill="#3b1b0b" stroke="#78350f" stroke-width="2"/>
                             </g>
                         `;
                     case 'spotlight_exposed':
@@ -8143,21 +8245,63 @@
 
                 switch (roomKey) {
                     case 'kitchen': {
-                        parts.push(drawCabinShell(false, `kitchenTileFloor_${uid}`));
-                        if (fx !== 'window_stuck') {
-                            parts.push(drawWindow(794, floorY - 196, 80, 84));
-                        }
-                        if (fx !== 'fridge') {
-                            parts.push(renderDetailedFridgeSVG(204, floorY - 142, false));
-                        }
-                        parts.push(renderDetailedKitchenCabinetsSVG(uid, floorY, fx === 'pantry_door', fx === 'fridge'));
-                        parts.push(`
-                            <g transform="translate(520, ${floorY - 198})">
-                                <line x1="0" y1="0" x2="0" y2="26" stroke="#334155" stroke-width="2.5"/>
-                                <polygon points="-16,40 16,40 8,26 -8,26" fill="#b45309" stroke="#fde047" stroke-width="1.5"/>
-                                <ellipse cx="0" cy="54" rx="44" ry="20" fill="rgba(253,224,71,0.12)" class="fs-lantern-pulse"/>
+                        const drawOakWindow = (wx, wy, w, h, withVase = false) => `
+                            <g transform="translate(${wx}, ${wy})">
+                                <rect x="-6" y="-6" width="${w + 12}" height="${h + 12}" rx="2" fill="#c8945c" stroke="#8f5e32" stroke-width="2"/>
+                                <rect x="0" y="0" width="${w}" height="${h}" fill="#071124"/>
+                                ${renderPineTreeSVG(Math.round(w * 0.25), h, Math.round(h * 0.84), 16, '#0f2b45', '#081829', true)}
+                                ${renderPineTreeSVG(Math.round(w * 0.62), h, Math.round(h * 0.92), 18, '#133554', '#0b1e33', true)}
+                                ${renderPineTreeSVG(Math.round(w * 0.86), h, Math.round(h * 0.72), 14, '#0c233a', '#071524', true)}
+                                <circle cx="${Math.round(w * 0.78)}" cy="${Math.round(h * 0.22)}" r="6" fill="#fef08a" opacity="0.72"/>
+                                <line x1="${w / 2}" y1="0" x2="${w / 2}" y2="${h}" stroke="#b07b42" stroke-width="3.5"/>
+                                <rect x="-8" y="${h - 1}" width="${w + 16}" height="7" rx="1.5" fill="#d4a373" stroke="#8f5e32" stroke-width="1"/>
+                                ${withVase ? `
+                                    <ellipse cx="${Math.round(w * 0.72)}" cy="${h - 9}" rx="6" ry="7" fill="#bae6fd" opacity="0.7"/>
+                                    <path d="M${Math.round(w * 0.72)} ${h - 15} L${Math.round(w * 0.68)} ${h - 28} M${Math.round(w * 0.72)} ${h - 15} L${Math.round(w * 0.77)} ${h - 26}" stroke="#86efac" stroke-width="1.6"/>
+                                ` : ''}
                             </g>
+                        `;
+                        parts.push(`
+                            <!-- Honey-Pine Horizontal Log Kitchen Walls + Sloped Plank Ceiling + Honey-Oak Plank Floor -->
+                            <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="url(#cabinLogKitchen_${uid})"/>
+                            <!-- Sloped Wood-Plank Ceiling Deck & Heavy Diagonal Log Rafter Beams -->
+                            <polygon points="-120,-120 1320,-120 1320,${floorY - 224} -120,${floorY - 268}" fill="#361c0b"/>
+                            <line x1="-120" y1="${floorY - 268}" x2="1320" y2="${floorY - 224}" stroke="#7c4b26" stroke-width="6"/>
+                            <!-- Massive Exposed Round Log Ceiling Rafters -->
+                            <polygon points="150,188 1020,276 1020,308 150,224" fill="#6b3e1b" stroke="#2b1608" stroke-width="2.5"/>
+                            <line x1="150" y1="196" x2="1020" y2="284" stroke="#a16634" stroke-width="3.5" opacity="0.65"/>
+                            <line x1="210" y1="228" x2="620" y2="294" stroke="#5c3416" stroke-width="16" stroke-linecap="round"/>
+                            <line x1="420" y1="224" x2="880" y2="314" stroke="#5c3416" stroke-width="16" stroke-linecap="round"/>
+                            <line x1="650" y1="242" x2="1040" y2="332" stroke="#5c3416" stroke-width="16" stroke-linecap="round"/>
+                            <!-- Left & Right Cabin Bounds + Notched Corner Log Column beside Bay Windows -->
+                            <rect x="-120" y="-120" width="298" height="${floorY + 120}" fill="rgba(4,5,10,0.44)"/>
+                            <rect x="888" y="-120" width="432" height="${floorY + 120}" fill="rgba(4,5,10,0.44)"/>
+                            <rect x="626" y="${floorY - 236}" width="16" height="236" fill="#46250f" stroke="#2b1608" stroke-width="1.6"/>
+                            ${Array.from({ length: 9 }, (_, li) => `<circle cx="634" cy="${floorY - 216 + li * 24}" r="6.5" fill="#7c4b26" stroke="#2b1608" stroke-width="1.2"/>`).join('')}
+                            <!-- Honey-Oak Wide Plank Hardwood Kitchen Floor -->
+                            <rect x="-120" y="${floorY - 8}" width="1440" height="8" fill="#46250f"/>
+                            <rect x="-120" y="${floorY}" width="1440" height="280" fill="url(#oakFloor_${uid})"/>
+                            <line x1="-120" y1="${floorY}" x2="1320" y2="${floorY}" stroke="#7c4b26" stroke-width="2.5"/>
+                            <!-- Light-Oak Clerestory Upper Window + Left Sink Forest Window + Bay Corner Windows + Right Window -->
+                            ${drawOakWindow(198, floorY - 282, 98, 42, false)}
+                            ${drawOakWindow(198, floorY - 196, 98, 86, true)}
+                            ${drawOakWindow(546, floorY - 208, 72, 118, false)}
+                            ${fx !== 'window_stuck' ? drawOakWindow(722, floorY - 186, 72, 86, false) : ''}
                         `);
+                        parts.push(renderDetailedKitchenCabinetsSVG(uid, floorY, fx === 'pantry_door', fx === 'fridge'));
+                        if (fx !== 'fridge' && fx !== 'pantry_door') {
+                            parts.push(renderDetailedFridgeSVG(342, floorY - 142, false));
+                        }
+                        // Three Clear-Glass Bell Pendant Lights Suspended from Log Rafters
+                        parts.push([460, 588, 716].map(lx => `
+                            <g transform="translate(${lx}, ${floorY - 310})">
+                                <line x1="0" y1="0" x2="0" y2="56" stroke="#18181b" stroke-width="2.2"/>
+                                <rect x="-4" y="54" width="8" height="7" rx="1" fill="#78350f"/>
+                                <path d="M-12 86 Q-12 61 0 61 Q12 61 12 86 Z" fill="rgba(241,245,249,0.16)" stroke="#cbd5e1" stroke-width="1.4"/>
+                                <circle cx="0" cy="76" r="4" fill="#fef08a"/>
+                                <circle cx="0" cy="78" r="24" fill="rgba(253,224,71,0.16)" class="fs-lantern-pulse"/>
+                            </g>
+                        `).join(''));
                         break;
                     }
                     case 'stairwell': {
@@ -8642,30 +8786,39 @@
 
                 switch (fx) {
                     case 'pantry_door': {
-                        const px = ax - 76;
-                        const py = floorY - 158; // 6'10" doorway (158px tall)
+                        const px = stageKey === 'stairs_ambush' ? 582 : (beat?.room === 'kitchen' ? 386 : (ax - 110));
+                        const py = floorY - 180; // Full ~7.8ft walk-in cabin pantry doorway
                         bg.push(`
                             <g transform="translate(${px}, ${py})">
-                                <rect x="-4" y="-4" width="80" height="162" rx="4" fill="#291408" stroke="#78350f" stroke-width="4"/>
-                                <rect x="0" y="0" width="72" height="158" fill="#180d06"/>
-                                <rect x="4" y="28" width="64" height="5" fill="#78350f"/>
-                                <rect x="4" y="66" width="64" height="5" fill="#78350f"/>
-                                <rect x="4" y="106" width="64" height="5" fill="#78350f"/>
-                                <!-- Stocked pantry cereal boxes, jars, & shredded cheddar bag -->
-                                <rect x="10" y="8" width="14" height="20" rx="1.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>
-                                <rect x="28" y="11" width="12" height="17" rx="2" fill="#f97316" stroke="#7c2d12" stroke-width="1"/>
-                                <rect x="46" y="10" width="16" height="18" rx="1.5" fill="#fbbf24"/>
-                                <rect x="12" y="45" width="16" height="21" rx="2" fill="#f97316" stroke="#fef08a" stroke-width="1"/>
-                                <rect x="34" y="47" width="11" height="19" rx="3" fill="#38bdf8" opacity="0.8"/>
-                                <rect x="49" y="44" width="14" height="22" rx="2" fill="#22c55e" opacity="0.85"/>
-                                <rect x="14" y="86" width="18" height="20" rx="2" fill="#e2e8f0"/>
-                                <rect x="38" y="88" width="20" height="18" rx="2" fill="#b45309"/>
-                                <!-- Hinged Oak Door swinging open -->
+                                <!-- Outer Timber Casing & Crown Header -->
+                                <rect x="-10" y="-12" width="120" height="9" rx="2" fill="#5c280b" stroke="#92400e" stroke-width="1.6"/>
+                                <rect x="-6" y="-5" width="112" height="185" rx="3" fill="#291408" stroke="#78350f" stroke-width="4"/>
+                                <rect x="0" y="0" width="100" height="180" fill="#1c0f07"/>
+                                <ellipse cx="50" cy="24" rx="44" ry="26" fill="rgba(253,224,71,0.18)"/>
+                                <rect x="4" y="34" width="92" height="5.5" fill="#78350f"/>
+                                <rect x="4" y="76" width="92" height="5.5" fill="#78350f"/>
+                                <rect x="4" y="118" width="92" height="5.5" fill="#78350f"/>
+                                <rect x="4" y="156" width="92" height="5.5" fill="#78350f"/>
+                                <!-- Stocked Pantry Shelves: Cereal Boxes, Pasta, Mason Jars & Shredded Cheddar -->
+                                <rect x="10" y="10" width="18" height="24" rx="1.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>
+                                <rect x="34" y="13" width="15" height="21" rx="2" fill="#f97316" stroke="#7c2d12" stroke-width="1"/>
+                                <rect x="54" y="11" width="18" height="23" rx="1.5" fill="#fbbf24"/>
+                                <rect x="76" y="14" width="14" height="20" rx="2" fill="#e2e8f0"/>
+                                <rect x="12" y="51" width="22" height="25" rx="2.5" fill="#f59e0b" stroke="#fef08a" stroke-width="1.2"/>
+                                <rect x="40" y="54" width="14" height="22" rx="3" fill="#38bdf8" opacity="0.85"/>
+                                <rect x="60" y="52" width="18" height="24" rx="2" fill="#22c55e" opacity="0.85"/>
+                                <rect x="81" y="56" width="12" height="20" rx="2" fill="#ef4444" opacity="0.8"/>
+                                <rect x="12" y="94" width="22" height="24" rx="2" fill="#e2e8f0"/>
+                                <rect x="42" y="96" width="22" height="22" rx="2" fill="#b45309"/>
+                                <rect x="70" y="95" width="18" height="23" rx="2" fill="#f97316"/>
+                                <rect x="14" y="132" width="26" height="24" rx="2" fill="#78350f"/>
+                                <rect x="48" y="134" width="22" height="22" rx="2" fill="#d97706"/>
+                                <!-- Hinged Wood-Paneled Pantry Door Swinging Open Cleanly Left -->
                                 <g class="fs-door-hinge">
-                                    <rect x="0" y="0" width="72" height="158" rx="2" fill="#5c280b" stroke="#92400e" stroke-width="2.5"/>
-                                    <rect x="10" y="14" width="52" height="56" rx="2" fill="#451a03" stroke="#78350f" stroke-width="1.8"/>
-                                    <rect x="10" y="84" width="52" height="58" rx="2" fill="#451a03" stroke="#78350f" stroke-width="1.8"/>
-                                    <circle cx="60" cy="82" r="4.5" fill="#fbbf24" stroke="#78350f" stroke-width="1"/>
+                                    <rect x="0" y="0" width="98" height="178" rx="2" fill="#5c280b" stroke="#92400e" stroke-width="2.5"/>
+                                    <rect x="12" y="16" width="74" height="64" rx="2" fill="#451a03" stroke="#78350f" stroke-width="1.8"/>
+                                    <rect x="12" y="96" width="74" height="66" rx="2" fill="#451a03" stroke="#78350f" stroke-width="1.8"/>
+                                    <circle cx="82" cy="92" r="5" fill="#fbbf24" stroke="#78350f" stroke-width="1"/>
                                 </g>
                             </g>
                         `);
@@ -9369,6 +9522,10 @@
                         break;
                 }
 
+                if (beat?.room === 'kitchen') {
+                    fg.push(renderKitchenIslandSVG(uid, floorY));
+                }
+
                 // Blackout lighting cut overlay (for breaker, bulb, hall lamp, candle, bookcase darkness stories)
                 if (effect === 'blackout') {
                     fg.push(`<rect x="-120" y="-120" width="1440" height="900" fill="#020308" class="fs-fx-blackout"/>`);
@@ -9465,12 +9622,12 @@
                     fgSvg: `
                         <g>
                             <g fill="#78350f" stroke="#b45309" stroke-width="1">
-                                ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${52 + i * 74}" y="${96 + i * 56}" width="12" height="82" rx="3"/>`).join('')}
+                                ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${42 + i * 56}" y="${168 + i * 44}" width="11" height="72" rx="3"/>`).join('')}
                             </g>
-                            <line x1="20" y1="74" x2="596" y2="508" stroke="#92400e" stroke-width="16" stroke-linecap="round"/>
-                            <line x1="20" y1="70" x2="596" y2="504" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" opacity="0.72"/>
-                            <rect x="448" y="388" width="22" height="132" rx="4" fill="#78350f" stroke="#d97706" stroke-width="2"/>
-                            <circle cx="459" cy="382" r="14" fill="#b45309" stroke="#fbbf24" stroke-width="2"/>
+                            <line x1="12" y1="152" x2="492" y2="492" stroke="#92400e" stroke-width="14" stroke-linecap="round"/>
+                            <line x1="12" y1="148" x2="492" y2="488" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" opacity="0.72"/>
+                            <rect x="398" y="402" width="18" height="122" rx="4" fill="#78350f" stroke="#d97706" stroke-width="2"/>
+                            <circle cx="407" cy="396" r="12" fill="#b45309" stroke="#fbbf24" stroke-width="2"/>
                         </g>
                     `
                 },
