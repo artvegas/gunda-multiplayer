@@ -7755,6 +7755,16 @@
                         <circle cx="8" cy="6" r="1" fill="#6e5a4c" opacity="0.45"/>
                         <circle cx="28" cy="18" r="1" fill="#32261e" opacity="0.45"/>
                     </pattern>
+                    <!-- Black & Cream Southwest Aztec Geometric Living Room Area Rug -->
+                    <pattern id="aztecLivingRug_${uid}" width="48" height="24" patternUnits="userSpaceOnUse">
+                        <rect x="0" y="0" width="48" height="24" fill="#e7e5e4"/>
+                        <polygon points="0,12 12,2 24,12 12,22" fill="#18181b"/>
+                        <polygon points="24,12 36,2 48,12 36,22" fill="#27272a"/>
+                        <polygon points="12,6 18,12 12,18 6,12" fill="#d6d3d1"/>
+                        <polygon points="36,6 42,12 36,18 30,12" fill="#d6d3d1"/>
+                        <line x1="0" y1="1.5" x2="48" y2="1.5" stroke="#18181b" stroke-width="2"/>
+                        <line x1="0" y1="22.5" x2="48" y2="22.5" stroke="#18181b" stroke-width="2"/>
+                    </pattern>
                 `;
             }
 
@@ -8051,93 +8061,135 @@
                 return `${mistBand}${ridge}${farTrees}`;
             }
 
-            // Rustic Cabin River-Stone Fireplace w/ Stacked Burning Firewood & Animated Dancing Flames
+            // Floor-to-Ceiling Natural Fieldstone Fireplace w/ Mantel Painting, Iron Mesh Screen & Wicker Log Basket
             function renderRiverStoneFireplaceSVG(x, y, floorY, uid, hasArt = true) {
                 const stones = [
-                    [6, 8, 22, 14, '#57534e'], [32, 6, 26, 15, '#44403c'], [62, 8, 24, 14, '#64748b'], [90, 7, 26, 15, '#57534e'],
-                    [4, 26, 20, 15, '#475569'], [28, 25, 22, 16, '#57534e'], [84, 25, 34, 16, '#44403c'],
-                    [6, 45, 22, 15, '#57534e'], [88, 45, 28, 15, '#64748b'],
-                    [5, 64, 22, 16, '#44403c'], [89, 64, 28, 16, '#57534e'],
-                    [6, 84, 21, 16, '#64748b'], [90, 84, 27, 16, '#44403c']
+                    [6, 8, 26, 15, '#6b655c'], [36, 6, 30, 16, '#57534e'], [70, 8, 28, 15, '#78716c'], [102, 7, 30, 16, '#5c554c'],
+                    [4, 26, 24, 16, '#57534e'], [32, 25, 24, 17, '#6b655c'], [96, 25, 38, 17, '#44403c'],
+                    [6, 45, 24, 16, '#6b655c'], [100, 45, 32, 16, '#78716c'],
+                    [5, 64, 24, 17, '#44403c'], [101, 64, 32, 17, '#5c554c'],
+                    [6, 84, 24, 17, '#78716c'], [102, 84, 31, 17, '#44403c']
+                ];
+                const chimneyStones = [
+                    [10, -182, 32, 18, '#5c554c'], [46, -180, 38, 17, '#6b655c'], [88, -182, 38, 18, '#44403c'],
+                    [8, -160, 40, 18, '#78716c'], [52, -158, 34, 18, '#57534e'], [90, -160, 38, 18, '#6b655c'],
+                    [10, -138, 36, 18, '#44403c'], [50, -136, 40, 18, '#6b655c'], [94, -138, 34, 18, '#57534e'],
+                    [8, -116, 42, 18, '#6b655c'], [54, -114, 36, 18, '#44403c'], [94, -116, 34, 18, '#78716c'],
+                    [10, -94, 34, 18, '#57534e'], [48, -92, 40, 18, '#6b655c'], [92, -94, 36, 18, '#44403c'],
+                    [10, -72, 38, 18, '#78716c'], [52, -70, 36, 18, '#57534e'], [92, -72, 36, 18, '#6b655c']
                 ];
                 const hearthOffsetY = floorY - 128;
                 return `
                     <g transform="translate(${x}, ${hearthOffsetY})">
-                        <!-- Warm Firelight Aura Pulsing Across Rug & Floor -->
-                        <ellipse cx="62" cy="126" rx="108" ry="26" fill="rgba(251,146,60,0.22)" class="fs-fire-glow"/>
-                        <!-- River-Stone Chimney Stack Rising to 9ft Ceiling Beam -->
-                        <rect x="16" y="-86" width="92" height="86" fill="#1c1917" stroke="#44403c" stroke-width="2"/>
-                        <rect x="20" y="-80" width="26" height="14" rx="5" fill="#44403c"/><rect x="50" y="-80" width="28" height="14" rx="5" fill="#57534e"/><rect x="82" y="-80" width="22" height="14" rx="5" fill="#475569"/>
-                        <rect x="20" y="-62" width="32" height="14" rx="5" fill="#57534e"/><rect x="56" y="-62" width="22" height="14" rx="5" fill="#44403c"/><rect x="82" y="-62" width="22" height="14" rx="5" fill="#57534e"/>
+                        <!-- Warm Firelight Aura Pulsing Across Aztec Rug & Floor -->
+                        <ellipse cx="68" cy="128" rx="116" ry="26" fill="rgba(251,146,60,0.24)" class="fs-fire-glow"/>
+                        <!-- Tall Floor-to-Ceiling Fieldstone Chimney Stack Rising Into Cathedral Rafters -->
+                        <rect x="4" y="-204" width="130" height="206" fill="#292524" stroke="#44403c" stroke-width="2"/>
+                        ${chimneyStones.map(([sx, sy, sw, sh, sc]) => `<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="5" fill="${sc}" stroke="#1c1917" stroke-width="1.2"/>`).join('')}
                         ${hasArt ? `
-                            <rect x="34" y="-56" width="56" height="44" rx="2" fill="#451a03" stroke="#b45309" stroke-width="2.5"/>
-                            <rect x="40" y="-50" width="44" height="32" fill="#091529"/>
-                            ${renderPineTreeSVG(54, -19, 26, 8, '#102e4b', '#071626', true)}
-                            ${renderPineTreeSVG(70, -19, 22, 7, '#0c233a', '#071626', true)}
+                            <!-- Vintage Gold-Framed Card-Players Oil Painting Above Mantel -->
+                            <g transform="translate(26, -64)">
+                                <rect x="-4" y="-4" width="88" height="60" rx="2" fill="#451a03" stroke="#d97706" stroke-width="2.4"/>
+                                <rect x="0" y="0" width="80" height="52" fill="#1e293b"/>
+                                <rect x="0" y="0" width="80" height="32" fill="#334155" opacity="0.72"/>
+                                <rect x="18" y="34" width="44" height="16" fill="#5c280b"/>
+                                <ellipse cx="22" cy="24" rx="8" ry="12" fill="#78716c"/>
+                                <circle cx="22" cy="11" r="5" fill="#d6c4a8"/><rect x="16" y="5" width="12" height="4" fill="#18181b"/>
+                                <ellipse cx="58" cy="24" rx="8" ry="12" fill="#a8a29e"/>
+                                <circle cx="58" cy="11" r="5" fill="#d6c4a8"/>
+                            </g>
                         ` : ''}
-                        <!-- Irregular River-Stone Surround Masonry + Hearth Base -->
-                        <rect x="0" y="2" width="124" height="126" rx="4" fill="#1c1917" stroke="#44403c" stroke-width="2.2"/>
-                        ${stones.map(([sx, sy, sw, sh, sc]) => `<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="5" fill="${sc}" stroke="#292524" stroke-width="1.2"/>`).join('')}
-                        <!-- Rough-Hewn Timber Mantel Shelf & Brass Lantern -->
-                        <rect x="-8" y="16" width="140" height="12" rx="2.5" fill="#5c280b" stroke="#92400e" stroke-width="1.8"/>
-                        <rect x="100" y="0" width="12" height="16" rx="2" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
+                        <!-- Irregular River-Stone Surround Masonry + Heavy Light-Oak Mantel Beam -->
+                        <rect x="0" y="2" width="138" height="126" rx="4" fill="#262320" stroke="#44403c" stroke-width="2.2"/>
+                        ${stones.map(([sx, sy, sw, sh, sc]) => `<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="5" fill="${sc}" stroke="#1c1917" stroke-width="1.2"/>`).join('')}
+                        <rect x="-10" y="-2" width="158" height="14" rx="2" fill="#a87038" stroke="#5c3416" stroke-width="1.8"/>
                         <!-- Raised Stone Hearth Lip -->
-                        <rect x="-6" y="120" width="136" height="10" rx="2.5" fill="#57534e" stroke="#78716c" stroke-width="1.5"/>
+                        <rect x="-6" y="120" width="150" height="10" rx="2.5" fill="#57534e" stroke="#78716c" stroke-width="1.5"/>
                         <!-- Deep Brick-Lined Firebox Opening -->
-                        <rect x="26" y="54" width="72" height="68" rx="20" fill="#180505" stroke="#44403c" stroke-width="2"/>
-                        <ellipse cx="62" cy="96" rx="34" ry="26" fill="rgba(249,115,22,0.28)" class="fs-fire-glow"/>
-                        <!-- Cast-Iron Grate + Charred Firewood Logs -->
-                        <rect x="34" y="106" width="56" height="10" rx="4" fill="#451a03" stroke="#1c0a03" stroke-width="1.4"/>
-                        <rect x="42" y="99" width="40" height="9" rx="3.5" fill="#5c280b" transform="rotate(-7 62 103)"/>
-                        <ellipse cx="62" cy="109" rx="22" ry="4" fill="#ea580c" opacity="0.88"/>
-                        <line x1="38" y1="110" x2="38" y2="119" stroke="#27272a" stroke-width="3"/><line x1="86" y1="110" x2="86" y2="119" stroke="#27272a" stroke-width="3"/>
-                        <!-- Multi-Tongue Animated Flickering Fire Flames -->
+                        <rect x="30" y="50" width="78" height="72" rx="4" fill="#180505" stroke="#44403c" stroke-width="2"/>
+                        <ellipse cx="69" cy="96" rx="36" ry="26" fill="rgba(249,115,22,0.32)" class="fs-fire-glow"/>
+                        <!-- Cast-Iron Grate + Charred Firewood Logs + Flames -->
+                        <rect x="40" y="106" width="58" height="10" rx="4" fill="#451a03" stroke="#1c0a03" stroke-width="1.4"/>
+                        <rect x="48" y="99" width="42" height="9" rx="3.5" fill="#5c280b" transform="rotate(-7 69 103)"/>
+                        <ellipse cx="69" cy="109" rx="24" ry="4" fill="#ea580c" opacity="0.9"/>
                         <g class="fs-fire-flame">
-                            <path d="M44 108 Q36 86 48 68 Q54 84 62 56 Q72 82 78 66 Q88 86 78 108 Z" fill="#f97316"/>
+                            <path d="M50 108 Q42 86 54 68 Q60 84 69 56 Q78 82 84 66 Q94 86 84 108 Z" fill="#f97316"/>
                         </g>
                         <g class="fs-fire-flame-inner">
-                            <path d="M51 108 Q48 92 56 76 Q62 90 66 72 Q74 92 71 108 Z" fill="#fde047"/>
+                            <path d="M57 108 Q54 92 62 76 Q69 90 73 72 Q80 92 77 108 Z" fill="#fde047"/>
                         </g>
-                        <circle cx="52" cy="68" r="2" fill="#fef08a" class="fs-smoke-rise"/>
-                        <circle cx="72" cy="64" r="1.8" fill="#fdba74" class="fs-smoke-rise" style="animation-delay:0.4s;"/>
+                        <!-- 3-Panel Black Iron Folding Fireplace Spark Screen -->
+                        <g opacity="0.86">
+                            <rect x="26" y="54" width="14" height="68" fill="rgba(9,9,11,0.38)" stroke="#18181b" stroke-width="1.8"/>
+                            <rect x="40" y="54" width="58" height="68" fill="rgba(9,9,11,0.22)" stroke="#18181b" stroke-width="2"/>
+                            <rect x="98" y="54" width="14" height="68" fill="rgba(9,9,11,0.38)" stroke="#18181b" stroke-width="1.8"/>
+                        </g>
+                        <!-- Left Braided Seagrass Firewood Basket & Right Iron Fire Tools -->
+                        <g transform="translate(-32, 82)">
+                            <path d="M2 14 L28 14 L25 46 L5 46 Z" fill="#a88b5a" stroke="#5c3e2a" stroke-width="1.5"/>
+                            <circle cx="9" cy="12" r="4.5" fill="#78461d"/><circle cx="17" cy="10" r="5" fill="#92400e"/><circle cx="22" cy="13" r="4.2" fill="#5c280b"/>
+                        </g>
+                        <g transform="translate(144, 68)">
+                            <line x1="6" y1="6" x2="6" y2="58" stroke="#18181b" stroke-width="2.2"/>
+                            <line x1="14" y1="6" x2="14" y2="58" stroke="#27272a" stroke-width="2.2"/>
+                            <rect x="0" y="56" width="20" height="4" rx="1" fill="#18181b"/>
+                        </g>
                     </g>
                 `;
             }
 
-            // Cozy Rustic Cabin Loveseat / Sofa & Wood TV Console w/ Animated Screen
-            function renderCabinLivingFurnitureSVG(floorY, includeSofa = true, includeTv = true) {
-                const sofaHtml = includeSofa ? `
-                    <g transform="translate(598, ${floorY - 62})">
-                        <rect x="10" y="54" width="8" height="8" rx="1" fill="#291408"/>
-                        <rect x="128" y="54" width="8" height="8" rx="1" fill="#291408"/>
-                        <!-- Deep Plaid/Crimson Cabin Sofa -->
-                        <rect x="0" y="2" width="146" height="54" rx="8" fill="#4c0519" stroke="#881337" stroke-width="2.2"/>
-                        <rect x="14" y="26" width="56" height="20" rx="3.5" fill="#7f1d1d" stroke="#be123c" stroke-width="1.2"/>
-                        <rect x="76" y="26" width="56" height="20" rx="3.5" fill="#7f1d1d" stroke="#be123c" stroke-width="1.2"/>
-                        <rect x="-6" y="16" width="18" height="40" rx="5" fill="#881337" stroke="#be123c" stroke-width="1.5"/>
-                        <rect x="134" y="16" width="18" height="40" rx="5" fill="#881337" stroke="#be123c" stroke-width="1.5"/>
-                        <rect x="18" y="10" width="14" height="14" rx="2.5" fill="#f59e0b" transform="rotate(-10 25 17)"/>
-                        <rect x="112" y="10" width="14" height="14" rx="2.5" fill="#fbbf24" transform="rotate(10 119 17)"/>
-                        <!-- Low Oak Cabin Coffee Table w/ Warm Cocoa Mug -->
-                        <rect x="26" y="48" width="94" height="6" rx="2" fill="#78350f" stroke="#b45309" stroke-width="1.3"/>
-                        <rect x="34" y="54" width="7" height="10" fill="#451a03"/><rect x="105" y="54" width="7" height="10" fill="#451a03"/>
-                        <rect x="64" y="40" width="10" height="8" rx="1.5" fill="#e2e8f0"/>
+            // Shared Reference-Matched Cream Linen Slipcovered Cabin Sofa + Carved Walnut Coffee Table w/ Art Books & Bowl
+            function renderCreamCabinSofaSVG(x, y, width = 180, withCoffeeTable = true) {
+                const cW = Math.round((width - 28) / 2);
+                return `
+                    <g transform="translate(${x}, ${y})">
+                        <!-- Cream Linen Slipcovered Sectional / Sofa Base & Deep Cushions -->
+                        <rect x="6" y="56" width="${width - 12}" height="8" rx="2" fill="#291408" opacity="0.45"/>
+                        <rect x="0" y="2" width="${width}" height="56" rx="9" fill="#d6d3d1" stroke="#78716c" stroke-width="2"/>
+                        <rect x="14" y="24" width="${cW}" height="24" rx="4" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.4"/>
+                        <rect x="${18 + cW}" y="24" width="${cW}" height="24" rx="4" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.4"/>
+                        <!-- Rolled Slipcovered Armrests & Draped Cream Knit Throw -->
+                        <rect x="-6" y="14" width="20" height="44" rx="6" fill="#e7e5e4" stroke="#78716c" stroke-width="1.8"/>
+                        <rect x="${width - 14}" y="14" width="20" height="44" rx="6" fill="#e7e5e4" stroke="#78716c" stroke-width="1.8"/>
+                        <path d="M18 6 Q34 22 46 42 L20 44 Z" fill="#f5f5f4" opacity="0.88"/>
+                        <!-- Oatmeal & Woven Knit Accent Pillows -->
+                        <rect x="20" y="9" width="20" height="18" rx="3.5" fill="#f5f5f4" stroke="#a8a29e" stroke-width="1.2" transform="rotate(-9 30 18)"/>
+                        <rect x="${width - 42}" y="9" width="20" height="18" rx="3.5" fill="#d6c4a8" stroke="#78716c" stroke-width="1.2" transform="rotate(9 ${width - 32} 18)"/>
+                        ${withCoffeeTable ? `
+                            <!-- Carved Dark Mahogany / Walnut Coffee Table w/ Art Books, Wood Bowl & Taper Candlesticks -->
+                            <g transform="translate(${Math.round(width * 0.14)}, 44)">
+                                <rect x="0" y="0" width="${Math.round(width * 0.72)}" height="7" rx="1.5" fill="#451a03" stroke="#291408" stroke-width="1.4"/>
+                                <rect x="8" y="7" width="6" height="15" rx="1" fill="#2e1608"/>
+                                <rect x="${Math.round(width * 0.72) - 14}" y="7" width="6" height="15" rx="1" fill="#2e1608"/>
+                                <!-- Stacked Coffee-Table Art Books & Carved Wooden Bowl & Candlesticks -->
+                                <rect x="14" y="-6" width="26" height="3.5" rx="0.8" fill="#cbd5e1"/>
+                                <rect x="16" y="-9.5" width="22" height="3.5" rx="0.8" fill="#1e3a8a"/>
+                                <ellipse cx="27" cy="-12" rx="7" ry="3.5" fill="#a87038" stroke="#5c3416" stroke-width="1"/>
+                                <line x1="68" y1="0" x2="68" y2="-13" stroke="#18181b" stroke-width="2"/>
+                                <line x1="76" y1="0" x2="76" y2="-10" stroke="#18181b" stroke-width="2"/>
+                            </g>
+                        ` : ''}
+                    </g>
+                `;
+            }
+
+            // Great-Room Cream Sofa, Cream Armchair & Round Walnut Side Table
+            function renderCabinLivingFurnitureSVG(floorY, includeSofa = true, includeSideSet = true) {
+                const sofaHtml = includeSofa ? renderCreamCabinSofaSVG(490, floorY - 62, 168, true) : '';
+                const sideHtml = includeSideSet ? `
+                    <g transform="translate(672, ${floorY - 64})">
+                        <!-- Cream Slipcovered Club Armchair -->
+                        <rect x="0" y="10" width="54" height="50" rx="8" fill="#d6d3d1" stroke="#78716c" stroke-width="1.8"/>
+                        <rect x="8" y="34" width="38" height="18" rx="3" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.2"/>
+                        <rect x="14" y="18" width="24" height="12" rx="3" fill="#f5f5f4"/>
+                        <!-- Round Dark Walnut Side Table w/ Decanter & Art Book -->
+                        <ellipse cx="72" cy="36" rx="18" ry="4" fill="#451a03" stroke="#78350f" stroke-width="1.2"/>
+                        <line x1="62" y1="40" x2="62" y2="64" stroke="#291408" stroke-width="2.6"/>
+                        <line x1="82" y1="40" x2="82" y2="64" stroke="#291408" stroke-width="2.6"/>
+                        <rect x="64" y="30" width="14" height="4" fill="#e2e8f0"/>
                     </g>
                 ` : '';
-                const tvHtml = includeTv ? `
-                    <g transform="translate(768, ${floorY - 82})">
-                        <!-- Oak Media Console Stand -->
-                        <rect x="0" y="42" width="90" height="40" rx="3" fill="#451a03" stroke="#92400e" stroke-width="2"/>
-                        <rect x="6" y="48" width="36" height="28" rx="1.5" fill="#2b160a" stroke="#78350f" stroke-width="1.2"/>
-                        <rect x="48" y="48" width="36" height="28" rx="1.5" fill="#2b160a" stroke="#78350f" stroke-width="1.2"/>
-                        <!-- Widescreen Cabin TV w/ Animated Broadcast Glow -->
-                        <rect x="38" y="34" width="14" height="8" fill="#1e293b"/>
-                        <rect x="8" y="-2" width="74" height="38" rx="3" fill="#090d16" stroke="#475569" stroke-width="2.2"/>
-                        <rect x="12" y="2" width="66" height="30" rx="1.5" fill="#0c4a6e" class="fs-tv-flicker"/>
-                        <polygon points="18,30 34,12 52,24 68,10 74,30" fill="#38bdf8" opacity="0.45" class="fs-tv-flicker"/>
-                    </g>
-                ` : '';
-                return `${sofaHtml}${tvHtml}`;
+                return `${sofaHtml}${sideHtml}`;
             }
 
             // Full Architectural & Exterior Setting Renderer across all 16 distinct room environments
@@ -8681,18 +8733,76 @@
                         break;
                     }
                     case 'living': {
-                        parts.push(drawCabinShell(true, `oakFloor_${uid}`));
+                        const ceilY = floorY - 266;
                         parts.push(`
-                            <ellipse cx="556" cy="${floorY + 24}" rx="206" ry="18" fill="#7c2d12" stroke="#f59e0b" stroke-width="1.8" opacity="0.82"/>
-                            <ellipse cx="556" cy="${floorY + 24}" rx="164" ry="11" fill="none" stroke="#fef08a" stroke-width="1" stroke-dasharray="14 8" opacity="0.5"/>
+                            <!-- Vaulted Round-Log Great-Room Walls, Cathedral Timber Rafters & Honey-Oak Floor -->
+                            <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="url(#cabinLogKitchen_${uid})"/>
+                            <polygon points="-120,-120 1320,-120 1320,${ceilY} 600,${ceilY - 88} -120,${ceilY}" fill="url(#knottyPineSlope_${uid})"/>
+                            <!-- Heavy Exposed Cathedral Timber Rafter Beams -->
+                            <line x1="120" y1="210" x2="540" y2="${ceilY - 76}" stroke="#6b3e1b" stroke-width="18" stroke-linecap="round"/>
+                            <line x1="120" y1="208" x2="540" y2="${ceilY - 78}" stroke="#b88450" stroke-width="4" opacity="0.58"/>
+                            <line x1="540" y1="${ceilY - 76}" x2="980" y2="${ceilY + 14}" stroke="#6b3e1b" stroke-width="18" stroke-linecap="round"/>
+                            <line x1="540" y1="${ceilY - 78}" x2="980" y2="${ceilY + 12}" stroke="#b88450" stroke-width="4" opacity="0.58"/>
+                            <line x1="250" y1="${ceilY + 8}" x2="860" y2="${ceilY + 8}" stroke="#5c3416" stroke-width="12"/>
+                            <!-- Honey-Oak Wide Plank Floor & Black/Cream Geometric Aztec Area Rug -->
+                            <rect x="-120" y="${floorY - 8}" width="1440" height="8" fill="#46250f"/>
+                            <rect x="-120" y="${floorY}" width="1440" height="280" fill="url(#oakFloor_${uid})"/>
+                            <line x1="-120" y1="${floorY}" x2="1320" y2="${floorY}" stroke="#78350f" stroke-width="2.5"/>
+                            <rect x="336" y="${floorY + 6}" width="424" height="46" rx="3" fill="url(#aztecLivingRug_${uid})" stroke="#18181b" stroke-width="2" opacity="0.92"/>
+                            <!-- Left Built-In Timber Bookcase + Cream Slipcovered Armchair w/ Tiger Pillow + Brass Floor Lamp -->
+                            <g transform="translate(148, ${floorY - 220})">
+                                <rect x="0" y="0" width="60" height="220" fill="#3a2313" stroke="#7c5230" stroke-width="2.2"/>
+                                ${[42, 86, 130, 174].map(sy => `<rect x="2" y="${sy}" width="56" height="5" fill="#7c5230"/>`).join('')}
+                                ${[12, 56, 100, 144].map(y => ['#991b1b', '#d97706', '#e7e5e4', '#15803d', '#1e40af'].map((c, bi) => `<rect x="${7 + bi * 9.5}" y="${y}" width="8" height="28" rx="1" fill="${c}"/>`).join('')).join('')}
+                            </g>
+                            <g transform="translate(212, ${floorY - 66})">
+                                <rect x="0" y="10" width="54" height="52" rx="8" fill="#d6d3d1" stroke="#78716c" stroke-width="1.8"/>
+                                <rect x="8" y="34" width="38" height="18" rx="3" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.2"/>
+                                <rect x="14" y="19" width="24" height="11" rx="3" fill="#b45309" stroke="#451a03" stroke-width="1"/>
+                                <line x1="64" y1="-28" x2="64" y2="66" stroke="#18181b" stroke-width="2.5"/>
+                                <polygon points="52,-22 76,-22 70,-34 58,-34" fill="#27272a" stroke="#f59e0b" stroke-width="1.2"/>
+                                <ellipse cx="64" cy="-14" rx="22" ry="18" fill="rgba(253,224,71,0.18)" class="fs-lantern-pulse"/>
+                            </g>
+                            <!-- Hexagonal Wrought-Iron Wagon-Wheel Chandelier w/ 8 Warm Glowing Candles -->
+                            <g transform="translate(532, ${floorY - 294})">
+                                <line x1="0" y1="-48" x2="0" y2="8" stroke="#18181b" stroke-width="2.8"/>
+                                <line x1="0" y1="4" x2="-44" y2="26" stroke="#27272a" stroke-width="2"/>
+                                <line x1="0" y1="4" x2="44" y2="26" stroke="#27272a" stroke-width="2"/>
+                                <polygon points="-48,26 48,26 36,36 -36,36" fill="none" stroke="#27272a" stroke-width="3.6"/>
+                                ${[-42, -20, 0, 20, 42].map(cx => `
+                                    <rect x="${cx - 1.5}" y="12" width="3" height="14" fill="#fef3c7"/>
+                                    <circle cx="${cx}" cy="9" r="3.2" fill="#fde047"/>
+                                    <circle cx="${cx}" cy="10" r="14" fill="rgba(253,224,71,0.18)" class="fs-lantern-pulse"/>
+                                `).join('')}
+                            </g>
+                            <!-- Large Black Steel-Mullioned Patio/Lake Window Wall on Right Looking Out Over Pines & Lake -->
+                            ${fx !== 'window_stuck' ? `
+                                <g transform="translate(768, ${floorY - 216})">
+                                    <rect x="-6" y="-6" width="182" height="206" rx="2" fill="#5c3416" stroke="#2e1808" stroke-width="2.4"/>
+                                    <rect x="0" y="0" width="170" height="194" fill="#061221"/>
+                                    <!-- Moonlit Exterior Lake Shimmer + Timber Porch Columns + Evergreens -->
+                                    <rect x="0" y="124" width="170" height="70" fill="#0c2638" opacity="0.72"/>
+                                    <ellipse cx="98" cy="142" rx="46" ry="5" fill="#fef08a" opacity="0.22"/>
+                                    ${renderPineTreeSVG(28, 134, 96, 18, '#0b221e', '#040e0d', false)}
+                                    ${renderPineTreeSVG(136, 138, 110, 22, '#091b18', '#040c0b', false)}
+                                    <rect x="114" y="0" width="12" height="194" fill="#8b5324" opacity="0.78"/>
+                                    <!-- Black Steel Window Mullion Grid & Door Pulls -->
+                                    <line x1="56" y1="0" x2="56" y2="194" stroke="#18181b" stroke-width="4"/>
+                                    <line x1="114" y1="0" x2="114" y2="194" stroke="#18181b" stroke-width="4"/>
+                                    <line x1="85" y1="0" x2="85" y2="194" stroke="#09090b" stroke-width="6"/>
+                                    <line x1="0" y1="64" x2="170" y2="64" stroke="#18181b" stroke-width="3.6"/>
+                                    <line x1="0" y1="128" x2="170" y2="128" stroke="#18181b" stroke-width="3.6"/>
+                                    <rect x="78" y="102" width="5" height="22" fill="#09090b"/><rect x="87" y="102" width="5" height="22" fill="#09090b"/>
+                                </g>
+                            ` : ''}
+                            <!-- Left & Right Frame Shadow Bounds -->
+                            <rect x="-120" y="-120" width="268" height="${floorY + 120}" fill="rgba(4,5,10,0.46)"/>
+                            <rect x="946" y="-120" width="374" height="${floorY + 120}" fill="rgba(4,5,10,0.48)"/>
                         `);
                         if (fx !== 'fireplace') {
-                            parts.push(renderRiverStoneFireplaceSVG(218, 0, floorY, uid, true));
+                            parts.push(renderRiverStoneFireplaceSVG(314, 0, floorY, uid, true));
                         }
                         parts.push(renderCabinLivingFurnitureSVG(floorY, fx !== 'sofa_parkour' && fx !== 'recliner', true));
-                        if (fx !== 'window_stuck') {
-                            parts.push(drawWindow(632, floorY - 196, 84, 84));
-                        }
                         break;
                     }
                     case 'mudroom': {
@@ -9419,7 +9529,9 @@
                         break;
                     }
                     case 'sofa_parkour': {
-                        bg.push(`
+                        bg.push(beat?.room === 'living'
+                            ? renderCreamCabinSofaSVG(centerX - 98, floorY - 68, 196, true)
+                            : `
                             <g transform="translate(${centerX - 98}, ${floorY - 68})">
                                 <rect x="8" y="60" width="8" height="8" rx="1" fill="#291408"/>
                                 <rect x="180" y="60" width="8" height="8" rx="1" fill="#291408"/>
@@ -10361,28 +10473,41 @@
                 const [ax, ay] = stageMeta.auraPos || [640, 440];
                 const [cx, cy] = stageMeta.calloutPos || [640, 344];
                 const isIndoorNight = stageKey !== 'executed' && !['porch', 'driveway', 'lake_dock', 'walkway_ice', 'rooftop'].includes(roomKey);
-                const warmPracticalPoolHtml = roomKey === 'kitchen' ? `
-                    <g opacity="0.92">
-                        ${[656, 738, 820].map(lx => `<polygon points="${lx - 12},${floorY - 208} ${lx + 12},${floorY - 208} ${lx + 42},${floorY + 12} ${lx - 42},${floorY + 12}" fill="rgba(253,224,71,0.09)" class="fs-lantern-pulse"/>`).join('')}
-                    </g>
-                ` : (roomKey === 'stairwell' ? `
-                    <g opacity="0.9">
-                        <ellipse cx="360" cy="${floorY - 240}" rx="115" ry="62" fill="rgba(253,224,71,0.08)"/>
-                        <ellipse cx="660" cy="${floorY - 240}" rx="115" ry="62" fill="rgba(253,224,71,0.07)"/>
-                    </g>
-                ` : (roomKey === 'mudroom' ? `
-                    <g opacity="0.92">
-                        <polygon points="374,${floorY - 248} 418,${floorY - 248} 456,${floorY + 18} 336,${floorY + 18}" fill="rgba(253,224,71,0.09)" class="fs-lantern-pulse"/>
-                        <polygon points="690,${floorY - 254} 742,${floorY - 254} 788,${floorY + 18} 644,${floorY + 18}" fill="rgba(253,224,71,0.10)" class="fs-lantern-pulse"/>
-                    </g>
-                ` : (roomKey === 'hallway' ? `
-                    <g opacity="0.9">
-                        <ellipse cx="188" cy="${floorY - 94}" rx="72" ry="64" fill="rgba(253,224,71,0.10)" class="fs-lantern-pulse"/>
-                        <ellipse cx="586" cy="${floorY - 122}" rx="48" ry="52" fill="rgba(253,224,71,0.08)"/>
-                        <ellipse cx="700" cy="${floorY - 102}" rx="84" ry="82" fill="rgba(253,224,71,0.09)"/>
-                        <ellipse cx="807" cy="${floorY - 46}" rx="64" ry="46" fill="rgba(253,224,71,0.10)"/>
-                    </g>
-                ` : '')));
+                const practicalPoolsByRoom = {
+                    kitchen: `
+                        <g opacity="0.92">
+                            ${[656, 738, 820].map(lx => `<polygon points="${lx - 12},${floorY - 208} ${lx + 12},${floorY - 208} ${lx + 42},${floorY + 12} ${lx - 42},${floorY + 12}" fill="rgba(253,224,71,0.09)" class="fs-lantern-pulse"/>`).join('')}
+                        </g>
+                    `,
+                    stairwell: `
+                        <g opacity="0.9">
+                            <ellipse cx="360" cy="${floorY - 240}" rx="115" ry="62" fill="rgba(253,224,71,0.08)"/>
+                            <ellipse cx="660" cy="${floorY - 240}" rx="115" ry="62" fill="rgba(253,224,71,0.07)"/>
+                        </g>
+                    `,
+                    mudroom: `
+                        <g opacity="0.92">
+                            <polygon points="374,${floorY - 248} 418,${floorY - 248} 456,${floorY + 18} 336,${floorY + 18}" fill="rgba(253,224,71,0.09)" class="fs-lantern-pulse"/>
+                            <polygon points="690,${floorY - 254} 742,${floorY - 254} 788,${floorY + 18} 644,${floorY + 18}" fill="rgba(253,224,71,0.10)" class="fs-lantern-pulse"/>
+                        </g>
+                    `,
+                    hallway: `
+                        <g opacity="0.9">
+                            <ellipse cx="188" cy="${floorY - 94}" rx="72" ry="64" fill="rgba(253,224,71,0.10)" class="fs-lantern-pulse"/>
+                            <ellipse cx="586" cy="${floorY - 122}" rx="48" ry="52" fill="rgba(253,224,71,0.08)"/>
+                            <ellipse cx="700" cy="${floorY - 102}" rx="84" ry="82" fill="rgba(253,224,71,0.09)"/>
+                            <ellipse cx="807" cy="${floorY - 46}" rx="64" ry="46" fill="rgba(253,224,71,0.10)"/>
+                        </g>
+                    `,
+                    living: `
+                        <g opacity="0.92">
+                            <ellipse cx="532" cy="${floorY - 246}" rx="110" ry="64" fill="rgba(253,224,71,0.10)" class="fs-lantern-pulse"/>
+                            <ellipse cx="384" cy="${floorY - 36}" rx="96" ry="58" fill="rgba(251,146,60,0.14)" class="fs-fire-glow"/>
+                            <ellipse cx="276" cy="${floorY - 76}" rx="54" ry="46" fill="rgba(253,224,71,0.09)"/>
+                        </g>
+                    `
+                };
+                const warmPracticalPoolHtml = practicalPoolsByRoom[roomKey] || '';
 
                 return `
                     <svg id="kill-stage-svg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid meet" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
