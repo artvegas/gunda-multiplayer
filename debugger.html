@@ -1253,8 +1253,27 @@
                     if (ak === targetStage) matches.push(idx);
                 });
                 if (!matches.length) return;
+                const preferredRooms = {
+                    kitchen_snack: 'kitchen',
+                    stairs_ambush: 'stairwell',
+                    freeze_out: 'porch',
+                    folded_couch: 'living',
+                    breaker_blackout: 'kitchen',
+                    trap_bonk: 'living',
+                    spotlight_exposed: 'living',
+                    tech_distracted: 'hallway',
+                    door_closet: 'mudroom',
+                    slip_fall: 'hallway',
+                    wildlife_chaos: 'driveway'
+                };
+                const prefRoom = preferredRooms[targetStage];
+                const prefIdx = prefRoom
+                    ? matches.find(idx => (catalog?.killStoryBeats?.[idx]?.room || '') === prefRoom)
+                    : -1;
                 const curIdx = parseInt($('sb-story-idx')?.value, 10) || 0;
-                const nextIdx = matches.includes(curIdx) ? curIdx : matches[0];
+                const curMatches = matches.includes(curIdx)
+                    && (!prefRoom || (catalog?.killStoryBeats?.[curIdx]?.room || '') === prefRoom);
+                const nextIdx = curMatches ? curIdx : (prefIdx >= 0 ? prefIdx : matches[0]);
                 if ($('sb-story-idx')) $('sb-story-idx').value = String(nextIdx);
                 applyStoryToTextarea(nextIdx);
             });
