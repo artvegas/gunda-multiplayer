@@ -1120,11 +1120,11 @@
             92%, 100% { transform: translate(6px, -236px) scale(1.20); }
         }
         @keyframes fsVKitchen {
-            0% { transform: translate(840px, 402px); }
-            36% { transform: translate(450px, 402px); }
-            48% { transform: translate(446px, 398px) rotate(4deg); }
-            70% { transform: translate(460px, 400px) rotate(-6deg); }
-            88%, 100% { transform: translate(486px, 392px) rotate(-86deg); }
+            0% { transform: translate(252px, 402px); }
+            36% { transform: translate(446px, 402px); }
+            48% { transform: translate(450px, 400px) rotate(3deg); }
+            70% { transform: translate(448px, 401px) rotate(-5deg); }
+            88%, 100% { transform: translate(496px, 392px) rotate(-86deg); }
         }
         @keyframes fsGKitchen {
             0%, 28% { opacity: 0.2; transform: translate(1010px, 400px); }
@@ -1238,9 +1238,9 @@
         }
         @keyframes fsVFolded {
             0% { transform: translate(270px, 406px); }
-            34% { transform: translate(520px, 386px); }
-            52%, 72% { transform: translate(510px, 412px) scale(1.18, 0.55) rotate(-8deg); filter: drop-shadow(0 0 22px rgba(244,63,94,0.85)); }
-            88%, 100% { transform: translate(572px, 398px) scale(1.08, 0.72) rotate(-88deg); }
+            34% { transform: translate(505px, 404px); }
+            52%, 72% { transform: translate(508px, 412px) rotate(-14deg); filter: drop-shadow(0 0 22px rgba(244,63,94,0.85)); }
+            88%, 100% { transform: translate(572px, 398px) rotate(-88deg); }
         }
         @keyframes fsGFolded {
             0%, 26% { opacity: 0.15; transform: translate(1010px, 404px); }
@@ -1260,9 +1260,9 @@
         }
         @keyframes fsVSlip {
             0% { transform: translate(210px, 402px) rotate(0deg); }
-            28% { transform: translate(440px, 392px) rotate(-18deg); }
-            46% { transform: translate(516px, 376px) rotate(14deg); }
-            70% { transform: translate(524px, 396px) rotate(-10deg); }
+            28% { transform: translate(442px, 400px) rotate(-6deg); }
+            46% { transform: translate(508px, 406px) rotate(-22deg); }
+            70% { transform: translate(520px, 402px) rotate(-10deg); }
             88%, 100% { transform: translate(566px, 392px) rotate(-88deg); }
         }
         @keyframes fsGSlip {
@@ -1327,8 +1327,8 @@
         }
         @keyframes fsVBonk {
             0% { transform: translate(260px, 402px); }
-            34% { transform: translate(495px, 402px); }
-            52%, 70% { transform: translate(495px, 406px) scale(1.06, 0.88) rotate(-5deg); filter: drop-shadow(0 0 24px rgba(244,63,94,0.9)); }
+            34% { transform: translate(492px, 402px); }
+            52%, 70% { transform: translate(495px, 408px) rotate(-10deg); filter: drop-shadow(0 0 24px rgba(244,63,94,0.9)); }
             88%, 100% { transform: translate(552px, 392px) rotate(-88deg); }
         }
         @keyframes fsGBonk {
@@ -1349,13 +1349,14 @@
         }
         @keyframes fsVExec {
             0%, 35% { transform: translate(546px, 402px); }
-            55%, 72% { transform: translate(546px, 406px) scale(1.06, 0.88) rotate(-6deg); }
+            55%, 72% { transform: translate(546px, 406px) rotate(-10deg); }
             88%, 100% { transform: translate(598px, 392px) rotate(-88deg); }
         }
         @keyframes fsGavelDrop {
-            0%, 24% { opacity: 0; transform: translate(560px, 80px) rotate(-40deg); }
-            50%, 76% { opacity: 1; transform: translate(560px, 280px) rotate(14deg); }
-            90%, 100% { opacity: 0.9; transform: translate(560px, 250px) rotate(-10deg); }
+            0%, 24% { opacity: 0; transform: translate(650px, 310px) rotate(28deg); }
+            46% { opacity: 1; transform: translate(640px, 320px) rotate(18deg); }
+            58%, 74% { opacity: 1; transform: translate(626px, 336px) rotate(-32deg); }
+            90%, 100% { opacity: 0.92; transform: translate(636px, 326px) rotate(-16deg); }
         }
         .fs-cam-executed { transform-origin: 600px 425px; animation: fsCamExec 4.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
         .fs-v-executed { transform-box: fill-box; transform-origin: 55px 142px; animation: fsVExec 4.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -7127,6 +7128,14 @@
                 const parts = [];
                 // Kitchen counter sits at floorY - 70 (=480 on 550 floor, ~36in waist height!)
                 const counterTopY = floorY - 70;
+                if (animKey !== 'kitchen_snack' && /microwav|chicken parm|toaster|waffles|ramen|soup pot|oreos|cereal|tupperware|shredded cheese|cheddar|bacon|garlic|kettle chips|snack jar/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(310, ${counterTopY})">
+                            <rect x="0" y="0" width="165" height="70" rx="3" fill="#3f210d" stroke="#78350f" stroke-width="2"/>
+                            <rect x="-4" y="-4" width="173" height="7" rx="2" fill="#94a3b8"/>
+                        </g>
+                    `);
+                }
 
                 if (/microwav|chicken parm/.test(s)) {
                     parts.push(`
@@ -7600,8 +7609,14 @@
                     bgSvg: `
                         ${renderCabinRoomBackSvg('#140812', '#26101e', '#2e180c', '#d97706', 550, [260, 326])}
                         <rect x="270" y="534" width="660" height="24" rx="5" fill="#451a03" stroke="#f59e0b" stroke-width="2.5"/>
+                        <!-- Tribunal Podium & Sounding Block + Swinging Wood/Brass Gavel -->
+                        <rect x="492" y="486" width="52" height="48" rx="4" fill="#3b1b0b" stroke="#92400e" stroke-width="2"/>
+                        <rect x="484" y="478" width="68" height="10" rx="3" fill="#78350f" stroke="#d97706" stroke-width="1.5"/>
                         <g class="fs-gavel-drop">
-                            <text x="0" y="0" text-anchor="middle" font-size="72">⚖️</text>
+                            <rect x="-4" y="18" width="8" height="58" rx="3" fill="#78350f" stroke="#451a03" stroke-width="1.5"/>
+                            <rect x="-24" y="-8" width="48" height="24" rx="5" fill="#92400e" stroke="#f59e0b" stroke-width="2"/>
+                            <rect x="-24" y="-8" width="8" height="24" rx="2" fill="#fbbf24"/>
+                            <rect x="16" y="-8" width="8" height="24" rx="2" fill="#fbbf24"/>
                         </g>
                     `
                 }
