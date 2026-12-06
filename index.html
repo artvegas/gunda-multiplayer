@@ -13962,9 +13962,9 @@
                 cardFlipped: false,
                 nightTarget: null,
                 nightLocked: false,
+                nightDisguisePick: null,
                 scanResult: null,
                 gundaSwapped: false,
-                hatsRemoved: false,
                 clueFilterHair: false,
                 clueFilterWeapon: false,
                 jurySlam: false,
@@ -15603,40 +15603,28 @@
 
             const HTP_MORNING_TOUR_BEATS = [
                 {
-                    focusId: 'htp-mock-item-hat',
-                    subMode: 'disguise',
-                    timing: 'Morning Part A • Disguise Vote',
-                    title: 'Step 1: Vote to Remove a Disguise',
-                    desc: 'In Morning Action, Town (Citizens, Detectives & Medics) first votes off Hats (reveals Hair), Shades (Eyes), or Masks (Beards) across every cabin portrait.',
-                    why: 'Places Disguise Removal right where you actually use it—before matching clues to faces.',
-                    state: { item: null, unmasked: false, filterActive: false }
-                },
-                {
-                    focusId: 'htp-mock-item-confirm',
-                    subMode: 'disguise',
-                    timing: 'Morning Part A • Cast Item Vote',
-                    title: 'Step 2: Cast Item Vote & Uncover Faces',
-                    desc: 'Tap "Cast Item Vote" to strip Hats off everyone at once so hair colors become visible on the Cabin Roster.',
-                    why: 'Highlights the confirm CTA and previews the live avatar Hat → Hair reveal.',
-                    state: { item: 'hat', unmasked: true, filterActive: false }
-                },
-                {
                     focusId: 'htp-mock-clue-pill-hair',
-                    subMode: 'discussion',
-                    timing: 'Morning Part B • Clue Pills',
-                    title: 'Step 3: Tap Clue Pills to Filter Suspects',
-                    desc: 'Whenever clues leak, tap a glowing Clue Pill like "💇 Hair: Black" at the top—matching faces glow emerald while non-matches dim!',
-                    why: 'Shows new players that Clue Pills are clickable interactive filters.',
-                    state: { item: 'hat', unmasked: true, filterActive: false }
+                    timing: 'Morning Step 1 • Clue Pills',
+                    title: 'Step 1: Tap Clue Pills to Filter Suspects',
+                    desc: 'Morning Action is all about Clues & Votes! Disguises voted off at night are already revealed—tap a glowing Clue Pill like "💇 Hair: Black" to filter the roster.',
+                    why: 'Highlights that Clue Pills are interactive filters directly in Morning Action.',
+                    state: { filterActive: false, matchFocus: false }
+                },
+                {
+                    focusId: 'htp-mock-roster-kabir',
+                    timing: 'Morning Step 2 • Match Suspects',
+                    title: 'Step 2: Non-Matching Suspects Dim Out',
+                    desc: 'Everyone matching the selected clues stays bright in emerald while non-matching players dim out—pinpointing your top suspect!',
+                    why: 'Visually proves how Morning Clue Pills narrow down the culprit.',
+                    state: { filterActive: true, matchFocus: true }
                 },
                 {
                     focusId: 'htp-mock-btn-lock-vote',
-                    subMode: 'discussion',
-                    timing: 'Morning Part B • Ballot Vote',
-                    title: 'Step 4: Lock Vote (or Drop ⚖️ 2x Jury Slam)',
-                    desc: 'Talk over clues first, then press "🔒 Lock Vote" to enter the ballot box. Citizens can also fire a 1/game ⚖️ 2x Jury Slam!',
-                    why: 'Guides players smoothly from Clue Filtering into executing the Gunda.',
-                    state: { item: 'hat', unmasked: true, filterActive: true }
+                    timing: 'Morning Step 3 • Execution Vote',
+                    title: 'Step 3: Lock Vote (and Citizen ⚖️ 2x Slam)',
+                    desc: 'Once Town discusses the clues, press "🔒 Lock Vote" to enter the Execution Tribunal (>50% wins). Citizens can also drop ⚖️ 2x Jury Slam here!',
+                    why: 'Guides players smoothly from Clue Filtering straight into voting.',
+                    state: { filterActive: true, matchFocus: false }
                 }
             ];
 
@@ -15741,19 +15729,27 @@
                     beats: [
                         {
                             focusId: 'htp-mock-citizen-sleep',
-                            timing: 'Night • Citizen Step 1',
-                            title: 'Step 1: Sleep Safely at Night',
-                            desc: 'Citizens have no night grid clicks—you rest in the Cabin Sleeps view while Detectives, Medics & Gundas act.',
-                            why: 'Reassures new Citizens that waiting at night is expected.',
-                            state: { tipFocus: false }
+                            timing: 'Night • Normal Rounds',
+                            title: 'Step 1: Sleep on Normal Nights',
+                            desc: 'On standard nights Citizens rest safely while Detectives, Medics & Gundas act—save your ⚖️ 2x Jury Slam for Morning voting!',
+                            why: 'Reassures Citizens why normal nights show the sleep view.',
+                            state: { mode: 'sleep', picked: false, unmasked: false }
                         },
                         {
-                            focusId: 'htp-mock-citizen-slam',
-                            timing: 'Night • Citizen Prep Step 2',
-                            title: 'Step 2: Save ⚖️ 2x Jury Slam for Morning',
-                            desc: 'Your secret power is during Morning Action: 1x per game, tap "⚖️ 2x Jury Slam" to count your vote twice!',
-                            why: 'Highlights Citizen’s big daytime voting power.',
-                            state: { tipFocus: true }
+                            focusId: 'htp-mock-night-item-hat',
+                            timing: 'Night • Citizen Disguise Vote',
+                            title: 'Step 2: Vote Off a Disguise Item at Night',
+                            desc: 'Disguise Removal is a Night action! Citizens (with Detectives & Medics) pick 🎩 Hats (Hair), 🕶️ Shades (Eyes), or 😷 Masks (Beards) to rip off overnight.',
+                            why: 'Shows where Citizens actively participate at night to uncover faces.',
+                            state: { mode: 'disguise', picked: false, unmasked: false }
+                        },
+                        {
+                            focusId: 'htp-mock-night-item-confirm',
+                            timing: 'Night • Unmask for Morning',
+                            title: 'Step 3: Cast Item Vote Before Sunrise',
+                            desc: 'Tap "Cast Item Vote"! When Town votes off Hats at night, everyone wakes up with Hair visible for Morning Clue Pills.',
+                            why: 'Connects Night Disguise Removal directly to Morning Clues.',
+                            state: { mode: 'disguise', picked: true, unmasked: true }
                         }
                     ]
                 }
@@ -15816,52 +15812,11 @@
             function htpRenderMorningMockStage(beat) {
                 const s = beat.state;
                 const isFocus = (id) => (beat.focusId === id ? 'htp-hl-target cursor-pointer' : 'htp-hl-dimmed');
-                if (beat.subMode === 'disguise') {
-                    return `
-                        <div class="space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
-                                <span class="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-purple-500/20 text-purple-200 border border-purple-400/35">☀️ MORNING ACTION • TOWN DISGUISE VOTE</span>
-                                <span class="text-xs font-bold text-zinc-400 tabular">⏱ 00:42</span>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2">
-                                <div id="htp-mock-item-hat" data-htp-hl-advance="${beat.focusId === 'htp-mock-item-hat' ? '1' : '0'}"
-                                    class="p-2.5 sm:p-3 rounded-2xl bg-zinc-900/90 border ${s.item === 'hat' ? 'border-purple-400 ring-2 ring-purple-400/60' : 'border-white/15'} text-center space-y-1 ${isFocus('htp-mock-item-hat')}">
-                                    <div class="text-xl sm:text-2xl">🎩</div>
-                                    <div class="text-xs font-black text-white">Hats</div>
-                                    <div class="text-[11px] text-purple-200 font-semibold">Reveals Hair</div>
-                                </div>
-                                <div class="p-2.5 sm:p-3 rounded-2xl bg-zinc-900/90 border border-white/15 text-center space-y-1 htp-hl-dimmed">
-                                    <div class="text-xl sm:text-2xl">🕶️</div>
-                                    <div class="text-xs font-black text-white">Shades</div>
-                                    <div class="text-[11px] text-zinc-300">Reveals Eyes</div>
-                                </div>
-                                <div class="p-2.5 sm:p-3 rounded-2xl bg-zinc-900/90 border border-white/15 text-center space-y-1 htp-hl-dimmed">
-                                    <div class="text-xl sm:text-2xl">😷</div>
-                                    <div class="text-xs font-black text-white">Masks</div>
-                                    <div class="text-[11px] text-zinc-300">Reveals Beards</div>
-                                </div>
-                            </div>
-                            <div class="p-2.5 sm:p-3 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center gap-3.5">
-                                ${renderAvatarSVG(HTP_CAST_PRESETS[0], 'w-14 h-16 sm:w-16 sm:h-20 shrink-0', 'pistol', { hat: !s.unmasked, sunglasses: true, mask: true })}
-                                <div class="text-xs text-left">
-                                    <div class="font-extrabold text-white">Kabir’s Portrait</div>
-                                    <div class="${s.unmasked ? 'text-emerald-300 font-bold' : 'text-zinc-300'}">${s.unmasked ? '🎩 Hats Off → Black Hair Revealed!' : 'Hat still hiding hair trait…'}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="pt-3 border-t border-white/10 flex justify-center">
-                            <button type="button" id="htp-mock-item-confirm" data-htp-hl-advance="${beat.focusId === 'htp-mock-item-confirm' ? '1' : '0'}"
-                                class="w-full max-w-xs py-2.5 px-4 rounded-xl depth-btn-primary text-xs sm:text-sm font-extrabold text-white ${isFocus('htp-mock-item-confirm')}">
-                                ${s.unmasked ? '✓ Hats Removed — Reveal Clues!' : 'Cast Item Vote'}
-                            </button>
-                        </div>
-                    `;
-                }
                 return `
                     <div class="space-y-3">
                         <div class="border-l-4 border-rose-500 pl-3 py-1 bg-white/[0.03] rounded-r-xl">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Morning Report</div>
-                            <div class="text-xs font-bold text-zinc-100">Hats came off! Tap Clue Pills below to spotlight matching suspects:</div>
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-300">☀️ Morning Action • Clues &amp; Votes</div>
+                            <div class="text-xs font-bold text-zinc-100">Hats were removed overnight! Filter clues &amp; vote out the Gunda:</div>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <span class="text-[11px] font-bold text-zinc-400">Clues:</span>
@@ -15874,8 +15829,15 @@
                         <div class="grid grid-cols-3 gap-2">
                             ${HTP_CAST_PRESETS.slice(0, 3).map((p, i) => {
                                 const isMatch = i === 0;
+                                const cardId = isMatch ? 'id="htp-mock-roster-kabir"' : '';
+                                const hlCard = isMatch && s.matchFocus
+                                    ? 'htp-hl-target cursor-pointer border-emerald-400 ring-2 ring-emerald-400/50'
+                                    : (s.filterActive && isMatch
+                                        ? 'border-emerald-400/70 ring-1 ring-emerald-400/40'
+                                        : 'border-white/10 htp-hl-dimmed');
                                 return `
-                                    <div class="p-2 rounded-xl bg-zinc-900/90 border ${s.filterActive && isMatch ? 'border-emerald-400 ring-2 ring-emerald-400/50' : 'border-white/10'} flex flex-col items-center gap-1 ${s.filterActive && !isMatch ? 'htp-hl-dimmed' : (s.filterActive ? '' : 'htp-hl-dimmed')}">
+                                    <div ${cardId} data-htp-hl-advance="${beat.focusId === 'htp-mock-roster-kabir' && isMatch ? '1' : '0'}"
+                                        class="p-2 rounded-xl bg-zinc-900/90 border flex flex-col items-center gap-1 ${hlCard}">
                                         ${renderAvatarSVG(p, 'w-12 h-14 sm:w-14 sm:h-16', p.weapon, { hat: false, sunglasses: true, mask: true })}
                                         <span class="text-xs font-extrabold text-white">${p.name}</span>
                                         <span class="text-[11px] ${s.filterActive && isMatch ? 'text-emerald-300 font-bold' : 'text-zinc-400'}">${s.filterActive && isMatch ? 'Matches!' : p.hairLabel}</span>
@@ -15900,18 +15862,58 @@
                 const isFocus = (id) => (beat.focusId === id ? 'htp-hl-target cursor-pointer' : 'htp-hl-dimmed');
 
                 if (role === 'citizen') {
+                    if (s.mode === 'sleep') {
+                        return `
+                            <div class="flex-1 flex flex-col items-center justify-center text-center space-y-3 py-2">
+                                <div id="htp-mock-citizen-sleep" data-htp-hl-advance="${beat.focusId === 'htp-mock-citizen-sleep' ? '1' : '0'}"
+                                    class="p-4 rounded-2xl bg-indigo-950/60 border border-indigo-400/35 max-w-md w-full space-y-2 ${isFocus('htp-mock-citizen-sleep')}">
+                                    <div class="w-12 h-12 mx-auto rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-2xl">🌙</div>
+                                    <div class="text-sm font-black text-white">Standard Night • Cabin Sleeps</div>
+                                    <p class="text-xs text-zinc-300">On regular nights, Citizens wait safely while Detectives, Medics &amp; Gundas act—then vote in Morning Action!</p>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-purple-500/15 border border-purple-400/35 max-w-md w-full text-xs text-purple-200 htp-hl-dimmed">
+                                    <strong>Next Night Click:</strong> On Disguise Removal nights, Citizens vote to remove Hats, Shades, or Masks!
+                                </div>
+                            </div>
+                        `;
+                    }
                     return `
-                        <div class="flex-1 flex flex-col items-center justify-center text-center space-y-3.5 py-2">
-                            <div id="htp-mock-citizen-sleep" data-htp-hl-advance="${beat.focusId === 'htp-mock-citizen-sleep' ? '1' : '0'}"
-                                class="p-4 rounded-2xl bg-indigo-950/60 border border-indigo-400/35 max-w-md w-full space-y-2 ${isFocus('htp-mock-citizen-sleep')}">
-                                <div class="w-12 h-12 mx-auto rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-2xl">🌙</div>
-                                <div class="text-sm font-black text-white">Night Actions in Progress…</div>
-                                <p class="text-xs text-zinc-300">Citizens sleep safely while Gundas, Detectives &amp; Medics act in the dark.</p>
+                        <div class="space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-purple-500/20 text-purple-200 border border-purple-400/35">🌙 NIGHT • CITIZEN DISGUISE VOTE</span>
+                                <span class="text-xs font-bold text-amber-200 tabular">⏱ 00:45</span>
                             </div>
-                            <div id="htp-mock-citizen-slam" data-htp-hl-advance="${beat.focusId === 'htp-mock-citizen-slam' ? '1' : '0'}"
-                                class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 max-w-md w-full text-xs text-amber-100 ${isFocus('htp-mock-citizen-slam')}">
-                                <strong>⚖️ Secret Citizen Power:</strong> In Morning Action, drop your 1x <strong>2x Jury Slam</strong> to count your vote twice!
+                            <div class="grid grid-cols-3 gap-2">
+                                <div id="htp-mock-night-item-hat" data-htp-hl-advance="${beat.focusId === 'htp-mock-night-item-hat' ? '1' : '0'}"
+                                    class="p-2.5 rounded-2xl bg-zinc-900/90 border ${s.picked ? 'border-purple-400 ring-2 ring-purple-400/60' : 'border-white/15'} text-center space-y-1 ${isFocus('htp-mock-night-item-hat')}">
+                                    <div class="text-xl sm:text-2xl">🎩</div>
+                                    <div class="text-xs font-black text-white">Hats</div>
+                                    <div class="text-[11px] text-purple-200 font-semibold">Reveals Hair</div>
+                                </div>
+                                <div class="p-2.5 rounded-2xl bg-zinc-900/90 border border-white/15 text-center space-y-1 htp-hl-dimmed">
+                                    <div class="text-xl sm:text-2xl">🕶️</div>
+                                    <div class="text-xs font-black text-white">Shades</div>
+                                    <div class="text-[11px] text-zinc-300">Reveals Eyes</div>
+                                </div>
+                                <div class="p-2.5 rounded-2xl bg-zinc-900/90 border border-white/15 text-center space-y-1 htp-hl-dimmed">
+                                    <div class="text-xl sm:text-2xl">😷</div>
+                                    <div class="text-xs font-black text-white">Masks</div>
+                                    <div class="text-[11px] text-zinc-300">Reveals Beards</div>
+                                </div>
                             </div>
+                            <div class="p-2.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center gap-3.5">
+                                ${renderAvatarSVG(HTP_CAST_PRESETS[0], 'w-14 h-16 shrink-0', 'pistol', { hat: !s.unmasked, sunglasses: true, mask: true })}
+                                <div class="text-xs text-left">
+                                    <div class="font-extrabold text-white">Overnight Unmasking</div>
+                                    <div class="${s.unmasked ? 'text-emerald-300 font-bold' : 'text-zinc-300'}">${s.unmasked ? '🎩 Hats Off → Ready for Morning Clues!' : 'Hat still hiding hair overnight…'}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-white/10 flex justify-center">
+                            <button type="button" id="htp-mock-night-item-confirm" data-htp-hl-advance="${beat.focusId === 'htp-mock-night-item-confirm' ? '1' : '0'}"
+                                class="w-full max-w-xs py-2.5 px-4 rounded-xl depth-btn-primary text-xs sm:text-sm font-extrabold text-white ${isFocus('htp-mock-night-item-confirm')}">
+                                ${s.unmasked ? '✓ Hats Removed Overnight!' : 'Cast Night Disguise Vote'}
+                            </button>
                         </div>
                     `;
                 }
@@ -16087,7 +16089,11 @@
                         : { title: 'Flip Your Mystery Role Card', text: 'Tap the glowing face-down card to reveal your role.' };
                 }
                 if (s.step === 1) {
-                    if (r === 'citizen') return { title: 'Step 2: Night Action (Citizen Sleeps)', text: 'Citizens rest safely at night. Click "Wake Up for Morning Action →"!' };
+                    if (r === 'citizen') {
+                        return s.nightDisguisePick
+                            ? { title: 'Hat Removal Selected!', text: 'Click "Cast Night Disguise Vote & Wake Up →" so Hair traits show in Morning Action.' }
+                            : { title: 'Step 2: Night Action • Citizen Disguise Vote', text: 'Disguise removal happens at Night! Pick 🎩 Remove Hats below to expose Hair traits before sunrise.' };
+                    }
                     if (r === 'gunda' && s.nightLocked) return { title: 'Gunda Tactical Lab (Inside Night Action)', text: 'Try swapping your Hair color so Morning Clues miss you, then continue to Morning!' };
                     if (r === 'detective' && s.scanResult) return { title: 'Detective Intel Unlocked!', text: 'Read your scan report below, then click "Wake Up for Morning Action →"!' };
                     return s.nightTarget
@@ -16095,12 +16101,11 @@
                         : { title: `Step 2: Pick Night Target`, text: r === 'detective' ? 'Tap Kabir to scan him in the dark.' : (r === 'medic' ? 'Tap Aarav to guard him tonight.' : 'Tap Nadia to pick your night strike.') };
                 }
                 if (s.step === 2) {
-                    if (!s.hatsRemoved) return { title: 'Morning Action • Part A: Disguise Vote', text: 'Tap "🎩 Vote Off Hats" first so everyone’s Hair color becomes visible!' };
-                    if (!s.clueFilterHair && !s.clueFilterWeapon) return { title: 'Morning Action • Part B: Tap Clue Pills', text: 'Tap a Clue Pill ("💇 Hair: Black" or "🔫 Pistol") to filter matching faces!' };
+                    if (!s.clueFilterHair && !s.clueFilterWeapon) return { title: 'Morning Action • Step 1: Tap Clue Pills', text: 'Morning Action is just Clues & Votes! Hats came off overnight—tap "💇 Hair: Black" or "🔫 Pistol" to filter suspects!' };
                     if (r === 'citizen' && !s.jurySlam) return { title: 'Morning Action • Citizen ⚖️ 2x Jury Slam', text: 'Tap "⚖️ 2x Jury Slam", pick Kabir, and Cast Vote!' };
                     return s.voteTarget
                         ? { title: 'Confirm Morning Ballot!', text: 'Click "Cast Morning Vote →" to reveal the outcome.' }
-                        : { title: 'Morning Action • Pick Suspect to Vote', text: r === 'gunda' ? 'Pick Aarav to frame an innocent cabinmate!' : 'Tap the glowing clue match (Kabir)!' };
+                        : { title: 'Morning Action • Step 2: Pick Suspect to Vote', text: r === 'gunda' ? 'Pick Aarav to frame an innocent cabinmate!' : 'Tap the glowing clue match (Kabir)!' };
                 }
                 return { title: 'Example Round Complete!', text: 'Replay or switch roles above to try another perspective!' };
             }
@@ -16112,7 +16117,7 @@
                     { id: 'detective', label: 'Detective', desc: 'Scan 1 suspect in Night Action to unlock a Clue Pill.' },
                     { id: 'medic', label: 'Medic', desc: 'Guard 1 friend from Gunda attack for a save + bonus clue.' },
                     { id: 'gunda', label: 'Gunda', desc: 'Strike at night, Shapeshift in Gunda Lab, & escape Morning Vote.' },
-                    { id: 'citizen', label: 'Citizen', desc: 'Strip disguises, filter clues, & drop 2x Jury Slam!' }
+                    { id: 'citizen', label: 'Citizen', desc: 'Vote off Disguises at Night, then filter Clues & drop 2x Jury Slam in Morning!' }
                 ];
                 const stepNames = ['1. Pull Card', '2. Night Action', '3. Morning Action', '4. Outcome'];
                 const coach = htpGetPlayCoach();
@@ -16136,15 +16141,38 @@
                     `;
                 } else if (s.step === 1) {
                     if (r === 'citizen') {
+                        const hatPicked = s.nightDisguisePick === 'hat';
                         stageHtml = `
-                            <div class="flex flex-col items-center justify-center text-center space-y-3 py-3">
-                                <div class="w-16 h-16 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-3xl">🌙</div>
-                                <h4 class="text-base sm:text-lg font-black text-white">Night Action • Cabin Sleeps</h4>
-                                <p class="text-xs text-zinc-300 max-w-md">Citizens sleep safely at night! Wake up for Morning Action to strip disguises, filter clues, and fire your <strong>⚖️ 2x Jury Slam</strong>.</p>
-                                <button type="button" data-htp-play-act="enter-morning"
-                                    class="px-5 py-2.5 rounded-xl depth-btn-primary text-xs sm:text-sm font-extrabold text-white cursor-pointer htp-hl-target">
-                                    Wake Up for Morning Action →
-                                </button>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between pb-2 border-b border-white/10">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-purple-500/20 text-purple-200 border border-purple-400/35">🌙 NIGHT ACTION • CITIZEN DISGUISE VOTE</span>
+                                    <span class="text-xs font-bold text-amber-300">Disguise Removal Round</span>
+                                </div>
+                                <p class="text-xs text-zinc-300">On normal nights Citizens sleep; on Disguise Removal nights, Town votes overnight on which covering to strip off!</p>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button type="button" data-htp-play-act="pick-hat"
+                                        class="p-2.5 rounded-xl bg-zinc-900/90 border text-center space-y-1 cursor-pointer transition ${hatPicked ? 'border-purple-400 ring-2 ring-purple-400/60' : 'border-white/15 htp-hl-target'}">
+                                        <div class="text-xl">🎩</div>
+                                        <div class="text-xs font-black text-white">Remove Hats</div>
+                                        <div class="text-[11px] text-purple-200">${hatPicked ? 'Selected ✓' : 'Reveals Hair'}</div>
+                                    </button>
+                                    <div class="p-2.5 rounded-xl bg-zinc-900/90 border border-white/10 text-center space-y-1 htp-hl-dimmed">
+                                        <div class="text-xl">🕶️</div>
+                                        <div class="text-xs font-black text-white">Remove Shades</div>
+                                        <div class="text-[11px] text-zinc-400">Reveals Eyes</div>
+                                    </div>
+                                    <div class="p-2.5 rounded-xl bg-zinc-900/90 border border-white/10 text-center space-y-1 htp-hl-dimmed">
+                                        <div class="text-xl">😷</div>
+                                        <div class="text-xs font-black text-white">Remove Masks</div>
+                                        <div class="text-[11px] text-zinc-400">Reveals Beards</div>
+                                    </div>
+                                </div>
+                                <div class="pt-2 border-t border-white/10 flex justify-center">
+                                    <button type="button" data-htp-play-act="enter-morning" ${!hatPicked ? 'disabled' : ''}
+                                        class="px-5 py-2.5 rounded-xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-extrabold text-white cursor-pointer ${hatPicked ? 'htp-hl-target' : ''}">
+                                        Cast Night Disguise Vote &amp; Wake Up →
+                                    </button>
+                                </div>
                             </div>
                         `;
                     } else if (r === 'gunda' && s.nightLocked) {
@@ -16218,25 +16246,23 @@
                         <div class="space-y-3">
                             <div class="border-l-4 ${savedAarav ? 'border-emerald-400' : 'border-rose-500'} pl-3 py-1 bg-white/[0.03] rounded-r-xl text-xs">
                                 <strong class="text-white">${savedAarav ? '🛡️ MEDIC SAVE! Aarav Survived Night Attack!' : `💀 MORNING REPORT: ${HTP_CAST_PRESETS.find(x => x.id === deadId)?.name || 'Aarav'} Eliminated!`}</strong>
+                                <span class="text-zinc-300 ml-1">(🎩 Hats removed overnight!)</span>
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <button type="button" data-htp-play-act="toggle-hats"
-                                        class="px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer border ${s.hatsRemoved ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'depth-btn-primary border-amber-300 text-white htp-hl-target'}">
-                                        ${s.hatsRemoved ? '🎩 Hats Off ✓' : '🎩 Vote Off Hats'}
-                                    </button>
-                                    <button type="button" data-htp-play-act="clue-hair" ${!s.hatsRemoved ? 'disabled' : ''}
-                                        class="px-3 py-1 rounded-full text-xs font-extrabold border ${!s.hatsRemoved ? 'opacity-40 cursor-not-allowed bg-white/[0.04] border-white/10 text-zinc-400' : (s.clueFilterHair ? 'bg-rose-500/30 border-rose-400 text-white cursor-pointer' : `bg-white/[0.07] border-white/15 text-amber-200 cursor-pointer ${!s.clueFilterWeapon ? 'htp-hl-target' : ''}`)}">
+                                    <span class="text-[11px] font-bold text-zinc-400">Clues:</span>
+                                    <button type="button" data-htp-play-act="clue-hair"
+                                        class="px-3 py-1 rounded-full text-xs font-extrabold border ${s.clueFilterHair ? 'bg-rose-500/30 border-rose-400 text-white cursor-pointer' : `bg-white/[0.07] border-white/15 text-amber-200 cursor-pointer ${!s.clueFilterWeapon ? 'htp-hl-target' : ''}`}">
                                         💇 Hair: Black ${s.clueFilterHair ? '✓' : ''}
                                     </button>
-                                    <button type="button" data-htp-play-act="clue-weapon" ${!s.hatsRemoved ? 'disabled' : ''}
-                                        class="px-3 py-1 rounded-full text-xs font-extrabold border ${!s.hatsRemoved ? 'opacity-40 cursor-not-allowed bg-white/[0.04] border-white/10 text-zinc-400' : (s.clueFilterWeapon ? 'bg-rose-500/30 border-rose-400 text-white cursor-pointer' : 'bg-white/[0.07] border-white/15 text-zinc-200 cursor-pointer')}">
+                                    <button type="button" data-htp-play-act="clue-weapon"
+                                        class="px-3 py-1 rounded-full text-xs font-extrabold border ${s.clueFilterWeapon ? 'bg-rose-500/30 border-rose-400 text-white cursor-pointer' : 'bg-white/[0.07] border-white/15 text-zinc-200 cursor-pointer'}">
                                         🔫 Pistol ${s.clueFilterWeapon ? '✓' : ''}
                                     </button>
                                 </div>
                                 ${r === 'citizen' ? `
-                                    <button type="button" data-htp-play-act="jury-slam" ${!s.hatsRemoved ? 'disabled' : ''}
-                                        class="px-3 py-1 rounded-full text-xs font-extrabold border ${s.jurySlam ? 'bg-amber-500 text-zinc-950 border-amber-300 cursor-pointer' : 'bg-amber-600/30 border-amber-400/50 text-amber-200 cursor-pointer'} ${s.hatsRemoved && filtering && !s.jurySlam ? 'htp-hl-target' : ''}">
+                                    <button type="button" data-htp-play-act="jury-slam"
+                                        class="px-3 py-1 rounded-full text-xs font-extrabold border ${s.jurySlam ? 'bg-amber-500 text-zinc-950 border-amber-300 cursor-pointer' : 'bg-amber-600/30 border-amber-400/50 text-amber-200 cursor-pointer'} ${filtering && !s.jurySlam ? 'htp-hl-target' : ''}">
                                         ⚖️ 2x Jury Slam ${s.jurySlam ? 'ON ✓' : ''}
                                     </button>
                                 ` : ''}
@@ -16246,13 +16272,13 @@
                                     const isDead = p.id === deadId;
                                     const match = !isDead && (!s.clueFilterHair || p.hairLabel === 'Black') && (!s.clueFilterWeapon || p.weapon === 'pistol');
                                     const sel = s.voteTarget === p.id;
-                                    const hintThis = s.hatsRemoved && filtering && !s.voteTarget && !isDead && ((r !== 'gunda' && p.id === 'kabir') || (r === 'gunda' && p.id === 'aarav')) && (r !== 'citizen' || s.jurySlam);
+                                    const hintThis = filtering && !s.voteTarget && !isDead && ((r !== 'gunda' && p.id === 'kabir') || (r === 'gunda' && p.id === 'aarav')) && (r !== 'citizen' || s.jurySlam);
                                     return `
-                                        <button type="button" data-htp-play-vote="${p.id}" ${isDead || !s.hatsRemoved ? 'disabled' : ''}
-                                            class="p-2 rounded-xl bg-zinc-900/90 border text-center flex flex-col items-center gap-1 transition ${sel ? 'border-rose-400 ring-2 ring-rose-400/70' : (filtering && match ? 'border-emerald-400 ring-1 ring-emerald-400/60' : 'border-white/15')} ${(filtering && !match) || isDead ? 'htp-hl-dimmed' : ''} ${hintThis ? 'htp-hl-target cursor-pointer' : (isDead || !s.hatsRemoved ? 'cursor-default' : 'cursor-pointer')}">
-                                            ${renderAvatarSVG(p, 'w-12 h-14 shrink-0', p.weapon, { hat: !s.hatsRemoved, sunglasses: true, mask: true }, false, isDead)}
+                                        <button type="button" data-htp-play-vote="${p.id}" ${isDead ? 'disabled' : ''}
+                                            class="p-2 rounded-xl bg-zinc-900/90 border text-center flex flex-col items-center gap-1 transition ${sel ? 'border-rose-400 ring-2 ring-rose-400/70' : (filtering && match ? 'border-emerald-400 ring-1 ring-emerald-400/60' : 'border-white/15')} ${(filtering && !match) || isDead ? 'htp-hl-dimmed' : ''} ${hintThis ? 'htp-hl-target cursor-pointer' : (isDead ? 'cursor-default' : 'cursor-pointer')}">
+                                            ${renderAvatarSVG(p, 'w-12 h-14 shrink-0', p.weapon, { hat: false, sunglasses: true, mask: true }, false, isDead)}
                                             <span class="text-xs font-extrabold text-white">${p.name}</span>
-                                            <span class="text-[11px] text-zinc-300">${isDead ? '💀 Out' : (s.hatsRemoved ? `${p.hairLabel} • ${p.weaponLabel}` : '🎩 Disguised')}</span>
+                                            <span class="text-[11px] text-zinc-300">${isDead ? '💀 Out' : `${p.hairLabel} • ${p.weaponLabel}`}</span>
                                         </button>
                                     `;
                                 }).join('')}
@@ -16448,22 +16474,22 @@
                 {
                     tab: '3. Morning Action',
                     kind: 'morning_tour',
-                    title: 'Morning Action: Disguises, Clues & Vote',
-                    subtitle: 'Step 1 of gameplay UI — watch the highlighter or click the glowing buttons to practice!',
+                    title: 'Morning Action: Clues & Votes',
+                    subtitle: 'Step 1 — filter Clue Pills from uncovered suspects and press Lock Vote!',
                     renderVisual: () => htpRenderTourShell('morning')
                 },
                 {
                     tab: '4. Night Action',
                     kind: 'night_tour',
                     title: 'Night Action: Simulate Any Role',
-                    subtitle: 'Step 2 — pick Detective, Medic, Gunda, or Citizen below to see what each role clicks in the dark!',
+                    subtitle: 'Step 2 — pick Detective, Medic, Gunda, or Citizen (Night Disguise Vote) below!',
                     renderVisual: () => htpRenderTourShell('night')
                 },
                 {
                     tab: '5. Play Example',
                     kind: 'play_round',
                     title: 'Play an Interactive Example Round',
-                    subtitle: 'Pick a role and click through Deal → Night Action → Morning Action (Disguise + Clues + Vote)!',
+                    subtitle: 'Pick a role and click through Deal → Night Action (incl. Disguise Vote) → Morning Action (Clues & Votes)!',
                     renderVisual: () => htpRenderInteractiveRound()
                 },
                 {
@@ -17164,11 +17190,11 @@
                             htpPlayState.step = 2;
                         }
                     } else if (act === 'gunda-swap') { htpPlayState.gundaSwapped = true; }
-                    else if (act === 'enter-morning') { htpPlayState.step = 2; }
-                    else if (act === 'toggle-hats') { htpPlayState.hatsRemoved = true; }
-                    else if (act === 'clue-hair' && htpPlayState.hatsRemoved) { htpPlayState.clueFilterHair = !htpPlayState.clueFilterHair; }
-                    else if (act === 'clue-weapon' && htpPlayState.hatsRemoved) { htpPlayState.clueFilterWeapon = !htpPlayState.clueFilterWeapon; }
-                    else if (act === 'jury-slam' && htpPlayState.hatsRemoved) { htpPlayState.jurySlam = !htpPlayState.jurySlam; }
+                    else if (act === 'pick-hat') { htpPlayState.nightDisguisePick = 'hat'; }
+                    else if (act === 'enter-morning') { if (htpPlayState.role !== 'citizen' || htpPlayState.nightDisguisePick) htpPlayState.step = 2; }
+                    else if (act === 'clue-hair') { htpPlayState.clueFilterHair = !htpPlayState.clueFilterHair; }
+                    else if (act === 'clue-weapon') { htpPlayState.clueFilterWeapon = !htpPlayState.clueFilterWeapon; }
+                    else if (act === 'jury-slam') { htpPlayState.jurySlam = !htpPlayState.jurySlam; }
                     else if (act === 'cast-vote' && htpPlayState.voteTarget) { htpPlayState.step = 3; }
                     else if (act === 'reset') { htpPlayState = htpDefaultPlayState(htpPlayState.role); }
                     else if (act === 'next-role') {
