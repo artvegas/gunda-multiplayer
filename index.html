@@ -1123,6 +1123,12 @@
             54%, 100% { transform: scaleX(0.28); }
         }
         .fs-door-hinge { transform-box: fill-box; transform-origin: left center; animation: fsDoorHinge 4.4s ease-in-out both; }
+        @keyframes fsDoorHingeOut {
+            0% { transform: scaleX(0.22); }
+            10%, 34% { transform: scaleX(-0.68); }
+            48%, 100% { transform: scaleX(0.92); }
+        }
+        .fs-door-hinge-out { transform-box: fill-box; transform-origin: left center; animation: fsDoorHingeOut 4.4s ease-in-out both; }
 
         @keyframes fsToasterPop {
             0%, 14% { transform: translateY(2px); }
@@ -1328,16 +1334,17 @@
 
         /* 5. Freeze Outside Porch (1200x675, deck y=545) */
         @keyframes fsCamFreeze {
-            0% { transform: translate(-4px, -78px) scale(1.46); }
-            34% { transform: translate(-18px, -92px) scale(1.52); }
+            0% { transform: translate(26px, -74px) scale(1.42); }
+            34% { transform: translate(-18px, -90px) scale(1.50); }
             50%, 76% { transform: translate(-30px, -146px) scale(1.72); }
             92%, 100% { transform: translate(-15px, -232px) scale(1.26); }
         }
         @keyframes fsVFreeze {
-            0% { transform: translate(230px, 397px); }
-            32% { transform: translate(495px, 397px); }
-            46%, 72% { transform: translate(490px, 395px) rotate(-6deg); filter: saturate(0.75) hue-rotate(175deg) brightness(1.18); }
-            88%, 100% { transform: translate(546px, 388px) rotate(-86deg); filter: saturate(0.65) hue-rotate(175deg) brightness(1.1); }
+            0% { opacity: 0.15; transform: translate(284px, 397px) scale(0.95); }
+            12% { opacity: 1; transform: translate(318px, 397px) scale(1); }
+            34% { opacity: 1; transform: translate(495px, 397px); }
+            48%, 72% { opacity: 1; transform: translate(490px, 395px) rotate(-6deg); filter: saturate(0.75) hue-rotate(175deg) brightness(1.18); }
+            88%, 100% { opacity: 1; transform: translate(546px, 388px) rotate(-86deg); filter: saturate(0.65) hue-rotate(175deg) brightness(1.1); }
         }
         @keyframes fsGFreeze {
             0%, 26% { opacity: 0.15; transform: translate(1010px, 395px); }
@@ -8053,21 +8060,83 @@
                     `;
                 };
 
-                // Compact 1-Story Wooden Log Cabin Exterior Helper (scale matches 135px human!)
-                const drawOutdoorCabinCorner = (rightX, wallW = 280, withPorchPost = false) => {
-                    const eaveY = floorY - 208; // ~9ft cozy cabin eave
+                // Exterior Cabin Window w/ Warm Lit Cozy Interior Glow (never transparent sky!)
+                const drawExteriorCabinWindow = (wx, wy, w = 74, h = 80) => `
+                    <g transform="translate(${wx}, ${wy})">
+                        <rect x="-5" y="-5" width="${w + 10}" height="${h + 10}" rx="3" fill="#3b1d0b" stroke="#92400e" stroke-width="2.5"/>
+                        <rect x="0" y="0" width="${w}" height="${h}" fill="#451a03"/>
+                        <rect x="3" y="3" width="${w - 6}" height="${h - 6}" fill="#b45309" opacity="0.62"/>
+                        <ellipse cx="${Math.round(w * 0.5)}" cy="${Math.round(h * 0.58)}" rx="${Math.round(w * 0.42)}" ry="${Math.round(h * 0.42)}" fill="#fbbf24" opacity="0.46"/>
+                        <!-- Warm Interior Cabin Curtains & Hearth Tint -->
+                        <path d="M0 0 L${Math.round(w * 0.24)} 0 Q${Math.round(w * 0.16)} ${Math.round(h * 0.5)} ${Math.round(w * 0.22)} ${h} L0 ${h} Z" fill="#7f1d1d" opacity="0.88"/>
+                        <path d="M${w} 0 L${Math.round(w * 0.76)} 0 Q${Math.round(w * 0.84)} ${Math.round(h * 0.5)} ${Math.round(w * 0.78)} ${h} L${w} ${h} Z" fill="#7f1d1d" opacity="0.88"/>
+                        <line x1="${w / 2}" y1="0" x2="${w / 2}" y2="${h}" stroke="#5c280b" stroke-width="3.2"/>
+                        <line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="#5c280b" stroke-width="3.2"/>
+                        <rect x="-8" y="${h - 1}" width="${w + 16}" height="8" rx="2" fill="#78350f" stroke="#b45309" stroke-width="1.2"/>
+                        <path d="M-7 ${h - 1} L${w + 7} ${h - 1}" stroke="#e0f2fe" stroke-width="2.2" opacity="0.72" stroke-linecap="round"/>
+                    </g>
+                `;
+
+                // 3D-Scaled 1-Story Wooden Log Cabin Exterior Helper (vs 135px human = ~23px/ft -> ~10.3ft wall + ~15.4ft ridge!)
+                const drawOutdoorCabinCorner = (rightX, wallW = 280, opts = {}) => {
+                    const eaveY = floorY - 236; // ~10.3ft solid log cabin eave height
+                    const ridgeY = eaveY - 118; // ~15.4ft gable peak
                     const leftX = rightX - wallW;
-                    const notchLogs = Array.from({ length: 9 }, (_, li) => `<circle cx="${rightX - 1}" cy="${eaveY + 14 + li * 22}" r="7.5" fill="#4f2810" stroke="#1e0d04" stroke-width="1.4"/>`).join('');
+                    const sideDepth = 76;
+                    const notchLogs = Array.from({ length: 10 }, (_, li) => `<circle cx="${rightX - 1}" cy="${eaveY + 14 + li * 22}" r="8" fill="#4f2810" stroke="#1e0d04" stroke-width="1.5"/>`).join('');
+                    const withDoor = !!opts.withDoor;
+                    const doorOpen = !!opts.doorOpen;
+                    const dx = rightX - 104;
+                    const dy = floorY - 166; // 7.2ft tall x 3.2ft wide cabin door
+                    const doorHtml = withDoor ? `
+                        <g transform="translate(${dx}, ${dy})">
+                            <!-- Sloped Wooden Doorway Hood Awning Bolted Directly Into Cabin Logs (No Fence Pole!) -->
+                            <polygon points="-18,-10 40,-34 94,-10" fill="#2e1608" stroke="#78350f" stroke-width="2.2"/>
+                            <path d="M-19 -11 L40 -35 L95 -11" fill="none" stroke="#e0f2fe" stroke-width="3" opacity="0.72" stroke-linecap="round"/>
+                            <polygon points="-6,-10 6,-10 -6,6" fill="#451a03" stroke="#78350f" stroke-width="1"/>
+                            <polygon points="82,-10 70,-10 82,6" fill="#451a03" stroke="#78350f" stroke-width="1"/>
+                            <!-- Door Jamb & Warm Amber Lit Cabin Vestibule Inside -->
+                            <rect x="-4" y="-4" width="82" height="170" rx="2" fill="#3b1d0b" stroke="#92400e" stroke-width="2.6"/>
+                            <rect x="2" y="2" width="70" height="164" fill="#451a03"/>
+                            ${doorOpen ? `
+                                <rect x="4" y="4" width="66" height="160" fill="#b45309" opacity="0.72"/>
+                                <rect x="10" y="14" width="54" height="128" fill="#fbbf24" opacity="0.38"/>
+                                <!-- Warm Interior Light Spilling Out Doorway onto Deck -->
+                                <polygon points="2,166 72,166 116,184 -18,184" fill="rgba(251,191,36,0.22)"/>
+                                <!-- Hinged Timber/Screen Door Swinging Open & Slamming -->
+                                <g class="${stageKey === 'freeze_out' ? 'fs-door-hinge-out' : 'fs-door-hinge'}">
+                                    <rect x="2" y="2" width="68" height="162" rx="2" fill="#5c280b" fill-opacity="0.88" stroke="#92400e" stroke-width="2.2"/>
+                                    <rect x="10" y="12" width="52" height="68" rx="2" fill="#cbd5e1" fill-opacity="0.24" stroke="#e2e8f0" stroke-width="1.6"/>
+                                    <rect x="10" y="90" width="52" height="62" rx="2" fill="#3f1e0a" stroke="#78350f" stroke-width="1.5"/>
+                                    <circle cx="58" cy="86" r="4" fill="#fbbf24"/>
+                                </g>
+                            ` : `
+                                <rect x="2" y="2" width="70" height="162" rx="2" fill="#5c280b" stroke="#92400e" stroke-width="2.2"/>
+                                <rect x="12" y="14" width="50" height="58" rx="2" fill="#f59e0b" fill-opacity="0.45" stroke="#78350f" stroke-width="2"/>
+                                <line x1="37" y1="14" x2="37" y2="72" stroke="#5c280b" stroke-width="2"/>
+                                <rect x="12" y="88" width="50" height="64" rx="2" fill="#3f1e0a" stroke="#78350f" stroke-width="1.8"/>
+                                <circle cx="58" cy="84" r="4.2" fill="#fbbf24" stroke="#451a03" stroke-width="1"/>
+                            `}
+                        </g>
+                    ` : '';
                     return `
                         <g>
-                            <!-- Pitched Wood-Shingle Gable Roof (~13ft peak) -->
-                            <polygon points="${leftX - 30},${eaveY + 10} ${leftX + wallW * 0.45},${eaveY - 94} ${rightX + 34},${eaveY + 10}" fill="url(#cabinRoof_${uid})" stroke="#451a03" stroke-width="3"/>
-                            <rect x="${rightX - 42}" y="${eaveY - 82}" width="26" height="46" fill="#292524" stroke="#57534e" stroke-width="1.8"/>
-                            <!-- Warm Log Cabin Exterior Wall + Corner Notches -->
-                            <rect x="${leftX}" y="${eaveY + 8}" width="${wallW}" height="${floorY - eaveY - 8}" fill="url(#clapboardWall_${uid})" stroke="#2b1406" stroke-width="2"/>
-                            <line x1="${leftX - 30}" y1="${eaveY + 10}" x2="${rightX + 34}" y2="${eaveY + 10}" stroke="#5c280b" stroke-width="6" stroke-linecap="round"/>
+                            <!-- 3D Receding Cabin Side Wall & Dark Wood-Shingle Roof Slope -->
+                            <rect x="${leftX - sideDepth}" y="${eaveY + 8}" width="${sideDepth + 4}" height="${floorY - eaveY - 8}" fill="#2b1406" stroke="#1a0b03" stroke-width="2"/>
+                            <polygon points="${leftX - sideDepth - 12},${eaveY + 10} ${leftX - 18},${eaveY + 10} ${leftX + wallW * 0.48},${ridgeY} ${leftX - sideDepth + 38},${ridgeY + 10}" fill="#1f1008" stroke="#3b1d0b" stroke-width="2.2"/>
+                            <!-- Stone Chimney Anchored Behind Roof Ridge w/ Rising Smoke -->
+                            <rect x="${rightX - 102}" y="${ridgeY - 12}" width="38" height="72" rx="2" fill="url(#cmuBlockWall_${uid})" stroke="#475569" stroke-width="1.8"/>
+                            <rect x="${rightX - 106}" y="${ridgeY - 17}" width="46" height="7" rx="1.5" fill="#64748b"/>
+                            <circle cx="${rightX - 83}" cy="${ridgeY - 28}" r="7" fill="#94a3b8" opacity="0.32" class="fs-smoke-rise"/>
+                            <!-- Pitched Wood-Shingle Gable Roof + Shadow Soffit -->
+                            <polygon points="${leftX - 28},${eaveY + 10} ${leftX + wallW * 0.48},${ridgeY} ${rightX + 34},${eaveY + 10}" fill="url(#cabinRoof_${uid})" stroke="#451a03" stroke-width="3"/>
+                            <path d="M${leftX - 28} ${eaveY + 9} L${leftX + wallW * 0.48} ${ridgeY - 1} L${rightX + 34} ${eaveY + 9}" fill="none" stroke="#e0f2fe" stroke-width="3.2" opacity="0.7" stroke-linecap="round"/>
+                            <!-- Warm Log Cabin Front Wall + River-Stone Foundation Skirt + Corner Notches -->
+                            <rect x="${leftX}" y="${eaveY + 8}" width="${wallW}" height="${floorY - eaveY - 8}" fill="url(#clapboardWall_${uid})" stroke="#2b1406" stroke-width="2.2"/>
+                            <rect x="${leftX - 28}" y="${eaveY + 10}" width="${wallW + 62}" height="9" rx="2" fill="#451a03" stroke="#78350f" stroke-width="1.4"/>
+                            <rect x="${leftX}" y="${floorY - 14}" width="${wallW}" height="14" fill="url(#cmuBlockWall_${uid})" opacity="0.88"/>
                             ${notchLogs}
-                            ${withPorchPost ? `<rect x="${rightX + 18}" y="${eaveY + 12}" width="11" height="${floorY - eaveY - 86}" fill="#5c280b" stroke="#92400e" stroke-width="1.2"/>` : ''}
+                            ${doorHtml}
                         </g>
                     `;
                 };
@@ -8315,41 +8384,41 @@
                             <circle cx="495" cy="235" r="1.8" fill="#e0f2fe"/><circle cx="685" cy="222" r="2" fill="#fde047"/><circle cx="775" cy="255" r="1.6" fill="#e0f2fe"/>
                             ${renderForestBackdropSVG(floorY + 26, 'full')}
                             <!-- Snowy Ground Forest Yard Right Side of Finite Porch -->
-                            <rect x="705" y="${floorY + 20}" width="615" height="260" fill="#cbd5e1" opacity="0.9"/>
-                            <rect x="705" y="${floorY + 20}" width="615" height="14" fill="#e0f2fe"/>
-                            ${renderPineTreeSVG(795, floorY + 26, 208, 46, '#0f2b47', '#081729', true)}
-                            ${renderPineTreeSVG(872, floorY + 28, 245, 52, '#112f4c', '#091b2e', true)}
-                            ${renderPineTreeSVG(948, floorY + 24, 185, 42, '#0d253d', '#071524', true)}
-                            <!-- Compact 1-Story Wooden Log Cabin With Shingled Roof & Animated Coach Lantern -->
-                            ${drawOutdoorCabinCorner(404, 236, true)}
-                            <g transform="translate(348, ${floorY - 182})">
-                                <circle cx="14" cy="22" r="56" fill="rgba(253,224,71,0.18)" class="fs-lantern-pulse"/>
-                                <rect x="4" y="6" width="20" height="24" rx="3" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
+                            <rect x="752" y="${floorY + 20}" width="568" height="260" fill="#cbd5e1" opacity="0.9"/>
+                            <rect x="752" y="${floorY + 20}" width="568" height="14" fill="#e0f2fe"/>
+                            ${renderPineTreeSVG(825, floorY + 26, 214, 48, '#0f2b47', '#081729', true)}
+                            ${renderPineTreeSVG(902, floorY + 28, 250, 54, '#112f4c', '#091b2e', true)}
+                            ${renderPineTreeSVG(978, floorY + 24, 190, 42, '#0d253d', '#071524', true)}
+                            <!-- 3D 1-Story Wooden Log Cabin w/ Real Entry Doorway, Awning, Warm Interior Window & Lantern -->
+                            ${drawOutdoorCabinCorner(424, 280, { withDoor: true, doorOpen: stageKey === 'freeze_out' || fx === 'screen_door' })}
+                            ${drawExteriorCabinWindow(184, floorY - 190, 74, 80)}
+                            <g transform="translate(278, ${floorY - 156})">
+                                <circle cx="13" cy="18" r="52" fill="rgba(253,224,71,0.18)" class="fs-lantern-pulse"/>
+                                <rect x="4" y="4" width="18" height="22" rx="3" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
                             </g>
-                            ${drawWindow(212, floorY - 184, 74, 80)}
-                            <!-- Wooden Adirondack Porch Chair Beside Door (when clear of hero fixture) -->
-                            ${fx !== 'hot_tub' && fx !== 'grill' ? `
-                                <g transform="translate(294, ${floorY - 58})">
-                                    <polygon points="8,58 18,12 34,12 28,58" fill="#78350f" stroke="#b45309" stroke-width="1.4"/>
-                                    <rect x="6" y="34" width="38" height="7" rx="2" fill="#92400e"/>
-                                    <rect x="34" y="34" width="7" height="24" fill="#5c280b"/>
-                                </g>
-                            ` : ''}
-                            <!-- Finite 13ft Cabin Porch Deck (x=150..726) + End Post & Steps Down to Forest Yard! -->
-                            <rect x="150" y="${floorY - 72}" width="578" height="9" fill="#78350f" stroke="#d97706" stroke-width="1.2"/>
-                            <rect x="150" y="${floorY - 75}" width="578" height="4.5" fill="#e0f2fe" opacity="0.72"/>
+                            <!-- Stacked Cabin Firewood Rack Under Front Window -->
+                            <g transform="translate(184, ${floorY - 40})">
+                                <rect x="0" y="34" width="76" height="6" rx="1.5" fill="#451a03"/>
+                                <rect x="2" y="10" width="4" height="28" fill="#291408"/><rect x="70" y="10" width="4" height="28" fill="#291408"/>
+                                ${[14, 30, 46, 62].map(lx => `<circle cx="${lx}" cy="28" r="6.5" fill="#78350f" stroke="#291408" stroke-width="1.2"/>`).join('')}
+                                ${[22, 38, 54].map(lx => `<circle cx="${lx}" cy="18" r="6" fill="#92400e" stroke="#291408" stroke-width="1.2"/>`).join('')}
+                            </g>
+                            <!-- Open Deck Railing Starts Cleanly AT Cabin Corner (x=426..768) — Never Crosses Cabin Front! -->
+                            <rect x="426" y="${floorY - 72}" width="342" height="9" fill="#78350f" stroke="#d97706" stroke-width="1.2"/>
+                            <rect x="426" y="${floorY - 75}" width="342" height="4.5" fill="#e0f2fe" opacity="0.72"/>
                             <g fill="#5c280b">
-                                ${[210, 300, 390, 480, 570, 660].map(bx => `<rect x="${bx}" y="${floorY - 63}" width="8" height="63"/>`).join('')}
+                                ${[474, 528, 582, 636, 690, 738].map(bx => `<rect x="${bx}" y="${floorY - 63}" width="8" height="63"/>`).join('')}
                             </g>
-                            <!-- Heavy Porch End Corner Post & 4 Descending Steps Into Snowy Forest Yard -->
-                            <rect x="718" y="${floorY - 78}" width="14" height="82" rx="2" fill="#451a03" stroke="#92400e" stroke-width="1.5"/>
-                            <rect x="150" y="${floorY}" width="582" height="160" fill="url(#oakFloor_${uid})" stroke="#451a03" stroke-width="2"/>
-                            <rect x="150" y="${floorY + 34}" width="582" height="130" fill="#1e0d04" opacity="0.58"/>
-                            <line x1="150" y1="${floorY}" x2="732" y2="${floorY}" stroke="#92400e" stroke-width="3"/>
+                            <!-- Full-Height Corner Newel Posts Anchored Straight Down Into Deck Floor -->
+                            <rect x="424" y="${floorY - 78}" width="12" height="78" rx="2" fill="#451a03" stroke="#92400e" stroke-width="1.5"/>
+                            <rect x="760" y="${floorY - 78}" width="14" height="78" rx="2" fill="#451a03" stroke="#92400e" stroke-width="1.5"/>
+                            <rect x="132" y="${floorY}" width="644" height="160" fill="url(#oakFloor_${uid})" stroke="#451a03" stroke-width="2"/>
+                            <rect x="132" y="${floorY + 34}" width="644" height="130" fill="#1e0d04" opacity="0.58"/>
+                            <line x1="132" y1="${floorY}" x2="776" y2="${floorY}" stroke="#92400e" stroke-width="3"/>
                             <g fill="#5c280b" stroke="#92400e" stroke-width="1.4">
-                                <rect x="732" y="${floorY + 4}" width="20" height="10" rx="1"/>
-                                <rect x="744" y="${floorY + 14}" width="22" height="10" rx="1"/>
-                                <rect x="756" y="${floorY + 24}" width="24" height="10" rx="1"/>
+                                <rect x="776" y="${floorY + 4}" width="20" height="10" rx="1"/>
+                                <rect x="788" y="${floorY + 14}" width="22" height="10" rx="1"/>
+                                <rect x="800" y="${floorY + 24}" width="24" height="10" rx="1"/>
                             </g>
                             <!-- Animated Drifting Winter Snowflakes -->
                             <g class="fs-snow-fall" fill="#e0f2fe" opacity="0.8">
@@ -8364,8 +8433,8 @@
                             <circle cx="845" cy="242" r="22" fill="#fef08a" opacity="0.82"/>
                             <circle cx="480" cy="225" r="2" fill="#fde047"/><circle cx="710" cy="218" r="1.8" fill="#e0f2fe"/>
                             ${renderForestBackdropSVG(floorY - 10, 'full')}
-                            ${drawOutdoorCabinCorner(286, 168, false)}
-                            <polygon points="278,${floorY - 186} 450,${floorY} 210,${floorY}" fill="rgba(254,240,138,0.14)" class="fs-lantern-pulse"/>
+                            ${drawOutdoorCabinCorner(316, 224, { withDoor: true, doorOpen: stageKey === 'freeze_out' })}
+                            <polygon points="304,${floorY - 196} 475,${floorY} 230,${floorY}" fill="rgba(254,240,138,0.14)" class="fs-lantern-pulse"/>
                             <rect x="-120" y="${floorY - 14}" width="1440" height="18" fill="#cbd5e1" opacity="0.82"/>
                             <rect x="-120" y="${floorY}" width="1440" height="280" fill="#131822"/>
                             <line x1="-120" y1="${floorY + 26}" x2="1320" y2="${floorY + 26}" stroke="#334155" stroke-width="2" stroke-dasharray="28 24" opacity="0.5"/>
@@ -8395,7 +8464,7 @@
                         parts.push(`
                             <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="#040d1c"/>
                             ${renderForestBackdropSVG(floorY - 6, 'full')}
-                            ${drawOutdoorCabinCorner(280, 160, false)}
+                            ${drawOutdoorCabinCorner(298, 210)}
                             <g transform="translate(306, ${floorY - 118})">
                                 <rect x="8" y="24" width="7" height="94" fill="#1e293b"/>
                                 <rect x="0" y="0" width="23" height="26" rx="3" fill="#fef08a" stroke="#64748b" stroke-width="2"/>
@@ -8928,7 +8997,7 @@
                     }
                     case 'hot_tub': {
                         bg.push(`
-                            <g transform="translate(${centerX - 152}, ${floorY - 76})">
+                            <g transform="translate(${centerX - 108}, ${floorY - 76})">
                                 <rect x="158" y="42" width="24" height="34" rx="2" fill="#5c280b" stroke="#92400e" stroke-width="1.6"/>
                                 <rect x="174" y="58" width="20" height="18" rx="2" fill="#78350f" stroke="#92400e" stroke-width="1.6"/>
                                 <rect x="0" y="12" width="162" height="64" rx="8" fill="#5c280b" stroke="#92400e" stroke-width="2.5"/>
@@ -8999,15 +9068,20 @@
                         break;
                     }
                     case 'screen_door': {
-                        bg.push(`
-                            <g transform="translate(${centerX + 26}, ${floorY - 160})">
-                                <rect x="0" y="0" width="72" height="160" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="3.5"/>
-                                <g class="fs-door-hinge">
-                                    <rect x="4" y="4" width="64" height="152" fill="#cbd5e1" fill-opacity="0.18" stroke="#e2e8f0" stroke-width="2"/>
-                                    <line x1="6" y1="80" x2="66" y2="80" stroke="#94a3b8" stroke-width="3"/>
+                        if (beat?.room !== 'porch') {
+                            bg.push(`
+                                <g transform="translate(${centerX + 26}, ${floorY - 186})">
+                                    <rect x="-6" y="-8" width="92" height="194" rx="2" fill="#451a03" stroke="#92400e" stroke-width="3"/>
+                                    <rect x="0" y="0" width="80" height="186" fill="#071124"/>
+                                    ${renderPineTreeSVG(24, 186, 128, 22, '#0f2942', '#081729', true)}
+                                    ${renderPineTreeSVG(58, 186, 146, 24, '#112f4c', '#091b2e', true)}
+                                    <g class="fs-door-hinge">
+                                        <rect x="3" y="3" width="74" height="180" fill="#cbd5e1" fill-opacity="0.2" stroke="#94a3b8" stroke-width="2.6"/>
+                                        <line x1="6" y1="92" x2="74" y2="92" stroke="#64748b" stroke-width="3"/>
+                                    </g>
                                 </g>
-                            </g>
-                        `);
+                            `);
+                        }
                         break;
                     }
                     case 'fig_tree': {
@@ -9245,10 +9319,11 @@
                     }
                     case 'porch_stoop': {
                         bg.push(`
-                            <g transform="translate(${centerX - 88}, ${floorY - 120})">
-                                <rect x="12" y="0" width="10" height="120" fill="#78350f" stroke="#b45309" stroke-width="1.5"/>
-                                <rect x="4" y="18" width="26" height="22" rx="3" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
-                                <rect x="30" y="96" width="84" height="24" rx="2" fill="#5c280b" stroke="#92400e" stroke-width="2"/>
+                            <g transform="translate(${centerX - 96}, ${floorY - 46})">
+                                <rect x="0" y="22" width="96" height="8" rx="2" fill="#78350f" stroke="#b45309" stroke-width="1.5"/>
+                                <rect x="6" y="4" width="84" height="14" rx="2" fill="#5c280b" stroke="#92400e" stroke-width="1.5"/>
+                                <rect x="10" y="30" width="8" height="16" fill="#451a03"/>
+                                <rect x="78" y="30" width="8" height="16" fill="#451a03"/>
                             </g>
                         `);
                         break;
