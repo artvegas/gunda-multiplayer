@@ -1161,9 +1161,13 @@
                 if (ev.data?.type === 'sim_embed_ready') {
                     sandboxReady = true;
                     const iframe = $('sandbox-iframe');
-                    if (pendingSandboxView && iframe?.contentWindow) {
-                        iframe.contentWindow.postMessage({ type: 'sim_preview_state', view: pendingSandboxView }, window.location.origin);
-                        pendingSandboxView = null;
+                    const wantMuted = !Boolean($('sb-audio')?.checked);
+                    if (iframe?.contentWindow) {
+                        iframe.contentWindow.postMessage({ type: 'sim_set_mute', muted: wantMuted }, window.location.origin);
+                        if (pendingSandboxView) {
+                            iframe.contentWindow.postMessage({ type: 'sim_preview_state', view: pendingSandboxView, muted: wantMuted }, window.location.origin);
+                            pendingSandboxView = null;
+                        }
                     }
                 }
             });
@@ -1490,7 +1494,8 @@
                 ensureSandboxFrameReady();
                 const iframe = $('sandbox-iframe');
                 if (sandboxReady && iframe?.contentWindow && iframe.src !== 'about:blank') {
-                    iframe.contentWindow.postMessage({ type: 'sim_preview_state', view }, window.location.origin);
+                    const wantMuted = !Boolean($('sb-audio')?.checked);
+                    iframe.contentWindow.postMessage({ type: 'sim_preview_state', view, muted: wantMuted }, window.location.origin);
                     pendingSandboxView = null;
                 }
             });

@@ -4917,6 +4917,31 @@
                     isMuted() {
                         return !!voiceMuted;
                     },
+                    setMuted(nextMuted, silent = true) {
+                        const target = !!nextMuted;
+                        if (voiceMuted === target) return;
+                        voiceMuted = target;
+                        if (!SIM_EMBED) {
+                            try { localStorage.setItem('gunda_narrator_muted', voiceMuted ? '1' : '0'); } catch (_) {}
+                            wsSend({ type: 'set_client_narration', muted: voiceMuted });
+                        }
+                        if (voiceMuted) {
+                            this.stop();
+                            const curPhase = serverView?.phase || '';
+                            if (curPhase === 'morning_eliminated' || curPhase === 'morning_saved') {
+                                updateRevealContinueBar(curPhase);
+                            }
+                        } else {
+                            this.refreshNeuralStatus();
+                            if (!silent) {
+                                this.speak('Ayoo cabin narrator is locked in!');
+                            }
+                            if (serverView?.phase === 'morning_eliminated' || serverView?.phase === 'morning_saved') {
+                                updateRevealContinueBar(serverView.phase);
+                            }
+                        }
+                        updateVoiceButtons();
+                    },
                     toggle() {
                         const wasSpeaking = speechActive || hostMode === 'speaking' || hostMode === 'silent';
                         voiceMuted = !voiceMuted;
@@ -14138,11 +14163,32 @@
             }
 
             if (SIM_EMBED) {
+                const applySimMute = (wantMute, replayOnUnmute = false) => {
+                    const muted = !!wantMute;
+                    if (SoundEngine.isMuted() !== muted) SoundEngine.toggleMute();
+                    NarratorEngine.setMuted(muted, true);
+                    if (serverView?.config) {
+                        serverView.config.aiNarrationEnabled = !muted;
+                    }
+                    const curPhase = serverView?.phase || '';
+                    if (curPhase === 'morning_eliminated' || curPhase === 'morning_saved') {
+                        updateRevealContinueBar(curPhase);
+                    }
+                    if (!muted && replayOnUnmute && serverView) {
+                        NarratorEngine.stop();
+                        SoundEngine.clearDelayedSfx();
+                        lastRenderedPhaseKey = '';
+                        applyServerState(serverView);
+                    }
+                };
                 window.addEventListener('message', (ev) => {
                     if (ev.origin !== window.location.origin) return;
                     const msg = ev.data;
                     if (!msg || typeof msg !== 'object') return;
                     if (msg.type === 'sim_preview_state' && msg.view) {
+                        if (typeof msg.muted === 'boolean') {
+                            applySimMute(msg.muted, false);
+                        }
                         NarratorEngine.stop();
                         SoundEngine.clearDelayedSfx();
                         uiState.chatUserToggled = false;
@@ -14151,8 +14197,7 @@
                         lastRenderedPhaseKey = '';
                         applyServerState(msg.view);
                     } else if (msg.type === 'sim_set_mute') {
-                        const wantMute = !!msg.muted;
-                        if (SoundEngine.isMuted() !== wantMute) SoundEngine.toggleMute();
+                        applySimMute(!!msg.muted, true);
                     }
                 });
             }
