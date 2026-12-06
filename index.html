@@ -7818,8 +7818,8 @@
                     wallRuns.push(buildCabRun(524, 102, { withSink: false, withUppers: true, withBacksplash: true }));
                 } else {
                     wallRuns.push(buildCabRun(190, 146, { withSink: true, withUppers: false, withBacksplash: true }));
-                    wallRuns.push(buildCabRun(336, 90, { withSink: false, withUppers: true, withBacksplash: true }));
-                    wallRuns.push(buildCabRun(426, 114, { withSink: false, withUppers: true, withBacksplash: true }));
+                    wallRuns.push(buildCabRun(336, 82, { withSink: false, withUppers: true, withBacksplash: true }));
+                    wallRuns.push(buildCabRun(418, 122, { withSink: false, withUppers: true, withBacksplash: true }));
                 }
 
                 // Right-side walnut lower drawer counter behind pine bay corner + leaning mountain artwork (NO brick chimney stove!)
@@ -8281,7 +8281,7 @@
                         `);
                         parts.push(renderDetailedKitchenCabinetsSVG(uid, floorY, fx === 'pantry_door', fx === 'fridge'));
                         if (fx !== 'fridge' && fx !== 'pantry_door') {
-                            parts.push(renderDetailedFridgeSVG(342, floorY - 142, false));
+                            parts.push(renderDetailedFridgeSVG(336, floorY - 142, false));
                         }
                         // Three Clear-Glass Bell Pendant Lights Aligned Directly Over the Cream Marble Island
                         parts.push([656, 738, 820].map(lx => `
@@ -8820,7 +8820,7 @@
                         break;
                     }
                     case 'microwave': {
-                        const mx = centerX - 100;
+                        const mx = beat?.room === 'kitchen' ? Math.max(428, centerX - 100) : (centerX - 100);
                         bg.push(`
                             <g transform="translate(${mx}, ${counterTopY - 32})">
                                 <rect x="0" y="0" width="54" height="32" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
@@ -8834,7 +8834,7 @@
                         break;
                     }
                     case 'toaster': {
-                        const tx = centerX - 82;
+                        const tx = beat?.room === 'kitchen' ? Math.max(432, centerX - 82) : (centerX - 82);
                         bg.push(`
                             <g transform="translate(${tx}, ${counterTopY - 22})">
                                 <g class="fs-toaster-waffles">
@@ -9409,8 +9409,9 @@
                         break;
                     }
                     case 'dishwasher': {
+                        const dwx = beat?.room === 'kitchen' ? Math.max(432, centerX - 86) : (centerX - 86);
                         bg.push(`
-                            <g transform="translate(${centerX - 86}, ${counterTopY})">
+                            <g transform="translate(${dwx}, ${counterTopY})">
                                 <rect x="0" y="0" width="58" height="70" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
                                 <rect x="8" y="6" width="42" height="6" rx="2" fill="#1e293b"/>
                                 <circle cx="42" cy="9" r="2.2" fill="#38bdf8"/>
@@ -9420,8 +9421,9 @@
                     }
                     case 'dining_table':
                     case 'snack_table': {
+                        const dtx = beat?.room === 'kitchen' ? Math.max(432, centerX - 75) : (centerX - 75);
                         bg.push(`
-                            <g transform="translate(${centerX - 75}, ${counterTopY - 18})">
+                            <g transform="translate(${dtx}, ${counterTopY - 18})">
                                 <rect x="0" y="4" width="22" height="14" rx="4" fill="#ef4444" stroke="#fca5a5" stroke-width="1.4"/>
                                 <path d="M5 1 Q7 -4 9 1 M14 1 Q16 -4 18 1" fill="none" stroke="#e2e8f0" stroke-width="1.5" opacity="0.7"/>
                                 <rect x="28" y="6" width="18" height="12" rx="2" fill="#fde047" stroke="#b45309" stroke-width="1.2"/>
