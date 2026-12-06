@@ -969,8 +969,106 @@
         }
         .death-dizzy-stars { transform-box: fill-box; transform-origin: center; animation: deathDizzyOrbit 4.4s linear both; }
 
-        @keyframes fsWalkBounce { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
-        .fs-walk-bob { animation: fsWalkBounce 0.36s ease-in-out 5; }
+        @keyframes fsWalkBounce {
+            0%, 100% { transform: translateY(0px); }
+            6%, 18%, 30%, 42% { transform: translateY(-4px); }
+            12%, 24%, 36%, 48%, 90% { transform: translateY(0px); }
+        }
+        .fs-walk-bob { animation: fsWalkBounce 4.4s ease-in-out both; }
+
+        /* Rigged Victim Walking Legs & Defensive/Struggle Arms (synced 1:1 with 4.4s master timeline) */
+        @keyframes fsVLegF {
+            0% { transform: rotate(0deg); }
+            7% { transform: rotate(-22deg); }
+            14% { transform: rotate(18deg); }
+            21% { transform: rotate(-22deg); }
+            28% { transform: rotate(18deg); }
+            35% { transform: rotate(-20deg); }
+            42% { transform: rotate(12deg); }
+            48%, 76% { transform: rotate(-10deg); }
+            88%, 100% { transform: rotate(0deg); }
+        }
+        @keyframes fsVLegB {
+            0% { transform: rotate(0deg); }
+            7% { transform: rotate(18deg); }
+            14% { transform: rotate(-20deg); }
+            21% { transform: rotate(18deg); }
+            28% { transform: rotate(-20deg); }
+            35% { transform: rotate(16deg); }
+            42% { transform: rotate(-10deg); }
+            48%, 76% { transform: rotate(12deg); }
+            88%, 100% { transform: rotate(0deg); }
+        }
+        @keyframes fsVArmFWalk {
+            0% { transform: rotate(0deg); }
+            7% { transform: rotate(16deg); }
+            14% { transform: rotate(-14deg); }
+            21% { transform: rotate(16deg); }
+            28% { transform: rotate(-14deg); }
+            35% { transform: rotate(14deg); }
+            42% { transform: rotate(-8deg); }
+            48%, 62%, 74% { transform: rotate(-34deg); }
+            55%, 68% { transform: rotate(-14deg); }
+            88%, 100% { transform: rotate(18deg); }
+        }
+        @keyframes fsVArmBWalk {
+            0% { transform: rotate(0deg); }
+            7% { transform: rotate(-14deg); }
+            14% { transform: rotate(16deg); }
+            21% { transform: rotate(-14deg); }
+            28% { transform: rotate(16deg); }
+            35% { transform: rotate(-12deg); }
+            42% { transform: rotate(8deg); }
+            48%, 60%, 72% { transform: rotate(-26deg); }
+            54%, 66% { transform: rotate(-6deg); }
+            88%, 100% { transform: rotate(22deg); }
+        }
+        @keyframes fsVArmStill {
+            0%, 40% { transform: rotate(0deg); }
+            48%, 62%, 74% { transform: rotate(-34deg); }
+            55%, 68% { transform: rotate(-14deg); }
+            88%, 100% { transform: rotate(18deg); }
+        }
+        .fs-v-leg-f { transform-origin: 62px 110px; animation: fsVLegF 4.4s ease-in-out both; }
+        .fs-v-leg-b { transform-origin: 42px 110px; animation: fsVLegB 4.4s ease-in-out both; }
+        .fs-v-arm-f-walk { transform-origin: 40px 82px; animation: fsVArmFWalk 4.4s ease-in-out both; }
+        .fs-v-arm-b-walk { transform-origin: 72px 78px; animation: fsVArmBWalk 4.4s ease-in-out both; }
+        .fs-v-arm-still { transform-origin: 40px 82px; animation: fsVArmStill 4.4s ease-in-out both; }
+        .fs-v-arm-b-still { transform-origin: 72px 78px; animation: fsVArmStill 4.4s ease-in-out both; }
+
+        /* Rigged Gunda Stalk Stride & Choke/Grab Arms */
+        @keyframes fsGLegF {
+            0%, 26% { transform: rotate(0deg); }
+            34% { transform: rotate(18deg); }
+            41% { transform: rotate(-12deg); }
+            48%, 76% { transform: rotate(-16deg); }
+            90%, 100% { transform: rotate(0deg); }
+        }
+        @keyframes fsGLegB {
+            0%, 26% { transform: rotate(0deg); }
+            34% { transform: rotate(-16deg); }
+            41% { transform: rotate(16deg); }
+            48%, 76% { transform: rotate(14deg); }
+            90%, 100% { transform: rotate(0deg); }
+        }
+        @keyframes fsGundaArmFront {
+            0%, 34% { transform: rotate(-48deg); }
+            42% { transform: rotate(-18deg); }
+            48%, 60%, 72% { transform: rotate(2deg); }
+            54%, 66% { transform: rotate(-7deg); }
+            88%, 100% { transform: rotate(-46deg); }
+        }
+        @keyframes fsGundaArmBack {
+            0%, 34% { transform: rotate(-44deg); }
+            42% { transform: rotate(-14deg); }
+            48%, 62%, 74% { transform: rotate(0deg); }
+            55%, 68% { transform: rotate(-8deg); }
+            88%, 100% { transform: rotate(-42deg); }
+        }
+        .fs-g-leg-f { transform-origin: 69px 107px; animation: fsGLegF 4.4s ease-in-out both; }
+        .fs-g-leg-b { transform-origin: 45px 107px; animation: fsGLegB 4.4s ease-in-out both; }
+        .fs-arm-strike { transform-origin: 58px 77px; animation: fsGundaArmFront 4.4s ease-in-out both; }
+        .fs-arm-strike-back { transform-origin: 36px 75px; animation: fsGundaArmBack 4.4s ease-in-out both; }
 
         @keyframes fsSweatPop {
             0%, 42% { opacity: 0; transform: translateY(4px) scale(0.5); }
@@ -985,13 +1083,6 @@
             92%, 100% { opacity: 0.16; transform: scale(1.18); }
         }
         .fs-impact-aura { transform-box: fill-box; transform-origin: center; animation: fsRimPulse 4.4s ease both; }
-
-        @keyframes fsGundaArmRelease {
-            0%, 42% { transform: rotate(-36deg); }
-            48%, 76% { transform: rotate(0deg); }
-            90%, 100% { transform: rotate(-42deg); }
-        }
-        .fs-arm-strike { transform-origin: 54px 76px; animation: fsGundaArmRelease 4.4s ease both; }
 
         /* 1. Stairwell Descent -> Flat Oak Floor Ambush (1200x675) */
         @keyframes fsCamStairs {
@@ -6896,16 +6987,21 @@
             function renderThreeQuarterGundaSVG(uid) {
                 return `
                     <ellipse cx="56" cy="150" rx="36" ry="6" fill="rgba(225,29,72,0.48)"/>
-                    <g class="fs-arm-strike">
-                        <path d="M35 74 L12 75 L-11 63" fill="none" stroke="#09090b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M35 74 L12 75 L-11 63" fill="none" stroke="#9f1239" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-                        <ellipse cx="-14" cy="62" rx="5.8" ry="4.5" fill="#09090b" stroke="#e11d48" stroke-width="1.4"/>
+                    <g class="fs-arm-strike-back">
+                        <path d="M36 75 L14 77 L-10 64" fill="none" stroke="#18181b" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M-2 68.5 L-7 66" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="-13" cy="62.5" r="5.4" fill="#27272a" stroke="#e11d48" stroke-width="1.3"/>
+                        <circle cx="-11" cy="59" r="2.3" fill="#27272a"/>
+                    </g>
+                    <g class="fs-g-leg-b">
+                        <path d="M38 106 L52 106 L44 144 L29 144 Z" fill="#18181b"/>
+                        <path d="M21 143 L45 143 L45 149 L19 148 Z" fill="#09090b" stroke="#71717a" stroke-width="1.2"/>
+                    </g>
+                    <g class="fs-g-leg-f">
+                        <path d="M62 106 L76 106 L86 144 L71 144 Z" fill="#18181b"/>
+                        <path d="M67 143 L91 143 L89 149 L67 149 Z" fill="#09090b" stroke="#71717a" stroke-width="1.2"/>
                     </g>
                     <path d="M40 94 L82 94 L100 124 Q64 128 36 122 Z" fill="#09090b" stroke="#be123c" stroke-width="1.5"/>
-                    <path d="M38 106 L52 106 L44 144 L29 144 Z" fill="#18181b"/>
-                    <path d="M21 143 L45 143 L45 149 L19 148 Z" fill="#09090b" stroke="#71717a" stroke-width="1.2"/>
-                    <path d="M62 106 L76 106 L86 144 L71 144 Z" fill="#18181b"/>
-                    <path d="M67 143 L91 143 L89 149 L67 149 Z" fill="#09090b" stroke="#71717a" stroke-width="1.2"/>
                     <path d="M30 72 C32 60, 82 60, 84 74 L82 114 L32 114 Z" fill="#18181b" stroke="#e11d48" stroke-width="1.8"/>
                     <path d="M36 67 L46 98 L39 99 L31 70 Z" fill="#e11d48"/>
                     <path d="M64 67 L46 98 L54 100 L72 72 Z" fill="#e11d48"/>
@@ -6926,134 +7022,69 @@
                         <ellipse cx="48" cy="29" rx="32" ry="4.8" fill="#09090b" stroke="#71717a" stroke-width="1.2"/>
                     </g>
                     <g class="fs-arm-strike">
-                        <path d="M56 77 L30 84 L-7 66" fill="none" stroke="#18181b" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M56 77 L30 84 L-7 66" fill="none" stroke="#e11d48" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <g transform="translate(-10, 65)">
-                            <ellipse cx="0" cy="0" rx="6.5" ry="4.8" fill="#09090b" stroke="#f43f5e" stroke-width="1.5"/>
-                            <path d="M-4 -3.5 L-9 -5 M-5 0 L-10 0 M-4 3.5 L-9 5" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round"/>
+                        <path d="M58 77 L31 85 L-5 66" fill="none" stroke="#18181b" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M58 77 L31 85 L-5 66" fill="none" stroke="#3f3f46" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+                        <path d="M2 70 L-3 67" fill="none" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round"/>
+                        <g transform="translate(-8, 64.5)">
+                            <circle cx="0" cy="0" r="5.8" fill="#27272a" stroke="#e11d48" stroke-width="1.4"/>
+                            <circle cx="1.5" cy="-3.8" r="2.6" fill="#27272a" stroke="#e11d48" stroke-width="1.0"/>
                         </g>
                     </g>
                 `;
             }
 
             function renderThreeQuarterVictimSVG(av, coverings, walkBob = true) {
+                const uid = ++avatarUidCounter;
                 const safeAv = av || {};
                 const cov = coverings || { hat: true, sunglasses: true, mask: true };
                 const shirt = safeAv.shirt || '#2563eb';
                 const pants = safeAv.pants || '#172554';
-                const hairColor = safeAv.hairColor || '#18181b';
-                const eyeColor = safeAv.eyeColor || '#09090b';
-                const isBald = !!safeAv.isBald;
-                const beard = safeAv.beard || 'none';
                 const bodyWrapCls = walkBob ? 'fs-walk-bob' : '';
-
-                const hairSvg = (cov.hat || isBald)
-                    ? ''
-                    : `<path d="M34 34 C34 15, 76 15, 76 34 C72 26, 65 24, 60 31 C56 24, 48 25, 43 33 C39 27, 36 28, 34 34 Z" fill="${hairColor}"/>`;
-
-                const hatSvg = cov.hat ? `
-                    <g transform="rotate(6 56 27)">
-                        <path d="M35 28 C35 10, 77 10, 77 28 Z" fill="#18181b" stroke="#52525b" stroke-width="1.3"/>
-                        <path d="M35.5 23.5 Q56 26.5 76.5 24 L76.5 27.5 Q56 30 35.5 27 Z" fill="#3f3f46"/>
-                        <ellipse cx="60" cy="28" rx="30" ry="4.4" fill="#09090b" stroke="#71717a" stroke-width="1.2"/>
-                    </g>
-                ` : '';
-
-                const eyesSvg = cov.sunglasses ? `
-                    <g>
-                        <rect x="44" y="34" width="15" height="9.5" rx="2.5" fill="#09090b" stroke="#e4e4e7" stroke-width="1.3"/>
-                        <rect x="62" y="34" width="12" height="9" rx="2.5" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
-                        <line x1="59" y1="38" x2="62" y2="38" stroke="#e4e4e7" stroke-width="1.4"/>
-                        <line x1="36" y1="38.5" x2="44" y2="38" stroke="#e4e4e7" stroke-width="1.4"/>
-                        <path d="M46 36 L52 36 L48.5 41.5 L45.5 41.5 Z" fill="#ffffff" opacity="0.22"/>
-                        <g class="dead-eyes-ko" stroke="#f43f5e" stroke-width="2.3" stroke-linecap="round">
-                            <line x1="48" y1="35.8" x2="54.5" y2="41.5"/><line x1="54.5" y1="35.8" x2="48" y2="41.5"/>
-                            <line x1="65" y1="35.8" x2="71" y2="41.2"/><line x1="71" y1="35.8" x2="65" y2="41.2"/>
-                        </g>
-                    </g>
-                ` : `
-                    <g class="dead-eyes-live">
-                        <ellipse cx="51" cy="39" rx="5.2" ry="5.8" fill="#ffffff"/>
-                        <ellipse cx="68" cy="39" rx="4.2" ry="5.5" fill="#ffffff"/>
-                        <circle cx="52.5" cy="39.3" r="3.0" fill="${eyeColor}"/>
-                        <circle cx="69" cy="39.3" r="2.6" fill="${eyeColor}"/>
-                        <circle cx="52.8" cy="39.3" r="1.4" fill="#09090b"/>
-                        <circle cx="69.2" cy="39.3" r="1.2" fill="#09090b"/>
-                    </g>
-                    <g class="dead-eyes-ko" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round">
-                        <line x1="47" y1="35" x2="55" y2="43"/><line x1="55" y1="35" x2="47" y2="43"/>
-                        <line x1="64" y1="35" x2="71" y2="43"/><line x1="71" y1="35" x2="64" y2="43"/>
-                    </g>
-                `;
-
-                const beardMouthSvg = cov.mask ? `
-                    <path d="M43 45 Q60 42 77 45 L75 58 Q61 64 46 58 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
-                    <path d="M51 50 Q62 52 72 49.5" fill="none" stroke="#475569" stroke-width="1.2"/>
-                ` : `
-                    ${beard === 'mustache' ? `
-                        <path d="M52 49 Q57 46 62 48.5 Q67 46 72 49 Q67 51 62 49.8 Q57 51 52 49 Z" fill="${isBald ? '#27272a' : hairColor}"/>
-                    ` : beard === 'full' ? `
-                        <path d="M40 44 C41 56, 51 63, 62 63.5 C71 63, 77 56, 77 44 C73 49, 67 51, 61 51 C53 51, 46 49, 40 44 Z" fill="${isBald ? '#27272a' : hairColor}"/>
-                    ` : ''}
-                    <ellipse cx="62" cy="54" rx="4.5" ry="3.5" fill="#09090b" stroke="#be123c" stroke-width="1.3"/>
-                `;
+                const legFCls = walkBob ? 'fs-v-leg-f' : '';
+                const legBCls = walkBob ? 'fs-v-leg-b' : '';
+                const armFCls = walkBob ? 'fs-v-arm-f-walk' : 'fs-v-arm-still';
+                const armBCls = walkBob ? 'fs-v-arm-b-walk' : 'fs-v-arm-b-still';
+                const skinId = `fs-${uid}-skin`;
 
                 return `
+                    <defs>
+                        <linearGradient id="${skinId}" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fde6d2"/>
+                            <stop offset="100%" stop-color="#f2be99"/>
+                        </linearGradient>
+                    </defs>
                     <g class="${bodyWrapCls}">
                         <ellipse cx="52" cy="148" rx="30" ry="5.5" fill="rgba(0,0,0,0.58)"/>
-                        <path d="M35 110 L49 110 L39 143 L26 143 Z" fill="${pants}"/>
-                        <path d="M22 141 L40 141 L41 147 Q30 149 20 146 Z" fill="#09090b" stroke="#71717a" stroke-width="1"/>
-                        <line x1="23" y1="146" x2="39" y2="146" stroke="#f4f4f5" stroke-width="1.6"/>
-                        <path d="M55 110 L69 110 L75 143 L62 143 Z" fill="${pants}"/>
-                        <path d="M60 141 L79 141 Q82 146 74 148 L60 148 Z" fill="#09090b" stroke="#71717a" stroke-width="1"/>
-                        <line x1="61" y1="146" x2="77" y2="146" stroke="#f4f4f5" stroke-width="1.6"/>
-                        <path d="M72 78 L88 78 L96 64" fill="none" stroke="${shirt}" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
-                        <circle cx="97" cy="62" r="4.8" fill="#eab38f"/>
+                        <g class="${legBCls}">
+                            <path d="M35 110 L49 110 L39 143 L26 143 Z" fill="${pants}"/>
+                            <path d="M22 141 L40 141 L41 147 Q30 149 20 146 Z" fill="#09090b" stroke="#71717a" stroke-width="1"/>
+                            <line x1="23" y1="146" x2="39" y2="146" stroke="#f4f4f5" stroke-width="1.6"/>
+                        </g>
+                        <g class="${legFCls}">
+                            <path d="M55 110 L69 110 L75 143 L62 143 Z" fill="${pants}"/>
+                            <path d="M60 141 L79 141 Q82 146 74 148 L60 148 Z" fill="#09090b" stroke="#71717a" stroke-width="1"/>
+                            <line x1="61" y1="146" x2="77" y2="146" stroke="#f4f4f5" stroke-width="1.6"/>
+                        </g>
+                        <g class="${armBCls}">
+                            <path d="M72 78 L84 86 L91 74" fill="none" stroke="${shirt}" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+                            <circle cx="92" cy="72.5" r="5" fill="#eab38f"/>
+                        </g>
                         <path d="M30 78 C30 66, 78 66, 78 78 L73 112 L34 112 Z" fill="${shirt}" stroke="#09090b" stroke-width="1" stroke-opacity="0.35"/>
                         <path d="M54 71 L68 92 L58 94 L49 71 Z" fill="#18181b"/>
                         <rect x="34" y="106" width="39" height="5" rx="1.2" fill="#09090b"/>
                         <rect x="57" y="105.5" width="7" height="6" rx="1" fill="#fbbf24"/>
-                        <path d="M40 82 L55 92 L79 73" fill="none" stroke="${shirt}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="80" cy="72" r="5" fill="#fde6d2"/>
-                        <rect x="46" y="57" width="14" height="14" rx="4" fill="#eab38f"/>
-                        <ellipse cx="34" cy="41" rx="4.2" ry="6.2" fill="#eab38f"/>
-                        <path d="M36 37 C36 18, 76 18, 77 38 C78 53, 68 62, 57 64 C44 62, 36 52, 36 37 Z" fill="#fde6d2"/>
-                        ${hairSvg}
-                        ${eyesSvg}
-                        <!-- Subtle 3/4 Nose -->
-                        <path d="M62 40.5 L65 44.5 L61 45" fill="none" stroke="#c2835a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-                        <g class="fs-sweat-fx">
-                            <path d="M27 28 C24 33, 24 38, 27 38 C30 38, 30 33, 27 28 Z" fill="#38bdf8"/>
-                            <path d="M32 16 C29 21, 29 25, 32 25 C35 25, 35 21, 32 16 Z" fill="#38bdf8"/>
+                        <g class="${armFCls}">
+                            <path d="M40 82 L54 93 L74 79" fill="none" stroke="${shirt}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="75.5" cy="77.5" r="5.3" fill="#fde6d2"/>
                         </g>
-                        ${(() => {
-                            if (cov.mask) {
-                                return `
-                                    <path d="M36 44 L43 47" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round"/>
-                                    <path d="M42.5 44.5 Q60 41.5 77.5 44.5 L75.5 58.5 Q61 64.5 44.5 58.5 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
-                                    <path d="M51 50 Q62 52 72 49.5" fill="none" stroke="#475569" stroke-width="1.2"/>
-                                `;
-                            }
-                            const bColor = isBald ? '#27272a' : hairColor;
-                            const facialHair = beard === 'mustache'
-                                ? `<path d="M52 47.5 Q57 44.5 62 47 Q67 44.5 72 47.5 Q67 49.2 62 48.2 Q57 49.2 52 47.5 Z" fill="${bColor}"/>`
-                                : beard === 'full'
-                                    ? `<path d="M40 43.5 C41 56, 51 63.2, 62 63.8 C71 63.2, 77 56, 77 43.5 C73 48.2, 67 50, 61 50 C53 50, 46 48.2, 40 43.5 Z" fill="${bColor}"/>`
-                                    : '';
-                            const liveMouth = `
-                                <g class="dead-eyes-live">
-                                    <rect x="55" y="49.8" width="11.5" height="4.2" rx="2" fill="#f8fafc" stroke="#18181b" stroke-width="1.15"/>
-                                    <line x1="56.5" y1="51.9" x2="65" y2="51.9" stroke="#94a3b8" stroke-width="0.85"/>
-                                </g>
-                            `;
-                            const koMouth = `
-                                <g class="dead-eyes-ko">
-                                    <path d="M55.5 53 Q60.8 49.5 66 53" fill="none" stroke="${beard === 'full' ? '#fde6d2' : '#18181b'}" stroke-width="2" stroke-linecap="round"/>
-                                </g>
-                            `;
-                            return facialHair + liveMouth + koMouth;
-                        })()}
-                        ${hatSvg}
+                        <rect x="46" y="57" width="14" height="14" rx="4" fill="#eab38f"/>
+                        <g class="fs-sweat-fx">
+                            <path d="M25 29 C22 34, 22 39, 25 39 C28 39, 28 34, 25 29 Z" fill="#38bdf8"/>
+                            <path d="M30 17 C27 22, 27 26, 30 26 C33 26, 33 22, 30 17 Z" fill="#38bdf8"/>
+                        </g>
+                        <g transform="translate(0, 6)">
+                            ${renderAvatarHeadSVG(safeAv, skinId, cov, false, true, true)}
+                        </g>
                     </g>
                 `;
             }
@@ -8137,7 +8168,7 @@
                 `;
             }
 
-            function renderAvatarHeadSVG(safeAv, skinGradId, coverings, animateCoverOn = false, deadState = false) {
+            function renderAvatarHeadSVG(safeAv, skinGradId, coverings, animateCoverOn = false, deadState = false, scaredState = false) {
                 const hairColor = safeAv.hairColor || '#18181b';
                 const eyeColor = safeAv.eyeColor || '#3b82f6';
                 const isBald = !!safeAv.isBald;
@@ -8213,8 +8244,13 @@
                                 ` : `
                                     <g class="${deadState ? 'dead-eyes-live' : ''}">
                                         <!-- Eyebrows -->
-                                        <path d="M38 28.5 Q43 26.5 48 28.5" fill="none" stroke="${isBald ? '#3f3f46' : hairColor}" stroke-width="1.8" stroke-linecap="round"/>
-                                        <path d="M58 28.5 Q63 26.5 68 28.5" fill="none" stroke="${isBald ? '#3f3f46' : hairColor}" stroke-width="1.8" stroke-linecap="round"/>
+                                        ${scaredState ? `
+                                            <path d="M38 29 Q43 27.8 48 26.5" fill="none" stroke="${isBald ? '#3f3f46' : hairColor}" stroke-width="1.8" stroke-linecap="round"/>
+                                            <path d="M58 26.5 Q63 27.8 68 29" fill="none" stroke="${isBald ? '#3f3f46' : hairColor}" stroke-width="1.8" stroke-linecap="round"/>
+                                        ` : `
+                                            <path d="M38 28.5 Q43 26.5 48 28.5" fill="none" stroke="${isBald ? '#3f3f46' : hairColor}" stroke-width="1.8" stroke-linecap="round"/>
+                                            <path d="M58 28.5 Q63 26.5 68 28.5" fill="none" stroke="${isBald ? '#3f3f46' : hairColor}" stroke-width="1.8" stroke-linecap="round"/>
+                                        `}
                                         <!-- Sclera & Iris -->
                                         <ellipse cx="43" cy="35" rx="5.2" ry="5.5" fill="#ffffff"/>
                                         <ellipse cx="63" cy="35" rx="5.2" ry="5.5" fill="#ffffff"/>
@@ -8245,12 +8281,18 @@
                         ${(animateCoverOn || !cov.mask) ? `
                             ${beard === 'mustache' ? `
                                 <path d="M44 46.5 Q48.5 43.5 53 45.8 Q57.5 43.5 62 46.5 Q57.5 48 53 46.8 Q48.5 48 44 46.5 Z" fill="${isBald ? '#27272a' : hairColor}"/>
-                                ${deadState ? `<ellipse cx="53" cy="50.5" rx="3" ry="2.2" fill="#09090b" stroke="#be123c" stroke-width="1"/>` : `<path d="M49 50 Q53 51.8 57 50" fill="none" stroke="#be123c" stroke-width="1.4" stroke-linecap="round"/>`}
+                                ${scaredState && deadState
+                                    ? `<g class="dead-eyes-live"><path d="M49 50.8 Q53 49.4 57 50.8" fill="none" stroke="#be123c" stroke-width="1.4" stroke-linecap="round"/></g><g class="dead-eyes-ko"><ellipse cx="53" cy="50.5" rx="2.7" ry="2.0" fill="#09090b" stroke="#be123c" stroke-width="1"/></g>`
+                                    : (deadState ? `<ellipse cx="53" cy="50.5" rx="3" ry="2.2" fill="#09090b" stroke="#be123c" stroke-width="1"/>` : `<path d="M49 50 Q53 51.8 57 50" fill="none" stroke="#be123c" stroke-width="1.4" stroke-linecap="round"/>`)}
                             ` : beard === 'full' ? `
                                 <path d="M35 42 C35 53, 43 57.5, 53 58 C63 57.5, 71 53, 71 42 C67 46.5, 61 48, 53 48 C45 48, 39 46.5, 35 42 Z" fill="${isBald ? '#27272a' : hairColor}"/>
-                                ${deadState ? `<ellipse cx="53" cy="50.2" rx="3.1" ry="2.2" fill="#09090b" stroke="#fde6d2" stroke-width="1"/>` : `<path d="M48 49.5 Q53 51 58 49.5" fill="none" stroke="#fde6d2" stroke-width="1.4" stroke-linecap="round"/>`}
+                                ${scaredState && deadState
+                                    ? `<g class="dead-eyes-live"><path d="M49 50.6 Q53 49.4 57 50.6" fill="none" stroke="#eab38f" stroke-width="1.35" stroke-linecap="round"/></g><g class="dead-eyes-ko"><ellipse cx="53" cy="50.4" rx="2.7" ry="2.0" fill="#09090b" stroke="#eab38f" stroke-width="1"/></g>`
+                                    : (deadState ? `<ellipse cx="53" cy="50.2" rx="3.1" ry="2.2" fill="#09090b" stroke="#fde6d2" stroke-width="1"/>` : `<path d="M48 49.5 Q53 51 58 49.5" fill="none" stroke="#fde6d2" stroke-width="1.4" stroke-linecap="round"/>`)}
                             ` : `
-                                ${deadState ? `<ellipse cx="53" cy="49.5" rx="3.2" ry="2.6" fill="#09090b" stroke="#be123c" stroke-width="1.2"/>` : `<path d="M48 48.5 Q53 51.5 58.5 48" fill="none" stroke="#be123c" stroke-width="1.6" stroke-linecap="round"/>`}
+                                ${scaredState && deadState
+                                    ? `<g class="dead-eyes-live"><path d="M48.5 50.2 Q53 48.6 57.5 50.2" fill="none" stroke="#be123c" stroke-width="1.5" stroke-linecap="round"/></g><g class="dead-eyes-ko"><ellipse cx="53" cy="49.8" rx="2.9" ry="2.2" fill="#09090b" stroke="#be123c" stroke-width="1.1"/></g>`
+                                    : (deadState ? `<ellipse cx="53" cy="49.5" rx="3.2" ry="2.6" fill="#09090b" stroke="#be123c" stroke-width="1.2"/>` : `<path d="M48 48.5 Q53 51.5 58.5 48" fill="none" stroke="#be123c" stroke-width="1.6" stroke-linecap="round"/>`)}
                             `}
                         ` : ''}
                         ${cov.mask ? `
