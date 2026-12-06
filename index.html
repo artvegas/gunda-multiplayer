@@ -1233,22 +1233,21 @@
 
         /* 1. Stairwell Descent -> Flat Oak Floor Ambush (1200x675) */
         @keyframes fsCamStairs {
-            0% { transform: translate(6px, -16px) scale(1.10); }
-            34% { transform: translate(-36px, -44px) scale(1.18); }
+            0% { transform: translate(115px, -54px) scale(1.34); }
+            34% { transform: translate(35px, -62px) scale(1.40); }
             48% { transform: translate(-45px, -108px) scale(1.74); }
             78% { transform: translate(-48px, -112px) scale(1.80); }
-            90%, 100% { transform: translate(-25px, -204px) scale(1.24); }
+            90%, 100% { transform: translate(-18px, -214px) scale(1.26); }
         }
         @keyframes fsVStairs {
-            0% { opacity: 0; transform: translate(144px, 92px); }
-            12% { opacity: 1; transform: translate(172px, 128px); }
-            28% { opacity: 1; transform: translate(368px, 274px); }
-            38% { opacity: 1; transform: translate(452px, 326px); }
-            48% { opacity: 1; transform: translate(678px, 386px); }
-            58% { opacity: 1; transform: translate(681px, 384px) rotate(-3deg); }
-            67% { opacity: 1; transform: translate(677px, 383px) rotate(2deg); }
-            76% { opacity: 1; transform: translate(681px, 384px) rotate(-4deg); }
-            88%, 100% { opacity: 1; transform: translate(745px, 376px) rotate(-88deg); }
+            0% { transform: translate(164px, 126px); }
+            28% { transform: translate(368px, 274px); }
+            38% { transform: translate(452px, 326px); }
+            48% { transform: translate(678px, 386px); }
+            58% { transform: translate(681px, 384px) rotate(-3deg); }
+            67% { transform: translate(677px, 383px) rotate(2deg); }
+            76% { transform: translate(681px, 384px) rotate(-4deg); }
+            88%, 100% { transform: translate(745px, 376px) rotate(-88deg); }
         }
         @keyframes fsGStairs {
             0%, 30% { opacity: 0.3; transform: translate(980px, 384px); }
@@ -8291,8 +8290,6 @@
                             <rect x="-120" y="-120" width="1440" height="${ceilY + 120}" fill="#5c3416"/>
                             ${[68, 96, 124].map(cy => `<line x1="-120" y1="${cy}" x2="1320" y2="${cy}" stroke="#46250f" stroke-width="1.6" opacity="0.78"/><line x1="-120" y1="${cy + 2}" x2="1320" y2="${cy + 2}" stroke="#8b5324" stroke-width="1" opacity="0.45"/>`).join('')}
                             <rect x="-120" y="${ceilY - 8}" width="1440" height="12" fill="#7c4b26" stroke="#3b1d0b" stroke-width="1.8"/>
-                            <!-- Warm Stairwell Alcove Ceiling Opening Above Top Steps -->
-                            <rect x="148" y="${ceilY}" width="146" height="44" fill="#3a1f0d" stroke="#5c3416" stroke-width="1.5"/>
                             <ellipse cx="360" cy="${ceilY - 4}" rx="12" ry="3.5" fill="#fef08a"/>
                             <ellipse cx="660" cy="${ceilY - 4}" rx="12" ry="3.5" fill="#fef08a"/>
                             <ellipse cx="360" cy="${ceilY + 14}" rx="95" ry="22" fill="rgba(253,224,71,0.14)" class="fs-lantern-pulse"/>
@@ -9739,10 +9736,6 @@
                     `,
                     fgSvg: `
                         <g>
-                            <!-- 2nd Floor Stairwell Opening Ceiling Fascia & Floor Slab Above Top Steps (No Empty Void Above!) -->
-                            <rect x="132" y="106" width="164" height="44" fill="#4d2a12" stroke="#2b1608" stroke-width="2"/>
-                            <rect x="132" y="102" width="164" height="9" fill="#9c6430" stroke="#46250f" stroke-width="1.5"/>
-                            <rect x="132" y="144" width="164" height="9" fill="#7c4b26" stroke="#3b1d0b" stroke-width="1.6"/>
                             <g fill="#b47b42" stroke="#5c3416" stroke-width="1.4">
                                 ${[0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${168 + i * 44}" y="${188 + i * 32}" width="11" height="72" rx="4"/>`).join('')}
                             </g>
