@@ -1240,14 +1240,15 @@
             90%, 100% { transform: translate(-25px, -204px) scale(1.24); }
         }
         @keyframes fsVStairs {
-            0% { transform: translate(148px, 114px); }
-            28% { transform: translate(368px, 274px); }
-            38% { transform: translate(452px, 326px); }
-            48% { transform: translate(678px, 386px); }
-            58% { transform: translate(681px, 384px) rotate(-3deg); }
-            67% { transform: translate(677px, 383px) rotate(2deg); }
-            76% { transform: translate(681px, 384px) rotate(-4deg); }
-            88%, 100% { transform: translate(745px, 376px) rotate(-88deg); }
+            0% { opacity: 0; transform: translate(144px, 92px); }
+            12% { opacity: 1; transform: translate(172px, 128px); }
+            28% { opacity: 1; transform: translate(368px, 274px); }
+            38% { opacity: 1; transform: translate(452px, 326px); }
+            48% { opacity: 1; transform: translate(678px, 386px); }
+            58% { opacity: 1; transform: translate(681px, 384px) rotate(-3deg); }
+            67% { opacity: 1; transform: translate(677px, 383px) rotate(2deg); }
+            76% { opacity: 1; transform: translate(681px, 384px) rotate(-4deg); }
+            88%, 100% { opacity: 1; transform: translate(745px, 376px) rotate(-88deg); }
         }
         @keyframes fsGStairs {
             0%, 30% { opacity: 0.3; transform: translate(980px, 384px); }
@@ -7695,13 +7696,13 @@
                         <ellipse cx="64" cy="6.5" rx="4" ry="2.2" fill="#5c3416" opacity="0.55"/>
                         <ellipse cx="192" cy="18" rx="4.5" ry="2.2" fill="#5c3416" opacity="0.52"/>
                     </pattern>
-                    <!-- Irregular Natural Charcoal-Slate Flagstone Foyer Tiles -->
-                    <pattern id="slateFlagstone_${uid}" width="112" height="68" patternUnits="userSpaceOnUse">
-                        <rect x="0" y="0" width="112" height="68" fill="#1e293b"/>
-                        <polygon points="4,4 44,2 52,28 24,34 2,24" fill="#334155" stroke="#64748b" stroke-width="1"/>
-                        <polygon points="48,4 106,3 108,30 76,34 55,26" fill="#273549" stroke="#64748b" stroke-width="1"/>
-                        <polygon points="3,28 26,38 56,31 48,64 6,62" fill="#2d3b4f" stroke="#64748b" stroke-width="1"/>
-                        <polygon points="58,31 108,33 105,64 52,63" fill="#3f4d63" stroke="#64748b" stroke-width="1"/>
+                    <!-- Subtle Natural Charcoal-Slate Mud-Pad Stone Tiles (Compact Entry Doorway Area) -->
+                    <pattern id="slateFlagstone_${uid}" width="56" height="34" patternUnits="userSpaceOnUse">
+                        <rect x="0" y="0" width="56" height="34" fill="#18202c"/>
+                        <polygon points="2,2 22,1 26,14 12,17 1,12" fill="#273244" stroke="#0f172a" stroke-width="1"/>
+                        <polygon points="25,2 53,1.5 54,15 38,17 28,13" fill="#212b3a" stroke="#0f172a" stroke-width="1"/>
+                        <polygon points="1.5,14 13,19 28,15.5 24,32 3,31" fill="#243040" stroke="#0f172a" stroke-width="1"/>
+                        <polygon points="29,15.5 54,16.5 52.5,32 26,31.5" fill="#2d394b" stroke="#0f172a" stroke-width="1"/>
                     </pattern>
                     <!-- Pitched Wooden Shingle Cabin Roof Pattern -->
                     <pattern id="cabinRoof_${uid}" width="44" height="20" patternUnits="userSpaceOnUse">
@@ -8283,17 +8284,19 @@
                         break;
                     }
                     case 'stairwell': {
-                        const ceilY = floorY - 300;
+                        const ceilY = floorY - 378; // Tall airy 1.5-story cabin foyer ceiling cleanly closing off above stairs (y=156)
                         parts.push(`
-                            <!-- Natural Honey-Pine Plank Walls + Ceiling + Recessed Puck Lights -->
+                            <!-- Natural Honey-Pine Plank Walls + Tongue-and-Groove Ceiling + Recessed Lights -->
                             <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="url(#honeyPinePlankWall_${uid})"/>
                             <rect x="-120" y="-120" width="1440" height="${ceilY + 120}" fill="#5c3416"/>
-                            ${[76, 110, 144, 178, 208].map(cy => `<line x1="-120" y1="${cy}" x2="1320" y2="${cy}" stroke="#46250f" stroke-width="1.6" opacity="0.78"/><line x1="-120" y1="${cy + 2}" x2="1320" y2="${cy + 2}" stroke="#8b5324" stroke-width="1" opacity="0.45"/>`).join('')}
+                            ${[68, 96, 124].map(cy => `<line x1="-120" y1="${cy}" x2="1320" y2="${cy}" stroke="#46250f" stroke-width="1.6" opacity="0.78"/><line x1="-120" y1="${cy + 2}" x2="1320" y2="${cy + 2}" stroke="#8b5324" stroke-width="1" opacity="0.45"/>`).join('')}
                             <rect x="-120" y="${ceilY - 8}" width="1440" height="12" fill="#7c4b26" stroke="#3b1d0b" stroke-width="1.8"/>
-                            <ellipse cx="360" cy="${ceilY - 6}" rx="12" ry="3.5" fill="#fef08a"/>
-                            <ellipse cx="660" cy="${ceilY - 6}" rx="12" ry="3.5" fill="#fef08a"/>
-                            <ellipse cx="360" cy="${ceilY + 10}" rx="95" ry="22" fill="rgba(253,224,71,0.16)" class="fs-lantern-pulse"/>
-                            <ellipse cx="660" cy="${ceilY + 10}" rx="85" ry="20" fill="rgba(253,224,71,0.14)" class="fs-lantern-pulse"/>
+                            <!-- Warm Stairwell Alcove Ceiling Opening Above Top Steps -->
+                            <rect x="148" y="${ceilY}" width="146" height="44" fill="#3a1f0d" stroke="#5c3416" stroke-width="1.5"/>
+                            <ellipse cx="360" cy="${ceilY - 4}" rx="12" ry="3.5" fill="#fef08a"/>
+                            <ellipse cx="660" cy="${ceilY - 4}" rx="12" ry="3.5" fill="#fef08a"/>
+                            <ellipse cx="360" cy="${ceilY + 14}" rx="95" ry="22" fill="rgba(253,224,71,0.14)" class="fs-lantern-pulse"/>
+                            <ellipse cx="660" cy="${ceilY + 14}" rx="85" ry="20" fill="rgba(253,224,71,0.12)" class="fs-lantern-pulse"/>
                             <!-- Open Bedroom / Hallway Doorway on Left Beyond Log Column -->
                             <g transform="translate(52, ${floorY - 196})">
                                 <rect x="-6" y="-6" width="84" height="202" rx="2" fill="#c8945c" stroke="#78481d" stroke-width="2.2"/>
@@ -8303,7 +8306,7 @@
                                 <ellipse cx="48" cy="24" rx="28" ry="18" fill="rgba(253,224,71,0.22)"/>
                             </g>
                             <!-- Framed Cabin Sunset/Lake Art Above Stairs + Small Forest Art Visible Behind Open Risers -->
-                            <g transform="translate(416, ${floorY - 268})">
+                            <g transform="translate(362, ${floorY - 344})">
                                 <rect x="-5" y="-5" width="98" height="72" rx="2" fill="#1e0d04" stroke="#78350f" stroke-width="2.2"/>
                                 <rect x="0" y="0" width="88" height="62" fill="#334155"/>
                                 <rect x="0" y="0" width="88" height="28" fill="#d97706" opacity="0.52"/>
@@ -8315,16 +8318,25 @@
                                 ${renderPineTreeSVG(22, 46, 32, 10, '#1e4631', '#10261b', false)}
                                 ${renderPineTreeSVG(46, 46, 36, 11, '#25543b', '#10261b', false)}
                             </g>
-                            <!-- Slate Flagstone Foyer Floor + Left Hardwood Floor Transition -->
-                            <rect x="-120" y="${floorY}" width="380" height="280" fill="url(#oakFloor_${uid})"/>
-                            <rect x="240" y="${floorY}" width="1080" height="280" fill="url(#slateFlagstone_${uid})"/>
+                            <!-- Warm Honey-Oak Hardwood Main Foyer Floor + Woven Cabin Carpet + Small Entry Slate Tile Pad Only by Front Door -->
+                            <rect x="-120" y="${floorY}" width="1440" height="280" fill="url(#oakFloor_${uid})"/>
+                            <!-- Compact Slate Mud-Tile Entry Landing Strictly Under Front Window & Door -->
+                            <rect x="810" y="${floorY}" width="242" height="76" rx="2" fill="url(#slateFlagstone_${uid})" stroke="#5c3416" stroke-width="2.4"/>
+                            <line x1="810" y1="${floorY}" x2="810" y2="${floorY + 76}" stroke="#92400e" stroke-width="3"/>
+                            <!-- Plush Woven Lodge Area Carpet Across Main Lobby Walkway -->
+                            <g transform="translate(242, ${floorY + 6})">
+                                <rect x="0" y="0" width="532" height="68" rx="4" fill="#6b1414" stroke="#b45309" stroke-width="2"/>
+                                <rect x="10" y="7" width="512" height="54" rx="2" fill="#7f1d1d" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="10 5"/>
+                                <rect x="24" y="15" width="484" height="38" fill="none" stroke="#fef3c7" stroke-width="1" opacity="0.52"/>
+                                ${[90, 190, 290, 390, 470].map(dx => `<polygon points="${dx},22 ${dx + 14},34 ${dx},46 ${dx - 14},34" fill="#14532d" stroke="#d97706" stroke-width="1" opacity="0.82"/>`).join('')}
+                            </g>
                             <line x1="-120" y1="${floorY}" x2="1320" y2="${floorY}" stroke="#46250f" stroke-width="3"/>
                             <!-- Floor-to-Ceiling Peeled Round Log Support Columns (Left & Stair Landing) -->
                             <rect x="132" y="${ceilY}" width="20" height="${floorY - ceilY}" rx="4" fill="#a87038" stroke="#5c3416" stroke-width="1.8"/>
                             <line x1="138" y1="${ceilY + 4}" x2="138" y2="${floorY - 4}" stroke="#d9a566" stroke-width="3.5" opacity="0.65"/>
                             <rect x="466" y="${ceilY}" width="20" height="${floorY - ceilY}" rx="4" fill="#a87038" stroke="#5c3416" stroke-width="1.8"/>
                             <line x1="472" y1="${ceilY + 4}" x2="472" y2="${floorY - 4}" stroke="#d9a566" stroke-width="3.5" opacity="0.65"/>
-                            <!-- Lower Horizontal Peeled-Log Safety Balustrade + Carved Wood Accent Table & Cascading Houseplant -->
+                            <!-- Lower Horizontal Peeled-Log Safety Balustrade -->
                             <g>
                                 <rect x="150" y="${floorY - 108}" width="318" height="12" rx="4" fill="#b07b42" stroke="#5c3416" stroke-width="1.6"/>
                                 <rect x="150" y="${floorY - 24}" width="318" height="12" rx="4" fill="#9c6430" stroke="#5c3416" stroke-width="1.6"/>
@@ -8332,15 +8344,47 @@
                                     <rect x="${sx}" y="${floorY - 96}" width="12" height="72" rx="4" fill="#b47b42" stroke="#6b3e1b" stroke-width="1.2"/>
                                     <line x1="${sx + 4}" y1="${floorY - 94}" x2="${sx + 4}" y2="${floorY - 26}" stroke="#e2b478" stroke-width="2" opacity="0.5"/>
                                 `).join('')}
-                                <g transform="translate(160, ${floorY - 82})">
-                                    <rect x="6" y="34" width="66" height="6" rx="2" fill="#5c3416"/>
-                                    <line x1="16" y1="40" x2="12" y2="82" stroke="#46250f" stroke-width="3.5"/>
-                                    <line x1="62" y1="40" x2="66" y2="82" stroke="#46250f" stroke-width="3.5"/>
-                                    <ellipse cx="38" cy="28" rx="24" ry="12" fill="#15803d"/>
-                                    <ellipse cx="22" cy="36" rx="16" ry="10" fill="#16a34a"/>
-                                    <ellipse cx="52" cy="38" rx="18" ry="12" fill="#22c55e" opacity="0.88"/>
-                                    <path d="M20 34 Q14 54 18 66 M38 34 Q42 56 36 68 M54 36 Q60 54 56 64" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
-                                </g>
+                            </g>
+                            <!-- Detailed Turned-Leg Side Table & Botanical Layered Potted Fern/Ivy -->
+                            <g transform="translate(158, ${floorY - 88})">
+                                <!-- Turned Wood Accent Table -->
+                                <rect x="6" y="38" width="54" height="5" rx="1.5" fill="#78350f" stroke="#451a03" stroke-width="1.2"/>
+                                <rect x="10" y="43" width="46" height="4" fill="#451a03"/>
+                                <line x1="15" y1="47" x2="13" y2="88" stroke="#5c3416" stroke-width="3.2" stroke-linecap="round"/>
+                                <line x1="51" y1="47" x2="53" y2="88" stroke="#5c3416" stroke-width="3.2" stroke-linecap="round"/>
+                                <line x1="14" y1="72" x2="52" y2="72" stroke="#451a03" stroke-width="2.2"/>
+                                <!-- Ceramic Planter Pot & Saucer -->
+                                <ellipse cx="33" cy="38" rx="13" ry="2.2" fill="#475569"/>
+                                <polygon points="22,22 44,22 40,37 26,37" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.2"/>
+                                <rect x="20" y="19" width="26" height="4" rx="1.5" fill="#254875" stroke="#0f172a" stroke-width="1"/>
+                                <!-- Detailed Layered Botanical Fern Fronds & Cascading Leaf Trails -->
+                                <path d="M33 20 Q20 2 8 10 Q18 14 33 20 Z" fill="#14532d"/>
+                                <path d="M33 20 Q46 2 58 10 Q48 14 33 20 Z" fill="#14532d"/>
+                                <path d="M33 20 Q28 -2 33 -4 Q38 -2 33 20 Z" fill="#166534"/>
+                                <path d="M32 21 Q16 8 12 22 Q20 18 32 21 Z" fill="#15803d"/>
+                                <path d="M34 21 Q50 8 54 22 Q46 18 34 21 Z" fill="#15803d"/>
+                                <path d="M31 21 Q22 6 24 -1 Q29 8 31 21 Z" fill="#22c55e" opacity="0.85"/>
+                                <path d="M35 21 Q44 6 42 -1 Q37 8 35 21 Z" fill="#22c55e" opacity="0.85"/>
+                                <path d="M26 22 Q16 32 14 48 M33 22 Q32 36 30 52 M40 22 Q48 34 49 48" fill="none" stroke="#166534" stroke-width="1.4"/>
+                                <ellipse cx="15" cy="34" rx="3.2" ry="2" fill="#15803d" transform="rotate(-30 15 34)"/>
+                                <ellipse cx="14" cy="44" rx="3" ry="1.8" fill="#22c55e" transform="rotate(-20 14 44)"/>
+                                <ellipse cx="31" cy="38" rx="3.2" ry="2" fill="#22c55e"/>
+                                <ellipse cx="30" cy="49" rx="2.8" ry="1.8" fill="#15803d"/>
+                                <ellipse cx="48" cy="35" rx="3.2" ry="2" fill="#15803d" transform="rotate(28 48 35)"/>
+                                <ellipse cx="49" cy="45" rx="3" ry="1.8" fill="#22c55e" transform="rotate(20 49 45)"/>
+                            </g>
+                            <!-- Cozy Compact 2-Seat Cabin Loveseat Couch Next to Plant Table -->
+                            <g transform="translate(236, ${floorY - 60})">
+                                <rect x="10" y="52" width="7" height="8" rx="1" fill="#291408"/>
+                                <rect x="121" y="52" width="7" height="8" rx="1" fill="#291408"/>
+                                <rect x="6" y="4" width="126" height="48" rx="7" fill="#5c1919" stroke="#881337" stroke-width="2"/>
+                                <rect x="18" y="26" width="49" height="18" rx="3" fill="#7f1d1d" stroke="#be123c" stroke-width="1.2"/>
+                                <rect x="71" y="26" width="49" height="18" rx="3" fill="#7f1d1d" stroke="#be123c" stroke-width="1.2"/>
+                                <rect x="0" y="16" width="16" height="36" rx="4.5" fill="#7c2d12" stroke="#b45309" stroke-width="1.4"/>
+                                <rect x="122" y="16" width="16" height="36" rx="4.5" fill="#7c2d12" stroke="#b45309" stroke-width="1.4"/>
+                                <rect x="20" y="10" width="13" height="13" rx="2.5" fill="#f59e0b" transform="rotate(-10 26 16)"/>
+                                <rect x="104" y="10" width="13" height="13" rx="2.5" fill="#fef3c7" transform="rotate(10 110 16)"/>
+                                <rect x="8" y="45" width="122" height="7" rx="2" fill="#451a03"/>
                             </g>
                             <!-- Diagonal Peeled-Log Stringer + 7 Open-Riser Half-Round Log Treads + Turned Bottom Foyer Steps -->
                             <g>
@@ -8353,7 +8397,7 @@
                                         <rect x="${sx}" y="${sy}" width="64" height="8" rx="2" fill="#d4a373" stroke="#5c3416" stroke-width="1.3"/>
                                     `;
                                 }).join('')}
-                                <!-- Turned Warm-Lit Mid-Landing + 2 Broad Wooden Steps Down to Slate Foyer -->
+                                <!-- Turned Warm-Lit Mid-Landing + 2 Broad Wooden Steps Down to Foyer -->
                                 <ellipse cx="508" cy="${floorY - 12}" rx="42" ry="16" fill="rgba(253,224,71,0.22)"/>
                                 <rect x="476" y="${floorY - 56}" width="54" height="10" rx="2" fill="#d4a373" stroke="#5c3416" stroke-width="1.4"/>
                                 <rect x="476" y="${floorY - 30}" width="60" height="10" rx="2" fill="#c89254" stroke="#5c3416" stroke-width="1.4"/>
@@ -9695,6 +9739,10 @@
                     `,
                     fgSvg: `
                         <g>
+                            <!-- 2nd Floor Stairwell Opening Ceiling Fascia & Floor Slab Above Top Steps (No Empty Void Above!) -->
+                            <rect x="132" y="106" width="164" height="44" fill="#4d2a12" stroke="#2b1608" stroke-width="2"/>
+                            <rect x="132" y="102" width="164" height="9" fill="#9c6430" stroke="#46250f" stroke-width="1.5"/>
+                            <rect x="132" y="144" width="164" height="9" fill="#7c4b26" stroke="#3b1d0b" stroke-width="1.6"/>
                             <g fill="#b47b42" stroke="#5c3416" stroke-width="1.4">
                                 ${[0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${168 + i * 44}" y="${188 + i * 32}" width="11" height="72" rx="4"/>`).join('')}
                             </g>
