@@ -8222,20 +8222,21 @@
                     case 'kitchen': {
                         const drawOakWindow = (wx, wy, w, h, withVase = false) => `
                             <g transform="translate(${wx}, ${wy})">
-                                <rect x="-6" y="-6" width="${w + 12}" height="${h + 12}" rx="2" fill="#c8945c" stroke="#8f5e32" stroke-width="2"/>
-                                <rect x="0" y="0" width="${w}" height="${h}" fill="#334155"/>
-                                <rect x="0" y="${Math.round(h * 0.42)}" width="${w}" height="${Math.round(h * 0.58)}" fill="#1e293b" opacity="0.5"/>
-                                <!-- Tall Cabin Pine Trunks & Evergreen Woods Matching Reference Photo -->
-                                <rect x="${Math.round(w * 0.18)}" y="0" width="7" height="${h}" fill="#3b2212"/>
-                                <rect x="${Math.round(w * 0.72)}" y="0" width="6" height="${h}" fill="#3b2212"/>
-                                ${renderPineTreeSVG(Math.round(w * 0.34), h, Math.round(h * 0.88), 18, '#1e4631', '#122b1e', false)}
-                                ${renderPineTreeSVG(Math.round(w * 0.56), h, Math.round(h * 0.94), 20, '#25543b', '#173625', false)}
-                                ${renderPineTreeSVG(Math.round(w * 0.84), h, Math.round(h * 0.78), 16, '#1b3d2b', '#10261b', false)}
-                                <line x1="${w / 2}" y1="0" x2="${w / 2}" y2="${h}" stroke="#b07b42" stroke-width="3.5"/>
-                                <rect x="-8" y="${h - 1}" width="${w + 16}" height="7" rx="1.5" fill="#d4a373" stroke="#8f5e32" stroke-width="1"/>
+                                <rect x="-6" y="-6" width="${w + 12}" height="${h + 12}" rx="2" fill="#9c6c3b" stroke="#6b441e" stroke-width="2"/>
+                                <rect x="0" y="0" width="${w}" height="${h}" fill="#040914"/>
+                                <rect x="0" y="${Math.round(h * 0.48)}" width="${w}" height="${Math.round(h * 0.52)}" fill="#091529" opacity="0.72"/>
+                                <circle cx="${Math.round(w * 0.78)}" cy="${Math.round(h * 0.22)}" r="5" fill="#fef08a" opacity="0.76"/>
+                                <!-- Moonlit Midnight Pine Trunks & Evergreen Forest -->
+                                <rect x="${Math.round(w * 0.18)}" y="0" width="6" height="${h}" fill="#1a120b"/>
+                                <rect x="${Math.round(w * 0.72)}" y="0" width="5" height="${h}" fill="#1a120b"/>
+                                ${renderPineTreeSVG(Math.round(w * 0.34), h, Math.round(h * 0.88), 18, '#0f2b42', '#071522', true)}
+                                ${renderPineTreeSVG(Math.round(w * 0.56), h, Math.round(h * 0.94), 20, '#13354f', '#091b2b', true)}
+                                ${renderPineTreeSVG(Math.round(w * 0.84), h, Math.round(h * 0.78), 16, '#0c2336', '#06121e', true)}
+                                <line x1="${w / 2}" y1="0" x2="${w / 2}" y2="${h}" stroke="#7c5027" stroke-width="3.5"/>
+                                <rect x="-8" y="${h - 1}" width="${w + 16}" height="7" rx="1.5" fill="#b07b42" stroke="#6b441e" stroke-width="1"/>
                                 ${withVase ? `
-                                    <ellipse cx="${Math.round(w * 0.72)}" cy="${h - 9}" rx="6" ry="7" fill="#bae6fd" opacity="0.78"/>
-                                    <path d="M${Math.round(w * 0.72)} ${h - 15} L${Math.round(w * 0.68)} ${h - 28} M${Math.round(w * 0.72)} ${h - 15} L${Math.round(w * 0.77)} ${h - 26}" stroke="#86efac" stroke-width="1.6"/>
+                                    <ellipse cx="${Math.round(w * 0.72)}" cy="${h - 9}" rx="6" ry="7" fill="#bae6fd" opacity="0.56"/>
+                                    <path d="M${Math.round(w * 0.72)} ${h - 15} L${Math.round(w * 0.68)} ${h - 28} M${Math.round(w * 0.72)} ${h - 15} L${Math.round(w * 0.77)} ${h - 26}" stroke="#4ade80" opacity="0.7" stroke-width="1.6"/>
                                 ` : ''}
                             </g>
                         `;
@@ -8400,13 +8401,14 @@
                                 <rect x="476" y="${floorY - 30}" width="60" height="10" rx="2" fill="#c89254" stroke="#5c3416" stroke-width="1.4"/>
                                 <rect x="478" y="${floorY - 10}" width="64" height="10" rx="2" fill="#b47b42" stroke="#5c3416" stroke-width="1.4"/>
                             </g>
-                            <!-- Right Entry Bay: Thick Peeled-Log Framed Forest Window + Dried Pine Branch Planter + Front Entry Door -->
+                            <!-- Right Entry Bay: Thick Peeled-Log Framed Midnight Forest Window + Dried Pine Planter + Front Entry Door -->
                             <g transform="translate(822, ${floorY - 216})">
-                                <rect x="-14" y="-12" width="122" height="148" rx="6" fill="#a87038" stroke="#5c3416" stroke-width="2.4"/>
-                                <rect x="0" y="0" width="94" height="122" fill="#334155"/>
-                                ${renderPineTreeSVG(24, 122, 92, 20, '#1e4631', '#10261b', false)}
-                                ${renderPineTreeSVG(66, 122, 108, 22, '#25543b', '#173625', false)}
-                                <line x1="47" y1="0" x2="47" y2="122" stroke="#8b5324" stroke-width="4"/>
+                                <rect x="-14" y="-12" width="122" height="148" rx="6" fill="#8f5e32" stroke="#46250f" stroke-width="2.4"/>
+                                <rect x="0" y="0" width="94" height="122" fill="#040914"/>
+                                <circle cx="74" cy="22" r="7" fill="#fef08a" opacity="0.78"/>
+                                ${renderPineTreeSVG(24, 122, 92, 20, '#0f2b42', '#071522', true)}
+                                ${renderPineTreeSVG(66, 122, 108, 22, '#13354f', '#091b2b', true)}
+                                <line x1="47" y1="0" x2="47" y2="122" stroke="#78481d" stroke-width="4"/>
                                 <rect x="-16" y="118" width="126" height="14" rx="4" fill="#c8945c" stroke="#5c3416" stroke-width="1.8"/>
                                 <ellipse cx="47" cy="116" rx="22" ry="6" fill="#451a03"/>
                                 <path d="M34 114 L24 96 M44 114 L42 92 M54 114 L64 94 M48 114 L52 98" stroke="#15803d" stroke-width="2.2"/>
@@ -9988,6 +9990,17 @@
 
                 const [ax, ay] = stageMeta.auraPos || [640, 440];
                 const [cx, cy] = stageMeta.calloutPos || [640, 344];
+                const isIndoorNight = stageKey !== 'executed' && !['porch', 'driveway', 'lake_dock', 'walkway_ice', 'rooftop'].includes(roomKey);
+                const warmPracticalPoolHtml = roomKey === 'kitchen' ? `
+                    <g opacity="0.92">
+                        ${[656, 738, 820].map(lx => `<polygon points="${lx - 12},${floorY - 208} ${lx + 12},${floorY - 208} ${lx + 42},${floorY + 12} ${lx - 42},${floorY + 12}" fill="rgba(253,224,71,0.09)" class="fs-lantern-pulse"/>`).join('')}
+                    </g>
+                ` : (roomKey === 'stairwell' ? `
+                    <g opacity="0.9">
+                        <ellipse cx="360" cy="${floorY - 240}" rx="115" ry="62" fill="rgba(253,224,71,0.08)"/>
+                        <ellipse cx="660" cy="${floorY - 240}" rx="115" ry="62" fill="rgba(253,224,71,0.07)"/>
+                    </g>
+                ` : '');
 
                 return `
                     <svg id="kill-stage-svg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid meet" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
@@ -9997,10 +10010,16 @@
                                 <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.72"/>
                                 <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
                             </radialGradient>
+                            <radialGradient id="fsNightMood_${gUid}" cx="50%" cy="54%" r="62%">
+                                <stop offset="0%" stop-color="#040814" stop-opacity="0.34"/>
+                                <stop offset="65%" stop-color="#030610" stop-opacity="0.52"/>
+                                <stop offset="100%" stop-color="#02030a" stop-opacity="0.68"/>
+                            </radialGradient>
                         </defs>
                         <g class="fs-cam-${stageKey}">
                             ${roomBgHtml}
                             ${interactiveScene.bgHtml}
+                            ${isIndoorNight ? `<rect x="-120" y="-120" width="1440" height="900" fill="url(#fsNightMood_${gUid})"/>${warmPracticalPoolHtml}` : ''}
                             <g class="fs-impact-aura" transform="translate(${ax}, ${ay})">
                                 <circle cx="0" cy="0" r="76" fill="url(#fsImpactAura_${gUid})"/>
                             </g>
@@ -10008,6 +10027,7 @@
                             ${gundaActorHtml}
                             ${stageMeta.fgSvg || ''}
                             ${interactiveScene.fgHtml}
+                            ${isIndoorNight ? `<rect x="-120" y="-120" width="1440" height="900" fill="rgba(3, 6, 16, 0.16)" pointer-events="none"/>` : ''}
                             <g class="fs-fx-pop" transform="translate(${cx}, ${cy})">
                                 <rect x="-56" y="0" width="112" height="28" rx="8" fill="${stageMeta.calloutFill || '#dc2626'}" stroke="#fde047" stroke-width="2.4"/>
                                 <text x="0" y="19" text-anchor="middle" fill="#fef08a" font-size="14" font-weight="900">${esc(stageMeta.calloutText || 'AMBUSHED!')}</text>
