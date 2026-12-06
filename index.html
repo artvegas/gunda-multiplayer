@@ -2115,6 +2115,53 @@
         .htp-beam-sweep { animation: htpBeamSweep 2.4s ease-in-out infinite; }
         .htp-shield-glow { animation: htpShieldGlow 2.1s ease-in-out infinite; }
         .htp-dagger-sneak { animation: htpDaggerSneak 2.0s ease-in-out infinite; }
+        @keyframes htpHlPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.85), 0 0 22px rgba(251, 191, 36, 0.45);
+            }
+            50% {
+                transform: scale(1.025);
+                box-shadow: 0 0 0 7px rgba(251, 191, 36, 0), 0 0 30px rgba(251, 191, 36, 0.72);
+            }
+        }
+        @keyframes htpCursorTap {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            45% { transform: translate(0, 0) scale(1); }
+            55% { transform: translate(-2px, 3px) scale(0.84); }
+            66% { transform: translate(0, 0) scale(1); }
+        }
+        @keyframes htpClickRipple {
+            0% { transform: scale(0.45); opacity: 0.92; }
+            100% { transform: scale(2.25); opacity: 0; }
+        }
+        .htp-hl-target {
+            position: relative;
+            z-index: 20;
+            outline: 3px solid rgba(251, 191, 36, 0.95);
+            outline-offset: 3px;
+            animation: htpHlPulse 1.5s ease-in-out infinite;
+        }
+        .htp-hl-dimmed {
+            opacity: 0.36;
+            filter: grayscale(0.4);
+            transition: opacity 0.25s ease, filter 0.25s ease;
+        }
+        .htp-hl-cursor {
+            position: absolute;
+            z-index: 35;
+            pointer-events: none;
+            transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), top 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+            animation: htpCursorTap 1.6s ease-in-out infinite;
+        }
+        .htp-hl-ripple {
+            position: absolute;
+            inset: -8px;
+            border-radius: 9999px;
+            border: 2px solid rgba(251, 191, 36, 0.9);
+            animation: htpClickRipple 1.6s ease-out infinite;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body class="h-[100dvh] w-full p-0 sm:p-3 select-none overflow-hidden">
@@ -3312,7 +3359,7 @@
 
             <div id="htp-tabs" class="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-center gap-1.5 sm:gap-2 py-2.5 overflow-x-auto overscroll-x-contain w-full shrink-0"></div>
 
-            <div id="htp-stage" class="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col items-center justify-start sm:justify-center px-0.5 sm:px-1 py-2"></div>
+            <div id="htp-stage" class="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col items-center justify-start px-0.5 sm:px-1 py-2"></div>
 
             <div class="pt-2.5 sm:pt-3 border-t border-white/10 flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
                 <button type="button" id="btn-htp-prev"
@@ -13906,6 +13953,24 @@
             let htpSlideIdx = 0;
             let htpRoleIdx = 0;
             let htpAutoTimer = null;
+            let htpTourBeatIdx = 0;
+            let htpTourNightRole = 'detective';
+            let htpTourAutoPlay = true;
+            const htpDefaultPlayState = (role = 'detective') => ({
+                role,
+                step: 0, // 0=Secret Card, 1=Night Action (incl Gunda Lab), 2=Morning Action (Disguise+Clues+Vote), 3=Outcome
+                cardFlipped: false,
+                nightTarget: null,
+                nightLocked: false,
+                scanResult: null,
+                gundaSwapped: false,
+                hatsRemoved: false,
+                clueFilterHair: false,
+                clueFilterWeapon: false,
+                jurySlam: false,
+                voteTarget: null
+            });
+            let htpPlayState = htpDefaultPlayState('detective');
 
             function syncAdvancedTogglesUI() {
                 const setupPanel = $('setup-advanced-panel');
@@ -15529,6 +15594,733 @@
                 setSetupStep('invite-error');
             }
 
+            const HTP_CAST_PRESETS = [
+                { id: 'kabir', name: 'Kabir', isGunda: true, shirt: '#e11d48', pants: '#18181b', hairColor: '#18181b', hairLabel: 'Black', eyeColor: '#3b82f6', beard: 'full', weapon: 'pistol', weaponLabel: 'Pistol' },
+                { id: 'aarav', name: 'Aarav', isGunda: false, shirt: '#16a34a', pants: '#18181b', hairColor: '#78350f', hairLabel: 'Brown', eyeColor: '#22c55e', beard: 'none', weapon: 'bat', weaponLabel: 'Cricket Bat' },
+                { id: 'priya', name: 'Priya', isGunda: false, shirt: '#0284c7', pants: '#18181b', hairColor: '#facc15', hairLabel: 'Blonde', eyeColor: '#92400e', beard: 'none', weapon: 'pistol', weaponLabel: 'Pistol' },
+                { id: 'nadia', name: 'Nadia', isGunda: false, shirt: '#9333ea', pants: '#18181b', hairColor: '#18181b', hairLabel: 'Black', eyeColor: '#92400e', beard: 'none', weapon: 'bat', weaponLabel: 'Cricket Bat' }
+            ];
+
+            const HTP_MORNING_TOUR_BEATS = [
+                {
+                    focusId: 'htp-mock-item-hat',
+                    subMode: 'disguise',
+                    timing: 'Morning Part A • Disguise Vote',
+                    title: 'Step 1: Vote to Remove a Disguise',
+                    desc: 'In Morning Action, Town (Citizens, Detectives & Medics) first votes off Hats (reveals Hair), Shades (Eyes), or Masks (Beards) across every cabin portrait.',
+                    why: 'Places Disguise Removal right where you actually use it—before matching clues to faces.',
+                    state: { item: null, unmasked: false, filterActive: false }
+                },
+                {
+                    focusId: 'htp-mock-item-confirm',
+                    subMode: 'disguise',
+                    timing: 'Morning Part A • Cast Item Vote',
+                    title: 'Step 2: Cast Item Vote & Uncover Faces',
+                    desc: 'Tap "Cast Item Vote" to strip Hats off everyone at once so hair colors become visible on the Cabin Roster.',
+                    why: 'Highlights the confirm CTA and previews the live avatar Hat → Hair reveal.',
+                    state: { item: 'hat', unmasked: true, filterActive: false }
+                },
+                {
+                    focusId: 'htp-mock-clue-pill-hair',
+                    subMode: 'discussion',
+                    timing: 'Morning Part B • Clue Pills',
+                    title: 'Step 3: Tap Clue Pills to Filter Suspects',
+                    desc: 'Whenever clues leak, tap a glowing Clue Pill like "💇 Hair: Black" at the top—matching faces glow emerald while non-matches dim!',
+                    why: 'Shows new players that Clue Pills are clickable interactive filters.',
+                    state: { item: 'hat', unmasked: true, filterActive: false }
+                },
+                {
+                    focusId: 'htp-mock-btn-lock-vote',
+                    subMode: 'discussion',
+                    timing: 'Morning Part B • Ballot Vote',
+                    title: 'Step 4: Lock Vote (or Drop ⚖️ 2x Jury Slam)',
+                    desc: 'Talk over clues first, then press "🔒 Lock Vote" to enter the ballot box. Citizens can also fire a 1/game ⚖️ 2x Jury Slam!',
+                    why: 'Guides players smoothly from Clue Filtering into executing the Gunda.',
+                    state: { item: 'hat', unmasked: true, filterActive: true }
+                }
+            ];
+
+            const HTP_NIGHT_ROLE_TOURS = {
+                detective: {
+                    label: 'Detective',
+                    beats: [
+                        {
+                            focusId: 'htp-mock-night-card-kabir',
+                            timing: 'Night • Detective Step 1',
+                            title: 'Step 1: Pick 1 Suspect to Scan',
+                            desc: 'Tap any disguised player in the dark to inspect them (you cannot scan the same player twice).',
+                            why: 'Highlights the suspect grid right away.',
+                            state: { picked: null, resolved: false }
+                        },
+                        {
+                            focusId: 'htp-mock-night-confirm',
+                            timing: 'Night • Detective Step 2',
+                            title: 'Step 2: Propose Night Action',
+                            desc: 'Tap "Propose Night Action". If 2+ Detectives are playing, everyone locks the same suspect to resolve immediately.',
+                            why: 'Clarifies the Pick → Propose two-step flow.',
+                            state: { picked: 'kabir', resolved: false }
+                        },
+                        {
+                            focusId: 'htp-mock-night-result',
+                            timing: 'Night • Detective Step 3',
+                            title: 'Step 3: Read Scanner Intel & Morning Clue',
+                            desc: 'Catching a Gunda reveals their weapon type as a Clue Pill in Morning Action—unless a Gunda activated Jammer!',
+                            why: 'Connects Night Detective work straight to Morning Clue Pills.',
+                            state: { picked: 'kabir', resolved: true }
+                        }
+                    ]
+                },
+                medic: {
+                    label: 'Medic',
+                    beats: [
+                        {
+                            focusId: 'htp-mock-night-card-aarav',
+                            timing: 'Night • Medic Step 1',
+                            title: 'Step 1: Pick a Friend to Shield',
+                            desc: 'Tap 1 friend to guard tonight (must pick a different friend next night).',
+                            why: 'Teaches Medic protection targeting clearly.',
+                            state: { picked: null, resolved: false }
+                        },
+                        {
+                            focusId: 'htp-mock-night-confirm',
+                            timing: 'Night • Medic Step 2',
+                            title: 'Step 2: Lock Medic Shield',
+                            desc: 'Tap "Propose Night Action" before the timer runs out to arm the shield.',
+                            why: 'Highlights the night confirm action button.',
+                            state: { picked: 'aarav', resolved: false }
+                        },
+                        {
+                            focusId: 'htp-mock-night-result',
+                            timing: 'Night • Medic Step 3',
+                            title: 'Step 3: Block Attack & Leak Clue!',
+                            desc: 'If Gundas attack your guarded friend, nobody dies—AND Town learns a real forensic clue about a Gunda!',
+                            why: 'Shows why Medic saves swing Morning Action clues.',
+                            state: { picked: 'aarav', resolved: true }
+                        }
+                    ]
+                },
+                gunda: {
+                    label: 'Gunda',
+                    beats: [
+                        {
+                            focusId: 'htp-mock-night-card-nadia',
+                            timing: 'Night • Gunda Step 1',
+                            title: 'Step 1: Pick a Target in the Dark',
+                            desc: 'Tap 1 Good Guy to eliminate tonight. Teammate Gundas coordinate on the same target.',
+                            why: 'Shows Night Strike target selection.',
+                            state: { phase: 'grid', picked: null, swapped: false }
+                        },
+                        {
+                            focusId: 'htp-mock-night-confirm',
+                            timing: 'Night • Gunda Step 2',
+                            title: 'Step 2: Lock Strike & Enter Gunda Lab',
+                            desc: 'Tap "Propose Night Action" to open your secret Gunda Tactical Lab.',
+                            why: 'Shows that Gunda Lab happens right inside Night Action.',
+                            state: { phase: 'grid', picked: 'nadia', swapped: false }
+                        },
+                        {
+                            focusId: 'htp-mock-lab-trait',
+                            timing: 'Night • Gunda Lab Step 3',
+                            title: 'Step 3: Shapeshift or Jammer (Optional)',
+                            desc: 'Inside Gunda Lab, swap Hair/Eyes/Beard or Weapon (1x/match) or arm Jammer so Morning Clue Pills miss you!',
+                            why: 'Prevents new Gundas from accidentally skipping Shapeshift.',
+                            state: { phase: 'lab', picked: 'nadia', swapped: true }
+                        },
+                        {
+                            focusId: 'htp-mock-lab-done',
+                            timing: 'Night • Gunda Lab Step 4',
+                            title: 'Step 4: Done & Continue Night →',
+                            desc: 'Press "Done & Continue Night" when ready to play out the night kill scene.',
+                            why: 'Highlights the final Night exit CTA cleanly.',
+                            state: { phase: 'lab', picked: 'nadia', swapped: true }
+                        }
+                    ]
+                },
+                citizen: {
+                    label: 'Citizen',
+                    beats: [
+                        {
+                            focusId: 'htp-mock-citizen-sleep',
+                            timing: 'Night • Citizen Step 1',
+                            title: 'Step 1: Sleep Safely at Night',
+                            desc: 'Citizens have no night grid clicks—you rest in the Cabin Sleeps view while Detectives, Medics & Gundas act.',
+                            why: 'Reassures new Citizens that waiting at night is expected.',
+                            state: { tipFocus: false }
+                        },
+                        {
+                            focusId: 'htp-mock-citizen-slam',
+                            timing: 'Night • Citizen Prep Step 2',
+                            title: 'Step 2: Save ⚖️ 2x Jury Slam for Morning',
+                            desc: 'Your secret power is during Morning Action: 1x per game, tap "⚖️ 2x Jury Slam" to count your vote twice!',
+                            why: 'Highlights Citizen’s big daytime voting power.',
+                            state: { tipFocus: true }
+                        }
+                    ]
+                }
+            };
+
+            function htpGetTourKind() {
+                const s = HTP_SLIDES[htpSlideIdx];
+                return s ? (s.kind || '') : '';
+            }
+
+            function htpGetTourBeats() {
+                const kind = htpGetTourKind();
+                if (kind === 'morning_tour') return HTP_MORNING_TOUR_BEATS;
+                if (kind === 'night_tour') return (HTP_NIGHT_ROLE_TOURS[htpTourNightRole] || HTP_NIGHT_ROLE_TOURS.detective).beats;
+                return [];
+            }
+
+            function htpPositionCursor() {
+                const kind = htpGetTourKind();
+                if (kind !== 'morning_tour' && kind !== 'night_tour') return;
+                const beats = htpGetTourBeats();
+                const beat = beats[htpTourBeatIdx % Math.max(1, beats.length)];
+                if (!beat) return;
+                const container = $('htp-tour-viewport');
+                const cursor = $('htp-tour-cursor');
+                const target = document.getElementById(beat.focusId);
+                if (!container || !cursor || !target) return;
+                const cRect = container.getBoundingClientRect();
+                const tRect = target.getBoundingClientRect();
+                const left = (tRect.left - cRect.left) + tRect.width * 0.66;
+                const top = (tRect.top - cRect.top) + tRect.height * 0.56;
+                cursor.style.left = `${Math.max(8, left)}px`;
+                cursor.style.top = `${Math.max(8, top)}px`;
+                cursor.classList.remove('hidden');
+            }
+
+            function htpSyncAutoTimer() {
+                clearInterval(htpAutoTimer);
+                htpAutoTimer = null;
+                const modal = $('howtoplay-modal');
+                const kind = htpGetTourKind();
+                if (!modal || modal.classList.contains('hidden')) return;
+                if (!htpTourAutoPlay || (kind !== 'morning_tour' && kind !== 'night_tour')) return;
+                htpAutoTimer = setInterval(() => {
+                    const beats = htpGetTourBeats();
+                    if (!beats.length) return;
+                    if (htpTourBeatIdx + 1 < beats.length) {
+                        htpTourBeatIdx += 1;
+                    } else {
+                        htpTourBeatIdx = 0;
+                        if (htpGetTourKind() === 'night_tour') {
+                            const keys = Object.keys(HTP_NIGHT_ROLE_TOURS);
+                            htpTourNightRole = keys[(keys.indexOf(htpTourNightRole) + 1) % keys.length];
+                        }
+                    }
+                    renderHowToPlaySlide();
+                }, 3300);
+            }
+
+            function htpRenderMorningMockStage(beat) {
+                const s = beat.state;
+                const isFocus = (id) => (beat.focusId === id ? 'htp-hl-target cursor-pointer' : 'htp-hl-dimmed');
+                if (beat.subMode === 'disguise') {
+                    return `
+                        <div class="space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-purple-500/20 text-purple-200 border border-purple-400/35">☀️ MORNING ACTION • TOWN DISGUISE VOTE</span>
+                                <span class="text-xs font-bold text-zinc-400 tabular">⏱ 00:42</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div id="htp-mock-item-hat" data-htp-hl-advance="${beat.focusId === 'htp-mock-item-hat' ? '1' : '0'}"
+                                    class="p-2.5 sm:p-3 rounded-2xl bg-zinc-900/90 border ${s.item === 'hat' ? 'border-purple-400 ring-2 ring-purple-400/60' : 'border-white/15'} text-center space-y-1 ${isFocus('htp-mock-item-hat')}">
+                                    <div class="text-xl sm:text-2xl">🎩</div>
+                                    <div class="text-xs font-black text-white">Hats</div>
+                                    <div class="text-[11px] text-purple-200 font-semibold">Reveals Hair</div>
+                                </div>
+                                <div class="p-2.5 sm:p-3 rounded-2xl bg-zinc-900/90 border border-white/15 text-center space-y-1 htp-hl-dimmed">
+                                    <div class="text-xl sm:text-2xl">🕶️</div>
+                                    <div class="text-xs font-black text-white">Shades</div>
+                                    <div class="text-[11px] text-zinc-300">Reveals Eyes</div>
+                                </div>
+                                <div class="p-2.5 sm:p-3 rounded-2xl bg-zinc-900/90 border border-white/15 text-center space-y-1 htp-hl-dimmed">
+                                    <div class="text-xl sm:text-2xl">😷</div>
+                                    <div class="text-xs font-black text-white">Masks</div>
+                                    <div class="text-[11px] text-zinc-300">Reveals Beards</div>
+                                </div>
+                            </div>
+                            <div class="p-2.5 sm:p-3 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center gap-3.5">
+                                ${renderAvatarSVG(HTP_CAST_PRESETS[0], 'w-14 h-16 sm:w-16 sm:h-20 shrink-0', 'pistol', { hat: !s.unmasked, sunglasses: true, mask: true })}
+                                <div class="text-xs text-left">
+                                    <div class="font-extrabold text-white">Kabir’s Portrait</div>
+                                    <div class="${s.unmasked ? 'text-emerald-300 font-bold' : 'text-zinc-300'}">${s.unmasked ? '🎩 Hats Off → Black Hair Revealed!' : 'Hat still hiding hair trait…'}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-white/10 flex justify-center">
+                            <button type="button" id="htp-mock-item-confirm" data-htp-hl-advance="${beat.focusId === 'htp-mock-item-confirm' ? '1' : '0'}"
+                                class="w-full max-w-xs py-2.5 px-4 rounded-xl depth-btn-primary text-xs sm:text-sm font-extrabold text-white ${isFocus('htp-mock-item-confirm')}">
+                                ${s.unmasked ? '✓ Hats Removed — Reveal Clues!' : 'Cast Item Vote'}
+                            </button>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="space-y-3">
+                        <div class="border-l-4 border-rose-500 pl-3 py-1 bg-white/[0.03] rounded-r-xl">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Morning Report</div>
+                            <div class="text-xs font-bold text-zinc-100">Hats came off! Tap Clue Pills below to spotlight matching suspects:</div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-bold text-zinc-400">Clues:</span>
+                            <button type="button" id="htp-mock-clue-pill-hair" data-htp-hl-advance="${beat.focusId === 'htp-mock-clue-pill-hair' ? '1' : '0'}"
+                                class="px-2.5 py-1 rounded-full text-xs font-extrabold border transition ${s.filterActive ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' : 'bg-white/[0.07] border-amber-400/50 text-amber-200'} ${isFocus('htp-mock-clue-pill-hair')}">
+                                💇 Hair: Black ${s.filterActive ? '✓' : ''}
+                            </button>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/[0.05] border border-white/15 text-zinc-300 htp-hl-dimmed">🔫 Weapon: Pistol</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            ${HTP_CAST_PRESETS.slice(0, 3).map((p, i) => {
+                                const isMatch = i === 0;
+                                return `
+                                    <div class="p-2 rounded-xl bg-zinc-900/90 border ${s.filterActive && isMatch ? 'border-emerald-400 ring-2 ring-emerald-400/50' : 'border-white/10'} flex flex-col items-center gap-1 ${s.filterActive && !isMatch ? 'htp-hl-dimmed' : (s.filterActive ? '' : 'htp-hl-dimmed')}">
+                                        ${renderAvatarSVG(p, 'w-12 h-14 sm:w-14 sm:h-16', p.weapon, { hat: false, sunglasses: true, mask: true })}
+                                        <span class="text-xs font-extrabold text-white">${p.name}</span>
+                                        <span class="text-[11px] ${s.filterActive && isMatch ? 'text-emerald-300 font-bold' : 'text-zinc-400'}">${s.filterActive && isMatch ? 'Matches!' : p.hairLabel}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-2.5 py-1 rounded-xl bg-amber-600/25 border border-amber-400/40 text-xs font-extrabold text-amber-200 htp-hl-dimmed">⚖️ 2x Jury Slam</span>
+                        <button type="button" id="htp-mock-btn-lock-vote" data-htp-hl-advance="${beat.focusId === 'htp-mock-btn-lock-vote' ? '1' : '0'}"
+                            class="px-5 py-2 rounded-xl depth-btn-primary text-xs sm:text-sm font-extrabold text-white ${isFocus('htp-mock-btn-lock-vote')}">
+                            🔒 Lock Vote
+                        </button>
+                    </div>
+                `;
+            }
+
+            function htpRenderNightRoleMockStage(beat) {
+                const s = beat.state;
+                const role = htpTourNightRole;
+                const isFocus = (id) => (beat.focusId === id ? 'htp-hl-target cursor-pointer' : 'htp-hl-dimmed');
+
+                if (role === 'citizen') {
+                    return `
+                        <div class="flex-1 flex flex-col items-center justify-center text-center space-y-3.5 py-2">
+                            <div id="htp-mock-citizen-sleep" data-htp-hl-advance="${beat.focusId === 'htp-mock-citizen-sleep' ? '1' : '0'}"
+                                class="p-4 rounded-2xl bg-indigo-950/60 border border-indigo-400/35 max-w-md w-full space-y-2 ${isFocus('htp-mock-citizen-sleep')}">
+                                <div class="w-12 h-12 mx-auto rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-2xl">🌙</div>
+                                <div class="text-sm font-black text-white">Night Actions in Progress…</div>
+                                <p class="text-xs text-zinc-300">Citizens sleep safely while Gundas, Detectives &amp; Medics act in the dark.</p>
+                            </div>
+                            <div id="htp-mock-citizen-slam" data-htp-hl-advance="${beat.focusId === 'htp-mock-citizen-slam' ? '1' : '0'}"
+                                class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 max-w-md w-full text-xs text-amber-100 ${isFocus('htp-mock-citizen-slam')}">
+                                <strong>⚖️ Secret Citizen Power:</strong> In Morning Action, drop your 1x <strong>2x Jury Slam</strong> to count your vote twice!
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (role === 'gunda' && s.phase === 'lab') {
+                    return `
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-200 border border-rose-400/30">🗡️ GUNDA TACTICAL LAB</span>
+                                <span class="text-xs font-bold text-amber-300">After Night Strike</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div id="htp-mock-lab-trait" data-htp-hl-advance="${beat.focusId === 'htp-mock-lab-trait' ? '1' : '0'}"
+                                    class="p-3 rounded-xl bg-zinc-900/95 border border-rose-500/35 space-y-1.5 ${isFocus('htp-mock-lab-trait')}">
+                                    <div class="flex items-center justify-between text-xs font-black text-rose-300">
+                                        <span>🧬 Shapeshift</span>
+                                        <span class="text-emerald-300">${s.swapped ? 'Blonde ✓' : '1 Use Left'}</span>
+                                    </div>
+                                    <p class="text-xs text-zinc-300">Swap Hair/Eyes/Beard or Weapon so Morning Clues miss you.</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-zinc-900/95 border border-sky-500/35 space-y-1.5 htp-hl-dimmed">
+                                    <div class="flex items-center justify-between text-xs font-black text-sky-300">
+                                        <span>📡 Jammer</span>
+                                        <span class="text-amber-300">1 Use Left</span>
+                                    </div>
+                                    <p class="text-xs text-zinc-300">Scrambles Detective scan tonight into failure.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-white/10 flex justify-center">
+                            <button type="button" id="htp-mock-lab-done" data-htp-hl-advance="${beat.focusId === 'htp-mock-lab-done' ? '1' : '0'}"
+                                class="w-full max-w-xs py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/15 text-xs sm:text-sm font-extrabold text-zinc-100 ${isFocus('htp-mock-lab-done')}">
+                                Done &amp; Continue Night →
+                            </button>
+                        </div>
+                    `;
+                }
+
+                const badgeMap = { detective: '🔎 NIGHT • DETECTIVE SCAN', medic: '🛡️ NIGHT • MEDIC SHIELD', gunda: '🗡️ NIGHT • GUNDA STRIKE' };
+                const targetCardMap = { detective: 'htp-mock-night-card-kabir', medic: 'htp-mock-night-card-aarav', gunda: 'htp-mock-night-card-nadia' };
+                const nightCards = [
+                    { id: 'htp-mock-night-card-kabir', preset: HTP_CAST_PRESETS[0] },
+                    { id: 'htp-mock-night-card-aarav', preset: HTP_CAST_PRESETS[1] },
+                    { id: 'htp-mock-night-card-nadia', preset: HTP_CAST_PRESETS[3] }
+                ];
+                return `
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-200 border border-rose-400/30">${badgeMap[role]}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500/20 text-amber-200 border border-amber-400/35 tabular">⏱ 00:52</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            ${nightCards.map(c => {
+                                const picked = Boolean(s.picked) && c.id === targetCardMap[role];
+                                return `
+                                    <div id="${c.id}" data-htp-hl-advance="${beat.focusId === c.id ? '1' : '0'}"
+                                        class="p-2 rounded-xl bg-zinc-900/90 border ${picked ? 'border-rose-400 ring-2 ring-rose-400/60' : 'border-white/10'} flex flex-col items-center gap-1 ${isFocus(c.id)}">
+                                        ${renderAvatarSVG(c.preset, 'w-12 h-14 sm:w-14 sm:h-16', c.preset.weapon, { hat: true, sunglasses: true, mask: true })}
+                                        <span class="text-xs font-extrabold text-white">${c.preset.name}</span>
+                                        ${picked ? '<span class="text-[11px] font-bold text-rose-300">Selected ✓</span>' : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${s.resolved ? `
+                            <div id="htp-mock-night-result" data-htp-hl-advance="${beat.focusId === 'htp-mock-night-result' ? '1' : '0'}"
+                                class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/45 text-xs font-extrabold text-emerald-200 text-center ${isFocus('htp-mock-night-result')}">
+                                ${role === 'detective'
+                                    ? '🔎 Kabir IS a Gunda! Explosive/Pistol clue unlocked for Morning Action.'
+                                    : '🛡️ Shield Armed on Aarav! Blocking the Gunda saves Aarav + leaks a Clue!'}
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="pt-3 border-t border-white/10 flex justify-center">
+                        <button type="button" id="htp-mock-night-confirm" data-htp-hl-advance="${beat.focusId === 'htp-mock-night-confirm' ? '1' : '0'}"
+                            class="w-full max-w-xs py-2.5 px-4 rounded-xl depth-btn-primary text-xs sm:text-sm font-extrabold text-white ${isFocus('htp-mock-night-confirm')}">
+                            ${s.resolved ? '✓ Night Action Locked' : 'Propose Night Action'}
+                        </button>
+                    </div>
+                `;
+            }
+
+            function htpRenderTourShell(mode) {
+                const beats = htpGetTourBeats();
+                if (htpTourBeatIdx >= beats.length) htpTourBeatIdx = 0;
+                const beat = beats[htpTourBeatIdx] || beats[0];
+                const roleSimBar = mode === 'night' ? `
+                    <div class="p-2.5 sm:p-3 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Simulate Role at Night:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${Object.entries(HTP_NIGHT_ROLE_TOURS).map(([key, info]) => `
+                                <button type="button" data-htp-tour-role="${key}"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                                        htpTourNightRole === key
+                                            ? 'depth-btn-primary text-white shadow'
+                                            : 'bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-200'
+                                    }">
+                                    ${renderRoleBadgeIcon(key, 'w-3.5 h-3.5')} <span>${info.label}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : '';
+
+                const stageInner = mode === 'morning' ? htpRenderMorningMockStage(beat) : htpRenderNightRoleMockStage(beat);
+
+                return `
+                    <div class="htp-slide-anim w-full max-w-3xl space-y-3 text-left">
+                        ${roleSimBar}
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="grid flex-1 min-w-[220px] gap-1.5 ${beats.length === 2 ? 'grid-cols-2' : (beats.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4')}">
+                                ${beats.map((b, idx) => `
+                                    <button type="button" data-htp-beat="${idx}"
+                                        class="p-2 rounded-xl border text-left transition cursor-pointer ${
+                                            idx === htpTourBeatIdx
+                                                ? 'bg-amber-500/15 border-amber-400/70'
+                                                : 'bg-white/[0.04] border-white/10 opacity-70 hover:opacity-100'
+                                        }">
+                                        <div class="text-[11px] font-black ${idx === htpTourBeatIdx ? 'text-amber-300' : 'text-zinc-400'}">Click ${idx + 1}/${beats.length}</div>
+                                        <div class="text-xs font-bold text-white truncate">${b.title.replace(/^Step \d+:\s*/, '')}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" data-htp-tour-play="1"
+                                    class="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-zinc-200 cursor-pointer">
+                                    ${htpTourAutoPlay ? '⏸ Loop' : '▶ Paused'}
+                                </button>
+                                <button type="button" data-htp-tour-next="1"
+                                    class="px-3 py-1.5 rounded-xl depth-btn-primary text-xs font-extrabold text-white cursor-pointer">
+                                    Next Click →
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+                            <div id="htp-tour-viewport" class="md:col-span-8 relative rounded-2xl border border-white/15 bg-zinc-950/90 p-3.5 sm:p-4 overflow-hidden flex flex-col justify-between min-h-[275px] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                                <div id="htp-tour-cursor" class="htp-hl-cursor hidden">
+                                    <div class="relative flex items-center justify-center w-8 h-8">
+                                        <span class="htp-hl-ripple"></span>
+                                        <svg class="w-7 h-7 drop-shadow-[0_3px_8px_rgba(0,0,0,0.85)]" viewBox="0 0 24 24" fill="none">
+                                            <path d="M5 3L19 12L12 14L9 21L5 3Z" fill="#fbbf24" stroke="#09090b" stroke-width="2" stroke-linejoin="round" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                ${stageInner}
+                            </div>
+
+                            <div class="md:col-span-4 rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 flex flex-col justify-between gap-2.5">
+                                <div class="space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-200 border border-amber-400/35">Beat ${htpTourBeatIdx + 1}/${beats.length}</span>
+                                        <span class="text-[11px] font-bold text-amber-300">${beat.timing}</span>
+                                    </div>
+                                    <h4 class="text-sm sm:text-base font-black text-white">${beat.title}</h4>
+                                    <p class="text-xs text-zinc-200 leading-relaxed">${beat.desc}</p>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-zinc-300">
+                                    <strong class="text-white">Tip:</strong> Tap the glowing highlighted button/card on the left to step manually!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function htpGetPlayCoach() {
+                const s = htpPlayState;
+                const r = s.role;
+                if (s.step === 0) {
+                    return s.cardFlipped
+                        ? { title: 'Card Revealed! Enter Step 2: Night Action', text: 'Click "Enter Night Action →" below to play your night turn.' }
+                        : { title: 'Flip Your Mystery Role Card', text: 'Tap the glowing face-down card to reveal your role.' };
+                }
+                if (s.step === 1) {
+                    if (r === 'citizen') return { title: 'Step 2: Night Action (Citizen Sleeps)', text: 'Citizens rest safely at night. Click "Wake Up for Morning Action →"!' };
+                    if (r === 'gunda' && s.nightLocked) return { title: 'Gunda Tactical Lab (Inside Night Action)', text: 'Try swapping your Hair color so Morning Clues miss you, then continue to Morning!' };
+                    if (r === 'detective' && s.scanResult) return { title: 'Detective Intel Unlocked!', text: 'Read your scan report below, then click "Wake Up for Morning Action →"!' };
+                    return s.nightTarget
+                        ? { title: 'Lock Your Night Choice', text: 'Click the glowing primary button below to confirm.' }
+                        : { title: `Step 2: Pick Night Target`, text: r === 'detective' ? 'Tap Kabir to scan him in the dark.' : (r === 'medic' ? 'Tap Aarav to guard him tonight.' : 'Tap Nadia to pick your night strike.') };
+                }
+                if (s.step === 2) {
+                    if (!s.hatsRemoved) return { title: 'Morning Action • Part A: Disguise Vote', text: 'Tap "🎩 Vote Off Hats" first so everyone’s Hair color becomes visible!' };
+                    if (!s.clueFilterHair && !s.clueFilterWeapon) return { title: 'Morning Action • Part B: Tap Clue Pills', text: 'Tap a Clue Pill ("💇 Hair: Black" or "🔫 Pistol") to filter matching faces!' };
+                    if (r === 'citizen' && !s.jurySlam) return { title: 'Morning Action • Citizen ⚖️ 2x Jury Slam', text: 'Tap "⚖️ 2x Jury Slam", pick Kabir, and Cast Vote!' };
+                    return s.voteTarget
+                        ? { title: 'Confirm Morning Ballot!', text: 'Click "Cast Morning Vote →" to reveal the outcome.' }
+                        : { title: 'Morning Action • Pick Suspect to Vote', text: r === 'gunda' ? 'Pick Aarav to frame an innocent cabinmate!' : 'Tap the glowing clue match (Kabir)!' };
+                }
+                return { title: 'Example Round Complete!', text: 'Replay or switch roles above to try another perspective!' };
+            }
+
+            function htpRenderInteractiveRound() {
+                const s = htpPlayState;
+                const r = s.role;
+                const roleChoices = [
+                    { id: 'detective', label: 'Detective', desc: 'Scan 1 suspect in Night Action to unlock a Clue Pill.' },
+                    { id: 'medic', label: 'Medic', desc: 'Guard 1 friend from Gunda attack for a save + bonus clue.' },
+                    { id: 'gunda', label: 'Gunda', desc: 'Strike at night, Shapeshift in Gunda Lab, & escape Morning Vote.' },
+                    { id: 'citizen', label: 'Citizen', desc: 'Strip disguises, filter clues, & drop 2x Jury Slam!' }
+                ];
+                const stepNames = ['1. Pull Card', '2. Night Action', '3. Morning Action', '4. Outcome'];
+                const coach = htpGetPlayCoach();
+                const savedAarav = (r === 'medic' && s.nightTarget === 'aarav');
+                const deadId = r === 'gunda' ? s.nightTarget : (savedAarav ? null : 'aarav');
+
+                let stageHtml = '';
+                if (s.step === 0) {
+                    stageHtml = `
+                        <div class="flex flex-col items-center justify-center text-center space-y-3 py-2">
+                            <button type="button" data-htp-play-act="flip"
+                                class="rounded-2xl p-2 transition cursor-pointer ${s.cardFlipped ? 'bg-white/[0.04] border border-rose-400/50' : 'bg-white/[0.06] border-2 border-amber-400 htp-hl-target htp-float-loop'}">
+                                ${renderRoleCardSVG(r, s.cardFlipped, false)}
+                            </button>
+                            <div class="text-xs text-zinc-200 max-w-md">${s.cardFlipped ? roleChoices.find(x => x.id === r).desc : 'Tap the glowing card to flip & reveal your secret role!'}</div>
+                            <button type="button" data-htp-play-act="enter-night" ${!s.cardFlipped ? 'disabled' : ''}
+                                class="px-5 py-2.5 rounded-xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-extrabold text-white cursor-pointer ${s.cardFlipped ? 'htp-hl-target' : ''}">
+                                Enter Night Action →
+                            </button>
+                        </div>
+                    `;
+                } else if (s.step === 1) {
+                    if (r === 'citizen') {
+                        stageHtml = `
+                            <div class="flex flex-col items-center justify-center text-center space-y-3 py-3">
+                                <div class="w-16 h-16 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-3xl">🌙</div>
+                                <h4 class="text-base sm:text-lg font-black text-white">Night Action • Cabin Sleeps</h4>
+                                <p class="text-xs text-zinc-300 max-w-md">Citizens sleep safely at night! Wake up for Morning Action to strip disguises, filter clues, and fire your <strong>⚖️ 2x Jury Slam</strong>.</p>
+                                <button type="button" data-htp-play-act="enter-morning"
+                                    class="px-5 py-2.5 rounded-xl depth-btn-primary text-xs sm:text-sm font-extrabold text-white cursor-pointer htp-hl-target">
+                                    Wake Up for Morning Action →
+                                </button>
+                            </div>
+                        `;
+                    } else if (r === 'gunda' && s.nightLocked) {
+                        const myAvatar = { shirt: '#e11d48', pants: '#18181b', hairColor: s.gundaSwapped ? '#facc15' : '#18181b', eyeColor: '#3b82f6', beard: 'full' };
+                        stageHtml = `
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between pb-2 border-b border-white/10">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-rose-500/20 text-rose-200 border border-rose-400/30">🧬 NIGHT ACTION • GUNDA TACTICAL LAB</span>
+                                    <span class="text-xs font-bold text-amber-300">${s.gundaSwapped ? 'Blonde Cover Active!' : '1x Swap Ready'}</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                                    <div class="p-3 rounded-xl bg-zinc-900/90 border border-white/10 flex items-center gap-3">
+                                        ${renderAvatarSVG(myAvatar, 'w-14 h-16 shrink-0', 'pistol', { hat: false, sunglasses: true, mask: true })}
+                                        <div class="text-xs text-left space-y-0.5">
+                                            <div class="font-black text-white">You (Gunda)</div>
+                                            <div class="text-zinc-200">Hair: <strong class="text-amber-300">${s.gundaSwapped ? 'Blonde (Swapped!)' : 'Black'}</strong></div>
+                                            <div class="text-[11px] text-zinc-400">Swap so Morning Hair clues miss you!</div>
+                                        </div>
+                                    </div>
+                                    <button type="button" data-htp-play-act="gunda-swap"
+                                        class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer ${s.gundaSwapped ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-200' : 'depth-btn-primary text-white htp-hl-target'}">
+                                        ${s.gundaSwapped ? '✓ Swapped Black Hair → Blonde' : '🧬 Shapeshift Hair (Black → Blonde)'}
+                                    </button>
+                                </div>
+                                <div class="pt-2 border-t border-white/10 flex justify-center">
+                                    <button type="button" data-htp-play-act="enter-morning"
+                                        class="px-5 py-2.5 rounded-xl depth-btn-primary text-xs sm:text-sm font-extrabold text-white cursor-pointer ${s.gundaSwapped ? 'htp-hl-target' : ''}">
+                                        Wake Up for Morning Action →
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        const verb = r === 'detective' ? 'Scan Selected Suspect' : (r === 'medic' ? 'Guard Friend Tonight' : 'Strike Target Tonight');
+                        stageHtml = `
+                            <div class="space-y-3">
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    ${HTP_CAST_PRESETS.map(p => {
+                                        const sel = s.nightTarget === p.id;
+                                        const hint = !s.nightTarget && ((r === 'detective' && p.id === 'kabir') || (r === 'medic' && p.id === 'aarav') || (r === 'gunda' && p.id === 'nadia'));
+                                        return `
+                                            <button type="button" data-htp-play-night="${p.id}"
+                                                class="p-2.5 rounded-xl bg-zinc-900/90 border text-center flex flex-col items-center gap-1 cursor-pointer transition ${sel ? 'border-rose-400 ring-2 ring-rose-400/60' : 'border-white/15'} ${hint ? 'htp-hl-target' : ''}">
+                                                ${renderAvatarSVG(p, 'w-12 h-14 shrink-0', p.weapon, { hat: true, sunglasses: true, mask: true })}
+                                                <span class="text-xs font-extrabold text-white">${p.name}</span>
+                                                <span class="text-[11px] ${sel ? 'text-rose-300 font-bold' : 'text-zinc-400'}">${sel ? 'Targeted ✓' : 'Select'}</span>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                                ${s.scanResult ? `<div class="p-2.5 rounded-xl bg-sky-500/15 border border-sky-400/45 text-xs font-extrabold text-sky-200 text-center">${s.scanResult}</div>` : ''}
+                                <div class="pt-2 border-t border-white/10 flex justify-center">
+                                    ${!s.scanResult ? `
+                                        <button type="button" data-htp-play-act="confirm-night" ${!s.nightTarget ? 'disabled' : ''}
+                                            class="px-5 py-2.5 rounded-xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-extrabold text-white cursor-pointer ${s.nightTarget ? 'htp-hl-target' : ''}">
+                                            ${verb}
+                                        </button>
+                                    ` : `
+                                        <button type="button" data-htp-play-act="enter-morning"
+                                            class="px-5 py-2.5 rounded-xl depth-btn-primary text-xs sm:text-sm font-extrabold text-white cursor-pointer htp-hl-target">
+                                            Wake Up for Morning Action →
+                                        </button>
+                                    `}
+                                </div>
+                            </div>
+                        `;
+                    }
+                } else if (s.step === 2) {
+                    const filtering = s.clueFilterHair || s.clueFilterWeapon;
+                    stageHtml = `
+                        <div class="space-y-3">
+                            <div class="border-l-4 ${savedAarav ? 'border-emerald-400' : 'border-rose-500'} pl-3 py-1 bg-white/[0.03] rounded-r-xl text-xs">
+                                <strong class="text-white">${savedAarav ? '🛡️ MEDIC SAVE! Aarav Survived Night Attack!' : `💀 MORNING REPORT: ${HTP_CAST_PRESETS.find(x => x.id === deadId)?.name || 'Aarav'} Eliminated!`}</strong>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button type="button" data-htp-play-act="toggle-hats"
+                                        class="px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer border ${s.hatsRemoved ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'depth-btn-primary border-amber-300 text-white htp-hl-target'}">
+                                        ${s.hatsRemoved ? '🎩 Hats Off ✓' : '🎩 Vote Off Hats'}
+                                    </button>
+                                    <button type="button" data-htp-play-act="clue-hair" ${!s.hatsRemoved ? 'disabled' : ''}
+                                        class="px-3 py-1 rounded-full text-xs font-extrabold border ${!s.hatsRemoved ? 'opacity-40 cursor-not-allowed bg-white/[0.04] border-white/10 text-zinc-400' : (s.clueFilterHair ? 'bg-rose-500/30 border-rose-400 text-white cursor-pointer' : `bg-white/[0.07] border-white/15 text-amber-200 cursor-pointer ${!s.clueFilterWeapon ? 'htp-hl-target' : ''}`)}">
+                                        💇 Hair: Black ${s.clueFilterHair ? '✓' : ''}
+                                    </button>
+                                    <button type="button" data-htp-play-act="clue-weapon" ${!s.hatsRemoved ? 'disabled' : ''}
+                                        class="px-3 py-1 rounded-full text-xs font-extrabold border ${!s.hatsRemoved ? 'opacity-40 cursor-not-allowed bg-white/[0.04] border-white/10 text-zinc-400' : (s.clueFilterWeapon ? 'bg-rose-500/30 border-rose-400 text-white cursor-pointer' : 'bg-white/[0.07] border-white/15 text-zinc-200 cursor-pointer')}">
+                                        🔫 Pistol ${s.clueFilterWeapon ? '✓' : ''}
+                                    </button>
+                                </div>
+                                ${r === 'citizen' ? `
+                                    <button type="button" data-htp-play-act="jury-slam" ${!s.hatsRemoved ? 'disabled' : ''}
+                                        class="px-3 py-1 rounded-full text-xs font-extrabold border ${s.jurySlam ? 'bg-amber-500 text-zinc-950 border-amber-300 cursor-pointer' : 'bg-amber-600/30 border-amber-400/50 text-amber-200 cursor-pointer'} ${s.hatsRemoved && filtering && !s.jurySlam ? 'htp-hl-target' : ''}">
+                                        ⚖️ 2x Jury Slam ${s.jurySlam ? 'ON ✓' : ''}
+                                    </button>
+                                ` : ''}
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                ${HTP_CAST_PRESETS.map(p => {
+                                    const isDead = p.id === deadId;
+                                    const match = !isDead && (!s.clueFilterHair || p.hairLabel === 'Black') && (!s.clueFilterWeapon || p.weapon === 'pistol');
+                                    const sel = s.voteTarget === p.id;
+                                    const hintThis = s.hatsRemoved && filtering && !s.voteTarget && !isDead && ((r !== 'gunda' && p.id === 'kabir') || (r === 'gunda' && p.id === 'aarav')) && (r !== 'citizen' || s.jurySlam);
+                                    return `
+                                        <button type="button" data-htp-play-vote="${p.id}" ${isDead || !s.hatsRemoved ? 'disabled' : ''}
+                                            class="p-2 rounded-xl bg-zinc-900/90 border text-center flex flex-col items-center gap-1 transition ${sel ? 'border-rose-400 ring-2 ring-rose-400/70' : (filtering && match ? 'border-emerald-400 ring-1 ring-emerald-400/60' : 'border-white/15')} ${(filtering && !match) || isDead ? 'htp-hl-dimmed' : ''} ${hintThis ? 'htp-hl-target cursor-pointer' : (isDead || !s.hatsRemoved ? 'cursor-default' : 'cursor-pointer')}">
+                                            ${renderAvatarSVG(p, 'w-12 h-14 shrink-0', p.weapon, { hat: !s.hatsRemoved, sunglasses: true, mask: true }, false, isDead)}
+                                            <span class="text-xs font-extrabold text-white">${p.name}</span>
+                                            <span class="text-[11px] text-zinc-300">${isDead ? '💀 Out' : (s.hatsRemoved ? `${p.hairLabel} • ${p.weaponLabel}` : '🎩 Disguised')}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                            <div class="pt-2 border-t border-white/10 flex justify-end">
+                                <button type="button" data-htp-play-act="cast-vote" ${!s.voteTarget ? 'disabled' : ''}
+                                    class="px-5 py-2 rounded-xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-extrabold text-white cursor-pointer ${s.voteTarget ? 'htp-hl-target' : ''}">
+                                    ${s.jurySlam ? 'Cast 2x Jury Vote →' : 'Cast Morning Vote →'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const pickedObj = HTP_CAST_PRESETS.find(x => x.id === s.voteTarget);
+                    const goodWon = (r !== 'gunda' && s.voteTarget === 'kabir') || (r === 'gunda' && s.voteTarget !== 'kabir');
+                    stageHtml = `
+                        <div class="flex flex-col items-center justify-center text-center space-y-3 py-3">
+                            <div class="text-4xl">${r === 'gunda' ? (s.gundaSwapped ? '🕵️‍♂️' : '💥') : (goodWon ? '🏆' : '😅')}</div>
+                            <span class="px-3 py-1 rounded-full text-xs font-black uppercase ${goodWon ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40' : 'bg-amber-500/20 text-amber-200 border border-amber-400/40'}">
+                                ${r === 'gunda' ? (s.gundaSwapped ? 'BLONDE COVER WORKED — GUNDA SURVIVES!' : 'CAUGHT WITHOUT SHAPESHIFT!') : (goodWon ? 'GOOD GUYS WIN!' : `OOPS — ${pickedObj?.name || 'INNOCENT'} WAS CLEAN!`)}
+                            </span>
+                            <h4 class="text-lg sm:text-xl font-black text-white">${r === 'gunda' ? 'Gunda Night + Morning Recap' : (goodWon ? 'Morning Action Caught Kabir!' : 'Kabir Was the Real Gunda!')}</h4>
+                            <p class="text-xs text-zinc-200 max-w-md leading-relaxed">
+                                ${r === 'gunda'
+                                    ? (s.gundaSwapped ? 'Swapping Hair to Blonde in Night Action broke Town’s Morning Clue Pills so you deflected suspicion!' : 'Leaving Black Hair unchanged let Town’s Morning Clue Pills spot you!')
+                                    : (goodWon ? 'Night Info + Disguise Vote + Clue Pills + Morning Vote worked together cleanly!' : 'Remember to combine both Hair: Black and Pistol clue pills in Morning Action!')}
+                            </p>
+                            <div class="flex flex-wrap justify-center gap-2 pt-1">
+                                <button type="button" data-htp-play-act="reset" class="px-4 py-2 rounded-xl depth-btn-secondary text-xs font-bold text-white cursor-pointer">↺ Replay Role</button>
+                                <button type="button" data-htp-play-act="next-role" class="px-4 py-2 rounded-xl depth-btn-primary text-xs font-extrabold text-white cursor-pointer htp-hl-target">Try Next Role →</button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="htp-slide-anim w-full max-w-3xl space-y-3 text-left">
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-white/[0.04] border border-white/10">
+                            <div class="flex flex-wrap gap-1.5">
+                                ${roleChoices.map(c => `
+                                    <button type="button" data-htp-play-role="${c.id}"
+                                        class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 transition ${s.role === c.id ? 'depth-btn-primary text-white shadow' : 'bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-200'}">
+                                        ${renderRoleBadgeIcon(c.id, 'w-3.5 h-3.5')} <span>${c.label}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <button type="button" data-htp-play-act="reset" class="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-zinc-200 cursor-pointer shrink-0">↺ Restart</button>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap text-[11px] pb-0.5">
+                            ${stepNames.map((label, idx) => `
+                                <span class="px-2.5 py-1 rounded-full font-bold border ${idx === s.step ? 'bg-rose-500/25 border-rose-400 text-white' : (idx < s.step ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' : 'bg-white/[0.04] border-white/10 text-zinc-400')}">${idx < s.step ? '✓ ' : ''}${label}</span>
+                            `).join('<span class="text-zinc-500">→</span>')}
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/50 flex items-start gap-2.5">
+                            <span class="px-2 py-0.5 rounded-md bg-amber-400 text-zinc-950 text-[10px] font-black uppercase shrink-0 mt-0.5">COACH</span>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-black text-white">${coach.title}</div>
+                                <div class="text-xs text-zinc-200">${coach.text}</div>
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl border border-white/15 bg-zinc-950/90 p-3.5 sm:p-4">${stageHtml}</div>
+                    </div>
+                `;
+            }
+
             const HTP_SLIDES = [
                 {
                     tab: '1. The Story',
@@ -15654,77 +16446,28 @@
                     }
                 },
                 {
-                    tab: '3. Day & Night',
-                    title: 'Sleep at Night, Talk & Vote in the Day',
-                    subtitle: 'Night is for secret moves. Daytime is for sharing clues and voting out suspects!',
-                    renderVisual: () => `
-                        <div class="htp-slide-anim w-full max-w-2xl space-y-3.5 text-left text-xs sm:text-sm">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                                <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-400/30 space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                                    <div class="flex items-center justify-between gap-3">
-                                        <div class="text-base sm:text-lg font-black text-indigo-200">🌙 Night Time Actions</div>
-                                        <div class="flex items-center gap-2 text-lg shrink-0">
-                                            <span class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center"><span class="htp-dagger-sneak inline-block" title="Gunda Stalks">🗡️</span></span>
-                                            <span class="w-8 h-8 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center"><span class="htp-beam-sweep inline-block" title="Detective Scans">🔎</span></span>
-                                            <span class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center"><span class="htp-shield-glow inline-block" title="Medic Shields">🛡️</span></span>
-                                        </div>
-                                    </div>
-                                    <p class="text-zinc-200 leading-relaxed">Gundas secretly pick a target, Detectives scan 1 suspect, and Medics shield 1 friend to save them!</p>
-                                </div>
-                                <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30 space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                                    <div class="flex items-center justify-between gap-3">
-                                        <div class="text-base sm:text-lg font-black text-amber-200">☀️ Morning News &amp; Clues</div>
-                                        <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0"><span class="htp-dice-loop inline-block text-lg">☀️</span></span>
-                                    </div>
-                                    <p class="text-zinc-200 leading-relaxed">Sunlight wakes the cabin! The Morning Report announces who was knocked out or saved—and if a Detective catches a Gunda or a Medic blocks a hit, a bonus clue pops onto the screen (not guaranteed every round)!</p>
-                                </div>
-                            </div>
-                            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                                <div class="flex items-center justify-between gap-3">
-                                    <div class="text-base sm:text-lg font-black text-white">💬 Chat, Match Clues &amp; Vote!</div>
-                                    <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><span class="htp-scale-loop inline-block text-lg">⚖️</span></span>
-                                </div>
-                                <div class="w-full h-2.5 rounded-full bg-zinc-800 overflow-hidden">
-                                    <div class="htp-majority-bar h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400"></div>
-                                </div>
-                                <p class="text-zinc-200">Tap the glowing Clue Pills at the top to filter matching faces! When more than half of living players lock votes on a suspect, justice strikes!</p>
-                            </div>
-                        </div>
-                    `
+                    tab: '3. Morning Action',
+                    kind: 'morning_tour',
+                    title: 'Morning Action: Disguises, Clues & Vote',
+                    subtitle: 'Step 1 of gameplay UI — watch the highlighter or click the glowing buttons to practice!',
+                    renderVisual: () => htpRenderTourShell('morning')
                 },
                 {
-                    tab: '4. Example Round',
-                    title: 'Example Game Round (Start to Finish!)',
-                    subtitle: 'Here is how a real Round 1 & Round 2 play out for 6 players:',
-                    renderVisual: () => `
-                        <div class="htp-slide-anim w-full max-w-2xl space-y-3 text-left text-xs sm:text-sm py-1">
-                            <div class="htp-pop-soft p-3.5 rounded-2xl bg-white/[0.06] border border-amber-400/35 flex items-center gap-3.5">
-                                <div class="htp-float-loop shrink-0 w-10 h-14 rounded-lg bg-gradient-to-br from-rose-950 via-zinc-950 to-black border border-rose-500/75 flex flex-col items-center justify-center p-1 shadow">
-                                    ${renderGundaCrestSVG('w-7 h-7')}
-                                    <span class="text-[6px] font-black tracking-widest text-white">GUNDA</span>
-                                </div>
-                                <div class="flex-1 min-w-0"><strong class="text-amber-200">Step 1 — Shuffle &amp; Pull Cards:</strong> Maya pulls <strong>Citizen</strong>, Aarav pulls <strong>Detective</strong>, Priya pulls <strong>Medic</strong>, and Kabir sneaks in as <strong>Gunda</strong>! Everyone puts on Hats, Shades &amp; Masks.</div>
-                                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[10px] font-black shrink-0">ROUND 1</span>
-                            </div>
-                            <div class="htp-pop-soft p-3.5 rounded-2xl bg-indigo-950/75 border border-indigo-400/35 flex items-center gap-3.5" style="animation-delay:0.12s">
-                                <span class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center shrink-0"><span class="htp-beam-sweep text-xl inline-block">🔎</span></span>
-                                <div class="flex-1 min-w-0"><strong class="text-indigo-200">Step 2 — Secret Night Moves:</strong> Gunda Kabir targets Citizen Nadia. Detective Aarav scans Kabir and catches <strong>Kabir IS a Gunda</strong>! Medic Priya guards Aarav.</div>
-                                <span class="w-9 h-9 rounded-xl bg-rose-500/15 flex items-center justify-center shrink-0"><span class="htp-dagger-sneak text-base inline-block">🗡️</span></span>
-                            </div>
-                            <div class="htp-pop-soft p-3.5 rounded-2xl bg-rose-950/75 border border-rose-400/35 flex items-center gap-3.5" style="animation-delay:0.24s">
-                                <span class="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center shrink-0"><span class="htp-dice-loop text-xl inline-block">💥</span></span>
-                                <div class="flex-1 min-w-0"><strong class="text-rose-200">Step 3 — Morning &amp; Forensic Clue:</strong> Morning Report says Nadia was eliminated. Detective’s clue lights up: <strong>“A Gunda carries an Explosive Weapon!”</strong></div>
-                            </div>
-                            <div class="htp-pop-soft p-3.5 rounded-2xl bg-emerald-950/75 border border-emerald-400/35 flex items-center gap-3.5" style="animation-delay:0.36s">
-                                <span class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0"><span class="htp-scale-loop text-xl inline-block">⚖️</span></span>
-                                <div class="flex-1 min-w-0"><strong class="text-emerald-200">Step 4 — Disguises Off, Vote &amp; Win:</strong> After every 1 round, a Disguise Removal Vote strips hats/shades! Town votes out Kabir to claim Victory!</div>
-                                <span class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0"><span class="htp-shield-glow text-base inline-block">🏆</span></span>
-                            </div>
-                        </div>
-                    `
+                    tab: '4. Night Action',
+                    kind: 'night_tour',
+                    title: 'Night Action: Simulate Any Role',
+                    subtitle: 'Step 2 — pick Detective, Medic, Gunda, or Citizen below to see what each role clicks in the dark!',
+                    renderVisual: () => htpRenderTourShell('night')
                 },
                 {
-                    tab: '5. Winning',
+                    tab: '5. Play Example',
+                    kind: 'play_round',
+                    title: 'Play an Interactive Example Round',
+                    subtitle: 'Pick a role and click through Deal → Night Action → Morning Action (Disguise + Clues + Vote)!',
+                    renderVisual: () => htpRenderInteractiveRound()
+                },
+                {
+                    tab: '6. Winning',
                     title: 'How Do You Win the Game?',
                     subtitle: 'Two simple ways for the game to end:',
                     renderVisual: () => `
@@ -15766,11 +16509,13 @@
                 const stage = $('htp-stage');
                 if (stage) {
                     stage.innerHTML = `
-                        <div class="text-center space-y-1 mb-4">
-                            <h3 class="text-2xl sm:text-3xl font-black text-white">${slide.title}</h3>
-                            <p class="text-xs sm:text-sm text-zinc-300">${slide.subtitle}</p>
+                        <div class="my-auto w-full flex flex-col items-center">
+                            <div class="text-center space-y-1 mb-3">
+                                <h3 class="text-xl sm:text-2xl font-black text-white">${slide.title}</h3>
+                                <p class="text-xs sm:text-sm text-zinc-300">${slide.subtitle}</p>
+                            </div>
+                            ${slide.renderVisual()}
                         </div>
-                        ${slide.renderVisual()}
                     `;
                 }
                 const dots = $('htp-dots');
@@ -15783,11 +16528,16 @@
                 if ($('btn-htp-next')) {
                     $('btn-htp-next').textContent = htpSlideIdx === HTP_SLIDES.length - 1 ? 'Got It! ✓' : 'Next →';
                 }
+                htpSyncAutoTimer();
+                requestAnimationFrame(htpPositionCursor);
             }
 
             function openHowToPlay() {
                 htpSlideIdx = 0;
                 htpRoleIdx = 0;
+                htpTourBeatIdx = 0;
+                htpTourAutoPlay = true;
+                htpPlayState = htpDefaultPlayState('detective');
                 clearInterval(htpAutoTimer);
                 $('howtoplay-modal')?.classList.remove('hidden');
                 renderHowToPlaySlide();
@@ -15795,6 +16545,7 @@
 
             function closeHowToPlay() {
                 clearInterval(htpAutoTimer);
+                htpAutoTimer = null;
                 $('howtoplay-modal')?.classList.add('hidden');
             }
 
@@ -16343,23 +17094,103 @@
                 const tab = e.target.closest('[data-htp-tab]');
                 if (!tab) return;
                 htpSlideIdx = parseInt(tab.getAttribute('data-htp-tab'), 10) || 0;
+                htpTourBeatIdx = 0;
                 renderHowToPlaySlide();
             });
             $('htp-stage')?.addEventListener('click', (e) => {
                 const roleBtn = e.target.closest('[data-htp-role]');
-                if (!roleBtn) return;
-                htpRoleIdx = parseInt(roleBtn.getAttribute('data-htp-role'), 10) || 0;
-                renderHowToPlaySlide();
+                if (roleBtn) {
+                    htpRoleIdx = parseInt(roleBtn.getAttribute('data-htp-role'), 10) || 0;
+                    renderHowToPlaySlide();
+                    return;
+                }
+                const tourRoleBtn = e.target.closest('[data-htp-tour-role]');
+                if (tourRoleBtn) {
+                    htpTourNightRole = tourRoleBtn.getAttribute('data-htp-tour-role') || 'detective';
+                    htpTourBeatIdx = 0;
+                    renderHowToPlaySlide();
+                    return;
+                }
+                const beatBtn = e.target.closest('[data-htp-beat]');
+                if (beatBtn) {
+                    htpTourBeatIdx = parseInt(beatBtn.getAttribute('data-htp-beat'), 10) || 0;
+                    renderHowToPlaySlide();
+                    return;
+                }
+                const hlAdvance = e.target.closest('[data-htp-hl-advance="1"]');
+                if (hlAdvance || e.target.closest('[data-htp-tour-next]')) {
+                    const beats = htpGetTourBeats();
+                    if (beats.length) htpTourBeatIdx = (htpTourBeatIdx + 1) % beats.length;
+                    renderHowToPlaySlide();
+                    return;
+                }
+                if (e.target.closest('[data-htp-tour-play]')) {
+                    htpTourAutoPlay = !htpTourAutoPlay;
+                    renderHowToPlaySlide();
+                    return;
+                }
+                const playRoleBtn = e.target.closest('[data-htp-play-role]');
+                if (playRoleBtn) {
+                    htpPlayState = htpDefaultPlayState(playRoleBtn.getAttribute('data-htp-play-role') || 'detective');
+                    renderHowToPlaySlide();
+                    return;
+                }
+                const nightPick = e.target.closest('[data-htp-play-night]');
+                if (nightPick && !htpPlayState.scanResult) {
+                    htpPlayState.nightTarget = nightPick.getAttribute('data-htp-play-night');
+                    renderHowToPlaySlide();
+                    return;
+                }
+                const votePick = e.target.closest('[data-htp-play-vote]');
+                if (votePick && !votePick.disabled) {
+                    htpPlayState.voteTarget = votePick.getAttribute('data-htp-play-vote');
+                    renderHowToPlaySlide();
+                    return;
+                }
+                const actEl = e.target.closest('[data-htp-play-act]');
+                if (actEl && !actEl.disabled) {
+                    const act = actEl.getAttribute('data-htp-play-act');
+                    if (act === 'flip') { htpPlayState.cardFlipped = true; }
+                    else if (act === 'enter-night') { if (htpPlayState.cardFlipped) htpPlayState.step = 1; }
+                    else if (act === 'confirm-night' && htpPlayState.nightTarget) {
+                        const t = HTP_CAST_PRESETS.find(x => x.id === htpPlayState.nightTarget);
+                        if (htpPlayState.role === 'detective') {
+                            htpPlayState.scanResult = (t && t.id === 'kabir')
+                                ? '🚨 Kabir IS A GUNDA! Pistol clue unlocked for Morning Action.'
+                                : `✅ ${t ? t.name : 'Target'} is clean (Not a Gunda).`;
+                        } else if (htpPlayState.role === 'gunda') {
+                            htpPlayState.nightLocked = true;
+                        } else {
+                            htpPlayState.step = 2;
+                        }
+                    } else if (act === 'gunda-swap') { htpPlayState.gundaSwapped = true; }
+                    else if (act === 'enter-morning') { htpPlayState.step = 2; }
+                    else if (act === 'toggle-hats') { htpPlayState.hatsRemoved = true; }
+                    else if (act === 'clue-hair' && htpPlayState.hatsRemoved) { htpPlayState.clueFilterHair = !htpPlayState.clueFilterHair; }
+                    else if (act === 'clue-weapon' && htpPlayState.hatsRemoved) { htpPlayState.clueFilterWeapon = !htpPlayState.clueFilterWeapon; }
+                    else if (act === 'jury-slam' && htpPlayState.hatsRemoved) { htpPlayState.jurySlam = !htpPlayState.jurySlam; }
+                    else if (act === 'cast-vote' && htpPlayState.voteTarget) { htpPlayState.step = 3; }
+                    else if (act === 'reset') { htpPlayState = htpDefaultPlayState(htpPlayState.role); }
+                    else if (act === 'next-role') {
+                        const order = ['detective', 'medic', 'gunda', 'citizen'];
+                        htpPlayState = htpDefaultPlayState(order[(order.indexOf(htpPlayState.role) + 1) % order.length]);
+                    }
+                    renderHowToPlaySlide();
+                }
             });
+            $('htp-stage')?.addEventListener('scroll', () => requestAnimationFrame(htpPositionCursor));
+            window.addEventListener('resize', () => requestAnimationFrame(htpPositionCursor));
             $('btn-htp-prev')?.addEventListener('click', () => {
                 if (htpSlideIdx > 0) {
                     htpSlideIdx -= 1;
+                    htpTourBeatIdx = 0;
                     renderHowToPlaySlide();
                 }
             });
             $('btn-htp-next')?.addEventListener('click', () => {
                 if (htpSlideIdx < HTP_SLIDES.length - 1) {
                     htpSlideIdx += 1;
+                    htpTourBeatIdx = 0;
                     renderHowToPlaySlide();
                 } else {
                     closeHowToPlay();
