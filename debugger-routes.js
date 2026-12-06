@@ -264,11 +264,13 @@ module.exports = function registerDebuggerRoutes(ctx) {
 
     app.get('/debugger', (req, res) => {
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
         res.sendFile(path.join(__dirname, 'debugger.html'));
     });
 
     app.get('/debugger/mockups', requireDebuggerAuth, (req, res) => {
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
         res.sendFile(path.join(__dirname, 'death-mockup.html'));
     });
 
@@ -306,6 +308,7 @@ module.exports = function registerDebuggerRoutes(ctx) {
         }
         existingRooms.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
         res.json({
             weapons: constants.WEAPONS,
             hairOptions: constants.HAIR_OPTIONS,

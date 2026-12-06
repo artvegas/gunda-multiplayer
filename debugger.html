@@ -1008,7 +1008,7 @@
                     const role = seat.role || 'citizen';
                     const roleEmoji = role === 'gunda' ? '🔫' : role === 'detective' ? '🕵️' : role === 'medic' ? '🩺' : '🧑';
                     const muteParam = (muteAll || idx > 0) ? '&simMute=1' : '';
-                    const url = `/?simEmbed=1&simRoom=${encodeURIComponent(roomCode)}&simToken=${encodeURIComponent(seat.sessionToken)}${muteParam}`;
+                    const url = `/?simEmbed=1&simRoom=${encodeURIComponent(roomCode)}&simToken=${encodeURIComponent(seat.sessionToken)}${muteParam}&v=${Date.now()}`;
                     return `
                         <div class="pane-box role-${esc(role)}" data-seat-box="${idx}">
                             <div class="pane-head">
@@ -1179,7 +1179,7 @@
                     sandboxReady = false;
                     pendingSandboxView = buildSandboxView();
                     const wantAudio = Boolean($('sb-audio')?.checked);
-                    iframe.src = `/?simEmbed=1${wantAudio ? '' : '&simMute=1'}`;
+                    iframe.src = `/?simEmbed=1${wantAudio ? '' : '&simMute=1'}&v=${Date.now()}`;
                 }
             }
 
