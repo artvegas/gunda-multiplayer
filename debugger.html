@@ -649,10 +649,8 @@
                         </div>
 
                         <div class="field" style="margin-bottom: 10px;">
-                            <label for="sb-death-anim">Death Animation Stage (11 Pre-Built)</label>
-                            <select id="sb-death-anim" class="input">
-                                <option value="auto">✨ Auto-Match Story Script</option>
-                            </select>
+                            <label for="sb-death-anim">Death Animation Stage (Strictly Tied to Story)</label>
+                            <select id="sb-death-anim" class="input"></select>
                         </div>
 
                         <div class="field" style="margin-bottom: 8px;">
@@ -1196,7 +1194,7 @@
                 fillSelect('sb-weapon', catalog.weapons, x => x.key, x => `${x.icon} ${x.label}`);
                 const animSel = $('sb-death-anim');
                 if (animSel && catalog.killAnimCatalog) {
-                    const opts = ['<option value="auto">✨ Auto-Match Selected Story</option>'];
+                    const opts = [];
                     Object.values(catalog.killAnimCatalog).forEach(entry => {
                         opts.push(`<option value="${esc(entry.key)}">${esc(entry.badge)} — ${esc(entry.label)}</option>`);
                     });
@@ -1235,7 +1233,27 @@
                 const name = ($('sb-name')?.value || 'Aarav').trim() || 'Aarav';
                 const round = parseInt($('sb-round')?.value, 10) || 2;
                 $('sb-story-text').value = raw.replace(/\{name\}/g, name).replace(/\{round\}/g, String(round));
+                const sc = $('sb-scene')?.value || 'morning_eliminated';
+                const tiedAnim = catalog?.killStoryAnims?.[idx];
+                if (sc !== 'morning_saved' && tiedAnim && $('sb-death-anim')) {
+                    $('sb-death-anim').value = tiedAnim;
+                }
             }
+
+            $('sb-death-anim')?.addEventListener('change', () => {
+                const targetStage = $('sb-death-anim').value;
+                const sc = $('sb-scene')?.value || 'morning_eliminated';
+                if (sc === 'morning_saved' || !Array.isArray(catalog?.killStoryAnims)) return;
+                const matches = [];
+                catalog.killStoryAnims.forEach((ak, idx) => {
+                    if (ak === targetStage) matches.push(idx);
+                });
+                if (!matches.length) return;
+                const curIdx = parseInt($('sb-story-idx')?.value, 10) || 0;
+                const nextIdx = matches.includes(curIdx) ? curIdx : matches[0];
+                if ($('sb-story-idx')) $('sb-story-idx').value = String(nextIdx);
+                applyStoryToTextarea(nextIdx);
+            });
 
             $('sb-scene')?.addEventListener('change', syncStoryDropdown);
             $('sb-story-idx')?.addEventListener('change', (e) => applyStoryToTextarea(parseInt(e.target.value, 10) || 0));
@@ -1323,7 +1341,7 @@
                 };
 
                 const otherPlayers = [
-                    { id: 'sb2', name: 'Maya', avatarEmoji: '🐼', alive: scene !== 'morning_double_strike', role: 'detective', weapon: catalog.weapons[2], avatar: { shirt: '#2563eb', pants: '#1e293b', isBald: false, hairColor: '#713f12', eyeColor: '#22c55e', beard: 'none' }, traits: [] },
+                    { id: 'sb2', name: 'Maya', avatarEmoji: '🐼', alive: scene !== 'morning_double_strike', role: 'detective', weapon: (round >= 3) ? catalog.weapons[2] : null, avatar: { shirt: '#2563eb', pants: '#1e293b', isBald: false, hairColor: coverings.hat ? '#18181b' : '#713f12', eyeColor: coverings.sunglasses ? '#18181b' : '#22c55e', beard: coverings.mask ? 'none' : 'none' }, traits: [] },
                     { id: 'sb3', name: 'Rohan', avatarEmoji: '🦁', alive: true, role: 'medic', weapon: catalog.weapons[1], avatar: { shirt: '#059669', pants: '#27272a', isBald: false, hairColor: '#18181b', eyeColor: '#92400e', beard: 'mustache' }, traits: [] },
                     { id: 'sb4', name: 'Kabir', avatarEmoji: '🐯', alive: true, role: 'gunda', godModeExposed: scene === 'discussion_godmode', revealedRolePublic: scene === 'discussion_godmode', weapon: catalog.weapons[3], avatar: { shirt: '#7c3aed', pants: '#172554', isBald: false, hairColor: '#b91c1c', eyeColor: '#3b82f6', beard: 'full' }, traits: [] },
                     { id: 'sb5', name: 'Nadia', avatarEmoji: '🦉', alive: true, role: 'citizen', weapon: catalog.weapons[0], avatar: { shirt: '#d97706', pants: '#1f2937', isBald: false, hairColor: '#713f12', eyeColor: '#3b82f6', beard: 'none' }, traits: [] },
@@ -1341,11 +1359,8 @@
                 let godModeActivated = false;
                 let godModeExposedGundaId = null;
 
-                const pickedAnimSel = $('sb-death-anim')?.value || 'auto';
                 const storyIdx = parseInt($('sb-story-idx')?.value, 10) || 0;
-                const resolvedDeathAnim = pickedAnimSel === 'auto'
-                    ? (catalog?.killStoryAnims?.[storyIdx] || null)
-                    : pickedAnimSel;
+                const resolvedDeathAnim = catalog?.killStoryAnims?.[storyIdx] || $('sb-death-anim')?.value || 'trap_bonk';
 
                 if (scene === 'morning_eliminated') {
                     phase = 'morning_eliminated';

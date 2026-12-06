@@ -969,7 +969,7 @@
         }
         .death-dizzy-stars { transform-box: fill-box; transform-origin: center; animation: deathDizzyOrbit 4.4s linear both; }
 
-        @keyframes fsWalkBounce { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+        @keyframes fsWalkBounce { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
         .fs-walk-bob { animation: fsWalkBounce 0.36s ease-in-out 5; }
 
         @keyframes fsSweatPop {
@@ -1003,14 +1003,12 @@
         }
         @keyframes fsVStairs {
             0% { transform: translate(92px, 16px); }
-            12% { transform: translate(236px, 118px); }
-            24% { transform: translate(382px, 224px); }
-            36% { transform: translate(525px, 340px); }
+            40% { transform: translate(542px, 344px); }
             46% { transform: translate(678px, 386px); }
-            54% { transform: translate(682px, 384px) rotate(-3deg); }
-            62% { transform: translate(675px, 382px) rotate(3deg); }
-            70% { transform: translate(681px, 383px) rotate(-4deg); }
-            86%, 100% { transform: translate(745px, 376px) rotate(-88deg); }
+            56% { transform: translate(681px, 384px) rotate(-3deg); }
+            66% { transform: translate(677px, 383px) rotate(2deg); }
+            75% { transform: translate(681px, 384px) rotate(-4deg); }
+            88%, 100% { transform: translate(745px, 376px) rotate(-88deg); }
         }
         @keyframes fsGStairs {
             0%, 30% { opacity: 0.3; transform: translate(980px, 384px); }
@@ -1019,16 +1017,16 @@
             90%, 100% { opacity: 0.96; transform: translate(825px, 384px); }
         }
         .fs-cam-stairs_ambush { transform-origin: 785px 410px; animation: fsCamStairs 4.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .fs-v-stairs_ambush { transform-box: fill-box; transform-origin: 55px 142px; animation: fsVStairs 4.4s linear both; }
+        .fs-v-stairs_ambush { transform-box: fill-box; transform-origin: 55px 142px; animation: fsVStairs 4.4s cubic-bezier(0.32, 0.04, 0.25, 1) both; }
         .fs-g-stairs_ambush { animation: fsGStairs 4.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
         /* 2. Kitchen Fridge Ambush (1200x675, floor y=550) */
         @keyframes fsCamKitchen {
-            0% { transform: translate(0px, -16px) scale(1); }
-            34% { transform: translate(14px, -34px) scale(1.06); }
-            50% { transform: translate(26px, -108px) scale(1.66); }
-            78% { transform: translate(22px, -112px) scale(1.72); }
-            92%, 100% { transform: translate(6px, -196px) scale(1.20); }
+            0% { transform: translate(0px, -24px) scale(1); }
+            34% { transform: translate(14px, -48px) scale(1.06); }
+            50% { transform: translate(26px, -148px) scale(1.64); }
+            78% { transform: translate(22px, -152px) scale(1.70); }
+            92%, 100% { transform: translate(6px, -236px) scale(1.20); }
         }
         @keyframes fsVKitchen {
             0% { transform: translate(840px, 402px); }
@@ -1048,10 +1046,10 @@
 
         /* 3. Doorway / Closet Ambush (1200x675, floor y=550) */
         @keyframes fsCamDoor {
-            0% { transform: translate(0px, -16px) scale(1); }
-            34% { transform: translate(-20px, -36px) scale(1.08); }
-            50%, 76% { transform: translate(-36px, -108px) scale(1.70); }
-            92%, 100% { transform: translate(-18px, -196px) scale(1.20); }
+            0% { transform: translate(0px, -24px) scale(1); }
+            34% { transform: translate(-20px, -48px) scale(1.08); }
+            50%, 76% { transform: translate(-36px, -148px) scale(1.68); }
+            92%, 100% { transform: translate(-18px, -234px) scale(1.20); }
         }
         @keyframes fsVDoor {
             0% { transform: translate(260px, 402px); }
@@ -1077,10 +1075,10 @@
 
         /* 4. Phone / Tech Distracted (1200x675, floor y=550) */
         @keyframes fsCamTech {
-            0% { transform: translate(0px, -16px) scale(1); }
-            34% { transform: translate(-18px, -34px) scale(1.06); }
-            50%, 76% { transform: translate(-24px, -108px) scale(1.74); }
-            92%, 100% { transform: translate(-12px, -196px) scale(1.20); }
+            0% { transform: translate(0px, -24px) scale(1); }
+            34% { transform: translate(-18px, -48px) scale(1.06); }
+            50%, 76% { transform: translate(-24px, -148px) scale(1.70); }
+            92%, 100% { transform: translate(-12px, -234px) scale(1.20); }
         }
         @keyframes fsVTech {
             0%, 40% { transform: translate(470px, 402px); filter: drop-shadow(0 0 18px rgba(56,189,248,0.65)); }
@@ -1098,10 +1096,10 @@
 
         /* 5. Freeze Outside Porch (1200x675, deck y=545) */
         @keyframes fsCamFreeze {
-            0% { transform: translate(0px, -16px) scale(1); }
-            34% { transform: translate(-20px, -34px) scale(1.06); }
-            50%, 76% { transform: translate(-30px, -108px) scale(1.70); }
-            92%, 100% { transform: translate(-15px, -194px) scale(1.20); }
+            0% { transform: translate(0px, -24px) scale(1); }
+            34% { transform: translate(-20px, -48px) scale(1.06); }
+            50%, 76% { transform: translate(-30px, -146px) scale(1.68); }
+            92%, 100% { transform: translate(-15px, -232px) scale(1.20); }
         }
         @keyframes fsVFreeze {
             0% { transform: translate(230px, 397px); }
@@ -1120,10 +1118,10 @@
 
         /* 6. Breaker Blackout (1200x675, floor y=550) */
         @keyframes fsCamBreaker {
-            0% { transform: translate(0px, -16px) scale(1); }
-            34% { transform: translate(18px, -34px) scale(1.08); }
-            50%, 76% { transform: translate(24px, -108px) scale(1.72); }
-            92%, 100% { transform: translate(10px, -196px) scale(1.20); }
+            0% { transform: translate(0px, -24px) scale(1); }
+            34% { transform: translate(18px, -48px) scale(1.08); }
+            50%, 76% { transform: translate(24px, -148px) scale(1.70); }
+            92%, 100% { transform: translate(10px, -234px) scale(1.20); }
         }
         @keyframes fsVBreaker {
             0%, 34% { transform: translate(430px, 402px); filter: brightness(0.78); }
@@ -1142,10 +1140,10 @@
 
         /* 7. Folded / Living Room Sofa Ambush (1200x675, rug floor y=554) */
         @keyframes fsCamFolded {
-            0% { transform: translate(0px, -16px) scale(1); }
-            34% { transform: translate(-18px, -34px) scale(1.06); }
-            50%, 76% { transform: translate(-26px, -108px) scale(1.70); }
-            92%, 100% { transform: translate(-12px, -198px) scale(1.20); }
+            0% { transform: translate(0px, -24px) scale(1); }
+            34% { transform: translate(-18px, -48px) scale(1.06); }
+            50%, 76% { transform: translate(-26px, -148px) scale(1.68); }
+            92%, 100% { transform: translate(-12px, -236px) scale(1.20); }
         }
         @keyframes fsVFolded {
             0% { transform: translate(270px, 406px); }
@@ -1164,10 +1162,10 @@
 
         /* 8. Slip & Takedown (1200x675, polished floor y=550) */
         @keyframes fsCamSlip {
-            0% { transform: translate(0px, -16px) scale(1); }
-            34% { transform: translate(-16px, -34px) scale(1.06); }
-            50%, 76% { transform: translate(-24px, -108px) scale(1.72); }
-            92%, 100% { transform: translate(-10px, -196px) scale(1.20); }
+            0% { transform: translate(0px, -24px) scale(1); }
+            34% { transform: translate(-16px, -48px) scale(1.06); }
+            50%, 76% { transform: translate(-24px, -148px) scale(1.70); }
+            92%, 100% { transform: translate(-10px, -234px) scale(1.20); }
         }
         @keyframes fsVSlip {
             0% { transform: translate(210px, 402px) rotate(0deg); }
@@ -1187,10 +1185,10 @@
 
         /* 9. Cover Blown / Spotlight Ambush (1200x675, stage floor y=550) */
         @keyframes fsCamSpot {
-            0% { transform: translate(0px, -16px) scale(1); }
-            34% { transform: translate(-18px, -34px) scale(1.06); }
-            50%, 76% { transform: translate(-24px, -108px) scale(1.74); }
-            92%, 100% { transform: translate(-10px, -196px) scale(1.20); }
+            0% { transform: translate(0px, -24px) scale(1); }
+            34% { transform: translate(-18px, -48px) scale(1.06); }
+            50%, 76% { transform: translate(-24px, -148px) scale(1.70); }
+            92%, 100% { transform: translate(-10px, -234px) scale(1.20); }
         }
         @keyframes fsVSpot {
             0%, 36% { transform: translate(495px, 402px); }
@@ -1208,10 +1206,10 @@
 
         /* 10. Wildlife / Critter Chaos (1200x675, mudroom floor y=550) */
         @keyframes fsCamWild {
-            0% { transform: translate(0px, -16px) scale(1); }
-            34% { transform: translate(-16px, -34px) scale(1.06); }
-            50%, 76% { transform: translate(-22px, -108px) scale(1.70); }
-            92%, 100% { transform: translate(-10px, -196px) scale(1.20); }
+            0% { transform: translate(0px, -24px) scale(1); }
+            34% { transform: translate(-16px, -48px) scale(1.06); }
+            50%, 76% { transform: translate(-22px, -148px) scale(1.68); }
+            92%, 100% { transform: translate(-10px, -234px) scale(1.20); }
         }
         @keyframes fsVWild {
             0% { transform: translate(240px, 402px); }
@@ -1231,10 +1229,10 @@
 
         /* 11. Heavy Ambush / Trap Bonk (1200x675, cabin hall floor y=550) */
         @keyframes fsCamBonk {
-            0% { transform: translate(0px, -16px) scale(1); }
-            34% { transform: translate(-16px, -34px) scale(1.06); }
-            50%, 76% { transform: translate(-24px, -108px) scale(1.74); }
-            92%, 100% { transform: translate(-10px, -196px) scale(1.20); }
+            0% { transform: translate(0px, -24px) scale(1); }
+            34% { transform: translate(-16px, -48px) scale(1.06); }
+            50%, 76% { transform: translate(-24px, -148px) scale(1.70); }
+            92%, 100% { transform: translate(-10px, -234px) scale(1.20); }
         }
         @keyframes fsVBonk {
             0% { transform: translate(260px, 402px); }
@@ -1253,10 +1251,10 @@
 
         /* 12. Executed Verdict (1200x675, Tribunal dais floor y=550) */
         @keyframes fsCamExec {
-            0% { transform: translate(0px, -16px) scale(1); }
-            34% { transform: translate(0px, -34px) scale(1.08); }
-            52%, 76% { transform: translate(0px, -108px) scale(1.68); }
-            92%, 100% { transform: translate(0px, -194px) scale(1.20); }
+            0% { transform: translate(0px, -24px) scale(1); }
+            34% { transform: translate(0px, -48px) scale(1.08); }
+            52%, 76% { transform: translate(0px, -148px) scale(1.66); }
+            92%, 100% { transform: translate(0px, -232px) scale(1.20); }
         }
         @keyframes fsVExec {
             0%, 35% { transform: translate(546px, 402px); }
@@ -3957,13 +3955,19 @@
                 let cumWeights = [];
                 let revealedCount = 0;
                 let liveFraction = 0;
+                let knownDurationMs = 0;
                 let syncTimer = null;
+                let syncRaf = null;
                 let active = false;
 
                 function clearSync() {
                     if (syncTimer) {
                         clearInterval(syncTimer);
                         syncTimer = null;
+                    }
+                    if (syncRaf) {
+                        cancelAnimationFrame(syncRaf);
+                        syncRaf = null;
                     }
                 }
 
@@ -4022,6 +4026,7 @@
                         cumWeights = computeWeights(words);
                         revealedCount = 0;
                         liveFraction = 0;
+                        knownDurationMs = 0;
                         active = words.length > 0;
                         renderWords();
                     },
@@ -4054,11 +4059,12 @@
                         }
                     },
                     getProgress() {
-                        return { active, words, cumWeights, revealedCount, liveFraction };
+                        return { active, words, cumWeights, revealedCount, liveFraction, knownDurationMs };
                     },
                     syncAudioCtx(ac, startedAtCtx, durationSec) {
                         clearSync();
                         if (!active || !ac || !durationSec || durationSec <= 0) return;
+                        knownDurationMs = durationSec * 1000;
                         syncTimer = setInterval(() => {
                             if (!active) { clearSync(); return; }
                             const elapsed = Math.max(0, ac.currentTime - startedAtCtx);
@@ -4074,6 +4080,7 @@
                         const tick = () => {
                             if (!active || !audioEl) { clearSync(); return; }
                             if (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) {
+                                knownDurationMs = audioEl.duration * 1000;
                                 this.setFraction(audioEl.currentTime / audioEl.duration);
                             }
                         };
@@ -4082,15 +4089,22 @@
                     startSilentScroll(durationMs = 8000) {
                         clearSync();
                         if (!active || !words.length) return;
+                        knownDurationMs = durationMs;
                         const startFrac = cumWeights[Math.max(0, revealedCount - 1)] || 0;
                         const remainingMs = Math.max(2200, durationMs * (1 - startFrac));
-                        const t0 = Date.now();
-                        syncTimer = setInterval(() => {
-                            if (!active) { clearSync(); return; }
-                            const p = Math.min(1, (Date.now() - t0) / remainingMs);
+                        const t0 = performance.now();
+                        const step = () => {
+                            if (!active) { syncRaf = null; return; }
+                            const p = Math.min(1, (performance.now() - t0) / remainingMs);
                             this.setFraction(startFrac + p * (1 - startFrac));
-                            if (p >= 1) this.finish();
-                        }, 45);
+                            if (p >= 1) {
+                                this.finish();
+                                syncRaf = null;
+                                return;
+                            }
+                            syncRaf = requestAnimationFrame(step);
+                        };
+                        syncRaf = requestAnimationFrame(step);
                     },
                     finish() {
                         clearSync();
@@ -7006,17 +7020,57 @@
                         <path d="M36 37 C36 18, 76 18, 77 38 C78 53, 68 62, 57 64 C44 62, 36 52, 36 37 Z" fill="#fde6d2"/>
                         ${hairSvg}
                         ${eyesSvg}
+                        <!-- Subtle 3/4 Nose -->
+                        <path d="M62 40.5 L65 44.5 L61 45" fill="none" stroke="#c2835a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
                         <g class="fs-sweat-fx">
                             <path d="M27 28 C24 33, 24 38, 27 38 C30 38, 30 33, 27 28 Z" fill="#38bdf8"/>
                             <path d="M32 16 C29 21, 29 25, 32 25 C35 25, 35 21, 32 16 Z" fill="#38bdf8"/>
                         </g>
-                        ${beardMouthSvg}
+                        ${(() => {
+                            if (cov.mask) {
+                                return `
+                                    <path d="M36 44 L43 47" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round"/>
+                                    <path d="M42.5 44.5 Q60 41.5 77.5 44.5 L75.5 58.5 Q61 64.5 44.5 58.5 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+                                    <path d="M51 50 Q62 52 72 49.5" fill="none" stroke="#475569" stroke-width="1.2"/>
+                                `;
+                            }
+                            const bColor = isBald ? '#27272a' : hairColor;
+                            const facialHair = beard === 'mustache'
+                                ? `<path d="M52 47.5 Q57 44.5 62 47 Q67 44.5 72 47.5 Q67 49.2 62 48.2 Q57 49.2 52 47.5 Z" fill="${bColor}"/>`
+                                : beard === 'full'
+                                    ? `<path d="M40 43.5 C41 56, 51 63.2, 62 63.8 C71 63.2, 77 56, 77 43.5 C73 48.2, 67 50, 61 50 C53 50, 46 48.2, 40 43.5 Z" fill="${bColor}"/>`
+                                    : '';
+                            const liveMouth = `
+                                <g class="dead-eyes-live">
+                                    <rect x="55" y="49.8" width="11.5" height="4.2" rx="2" fill="#f8fafc" stroke="#18181b" stroke-width="1.15"/>
+                                    <line x1="56.5" y1="51.9" x2="65" y2="51.9" stroke="#94a3b8" stroke-width="0.85"/>
+                                </g>
+                            `;
+                            const koMouth = `
+                                <g class="dead-eyes-ko">
+                                    <path d="M55.5 53 Q60.8 49.5 66 53" fill="none" stroke="${beard === 'full' ? '#fde6d2' : '#18181b'}" stroke-width="2" stroke-linecap="round"/>
+                                </g>
+                            `;
+                            return facialHair + liveMouth + koMouth;
+                        })()}
                         ${hatSvg}
                     </g>
                 `;
             }
 
-            function renderCabinRoomBackSvg(wallTop, wallBot, floorFill, floorLine, floorY = 550) {
+            function renderCabinRoomBackSvg(wallTop, wallBot, floorFill, floorLine, floorY = 550, windowPos = null) {
+                // Human height = 135px (~23px per foot). Standard window = 84x92 (~3.6ft x 4ft) at sill y = floorY - 82!
+                const winHtml = windowPos ? `
+                    <g transform="translate(${windowPos[0]}, ${windowPos[1]})">
+                        <rect x="-4" y="-4" width="92" height="100" rx="3" fill="#451a03" stroke="#92400e" stroke-width="2.5"/>
+                        <rect x="0" y="0" width="84" height="92" fill="#091124"/>
+                        <polygon points="0,92 26,48 48,70 68,44 84,92" fill="#172554" opacity="0.85"/>
+                        <circle cx="64" cy="24" r="9" fill="#fef08a" opacity="0.72"/>
+                        <line x1="42" y1="0" x2="42" y2="92" stroke="#78350f" stroke-width="3"/>
+                        <line x1="0" y1="46" x2="84" y2="46" stroke="#78350f" stroke-width="3"/>
+                        <rect x="-7" y="90" width="98" height="7" rx="2" fill="#78350f" stroke="#b45309" stroke-width="1"/>
+                    </g>
+                ` : '';
                 return `
                     <defs>
                         <linearGradient id="fsWallGrad" x1="0" y1="0" x2="0" y2="1">
@@ -7025,13 +7079,216 @@
                         </linearGradient>
                     </defs>
                     <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="url(#fsWallGrad)"/>
+                    <rect x="-120" y="${floorY - 12}" width="1440" height="12" fill="#29150b"/>
                     <rect x="-120" y="${floorY}" width="1440" height="280" fill="${floorFill}"/>
                     <line x1="-120" y1="${floorY}" x2="1320" y2="${floorY}" stroke="${floorLine}" stroke-width="3.5"/>
                     <g stroke="#09090b" stroke-opacity="0.45" stroke-width="2">
                         <line x1="-120" y1="${floorY + 32}" x2="1320" y2="${floorY + 32}"/>
                         <line x1="-120" y1="${floorY + 68}" x2="1320" y2="${floorY + 68}"/>
                     </g>
+                    ${winHtml}
                 `;
+            }
+
+            // Story-driven background props scaled strictly to human height (135px = ~5'10" => ~23px/ft)
+            function renderNarrativePropsSVG(storyText, floorY = 550, animKey = '') {
+                const s = String(storyText || '').toLowerCase();
+                const parts = [];
+                // Kitchen counter sits at floorY - 70 (=480 on 550 floor, ~36in waist height!)
+                const counterTopY = floorY - 70;
+
+                if (/microwav|chicken parm/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(325, ${counterTopY - 26})">
+                            <rect x="0" y="0" width="42" height="26" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="1.8"/>
+                            <rect x="4" y="4" width="24" height="18" rx="2" fill="#09090b" stroke="#f59e0b" stroke-width="1"/>
+                            <ellipse cx="16" cy="17" rx="8" ry="2.5" fill="#fbbf24" opacity="0.8"/>
+                            <rect x="31" y="6" width="8" height="4" rx="1" fill="#22c55e"/>
+                        </g>
+                    `);
+                }
+                if (/toaster|waffles/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(382, ${counterTopY - 20})">
+                            <rect x="3" y="-6" width="8" height="8" rx="2" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+                            <rect x="13" y="-6" width="8" height="8" rx="2" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+                            <rect x="0" y="0" width="24" height="20" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+                        </g>
+                    `);
+                }
+                if (/ramen|soup pot|oreos|cereal|tupperware|shredded cheese|cheddar|bacon|garlic|kettle chips|snack jar/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(422, ${counterTopY - 18})">
+                            <rect x="0" y="4" width="22" height="14" rx="4" fill="#ef4444" stroke="#fca5a5" stroke-width="1.4"/>
+                            <path d="M5 1 Q7 -4 9 1 M14 1 Q16 -4 18 1" fill="none" stroke="#e2e8f0" stroke-width="1.5" opacity="0.7"/>
+                            <rect x="28" y="6" width="18" height="12" rx="2" fill="#fde047" stroke="#b45309" stroke-width="1.2"/>
+                        </g>
+                    `);
+                }
+                if (/dishwasher/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(650, ${counterTopY})">
+                            <rect x="0" y="0" width="60" height="70" rx="3" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+                            <rect x="8" y="6" width="44" height="6" rx="2" fill="#1e293b"/>
+                            <circle cx="44" cy="9" r="2" fill="#38bdf8"/>
+                        </g>
+                    `);
+                }
+                if (/peloton/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(760, ${floorY - 78})">
+                            <circle cx="18" cy="62" r="14" fill="none" stroke="#e11d48" stroke-width="4"/>
+                            <path d="M18 62 L44 38 L62 62 M44 38 L58 18 L66 18 M24 28 L34 28 L28 46" fill="none" stroke="#18181b" stroke-width="5" stroke-linecap="round"/>
+                            <rect x="58" y="10" width="16" height="11" rx="2" fill="#09090b" stroke="#38bdf8" stroke-width="1.5"/>
+                        </g>
+                    `);
+                }
+                if (/ring light|tiktok/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(270, ${floorY - 132})">
+                            <line x1="20" y1="36" x2="20" y2="128" stroke="#71717a" stroke-width="3.5"/>
+                            <line x1="20" y1="112" x2="6" y2="132" stroke="#52525b" stroke-width="3"/>
+                            <line x1="20" y1="112" x2="34" y2="132" stroke="#52525b" stroke-width="3"/>
+                            <circle cx="20" cy="20" r="17" fill="none" stroke="#bae6fd" stroke-width="4.5"/>
+                            <rect x="16" y="13" width="8" height="14" rx="1.5" fill="#09090b" stroke="#38bdf8" stroke-width="1"/>
+                        </g>
+                    `);
+                }
+                if (/arcade|pac-man/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(215, ${floorY - 134})">
+                            <path d="M6 0 L52 0 L52 44 L60 66 L54 134 L4 134 Z" fill="#1e1b4b" stroke="#a855f7" stroke-width="2.5"/>
+                            <rect x="12" y="16" width="34" height="28" rx="3" fill="#090d1a" stroke="#38bdf8" stroke-width="1.5"/>
+                            <circle cx="26" cy="30" r="6" fill="#fde047"/>
+                            <rect x="12" y="4" width="34" height="8" rx="2" fill="#e11d48"/>
+                        </g>
+                    `);
+                }
+                if (/wi-fi|router/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(830, ${floorY - 68})">
+                            <rect x="0" y="54" width="46" height="14" rx="2" fill="#27272a" stroke="#52525b" stroke-width="1.5"/>
+                            <rect x="10" y="40" width="28" height="14" rx="2" fill="#09090b" stroke="#64748b" stroke-width="1.2"/>
+                            <line x1="16" y1="40" x2="14" y2="26" stroke="#94a3b8" stroke-width="2"/>
+                            <line x1="32" y1="40" x2="34" y2="26" stroke="#94a3b8" stroke-width="2"/>
+                            <circle cx="18" cy="47" r="1.8" fill="#ef4444"/><circle cx="24" cy="47" r="1.8" fill="#22c55e"/>
+                        </g>
+                    `);
+                }
+                if (/piano/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(220, ${floorY - 96})">
+                            <rect x="0" y="0" width="102" height="96" rx="4" fill="#2e180c" stroke="#78350f" stroke-width="2.5"/>
+                            <rect x="6" y="42" width="90" height="14" rx="2" fill="#f8fafc" stroke="#18181b" stroke-width="1.5"/>
+                            <rect x="6" y="56" width="90" height="40" fill="#1c1008"/>
+                        </g>
+                    `);
+                }
+                if (/pool table/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(215, ${floorY - 66})">
+                            <rect x="0" y="0" width="142" height="18" rx="4" fill="#15803d" stroke="#78350f" stroke-width="4"/>
+                            <rect x="12" y="18" width="12" height="48" fill="#451a03"/>
+                            <rect x="118" y="18" width="12" height="48" fill="#451a03"/>
+                            <circle cx="44" cy="7" r="3" fill="#ffffff"/><circle cx="92" cy="7" r="3" fill="#ef4444"/><circle cx="99" cy="7" r="3" fill="#f59e0b"/>
+                        </g>
+                    `);
+                }
+                if (/dryer|laundry/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(245, ${floorY - 72})">
+                            <rect x="0" y="0" width="58" height="72" rx="5" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+                            <circle cx="29" cy="40" r="17" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/>
+                            <rect x="8" y="6" width="42" height="8" rx="2" fill="#cbd5e1"/>
+                        </g>
+                    `);
+                }
+                if (/shower curtain/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(230, ${floorY - 156})">
+                            <line x1="0" y1="6" x2="76" y2="6" stroke="#cbd5e1" stroke-width="3.5"/>
+                            <rect x="4" y="8" width="68" height="142" rx="3" fill="#bae6fd" fill-opacity="0.32" stroke="#7dd3fc" stroke-width="2"/>
+                        </g>
+                    `);
+                }
+                if (/attic hatch/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(460, 82)">
+                            <rect x="0" y="0" width="76" height="16" rx="2" fill="#451a03" stroke="#92400e" stroke-width="2.5"/>
+                            <line x1="18" y1="16" x2="10" y2="185" stroke="#d97706" stroke-width="3"/>
+                            <line x1="58" y1="16" x2="50" y2="185" stroke="#d97706" stroke-width="3"/>
+                            <line x1="15" y1="64" x2="55" y2="64" stroke="#b45309" stroke-width="2.5"/>
+                            <line x1="13" y1="114" x2="53" y2="114" stroke="#b45309" stroke-width="2.5"/>
+                        </g>
+                    `);
+                }
+                if (/hot tub/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(215, ${floorY - 56})">
+                            <rect x="0" y="10" width="118" height="46" rx="8" fill="#451a03" stroke="#92400e" stroke-width="2.5"/>
+                            <ellipse cx="59" cy="12" rx="54" ry="8" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
+                        </g>
+                    `);
+                }
+                if (/grill|glizzies/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(795, ${floorY - 70})">
+                            <rect x="4" y="14" width="42" height="24" rx="8" fill="#18181b" stroke="#71717a" stroke-width="2"/>
+                            <line x1="14" y1="38" x2="10" y2="70" stroke="#52525b" stroke-width="3"/>
+                            <line x1="36" y1="38" x2="40" y2="70" stroke="#52525b" stroke-width="3"/>
+                            <rect x="14" y="10" width="14" height="4" rx="2" fill="#f97316"/>
+                        </g>
+                    `);
+                }
+                if (/altima|honda|driveway/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(780, ${floorY - 88})">
+                            <path d="M12 48 L34 18 L112 18 L144 44 L178 48 L178 72 L10 72 Z" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+                            <polygon points="40,22 106,22 132,44 30,44" fill="#0f172a"/>
+                            <circle cx="46" cy="72" r="16" fill="#09090b" stroke="#94a3b8" stroke-width="3"/>
+                            <circle cx="144" cy="72" r="16" fill="#09090b" stroke="#94a3b8" stroke-width="3"/>
+                            <circle cx="14" cy="54" r="4" fill="#f59e0b"/>
+                        </g>
+                    `);
+                }
+                if (/mailbox/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(820, ${floorY - 86})">
+                            <rect x="10" y="22" width="7" height="64" fill="#78350f"/>
+                            <rect x="0" y="0" width="28" height="20" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                            <rect x="22" y="-6" width="4" height="12" fill="#ef4444"/>
+                        </g>
+                    `);
+                }
+                if (/goldfish/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(790, ${floorY - 68})">
+                            <rect x="0" y="24" width="44" height="44" rx="3" fill="#451a03" stroke="#92400e" stroke-width="2"/>
+                            <ellipse cx="22" cy="12" rx="16" ry="13" fill="rgba(56,189,248,0.28)" stroke="#7dd3fc" stroke-width="2"/>
+                            <text x="22" y="17" text-anchor="middle" font-size="14">🐠</text>
+                        </g>
+                    `);
+                }
+                if (/bookcase|wind|bar cart/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(820, ${floorY - 128})">
+                            <rect x="0" y="0" width="66" height="128" rx="3" fill="#3f210d" stroke="#78350f" stroke-width="2.5"/>
+                            <line x1="4" y1="36" x2="62" y2="36" stroke="#78350f" stroke-width="3"/>
+                            <line x1="4" y1="74" x2="62" y2="74" stroke="#78350f" stroke-width="3"/>
+                            <rect x="10" y="14" width="8" height="22" fill="#dc2626"/><rect x="20" y="18" width="9" height="18" fill="#2563eb"/>
+                            <rect x="12" y="50" width="10" height="24" fill="#16a34a"/><rect x="34" y="48" width="12" height="26" fill="#d97706"/>
+                        </g>
+                    `);
+                }
+                if (/candle/.test(s)) {
+                    parts.push(`
+                        <g transform="translate(340, ${floorY - 24})">
+                            <rect x="0" y="10" width="12" height="14" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+                            <path d="M6 0 Q9 5 6 9 Q3 5 6 0 Z" fill="#fbbf24"/>
+                        </g>
+                    `);
+                }
+                return parts.join('');
             }
 
             const DEATH_STAGE_META = {
@@ -7039,6 +7296,7 @@
                     pill: '🪜 STAIRWELL AMBUSH',
                     hasGunda: true,
                     walkBob: true,
+                    floorY: 534,
                     calloutPos: [744, 344],
                     calloutText: 'ACK!! CHOKE!',
                     calloutFill: '#dc2626',
@@ -7063,11 +7321,14 @@
                             </radialGradient>
                         </defs>
                         <rect x="-120" y="-120" width="1440" height="900" fill="url(#fsStairWall)"/>
-                        <g transform="translate(860, 74)">
-                            <rect x="0" y="0" width="114" height="84" rx="4" fill="#451a03" stroke="#b45309" stroke-width="4"/>
-                            <rect x="10" y="10" width="94" height="64" fill="#0f172a"/>
-                            <polygon points="10,74 36,36 62,58 84,36 104,74" fill="#1e293b"/>
-                            <circle cx="78" cy="24" r="7" fill="#fef08a" opacity="0.72"/>
+                        <!-- Human-scaled Hallway Window (84x92 = ~3.6ft x 4ft vs 135px human!) -->
+                        <g transform="translate(860, 315)">
+                            <rect x="-4" y="-4" width="92" height="100" rx="3" fill="#451a03" stroke="#b45309" stroke-width="3"/>
+                            <rect x="0" y="0" width="84" height="92" fill="#0f172a"/>
+                            <polygon points="0,92 26,48 48,70 68,44 84,92" fill="#1e293b"/>
+                            <circle cx="64" cy="24" r="8" fill="#fef08a" opacity="0.72"/>
+                            <line x1="42" y1="0" x2="42" y2="92" stroke="#78350f" stroke-width="3"/>
+                            <line x1="0" y1="46" x2="84" y2="46" stroke="#78350f" stroke-width="3"/>
                         </g>
                         <circle cx="220" cy="140" r="245" fill="url(#fsSconceGlow)"/>
                         <g transform="translate(207, 114)">
@@ -7114,62 +7375,62 @@
                     pill: '🍕 KITCHEN AMBUSH',
                     hasGunda: true,
                     walkBob: true,
+                    floorY: 550,
                     calloutPos: [515, 344],
                     calloutText: 'SNATCHED!!',
                     calloutFill: '#be123c',
                     auraPos: [515, 444],
                     bgSvg: `
-                        ${renderCabinRoomBackSvg('#080b14', '#161b29', '#2b180e', '#78350f', 550)}
-                        <!-- Subway Tile Backsplash + Counters -->
-                        <rect x="275" y="195" width="460" height="230" fill="#1e293b" stroke="#334155" stroke-width="2"/>
-                        <rect x="275" y="425" width="460" height="125" fill="#451a03" stroke="#92400e" stroke-width="3"/>
-                        <rect x="270" y="416" width="470" height="14" rx="3" fill="#94a3b8"/>
-                        <!-- Glowing Midnight Fridge on Left -->
-                        <polygon points="240,145 590,340 590,550 240,545" fill="rgba(253,224,71,0.16)"/>
-                        <rect x="108" y="120" width="136" height="430" rx="10" fill="#334155" stroke="#64748b" stroke-width="4"/>
-                        <rect x="228" y="138" width="16" height="394" rx="3" fill="#fef08a" opacity="0.82"/>
-                        <line x1="122" y1="265" x2="225" y2="265" stroke="#94a3b8" stroke-width="4"/>
-                        <text x="272" y="292" font-size="38">🍕</text>
-                        <text x="282" y="230" font-size="30">🧀</text>
-                        <text x="530" y="410" font-size="34">🥫</text>
+                        ${renderCabinRoomBackSvg('#080b14', '#161b29', '#2b180e', '#78350f', 550, [680, 326])}
+                        <!-- Human-Scaled Counter (36" = 70px high, top at y=480!) + Upper Cabinets -->
+                        <rect x="260" y="346" width="380" height="72" rx="3" fill="#3f210d" stroke="#78350f" stroke-width="2"/>
+                        <rect x="260" y="418" width="380" height="62" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+                        <rect x="260" y="480" width="380" height="70" fill="#451a03" stroke="#92400e" stroke-width="2.5"/>
+                        <rect x="255" y="476" width="390" height="8" rx="2" fill="#94a3b8"/>
+                        <!-- Human-Scaled 5'10" Refrigerator (72x138 at y=412..550) -->
+                        <polygon points="248,412 520,468 520,550 248,546" fill="rgba(253,224,71,0.16)"/>
+                        <rect x="176" y="412" width="72" height="138" rx="6" fill="#334155" stroke="#64748b" stroke-width="3"/>
+                        <rect x="242" y="420" width="9" height="122" rx="2" fill="#fef08a" opacity="0.85"/>
+                        <line x1="184" y1="458" x2="240" y2="458" stroke="#94a3b8" stroke-width="3"/>
+                        <text x="275" y="474" font-size="22">🍕</text>
+                        <text x="302" y="474" font-size="20">🧀</text>
                     `
                 },
                 door_closet: {
                     pill: '🚪 DOORWAY AMBUSH',
                     hasGunda: true,
                     walkBob: true,
+                    floorY: 550,
                     calloutPos: [625, 346],
                     calloutText: 'SLAM!!',
                     calloutFill: '#dc2626',
                     auraPos: [625, 446],
                     bgSvg: `
-                        ${renderCabinRoomBackSvg('#06070d', '#151320', '#23150d', '#713f12', 550)}
-                        <!-- Wooden Hall Wainscoting + Coat Hooks -->
-                        <rect x="90" y="240" width="210" height="16" rx="4" fill="#78350f" stroke="#d97706" stroke-width="2"/>
-                        <circle cx="130" cy="248" r="5" fill="#fbbf24"/><circle cx="195" cy="248" r="5" fill="#fbbf24"/><circle cx="260" cy="248" r="5" fill="#fbbf24"/>
-                        <!-- Doorway Frame & Swinging Closet Door -->
-                        <rect x="740" y="130" width="200" height="420" rx="6" fill="#020307" stroke="#78350f" stroke-width="8"/>
-                        <rect x="744" y="134" width="192" height="416" rx="3" fill="#451a03" stroke="#92400e" stroke-width="3" class="fs-door-panel"/>
-                        <circle cx="770" cy="348" r="8" fill="#fbbf24" class="fs-door-panel"/>
+                        ${renderCabinRoomBackSvg('#06070d', '#151320', '#23150d', '#713f12', 550, [290, 326])}
+                        <!-- Shoulder-Height Coat Hooks (y=414 = ~5'10" reach height!) -->
+                        <rect x="130" y="414" width="120" height="12" rx="3" fill="#78350f" stroke="#d97706" stroke-width="1.5"/>
+                        <circle cx="152" cy="420" r="3.5" fill="#fbbf24"/><circle cx="190" cy="420" r="3.5" fill="#fbbf24"/><circle cx="228" cy="420" r="3.5" fill="#fbbf24"/>
+                        <!-- Human-Scaled 6'8" Doorway Frame (76x162 at y=388..550 vs 135px human!) -->
+                        <rect x="752" y="388" width="76" height="162" rx="4" fill="#020307" stroke="#78350f" stroke-width="5"/>
+                        <rect x="755" y="391" width="70" height="159" rx="2" fill="#451a03" stroke="#92400e" stroke-width="2.5" class="fs-door-panel"/>
+                        <circle cx="765" cy="472" r="4.5" fill="#fbbf24" class="fs-door-panel"/>
                     `
                 },
                 tech_distracted: {
                     pill: '📱 DISTRACTED BY TECH',
                     hasGunda: true,
                     walkBob: false,
+                    floorY: 550,
                     calloutPos: [535, 342],
                     calloutText: 'SIGNAL LOST 📵',
                     calloutFill: '#0f172a',
                     auraPos: [530, 446],
                     bgSvg: `
-                        ${renderCabinRoomBackSvg('#040814', '#0f172a', '#1b1322', '#475569', 550)}
-                        <!-- Window Moonlight + Phone Screen Glow -->
-                        <rect x="130" y="110" width="190" height="150" rx="6" fill="#090d1a" stroke="#334155" stroke-width="4"/>
-                        <circle cx="270" cy="155" r="18" fill="#e0f2fe" opacity="0.65"/>
-                        <ellipse cx="520" cy="430" rx="185" ry="120" fill="rgba(56,189,248,0.16)"/>
-                        <g transform="translate(300, 290)">
-                            <rect x="0" y="0" width="142" height="42" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
-                            <text x="71" y="27" text-anchor="middle" fill="#bae6fd" font-size="18" font-weight="800">lol word 💬</text>
+                        ${renderCabinRoomBackSvg('#040814', '#0f172a', '#1b1322', '#475569', 550, [180, 322])}
+                        <ellipse cx="520" cy="445" rx="165" ry="95" fill="rgba(56,189,248,0.16)"/>
+                        <g transform="translate(345, 368)">
+                            <rect x="0" y="0" width="126" height="36" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="63" y="23" text-anchor="middle" fill="#bae6fd" font-size="15" font-weight="800">lol word 💬</text>
                         </g>
                     `
                 },
@@ -7177,132 +7438,139 @@
                     pill: '❄️ CAUGHT OUTSIDE',
                     hasGunda: true,
                     walkBob: true,
+                    floorY: 545,
                     calloutPos: [565, 340],
                     calloutText: 'ICED OUT!',
                     calloutFill: '#0284c7',
                     auraPos: [560, 440],
                     bgSvg: `
                         ${renderCabinRoomBackSvg('#030b18', '#0c2340', '#bae6fd', '#38bdf8', 545)}
-                        <!-- Frosty Pine Silhouette + Snow Deck Railing -->
-                        <polygon points="80,450 150,210 220,450" fill="#0f2942"/>
-                        <polygon points="960,450 1050,180 1140,450" fill="#0f2942"/>
-                        <rect x="-40" y="450" width="1280" height="16" fill="#e0f2fe" opacity="0.72"/>
-                        <rect x="-40" y="466" width="1280" height="80" fill="#1e3a5f" opacity="0.6"/>
-                        <text x="160" y="120" font-size="42">❄️</text>
-                        <text x="580" y="88" font-size="38">❄️</text>
-                        <text x="930" y="132" font-size="44">❄️</text>
-                        <text x="260" y="520" font-size="36">🧊</text>
+                        <!-- Tall 11ft Cabin Pines Outside + Waist-High (74px) Porch Deck Railing at y=471 -->
+                        <polygon points="80,475 150,210 220,475" fill="#0f2942"/>
+                        <polygon points="960,475 1050,180 1140,475" fill="#0f2942"/>
+                        <rect x="-40" y="471" width="1280" height="11" fill="#e0f2fe" opacity="0.82"/>
+                        <rect x="-40" y="482" width="1280" height="63" fill="#1e3a5f" opacity="0.55"/>
+                        <text x="160" y="160" font-size="34">❄️</text>
+                        <text x="580" y="130" font-size="32">❄️</text>
+                        <text x="930" y="165" font-size="34">❄️</text>
                     `
                 },
                 breaker_blackout: {
                     pill: '⚡ LIGHTS CUT',
                     hasGunda: true,
                     walkBob: false,
+                    floorY: 550,
                     calloutPos: [510, 344],
                     calloutText: 'BLACKOUT!',
                     calloutFill: '#ca8a04',
                     auraPos: [505, 444],
                     bgSvg: `
-                        ${renderCabinRoomBackSvg('#030408', '#0c0f17', '#18181b', '#52525b', 550)}
-                        <!-- Flashlight Cone + Sparking Steel Breaker Panel -->
-                        <polygon points="340,340 160,180 160,490" fill="rgba(250,204,21,0.16)"/>
-                        <rect x="118" y="210" width="104" height="162" rx="8" fill="#27272a" stroke="#71717a" stroke-width="4"/>
-                        <rect x="134" y="230" width="72" height="122" fill="#18181b" stroke="#52525b" stroke-width="2"/>
-                        <text x="170" y="308" text-anchor="middle" font-size="52">⚡</text>
+                        ${renderCabinRoomBackSvg('#030408', '#0c0f17', '#18181b', '#52525b', 550, [760, 326])}
+                        <!-- Human Chest-Height Steel Breaker Box (36x52 at y=418..470!) + Flashlight Beam -->
+                        <polygon points="360,444 190,375 190,515" fill="rgba(250,204,21,0.16)"/>
+                        <rect x="172" y="416" width="38" height="54" rx="4" fill="#27272a" stroke="#71717a" stroke-width="2.5"/>
+                        <rect x="178" y="423" width="26" height="40" fill="#18181b" stroke="#52525b" stroke-width="1.5"/>
+                        <text x="191" y="451" text-anchor="middle" font-size="22">⚡</text>
                     `
                 },
                 folded_couch: {
                     pill: '🛋️ FOLDED FLAT',
                     hasGunda: true,
                     walkBob: true,
+                    floorY: 554,
                     calloutPos: [580, 344],
                     calloutText: 'FOLDED!!',
                     calloutFill: '#e11d48',
                     auraPos: [575, 448],
                     bgSvg: `
-                        ${renderCabinRoomBackSvg('#100912', '#1d1018', '#2a160c', '#7c2d12', 554)}
-                        <!-- Hearth Fireplace Glow + Crimson Lounge Sectional -->
-                        <rect x="70" y="250" width="160" height="304" rx="6" fill="#292524" stroke="#57534e" stroke-width="4"/>
-                        <rect x="98" y="420" width="104" height="134" rx="45" fill="#450a0a"/>
-                        <text x="150" y="518" text-anchor="middle" font-size="54">🔥</text>
-                        <rect x="370" y="410" width="380" height="144" rx="18" fill="#4c0519" stroke="#be123c" stroke-width="3"/>
-                        <rect x="350" y="445" width="44" height="109" rx="10" fill="#881337" stroke="#be123c" stroke-width="2"/>
-                        <rect x="726" y="445" width="44" height="109" rx="10" fill="#881337" stroke="#be123c" stroke-width="2"/>
+                        ${renderCabinRoomBackSvg('#100912', '#1d1018', '#2a160c', '#7c2d12', 554, [760, 330])}
+                        <!-- Human-Scaled Hearth Fireplace (104x104 at y=450..554) + 32" Tall Lounge Sofa (160x64 at y=490..554) -->
+                        <rect x="120" y="450" width="104" height="104" rx="4" fill="#292524" stroke="#57534e" stroke-width="3"/>
+                        <rect x="142" y="498" width="60" height="56" rx="24" fill="#450a0a"/>
+                        <text x="172" y="542" text-anchor="middle" font-size="30">🔥</text>
+                        <rect x="440" y="490" width="180" height="64" rx="10" fill="#4c0519" stroke="#be123c" stroke-width="2.5"/>
+                        <rect x="430" y="508" width="22" height="46" rx="6" fill="#881337" stroke="#be123c" stroke-width="1.8"/>
+                        <rect x="608" y="508" width="22" height="46" rx="6" fill="#881337" stroke="#be123c" stroke-width="1.8"/>
                     `
                 },
                 slip_fall: {
                     pill: '💫 SLIP & TAKEDOWN',
                     hasGunda: true,
                     walkBob: true,
+                    floorY: 550,
                     calloutPos: [568, 342],
                     calloutText: 'WIPEOUT!',
                     calloutFill: '#dc2626',
                     auraPos: [565, 444],
                     bgSvg: `
-                        ${renderCabinRoomBackSvg('#080b14', '#13192b', '#271a11', '#92400e', 550)}
-                        <!-- Glossy Water Puddle + Caution Cone -->
-                        <ellipse cx="520" cy="566" rx="170" ry="22" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="10 6"/>
-                        <polygon points="310,552 342,470 374,552" fill="#f59e0b" stroke="#09090b" stroke-width="3"/>
-                        <rect x="304" y="546" width="76" height="12" rx="3" fill="#d97706"/>
+                        ${renderCabinRoomBackSvg('#080b14', '#13192b', '#271a11', '#92400e', 550, [260, 326])}
+                        <!-- Glossy Water Puddle + 18" (34px) Caution Cone -->
+                        <ellipse cx="520" cy="566" rx="145" ry="18" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="10 6"/>
+                        <polygon points="340,552 355,512 370,552" fill="#f59e0b" stroke="#09090b" stroke-width="2"/>
+                        <rect x="336" y="548" width="38" height="7" rx="2" fill="#d97706"/>
                     `
                 },
                 spotlight_exposed: {
                     pill: '📢 COVER BLOWN AMBUSH',
                     hasGunda: true,
                     walkBob: false,
+                    floorY: 550,
                     calloutPos: [560, 340],
                     calloutText: 'EXPOSED!!',
                     calloutFill: '#dc2626',
                     auraPos: [555, 444],
                     bgSvg: `
-                        ${renderCabinRoomBackSvg('#04050a', '#0c0d17', '#1f1612', '#52525b', 550)}
-                        <!-- Dramatic Overhead Spotlight Cone -->
+                        ${renderCabinRoomBackSvg('#04050a', '#0c0d17', '#1f1612', '#52525b', 550, [250, 326])}
                         <polygon points="560,0 790,552 330,552" fill="rgba(250,204,21,0.2)"/>
-                        <text x="370" y="210" font-size="44">🎵</text>
-                        <text x="740" y="195" font-size="44">🚨</text>
+                        <text x="410" y="340" font-size="32">🎵</text>
+                        <text x="700" y="330" font-size="32">🚨</text>
                     `
                 },
                 wildlife_chaos: {
                     pill: '🦝 CRITTER AMBUSH',
                     hasGunda: true,
                     walkBob: true,
+                    floorY: 550,
                     calloutPos: [555, 342],
                     calloutText: 'SQUEAK!!',
                     calloutFill: '#d97706',
                     auraPos: [555, 444],
                     bgSvg: `
-                        ${renderCabinRoomBackSvg('#07100c', '#12221a', '#2d1c10', '#78350f', 550)}
-                        <text x="355" y="538" font-size="56">🦝</text>
-                        <ellipse cx="470" cy="542" rx="18" ry="10" fill="#f59e0b" stroke="#09090b" stroke-width="2"/>
+                        ${renderCabinRoomBackSvg('#07100c', '#12221a', '#2d1c10', '#78350f', 550, [740, 326])}
+                        <!-- Human-Scaled ~28px Critter & ~14px Squeaky Toy -->
+                        <text x="365" y="544" font-size="28">🦝</text>
+                        <ellipse cx="470" cy="544" rx="10" ry="5.5" fill="#f59e0b" stroke="#09090b" stroke-width="1.5"/>
                     `
                 },
                 trap_bonk: {
                     pill: '💥 AMBUSHED BY GUNDA',
                     hasGunda: true,
                     walkBob: true,
+                    floorY: 550,
                     calloutPos: [565, 342],
                     calloutText: 'WHAM!!',
                     calloutFill: '#dc2626',
                     auraPos: [560, 444],
                     bgSvg: `
-                        ${renderCabinRoomBackSvg('#0b0710', '#1a1124', '#261812', '#713f12', 550)}
-                        <ellipse cx="560" cy="552" rx="220" ry="20" fill="rgba(244,63,94,0.18)"/>
-                        <line x1="340" y1="538" x2="780" y2="538" stroke="#fde047" stroke-width="2" stroke-dasharray="10 8" opacity="0.45"/>
+                        ${renderCabinRoomBackSvg('#0b0710', '#1a1124', '#261812', '#713f12', 550, [740, 326])}
+                        <ellipse cx="560" cy="552" rx="190" ry="18" fill="rgba(244,63,94,0.18)"/>
+                        <line x1="360" y1="538" x2="760" y2="538" stroke="#fde047" stroke-width="2" stroke-dasharray="10 8" opacity="0.45"/>
                     `
                 },
                 executed: {
                     pill: '⚖️ TRIBUNAL VERDICT',
                     hasGunda: false,
                     walkBob: false,
+                    floorY: 550,
                     calloutPos: [600, 340],
                     calloutText: 'EXECUTED!!',
                     calloutFill: '#e11d48',
                     auraPos: [600, 444],
                     bgSvg: `
-                        ${renderCabinRoomBackSvg('#140812', '#26101e', '#2e180c', '#d97706', 550)}
-                        <rect x="270" y="534" width="660" height="28" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="3"/>
+                        ${renderCabinRoomBackSvg('#140812', '#26101e', '#2e180c', '#d97706', 550, [260, 326])}
+                        <rect x="270" y="534" width="660" height="24" rx="5" fill="#451a03" stroke="#f59e0b" stroke-width="2.5"/>
                         <g class="fs-gavel-drop">
-                            <text x="0" y="0" text-anchor="middle" font-size="88">⚖️</text>
+                            <text x="0" y="0" text-anchor="middle" font-size="72">⚖️</text>
                         </g>
                     `
                 }
@@ -7311,22 +7579,23 @@
             function inferDeathAnimClient(storyText) {
                 const s = String(storyText || '').toLowerCase();
                 if (/raccoon|squeaky dog toy|goldfish/.test(s)) return 'wildlife_chaos';
-                if (/circuit box|hall lamp|hallway bulb|shutting off all the lights|kitchen breaker/.test(s)) return 'breaker_blackout';
-                if (/stairwell|top of the stairs|down the stairs|basement hallway|upstairs|spiral staircase|walked downstairs|went downstairs|bannister|bottom step|down to the dryer|down to the dock|wine cellar/.test(s)) return 'stairs_ambush';
-                if (/sectional sofa|recliner|pool table|folding chairs|folded like a laundromat/.test(s)) return 'folded_couch';
-                if (/thirst trap|tiktok|ring light|facetime|airpods|ring doorbell|wi-fi|headphones|earbud|pac-man|beat tag|group chat|reply 'lol/.test(s)) return 'tech_distracted';
-                if (/neon glow-in-the-dark|squeaky basketball|sneezed|snored|singing r&b|whistling|monologue|humming|voice cracked|doritos flavors/.test(s)) return 'spotlight_exposed';
-                if (/mudroom|linen closet|coat closet|shower curtain|attic hatch|bathroom door|wardrobe|bedroom knob|behind the curtains|curtain/.test(s)) return 'door_closet';
+                if (/circuit box|hall lamp|hallway bulb|shutting off all the lights|kitchen breaker|lights flickered/.test(s)) return 'breaker_blackout';
+                if (/stairwell|top of the stairs|spiral staircase|walked downstairs|bannister|bottom step|wine cellar|forgotten chapstick/.test(s)) return 'stairs_ambush';
+                if (/sectional sofa|recliner|pool table|folding chairs/.test(s)) return 'folded_couch';
+                if (/thirst trap|tiktok|ring light|facetime|airpods|ring doorbell|wi-fi|headphones|earbud|pac-man|beat tag|group chat/.test(s)) return 'tech_distracted';
+                if (/neon glow-in-the-dark|squeaky basketball|snored|singing r&b|whistling|monologue|humming|voice cracked|doritos flavors/.test(s) || (/sneezed/.test(s) && !/wardrobe/.test(s))) return 'spotlight_exposed';
+                if (/mudroom|linen closet|coat closet|shower curtain|attic hatch|bathroom door|wardrobe|bedroom knob|velvet curtains|coat hooks|creakiest plank/.test(s)) return 'door_closet';
                 if (/freezer|fridge|shredded cheese|cheddar|microwav|chicken parm|tupperware|wings|kettle chips|bacon|garlic powder|ice cream|oreos|soup pot|waffles|ramen|snack jar|pantry|cereal/.test(s)) return 'kitchen_snack';
-                if (/porch|driveway|hot tub|balcony|glizzies|smoke break|altima|wet deck|mailbox|dock|rooftop|radiator|hiking boots|window|patio|uber eats/.test(s)) return 'freeze_out';
-                if (/socks on polished oak|slippers|crocs|screen door|peloton|creakiest plank|chapstick|tangled|extra blankets/.test(s)) return 'slip_fall';
+                if (/porch|driveway|hot tub|balcony|glizzies|smoke break|altima|wet deck|mailbox|dock|rooftop|radiator|window|patio|uber eats|stoop|shiesty/.test(s)) return 'freeze_out';
+                if (/socks on polished oak|slippers|crocs|screen door|peloton|extra blankets/.test(s)) return 'slip_fall';
                 return 'trap_bonk';
             }
 
-            function renderDeathChoreographyStage(stageKey, stageMeta, victims) {
+            function renderDeathChoreographyStage(stageKey, stageMeta, victims, storyText = '') {
                 const gUid = ++avatarUidCounter;
                 const coverings = (state && state.coverings) ? state.coverings : { hat: true, sunglasses: true, mask: true };
                 const actorScale = victims.length >= 2 ? 0.90 : 1;
+                const narrativePropsHtml = renderNarrativePropsSVG(storyText, stageMeta.floorY || 550, stageKey);
                 const victimActorsHtml = victims.map((v, vIdx) => {
                     const xOffset = vIdx === 0 ? 0 : -72;
                     const yOffset = vIdx === 0 ? 0 : 8;
@@ -7358,6 +7627,7 @@
                         </defs>
                         <g class="fs-cam-${stageKey}">
                             ${stageMeta.bgSvg || ''}
+                            ${narrativePropsHtml}
                             <g class="fs-impact-aura" transform="translate(${ax}, ${ay})">
                                 <circle cx="0" cy="0" r="76" fill="url(#fsImpactAura_${gUid})"/>
                             </g>
@@ -7384,7 +7654,7 @@
                 return `
                     <div id="kill-scene-root" class="comic-shake-anim ${cctvStory ? 'comic-impact-pending' : ''} relative w-full h-full flex-1 overflow-hidden flex flex-col justify-between bg-[#04050a]">
                         <!-- Full-Screen 3/4 Choreographed Environment & Camera Zoom Theater -->
-                        ${renderDeathChoreographyStage(resolvedAnimKey, stageMeta, victims)}
+                        ${renderDeathChoreographyStage(resolvedAnimKey, stageMeta, victims, cctvStory || '')}
 
                         <!-- Brief Impact Flash -->
                         <div class="comic-flash-anim absolute inset-0 bg-amber-200/30 pointer-events-none z-20"></div>
@@ -7464,7 +7734,7 @@
 
                 const moveFrac = moveIdx > 0 ? Math.max(0.04, cumWeights[moveIdx - 1]) : 0.04;
                 const strikeFrac = Math.max(moveFrac + 0.16, Math.min(0.88, cumWeights[Math.max(0, strikeIdx - 1)] || 0.65));
-                return { moveFrac, strikeFrac };
+                return { moveIdx, strikeIdx, moveFrac, strikeFrac, wordsLen: n };
             }
 
             const KillTimelineSync = (() => {
@@ -7486,20 +7756,42 @@
                     const rootEl = $('kill-scene-root');
                     if (!svgEl || !rootEl) return;
 
-                    const TOTAL_MS = 4400;
-                    const { moveFrac, strikeFrac } = computeKillStoryCues(storyText, victimNames);
+                    const IMPACT_MS = 1880;
+                    const { moveIdx, strikeIdx, moveFrac, strikeFrac, wordsLen } = computeKillStoryCues(storyText, victimNames);
                     const stageAnims = typeof svgEl.getAnimations === 'function' ? svgEl.getAnimations({ subtree: true }) : [];
+                    let refAnim = null;
                     stageAnims.forEach(a => {
                         try {
                             a.pause();
                             a.currentTime = 0;
+                            const dur = a.effect?.getComputedTiming?.().duration || 0;
+                            if (!refAnim || dur > (refAnim.effect?.getComputedTiming?.().duration || 0)) {
+                                refAnim = a;
+                            }
                         } catch (_) {}
                     });
 
-                    let displayedNorm = 0;
+                    let mode = 'WAIT_MOVE'; // WAIT_MOVE -> WALKING -> WAIT_STRIKE -> STRIKING -> DONE
                     let impactFired = false;
-                    let audioEverAdvanced = false;
+                    let fastFinishApplied = false;
                     const startedAt = performance.now();
+
+                    const setAllRateAndPlay = (rate) => {
+                        stageAnims.forEach(a => {
+                            try {
+                                a.playbackRate = rate;
+                                if (a.playState !== 'finished') a.play();
+                            } catch (_) {}
+                        });
+                    };
+
+                    const pauseAll = () => {
+                        stageAnims.forEach(a => {
+                            try {
+                                if (a.playState === 'running') a.pause();
+                            } catch (_) {}
+                        });
+                    };
 
                     const fireImpact = () => {
                         if (impactFired) return;
@@ -7509,51 +7801,59 @@
                         SoundEngine.playSfxDelayed('gavel', 280);
                     };
 
+                    const enterStriking = () => {
+                        mode = 'STRIKING';
+                        fireImpact();
+                        setAllRateAndPlay(0.94);
+                    };
+
                     const tick = () => {
                         if (mySeq !== activeSeq || !document.body.contains(svgEl)) return;
-                        const prog = typeof CctvCaptionController?.getProgress === 'function' ? CctvCaptionController.getProgress() : { active: false, revealedCount: 0, liveFraction: 0 };
-                        if (prog.revealedCount > 0 || prog.liveFraction > 0.01) audioEverAdvanced = true;
+                        const prog = typeof CctvCaptionController?.getProgress === 'function'
+                            ? CctvCaptionController.getProgress()
+                            : { active: false, revealedCount: 0, liveFraction: 0, knownDurationMs: 0 };
 
-                        let desiredNorm = 0;
-                        const elapsedSinceMount = performance.now() - startedAt;
+                        const elapsedMs = performance.now() - startedAt;
+                        const curMs = Number(refAnim?.currentTime || 0);
+                        const moveTriggered = (prog.active && (prog.revealedCount > moveIdx || prog.liveFraction >= moveFrac)) || elapsedMs > 3800;
+                        const strikeTriggered = (prog.active && (prog.revealedCount > strikeIdx || prog.liveFraction >= strikeFrac)) || elapsedMs > 8400;
 
-                        if (audioEverAdvanced && prog.active) {
-                            const f = prog.liveFraction;
-                            if (f < moveFrac) {
-                                desiredNorm = 0;
-                            } else if (f < strikeFrac) {
-                                const tWalk = (f - moveFrac) / Math.max(0.08, strikeFrac - moveFrac);
-                                desiredNorm = 0.02 + Math.max(0, Math.min(1, tWalk)) * 0.42;
-                            } else {
-                                const tStrike = (f - strikeFrac) / Math.max(0.08, 1 - strikeFrac);
-                                desiredNorm = Math.max(0.46, Math.min(1, 0.46 + tStrike * 0.54));
+                        if (mode === 'WAIT_MOVE') {
+                            if (moveTriggered) {
+                                mode = 'WALKING';
+                                const estTotalMs = prog.knownDurationMs > 0
+                                    ? prog.knownDurationMs
+                                    : Math.max(5800, Math.min(8800, wordsLen * 290));
+                                const spanFrac = Math.max(0.14, strikeFrac - Math.max(0, prog.liveFraction || moveFrac));
+                                const estWalkMs = Math.max(1500, Math.min(4400, spanFrac * estTotalMs));
+                                const walkRate = Math.max(0.45, Math.min(1.38, IMPACT_MS / estWalkMs));
+                                setAllRateAndPlay(walkRate);
                             }
-                        } else if (elapsedSinceMount > 4200) {
-                            // Safety fallback if audio subsystem blocked/unavailable
-                            desiredNorm = Math.min(1, (elapsedSinceMount - 4200) / 4200);
+                        } else if (mode === 'WALKING') {
+                            if (strikeTriggered) {
+                                if (curMs >= IMPACT_MS - 30) {
+                                    enterStriking();
+                                } else if (!fastFinishApplied) {
+                                    fastFinishApplied = true;
+                                    const catchUpRate = Math.min(2.6, Math.max(1.35, (IMPACT_MS - curMs) / 360));
+                                    setAllRateAndPlay(catchUpRate);
+                                }
+                            } else if (curMs >= IMPACT_MS) {
+                                mode = 'WAIT_STRIKE';
+                                pauseAll();
+                            }
+                        } else if (mode === 'WAIT_STRIKE') {
+                            if (strikeTriggered) {
+                                enterStriking();
+                            }
+                        } else if (mode === 'STRIKING') {
+                            if (!refAnim || refAnim.playState === 'finished' || curMs >= 4390) {
+                                mode = 'DONE';
+                                rafId = null;
+                                return;
+                            }
                         }
 
-                        if (desiredNorm > displayedNorm) {
-                            const maxDelta = (desiredNorm >= 0.46 && displayedNorm < 0.56) ? 0.042 : 0.024;
-                            displayedNorm = Math.min(desiredNorm, displayedNorm + Math.max(0.0025, Math.min(maxDelta, (desiredNorm - displayedNorm) * 0.22)));
-                        }
-
-                        const targetMs = displayedNorm * TOTAL_MS;
-                        stageAnims.forEach(a => {
-                            try {
-                                const endTime = a.effect?.getComputedTiming?.().endTime;
-                                a.currentTime = (typeof endTime === 'number' && isFinite(endTime)) ? Math.min(endTime, targetMs) : targetMs;
-                            } catch (_) {}
-                        });
-
-                        if (!impactFired && displayedNorm >= 0.45) {
-                            fireImpact();
-                        }
-
-                        if (displayedNorm >= 0.999 && impactFired) {
-                            rafId = null;
-                            return;
-                        }
                         rafId = requestAnimationFrame(tick);
                     };
 
@@ -8668,7 +8968,7 @@
                                     <div class="absolute inset-x-4 bottom-3 h-14 rounded-full border border-dashed border-zinc-400/40 bg-black/45"></div>
                                     <!-- Fallen Prone Avatar Body -->
                                     <div class="relative z-10 -rotate-90 grayscale contrast-125 brightness-75">
-                                        ${renderAvatarSVG(bodyAv, 'w-28 h-32', 'none')}
+                                        ${renderAvatarSVG(bodyAv, 'w-28 h-32', 'none', victimPlayer?.deadTraitsScanned ? { hat: false, sunglasses: false, mask: false } : null)}
                                     </div>
                                     <!-- Dead Skull Marker -->
                                     <span class="absolute left-4 top-2.5 px-2.5 py-0.5 rounded-full bg-rose-600/85 text-white text-xs font-black tracking-wider">💀 ${victimLabel}</span>
@@ -8712,7 +9012,7 @@
                                 <div class="relative flex items-center justify-center w-64 h-40 my-1">
                                     <!-- Dimmed Inspected Body Beneath Evidence Spotlight -->
                                     <div class="absolute -rotate-90 opacity-25 grayscale">
-                                        ${renderAvatarSVG(bodyAv, 'w-24 h-28', 'none')}
+                                        ${renderAvatarSVG(bodyAv, 'w-24 h-28', 'none', victimPlayer?.deadTraitsScanned ? { hat: false, sunglasses: false, mask: false } : null)}
                                     </div>
                                     <div class="absolute w-36 h-36 rounded-full bg-rose-500/20 blur-xl"></div>
                                     <!-- Spotlight Oversized Weapon -->

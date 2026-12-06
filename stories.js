@@ -8,113 +8,115 @@
  * - Tracked via shuffled non-repeating decks so players hear fresh lines across rounds/games.
  */
 
-const KILL_STORIES = [
-    "Yo {name} walked downstairs in silk pajamas thinking shit was sweet, opened the pantry for shredded cheese, and got folded like a laundromat sheet!",
-    "Deadass {name} heard one weird creek on the porch, went outside barefoot talking tough like a superhero, and got deleted before the screen door slammed shut!",
-    "Nah bruh, {name} tried to take a 2 AM thirst trap by the hallway mirror and walked straight into a damn ambush — phone still recording the ceiling!",
-    "{name} really left the bedroom talking loud like 'nobody in here crazy enough to touch me' — two seconds later we heard one loud thud and silence!",
-    "Bro {name} was halfway through microwaving leftover chicken parm when somebody cut the kitchen breaker, snatched they soul, and left the plate spinning!",
-    "Hold up, {name} went out to the driveway to grab an aux cord outta the Honda and got packed straight outta the zip code before unlocking the doors!",
-    "Word is bond, {name} thought they was slick sneaking toward the hot tub in fresh Timbs — tripped on a pool noodle and got clipped right beside the towels!",
-    "Shit is tragic! {name} went rooting around the basement freezer for Haagen-Dazs, dropped the scoop, and never made it back up the damn stairs!",
-    "{name} stood by the sliding glass door flexing about winning Round {round} and got ambushed so fast their iced coffee didn't even hit the rug yet!",
-    "Ain't no way {name} tried to play detective in socks on polished oak — slid fifteen feet like an ice skater straight into the worst mistake of they life!",
-    "Bro {name} leaned out the stairwell yelling 'who left the AC on?' and somebody yelled back 'night night bitch!' right before lights out!",
-    "{name} walked into the mudroom looking for dry mittens, bumped a shadowy coat rack that turned out to be a whole problem, and checked out early!",
-    "Yo what the hell was {name} doing grilling glizzies on the back balcony at 1 AM?! Left two half-toasted buns and disappeared clean outta the roster!",
-    "Man {name} tried to duck into the linen closet to charge a dead iPhone and somebody locked them inside with bad intentions — pure chaos!",
-    "Coulda Been NYC gotta cancel the lease! {name} went to yell at raccoons by the trash cans and got rolled up tighter than a bodega chopped cheese!",
-    "Deadass {name} stepped into the sunroom whistling a Drake hook like this a music video and got clipped right on the beat drop!",
-    "Bruh {name} tried to parkour over the sectional sofa running from a creaky floorboard, caught a cramp mid-air, and got finished before hitting the cushions!",
-    "{name} went digging in the coat closet for a phone charger, sneezed at the worst possible second, and got written straight outta the cabin credits!",
-    "Hold on, {name} really thought hiding behind a sheer shower curtain was stealth mode?! Whole silhouette lit up like a bodega sign — rookie ass exit!",
-    "Yo {name} went downstairs to put leftovers in Tupperware like a responsible adult and got ambushed beside the damn dishwasher!",
-    "Not {name} walking through the pitch-black foyer eating loud ass Kettle Chips like nobody could hear crunching from three floors up!",
-    "Bro {name} stepped onto the fire escape for fresh air talking spicy on FaceTime and dropped mid-sentence — friend still screaming 'hello?!' on the screen!",
-    "Nah shit went sideways quick: {name} tried to inspect the circuit box with a weak phone flashlight and got clapped before finding the switch!",
-    "{name} went hunting for bottled water in the garage, knocked over three folding chairs, and got folded right alongside them — messy as hell!",
-    "Yo {name} sat on the front stoop tying loose Jordans for five straight minutes in total darkness and paid the ultimate tax for stunting outside!",
-    "Somebody told {name} there was bacon in the break room — boy ran in with zero backup and got cooked instead of breakfast!",
-    "Bro {name} paused to check fantasy football stats at the top of the stairs and somebody punted them clean outta the league in Round {round}!",
-    "{name} wandered down to the sauna talking 'man it's brick in here' and walked into a steamed-up nightmare — didn't even get a towel off!",
-    "Man {name} tried to sneak up behind the sofa like Solid Snake, stepped directly on a squeaky dog toy, and knew immediately it was wraps!",
-    "Deadass {name} heard footsteps in the mudroom, yelled 'ayo chill it's me!', and the shadow said 'exactly who I wanted' — cold blooded!",
-    "{name} tried to sprint up the spiral staircase in fuzzy house slippers, lost traction on step four, and took an unforgettable comedy L!",
-    "Yo {name} stopped by the snack table to debate Doritos flavors out loud in the dark and got eliminated strictly for talking too much!",
-    "Not {name} bringing a damn ring light to the cellar to record a TikTok story — lit themselves up for free and got wiped off the app!",
-    "Bro {name} went looking for the Wi-Fi router in the utility room because Netflix buffered — came back zero bars and zero pulse!",
-    "{name} stepped outside in a shiesty and flip-flops thinking nobody recognized that crooked posture — got caught slippin in thirty seconds flat!",
-    "Shit got spooky fast! {name} stayed behind in the dining room finishing somebody else's wings and caught a sudden exit right by the wet wipes!",
-    "Man {name} tried to pull the heavy velvet curtains like a spy movie, got tangled up in the tassel rope, and folded themselves for the villain!",
-    "{name} walked into the game room bragging nobody could beat them in Uno — didn't even get to draw two before catching a permanent skip card!",
-    "Yo {name} went outside to move a double-parked Altima at 3 AM and got sent straight to tow-yard heaven with the hazards still blinking!",
-    "Bruh {name} heard whispering by the fireplace, leaned in close to eavesdrop like a nosey auntie, and caught an instant eviction notice!",
-    "Ain't no way {name} stood in front of a wide-open fridge basking in the light like an angel — easiest target in cabin history, damn!",
-    "{name} tried to lock the bathroom door with a broken butter knife latch, smirked thinking they was safe, and watched the handle twist right off!",
-    "Word is bond, {name} paused halfway down the hall just to lint-roll a black hoodie and got checked outta the lobby before finishing one sleeve!",
-    "Bro {name} went to sleep with noise-canceling AirPods Max on max volume — missed five warning creaks and woke up on the scoreboard!",
-    "{name} stepped out onto the wet deck chasing a rogue fitted cap in the wind and walked straight into bad company by the grill!",
-    "Nah {name} tried to check the Ring doorbell camera from inside the kitchen, froze when the motion alert said 'right behind you,' and dropped!",
-    "Yo {name} grabbed a mop handle to investigate a thump in the attic and learned real quick this ain't Home Alone, bro!",
-    "Deadass {name} sat on the laundry hamper scrolling memes while the hallway lights flickered — comedy timing stayed awful till the very end!",
-    "{name} went sniffing around the spice cabinet for garlic powder at 2:15 AM and got seasoned straight out of the damn game!",
-    "Man {name} tried to fake being asleep on the porch swing, snored loud as hell, blew their own cover, and got clocked instantly!",
-    "Bro {name} stayed up arguing in the group chat while pacing the sunroom — dropped a two-paragraph rant and never hit send!",
-    "{name} opened the attic hatch after hearing knocking up top like a horror movie side character — bro you earned that early exit!",
-    "Yo {name} slipped out the side door for a sneaky smoke break in freezing rain and got extinguished quicker than the lighter!",
-    "Not {name} tripping over an unplugged Peloton in the pitch dark, cursing loud as shit, and handing over their exact coordinates!",
-    "Hold up, {name} went into the wine cellar to act fancy reading vintage labels and left nothing behind but a cracked glass and bad memories!",
-    "{name} tried to hide inside an empty wardrobe in Narnia mode, sneezed from all the dust, and got dragged out like luggage!",
-    "Bro {name} walked down the basement hallway singing R&B ad-libs at full throat and caught a sudden remix to the chest!",
-    "Shit is wicked! {name} went to turn off the hall lamp trying to save somebody else's electric bill and blacked out permanently!",
-    "{name} tried to tiptoe past the creakiest plank in the cabin, hit the dead center squeak twice, and watched the door swing wide open!",
-    "Deadass {name} got caught red-handed eating shredded cheddar straight outta the bag at midnight — eliminated on kitchen etiquette alone!",
-    "Yo {name} ran back upstairs for a forgotten chapstick in the dark and forgot rule number one of every scary movie: don't go back!",
-    "Man {name} stopped to pet a stray raccoon by the porch stairs calling it 'lil bro' — turned around and met a much bigger problem!",
-    "{name} was mid-monologue by the piano claiming they cracked the whole mystery when somebody closed the lid on their whole career!",
-    "Bruh {name} tried to crouch behind a tiny fiddle-leaf fig tree — three whole shoulders sticking out, worst stealth build in New York!",
-    "Ain't no way {name} wore bright neon glow-in-the-dark Yeezys into a blackout hallway — lit up like a runway straight to an early exit!",
-    "{name} went out to the mailbox at 1 AM checking for Amazon packages and got marked 'delivered' straight out of Round {round}!",
-    "Bro {name} walked into the pantry holding a spoon ready for ice cream and got scooped out before the carton even thawed!",
-    "Yo {name} stood by the coat hooks lacing up bootleg hiking boots for too long and took an express ticket off the roster!",
-    "Nah {name} heard glass clink in the den, said 'Must be the wind' out loud like an NPC, and immediately proved why NPCs never survive!",
-    "{name} went looking for extra blankets in the guest wing, grabbed the wrong corner in the dark, and got tucked in forever!",
-    "Deadass {name} leaned over the bannister trying to spy on the living room and caught gravity plus foul play at the exact same moment!",
-    "Man {name} tried to sprint out the back gate but ran straight into a screen door they swore was open — cartoonish ass knockout!",
-    "{name} went to feed the cabin goldfish at 2 AM like a sweetheart and got caught swimming with the wrong sharks!",
-    "Bro {name} tried to act brave shutting off all the lights themselves, panicked immediately, walked into a bookcase, and got swept!",
-    "Yo {name} spent two straight minutes struggling with a childproof Advil cap in the dark bath — noise gave away the whole spot!",
-    "{name} stepped out onto the frozen walkway in Crocs without sport mode engaged — spun out like a Prius on black ice and never recovered!",
-    "Shit escalated! {name} went to the mudroom mirror to adjust their durag tail in darkness and never noticed the shadow standing beside them!",
-    "Not {name} pausing in the doorway to untangle wired headphones — zero survival instincts, got clipped while freeing the left earbud!",
-    "{name} climbed onto the kitchen island to reach top-shelf Oreos, slipped on spilled cereal, and caught a savage ambush mid-fall!",
-    "Bro {name} went to check if the soup pot was still warm and ended up boiled cleanly out of the whole weekend!",
-    "Yo {name} hung around the arcade cabinet trying to beat the Pac-Man high score in the dark — got chomped before stage two!",
-    "Deadass {name} stepped into the sunroom yelling 'Come out pussy, I ain't scared!' — voice cracked on the last word and then silence!",
-    "{name} tried to slide under the pool table when they heard footsteps — belt buckle snagged on the felt and trapped them on sight!",
-    "Man {name} walked down to the dock talking 'man the lake peaceful tonight' and got turned into cabin lore before midnight!",
-    "{name} stopped by the thermostat to turn the heat up to 79 — whole house woke up cold knowing somebody touched that dial and disappeared!",
-    "Bruh {name} walked around the loft in squeaky basketball sneakers — sounded like an NBA third quarter all the way into an ambush!",
-    "Yo {name} went down to the dryer looking for matching Nike socks and matched straight up with an early elimination instead!",
-    "Ain't no way {name} brought an open bowl of ramen into a pitch-black corridor — tripped, spilled broth everywhere, and got packed up!",
-    "{name} stood on the porch trying to record thunder audio for a beat tag and caught a nasty drop in Round {round}!",
-    "Nah bruh, {name} went checking behind the heavy recliner for lost AirPods and somebody folded the recliner right onto their plans!",
-    "Deadass {name} popped out the hallway bathroom humming loud after brushing their teeth — minty fresh exit, gone before dawn!",
-    "{name} tried to wedge a chair under the bedroom knob, placed it backwards on carpet, and watched it slide cleanly out the way!",
-    "Bro {name} crept down to the bar cart looking for leftover Henny, clinked two bottles together, and toasted goodbye to Round {round}!",
-    "Yo {name} saw a shadow move by the stairwell and stayed to ask 'Is that somebody?' instead of running — textbook blunder!",
-    "{name} walked onto the side patio holding a scented candle like Ebenezer Scrooge and got blown out instantly!",
-    "Man {name} stepped outside thinking their Uber Eats driver finally pulled up — ain't nobody order this level of smoke at 2 AM!",
-    "{name} tried to hop out a ground-floor window after hearing footsteps, got stuck halfway at the hips, and took a tragic exit!",
-    "Bro {name} went hunting around the garage workbench for duct tape to fix sunglasses and got wrapped up faster than FedEx!",
-    "Yo {name} hovered by the toaster waiting on frozen waffles like a zombie at 3 AM — waffles popped up, {name} never did!",
-    "Shit went left! {name} stood right under a dead hallway bulb trying to unscrew it bare-handed and never saw who was on the landing!",
-    "Deadass {name} paused at the bottom step to reply 'lol word' to a meme and took the hardest fade of the night!",
-    "{name} walked into the conservatory flexing about sleeping with the door unlocked — pride came directly before the fall!",
-    "Bruh {name} stopped by the snack jar, dropped the glass lid loud as hell, froze like a deer in headlights, and got swept clean!",
-    "{name} stayed out on the rooftop deck flexing their coat in freezing wind and got iced out before sunrise!",
-    "Not {name} wandering down to check the front porch radiator at midnight — came down for heat and left frozen on the scoreboard!"
+const KILL_STORY_ENTRIES = [
+    { anim: 'stairs_ambush',     text: "Yo {name} walked downstairs in silk pajamas thinking shit was sweet, opened the pantry for shredded cheese, and got folded like a laundromat sheet!" },
+    { anim: 'freeze_out',        text: "Deadass {name} heard one weird creek on the porch, went outside barefoot talking tough like a superhero, and got deleted before the screen door slammed shut!" },
+    { anim: 'tech_distracted',   text: "Nah bruh, {name} tried to take a 2 AM thirst trap by the hallway mirror and walked straight into a damn ambush — phone still recording the ceiling!" },
+    { anim: 'trap_bonk',         text: "{name} really left the bedroom talking loud like 'nobody in here crazy enough to touch me' — two seconds later we heard one loud thud and silence!" },
+    { anim: 'breaker_blackout',  text: "Bro {name} was halfway through microwaving leftover chicken parm when somebody cut the kitchen breaker, snatched they soul, and left the plate spinning!" },
+    { anim: 'freeze_out',        text: "Hold up, {name} went out to the driveway to grab an aux cord outta the Honda and got packed straight outta the zip code before unlocking the doors!" },
+    { anim: 'freeze_out',        text: "Word is bond, {name} thought they was slick sneaking toward the hot tub in fresh Timbs — tripped on a pool noodle and got clipped right beside the towels!" },
+    { anim: 'kitchen_snack',     text: "Shit is tragic! {name} went rooting around the basement freezer for Haagen-Dazs, dropped the scoop, and never made it back up the damn stairs!" },
+    { anim: 'trap_bonk',         text: "{name} stood by the sliding glass door flexing about winning Round {round} and got ambushed so fast their iced coffee didn't even hit the rug yet!" },
+    { anim: 'slip_fall',         text: "Ain't no way {name} tried to play detective in socks on polished oak — slid fifteen feet like an ice skater straight into the worst mistake of they life!" },
+    { anim: 'stairs_ambush',     text: "Bro {name} leaned out the stairwell yelling 'who left the AC on?' and somebody yelled back 'night night bitch!' right before lights out!" },
+    { anim: 'door_closet',       text: "{name} walked into the mudroom looking for dry mittens, bumped a shadowy coat rack that turned out to be a whole problem, and checked out early!" },
+    { anim: 'freeze_out',        text: "Yo what the hell was {name} doing grilling glizzies on the back balcony at 1 AM?! Left two half-toasted buns and disappeared clean outta the roster!" },
+    { anim: 'door_closet',       text: "Man {name} tried to duck into the linen closet to charge a dead iPhone and somebody locked them inside with bad intentions — pure chaos!" },
+    { anim: 'wildlife_chaos',    text: "Coulda Been NYC gotta cancel the lease! {name} went to yell at raccoons by the trash cans and got rolled up tighter than a bodega chopped cheese!" },
+    { anim: 'spotlight_exposed', text: "Deadass {name} stepped into the sunroom whistling a Drake hook like this a music video and got clipped right on the beat drop!" },
+    { anim: 'folded_couch',      text: "Bruh {name} tried to parkour over the sectional sofa running from a creaky floorboard, caught a cramp mid-air, and got finished before hitting the cushions!" },
+    { anim: 'spotlight_exposed', text: "{name} went digging in the coat closet for a phone charger, sneezed at the worst possible second, and got written straight outta the cabin credits!" },
+    { anim: 'door_closet',       text: "Hold on, {name} really thought hiding behind a sheer shower curtain was stealth mode?! Whole silhouette lit up like a bodega sign — rookie ass exit!" },
+    { anim: 'kitchen_snack',     text: "Yo {name} went downstairs to put leftovers in Tupperware like a responsible adult and got ambushed beside the damn dishwasher!" },
+    { anim: 'kitchen_snack',     text: "Not {name} walking through the pitch-black foyer eating loud ass Kettle Chips like nobody could hear crunching from three floors up!" },
+    { anim: 'tech_distracted',   text: "Bro {name} stepped onto the fire escape for fresh air talking spicy on FaceTime and dropped mid-sentence — friend still screaming 'hello?!' on the screen!" },
+    { anim: 'breaker_blackout',  text: "Nah shit went sideways quick: {name} tried to inspect the circuit box with a weak phone flashlight and got clapped before finding the switch!" },
+    { anim: 'folded_couch',      text: "{name} went hunting for bottled water in the garage, knocked over three folding chairs, and got folded right alongside them — messy as hell!" },
+    { anim: 'freeze_out',        text: "Yo {name} sat on the front stoop tying loose Jordans for five straight minutes in total darkness and paid the ultimate tax for stunting outside!" },
+    { anim: 'kitchen_snack',     text: "Somebody told {name} there was bacon in the break room — boy ran in with zero backup and got cooked instead of breakfast!" },
+    { anim: 'stairs_ambush',     text: "Bro {name} paused to check fantasy football stats at the top of the stairs and somebody punted them clean outta the league in Round {round}!" },
+    { anim: 'trap_bonk',         text: "{name} wandered down to the sauna talking 'man it's brick in here' and walked into a steamed-up nightmare — didn't even get a towel off!" },
+    { anim: 'wildlife_chaos',    text: "Man {name} tried to sneak up behind the sofa like Solid Snake, stepped directly on a squeaky dog toy, and knew immediately it was wraps!" },
+    { anim: 'door_closet',       text: "Deadass {name} heard footsteps in the mudroom, yelled 'ayo chill it's me!', and the shadow said 'exactly who I wanted' — cold blooded!" },
+    { anim: 'stairs_ambush',     text: "{name} tried to sprint up the spiral staircase in fuzzy house slippers, lost traction on step four, and took an unforgettable comedy L!" },
+    { anim: 'spotlight_exposed', text: "Yo {name} stopped by the snack table to debate Doritos flavors out loud in the dark and got eliminated strictly for talking too much!" },
+    { anim: 'tech_distracted',   text: "Not {name} bringing a damn ring light to the cellar to record a TikTok story — lit themselves up for free and got wiped off the app!" },
+    { anim: 'tech_distracted',   text: "Bro {name} went looking for the Wi-Fi router in the utility room because Netflix buffered — came back zero bars and zero pulse!" },
+    { anim: 'freeze_out',        text: "{name} stepped outside in a shiesty and flip-flops thinking nobody recognized that crooked posture — got caught slippin in thirty seconds flat!" },
+    { anim: 'kitchen_snack',     text: "Shit got spooky fast! {name} stayed behind in the dining room finishing somebody else's wings and caught a sudden exit right by the wet wipes!" },
+    { anim: 'door_closet',       text: "Man {name} tried to pull the heavy velvet curtains like a spy movie, got tangled up in the tassel rope, and folded themselves for the villain!" },
+    { anim: 'trap_bonk',         text: "{name} walked into the game room bragging nobody could beat them in Uno — didn't even get to draw two before catching a permanent skip card!" },
+    { anim: 'freeze_out',        text: "Yo {name} went outside to move a double-parked Altima at 3 AM and got sent straight to tow-yard heaven with the hazards still blinking!" },
+    { anim: 'trap_bonk',         text: "Bruh {name} heard whispering by the fireplace, leaned in close to eavesdrop like a nosey auntie, and caught an instant eviction notice!" },
+    { anim: 'kitchen_snack',     text: "Ain't no way {name} stood in front of a wide-open fridge basking in the light like an angel — easiest target in cabin history, damn!" },
+    { anim: 'door_closet',       text: "{name} tried to lock the bathroom door with a broken butter knife latch, smirked thinking they was safe, and watched the handle twist right off!" },
+    { anim: 'trap_bonk',         text: "Word is bond, {name} paused halfway down the hall just to lint-roll a black hoodie and got checked outta the lobby before finishing one sleeve!" },
+    { anim: 'tech_distracted',   text: "Bro {name} went to sleep with noise-canceling AirPods Max on max volume — missed five warning creaks and woke up on the scoreboard!" },
+    { anim: 'freeze_out',        text: "{name} stepped out onto the wet deck chasing a rogue fitted cap in the wind and walked straight into bad company by the grill!" },
+    { anim: 'tech_distracted',   text: "Nah {name} tried to check the Ring doorbell camera from inside the kitchen, froze when the motion alert said 'right behind you,' and dropped!" },
+    { anim: 'trap_bonk',         text: "Yo {name} grabbed a mop handle to investigate a thump in the attic and learned real quick this ain't Home Alone, bro!" },
+    { anim: 'breaker_blackout',  text: "Deadass {name} sat on the laundry hamper scrolling memes while the hallway lights flickered — comedy timing stayed awful till the very end!" },
+    { anim: 'kitchen_snack',     text: "{name} went sniffing around the spice cabinet for garlic powder at 2:15 AM and got seasoned straight out of the damn game!" },
+    { anim: 'spotlight_exposed', text: "Man {name} tried to fake being asleep on the porch swing, snored loud as hell, blew their own cover, and got clocked instantly!" },
+    { anim: 'tech_distracted',   text: "Bro {name} stayed up arguing in the group chat while pacing the sunroom — dropped a two-paragraph rant and never hit send!" },
+    { anim: 'door_closet',       text: "{name} opened the attic hatch after hearing knocking up top like a horror movie side character — bro you earned that early exit!" },
+    { anim: 'freeze_out',        text: "Yo {name} slipped out the side door for a sneaky smoke break in freezing rain and got extinguished quicker than the lighter!" },
+    { anim: 'slip_fall',         text: "Not {name} tripping over an unplugged Peloton in the pitch dark, cursing loud as shit, and handing over their exact coordinates!" },
+    { anim: 'stairs_ambush',     text: "Hold up, {name} went into the wine cellar to act fancy reading vintage labels and left nothing behind but a cracked glass and bad memories!" },
+    { anim: 'door_closet',       text: "{name} tried to hide inside an empty wardrobe in Narnia mode, sneezed from all the dust, and got dragged out like luggage!" },
+    { anim: 'spotlight_exposed', text: "Bro {name} walked down the basement hallway singing R&B ad-libs at full throat and caught a sudden remix to the chest!" },
+    { anim: 'breaker_blackout',  text: "Shit is wicked! {name} went to turn off the hall lamp trying to save somebody else's electric bill and blacked out permanently!" },
+    { anim: 'door_closet',       text: "{name} tried to tiptoe past the creakiest plank in the cabin, hit the dead center squeak twice, and watched the door swing wide open!" },
+    { anim: 'kitchen_snack',     text: "Deadass {name} got caught red-handed eating shredded cheddar straight outta the bag at midnight — eliminated on kitchen etiquette alone!" },
+    { anim: 'stairs_ambush',     text: "Yo {name} ran back upstairs for a forgotten chapstick in the dark and forgot rule number one of every scary movie: don't go back!" },
+    { anim: 'wildlife_chaos',    text: "Man {name} stopped to pet a stray raccoon by the porch stairs calling it 'lil bro' — turned around and met a much bigger problem!" },
+    { anim: 'spotlight_exposed', text: "{name} was mid-monologue by the piano claiming they cracked the whole mystery when somebody closed the lid on their whole career!" },
+    { anim: 'trap_bonk',         text: "Bruh {name} tried to crouch behind a tiny fiddle-leaf fig tree — three whole shoulders sticking out, worst stealth build in New York!" },
+    { anim: 'spotlight_exposed', text: "Ain't no way {name} wore bright neon glow-in-the-dark Yeezys into a blackout hallway — lit up like a runway straight to an early exit!" },
+    { anim: 'freeze_out',        text: "{name} went out to the mailbox at 1 AM checking for Amazon packages and got marked 'delivered' straight out of Round {round}!" },
+    { anim: 'kitchen_snack',     text: "Bro {name} walked into the pantry holding a spoon ready for ice cream and got scooped out before the carton even thawed!" },
+    { anim: 'door_closet',       text: "Yo {name} stood by the coat hooks lacing up bootleg hiking boots for too long and took an express ticket off the roster!" },
+    { anim: 'trap_bonk',         text: "Nah {name} heard glass clink in the den, said 'Must be the wind' out loud like an NPC, and immediately proved why NPCs never survive!" },
+    { anim: 'slip_fall',         text: "{name} went looking for extra blankets in the guest wing, grabbed the wrong corner in the dark, and got tucked in forever!" },
+    { anim: 'stairs_ambush',     text: "Deadass {name} leaned over the bannister trying to spy on the living room and caught gravity plus foul play at the exact same moment!" },
+    { anim: 'slip_fall',         text: "Man {name} tried to sprint out the back gate but ran straight into a screen door they swore was open — cartoonish ass knockout!" },
+    { anim: 'wildlife_chaos',    text: "{name} went to feed the cabin goldfish at 2 AM like a sweetheart and got caught swimming with the wrong sharks!" },
+    { anim: 'breaker_blackout',  text: "Bro {name} tried to act brave shutting off all the lights themselves, panicked immediately, walked into a bookcase, and got swept!" },
+    { anim: 'trap_bonk',         text: "Yo {name} spent two straight minutes struggling with a childproof Advil cap in the dark bath — noise gave away the whole spot!" },
+    { anim: 'slip_fall',         text: "{name} stepped out onto the frozen walkway in Crocs without sport mode engaged — spun out like a Prius on black ice and never recovered!" },
+    { anim: 'door_closet',       text: "Shit escalated! {name} went to the mudroom mirror to adjust their durag tail in darkness and never noticed the shadow standing beside them!" },
+    { anim: 'tech_distracted',   text: "Not {name} pausing in the doorway to untangle wired headphones — zero survival instincts, got clipped while freeing the left earbud!" },
+    { anim: 'kitchen_snack',     text: "{name} climbed onto the kitchen island to reach top-shelf Oreos, slipped on spilled cereal, and caught a savage ambush mid-fall!" },
+    { anim: 'kitchen_snack',     text: "Bro {name} went to check if the soup pot was still warm and ended up boiled cleanly out of the whole weekend!" },
+    { anim: 'tech_distracted',   text: "Yo {name} hung around the arcade cabinet trying to beat the Pac-Man high score in the dark — got chomped before stage two!" },
+    { anim: 'spotlight_exposed', text: "Deadass {name} stepped into the sunroom yelling 'Come out pussy, I ain't scared!' — voice cracked on the last word and then silence!" },
+    { anim: 'folded_couch',      text: "{name} tried to slide under the pool table when they heard footsteps — belt buckle snagged on the felt and trapped them on sight!" },
+    { anim: 'freeze_out',        text: "Man {name} walked down to the dock talking 'man the lake peaceful tonight' and got turned into cabin lore before midnight!" },
+    { anim: 'trap_bonk',         text: "{name} stopped by the thermostat to turn the heat up to 79 — whole house woke up cold knowing somebody touched that dial and disappeared!" },
+    { anim: 'spotlight_exposed', text: "Bruh {name} walked around the loft in squeaky basketball sneakers — sounded like an NBA third quarter all the way into an ambush!" },
+    { anim: 'trap_bonk',         text: "Yo {name} went down to the dryer looking for matching Nike socks and matched straight up with an early elimination instead!" },
+    { anim: 'kitchen_snack',     text: "Ain't no way {name} brought an open bowl of ramen into a pitch-black corridor — tripped, spilled broth everywhere, and got packed up!" },
+    { anim: 'tech_distracted',   text: "{name} stood on the porch trying to record thunder audio for a beat tag and caught a nasty drop in Round {round}!" },
+    { anim: 'folded_couch',      text: "Nah bruh, {name} went checking behind the heavy recliner for lost AirPods and somebody folded the recliner right onto their plans!" },
+    { anim: 'spotlight_exposed', text: "Deadass {name} popped out the hallway bathroom humming loud after brushing their teeth — minty fresh exit, gone before dawn!" },
+    { anim: 'door_closet',       text: "{name} tried to wedge a chair under the bedroom knob, placed it backwards on carpet, and watched it slide cleanly out the way!" },
+    { anim: 'trap_bonk',         text: "Bro {name} crept down to the bar cart looking for leftover Henny, clinked two bottles together, and toasted goodbye to Round {round}!" },
+    { anim: 'stairs_ambush',     text: "Yo {name} saw a shadow move by the stairwell and stayed to ask 'Is that somebody?' instead of running — textbook blunder!" },
+    { anim: 'freeze_out',        text: "{name} walked onto the side patio holding a scented candle like Ebenezer Scrooge and got blown out instantly!" },
+    { anim: 'freeze_out',        text: "Man {name} stepped outside thinking their Uber Eats driver finally pulled up — ain't nobody order this level of smoke at 2 AM!" },
+    { anim: 'freeze_out',        text: "{name} tried to hop out a ground-floor window after hearing footsteps, got stuck halfway at the hips, and took a tragic exit!" },
+    { anim: 'trap_bonk',         text: "Bro {name} went hunting around the garage workbench for duct tape to fix sunglasses and got wrapped up faster than FedEx!" },
+    { anim: 'kitchen_snack',     text: "Yo {name} hovered by the toaster waiting on frozen waffles like a zombie at 3 AM — waffles popped up, {name} never did!" },
+    { anim: 'breaker_blackout',  text: "Shit went left! {name} stood right under a dead hallway bulb trying to unscrew it bare-handed and never saw who was on the landing!" },
+    { anim: 'stairs_ambush',     text: "Deadass {name} paused at the bottom step to reply 'lol word' to a meme and took the hardest fade of the night!" },
+    { anim: 'trap_bonk',         text: "{name} walked into the conservatory flexing about sleeping with the door unlocked — pride came directly before the fall!" },
+    { anim: 'kitchen_snack',     text: "Bruh {name} stopped by the snack jar, dropped the glass lid loud as hell, froze like a deer in headlights, and got swept clean!" },
+    { anim: 'freeze_out',        text: "{name} stayed out on the rooftop deck flexing their coat in freezing wind and got iced out before sunrise!" },
+    { anim: 'freeze_out',        text: "Not {name} wandering down to check the front porch radiator at midnight — came down for heat and left frozen on the scoreboard!" }
 ];
+
+const KILL_STORIES = KILL_STORY_ENTRIES.map(e => e.text);
 
 const SAVE_STORIES = [
     "Nah son, {name} was half a second from getting folded like a pretzel, when the Medic kicked the hallway door off the hinges screaming 'NOT ON MY WATCH SHITHEAD!'",
@@ -301,23 +303,37 @@ const KILL_ANIM_CATALOG = {
     }
 };
 
+function buildStoryMatcherPattern(tpl) {
+    return tpl
+        .replace(/\{name\}|\{round\}/g, '___')
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/___/g, '.+?');
+}
+
+const KILL_STORY_MATCHERS = KILL_STORY_ENTRIES.map(e => ({
+    anim: e.anim,
+    re: new RegExp(`^${buildStoryMatcherPattern(e.text)}$`, 'i')
+}));
+
 function classifyKillStoryAnim(text) {
-    const s = String(text || '').toLowerCase();
+    const raw = String(text || '').trim();
+    const exact = KILL_STORY_MATCHERS.find(m => m.re.test(raw));
+    if (exact) return exact.anim;
+    const s = raw.toLowerCase();
     if (/raccoon|squeaky dog toy|goldfish/.test(s)) return 'wildlife_chaos';
-    if (/circuit box|hall lamp|hallway bulb|shutting off all the lights|kitchen breaker/.test(s)) return 'breaker_blackout';
-    if (/stairwell|top of the stairs|down the stairs|basement hallway|upstairs|spiral staircase|walked downstairs|went downstairs|bannister|bottom step|down to the dryer|down to the dock|wine cellar/.test(s)) return 'stairs_ambush';
-    if (/sectional sofa|recliner|pool table|folding chairs|folded like a laundromat/.test(s)) return 'folded_couch';
-    if (/thirst trap|tiktok|ring light|facetime|airpods|ring doorbell|wi-fi|headphones|earbud|pac-man|beat tag|group chat|reply 'lol/.test(s)) return 'tech_distracted';
-    if (/neon glow-in-the-dark|squeaky basketball|sneezed|snored|singing r&b|whistling|monologue|humming|voice cracked|doritos flavors out loud/.test(s)) return 'spotlight_exposed';
-    if (/mudroom|linen closet|coat closet|shower curtain|attic hatch|bathroom door|wardrobe|bedroom knob|recliner|behind the curtains|curtain/.test(s)) return 'door_closet';
+    if (/circuit box|hall lamp|hallway bulb|shutting off all the lights|kitchen breaker|lights flickered/.test(s)) return 'breaker_blackout';
+    if (/stairwell|top of the stairs|spiral staircase|walked downstairs|bannister|bottom step|wine cellar|forgotten chapstick/.test(s)) return 'stairs_ambush';
+    if (/sectional sofa|recliner|pool table|folding chairs/.test(s)) return 'folded_couch';
+    if (/thirst trap|tiktok|ring light|facetime|airpods|ring doorbell|wi-fi|headphones|earbud|pac-man|beat tag|group chat/.test(s)) return 'tech_distracted';
+    if (/neon glow-in-the-dark|squeaky basketball|sneezed|snored|singing r&b|whistling|monologue|humming|voice cracked|doritos flavors/.test(s)) return 'spotlight_exposed';
+    if (/mudroom|linen closet|coat closet|shower curtain|attic hatch|bathroom door|wardrobe|bedroom knob|velvet curtains|coat hooks|creakiest plank/.test(s)) return 'door_closet';
     if (/freezer|fridge|shredded cheese|cheddar|microwav|chicken parm|tupperware|wings|kettle chips|bacon|garlic powder|ice cream|oreos|soup pot|waffles|ramen|snack jar|pantry|cereal/.test(s)) return 'kitchen_snack';
-    if (/porch|driveway|hot tub|balcony|glizzies|smoke break|altima|wet deck|mailbox|dock|rooftop|radiator|hiking boots|window|patio|uber eats/.test(s)) return 'freeze_out';
-    if (/socks on polished oak|slippers|crocs|screen door|peloton|creakiest plank|chapstick|tangled|extra blankets/.test(s)) return 'slip_fall';
-    if (/thud|sauna|fantasy football|uno|fireplace|lint-roll|bar cart|scented candle|garage workbench|conservatory|doorway|shadow move/.test(s)) return 'trap_bonk';
+    if (/porch|driveway|hot tub|balcony|glizzies|smoke break|altima|wet deck|mailbox|dock|rooftop|radiator|window|patio|uber eats|stoop|shiesty/.test(s)) return 'freeze_out';
+    if (/socks on polished oak|slippers|crocs|screen door|peloton|extra blankets/.test(s)) return 'slip_fall';
     return 'trap_bonk';
 }
 
-const KILL_STORY_ANIMS = KILL_STORIES.map(classifyKillStoryAnim);
+const KILL_STORY_ANIMS = KILL_STORY_ENTRIES.map(e => e.anim);
 
 function createShuffledDeck(len, usedArr) {
     const usedSet = Array.isArray(usedArr) ? new Set(usedArr) : null;
