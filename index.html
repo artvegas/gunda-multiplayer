@@ -7712,6 +7712,32 @@
                         <rect x="12" y="11" width="20" height="8" rx="1" fill="#322015"/>
                         <rect x="34" y="11" width="20" height="8" rx="1" fill="#25170f"/>
                     </pattern>
+                    <!-- Rustic Weathered Timber Log Mudroom Wall Pattern -->
+                    <pattern id="mudroomPlankWall_${uid}" width="240" height="26" patternUnits="userSpaceOnUse">
+                        <rect x="0" y="0" width="240" height="26" fill="#2d1d13"/>
+                        <rect x="0" y="1" width="240" height="11.5" rx="2" fill="#4f3524"/>
+                        <rect x="0" y="13.5" width="240" height="11.5" rx="2" fill="#422b1c"/>
+                        <line x1="0" y1="3.5" x2="240" y2="3.5" stroke="#755139" stroke-width="1" opacity="0.45"/>
+                        <line x1="0" y1="16" x2="240" y2="16" stroke="#66452f" stroke-width="1" opacity="0.42"/>
+                        <ellipse cx="78" cy="7" rx="3.5" ry="1.8" fill="#2a1a10" opacity="0.65"/>
+                        <ellipse cx="188" cy="19.5" rx="4" ry="1.8" fill="#2a1a10" opacity="0.6"/>
+                    </pattern>
+                    <!-- Crimson Buffalo-Plaid Cabin Curtain Weave -->
+                    <pattern id="redBuffaloPlaid_${uid}" width="14" height="14" patternUnits="userSpaceOnUse">
+                        <rect x="0" y="0" width="14" height="14" fill="#7f1d1d"/>
+                        <rect x="0" y="0" width="7" height="7" fill="#dc2626"/>
+                        <rect x="7" y="7" width="7" height="7" fill="#1c0a0a"/>
+                        <rect x="7" y="0" width="7" height="7" fill="#991b1b"/>
+                        <rect x="0" y="7" width="7" height="7" fill="#991b1b"/>
+                    </pattern>
+                    <!-- Southwest Kilim Woven Cushion Pattern for Mudroom Bench Ottoman -->
+                    <pattern id="kilimCushion_${uid}" width="28" height="18" patternUnits="userSpaceOnUse">
+                        <rect x="0" y="0" width="28" height="18" fill="#e7e5e4"/>
+                        <polygon points="14,1 26,9 14,17 2,9" fill="#991b1b" stroke="#1e293b" stroke-width="1.4"/>
+                        <polygon points="14,5 20,9 14,13 8,9" fill="#d97706"/>
+                        <circle cx="14" cy="9" r="1.8" fill="#f8fafc"/>
+                        <rect x="0" y="0" width="28" height="2" fill="#451a03" opacity="0.55"/>
+                    </pattern>
                 `;
             }
 
@@ -8465,22 +8491,158 @@
                         break;
                     }
                     case 'mudroom': {
-                        parts.push(drawCabinShell(true, `oakFloor_${uid}`));
+                        const ceilY = floorY - 266;
+                        const lockerX = 640;
+                        const lockerTopY = floorY - 248;
                         parts.push(`
-                            <g transform="translate(206, ${floorY - 156})">
-                                <rect x="0" y="0" width="112" height="32" rx="3" fill="#451a03" stroke="#92400e" stroke-width="2"/>
-                                <rect x="10" y="6" width="28" height="20" rx="2" fill="#b45309"/>
-                                <rect x="44" y="6" width="28" height="20" rx="2" fill="#78350f"/>
-                                <rect x="78" y="6" width="26" height="20" rx="2" fill="#b45309"/>
-                                <rect x="0" y="118" width="112" height="10" rx="2" fill="#78350f" stroke="#d97706" stroke-width="1.5"/>
-                                <rect x="8" y="128" width="10" height="28" fill="#451a03"/>
-                                <rect x="94" y="128" width="10" height="28" fill="#451a03"/>
-                                <rect x="30" y="140" width="18" height="14" rx="3" fill="#1e293b"/>
-                                <rect x="52" y="140" width="18" height="14" rx="3" fill="#1e293b"/>
+                            <!-- Weathered Log-Timber Mudroom Walls + Slate Flagstone Floor -->
+                            <rect x="-120" y="-120" width="1440" height="${floorY + 120}" fill="url(#mudroomPlankWall_${uid})"/>
+                            <rect x="-120" y="${floorY}" width="1440" height="280" fill="url(#slateFlagstone_${uid})"/>
+                            <line x1="-120" y1="${floorY}" x2="1320" y2="${floorY}" stroke="#1e293b" stroke-width="3"/>
+                            <!-- Weathered Plank Ceiling Deck & Heavy Diagonal Peeled Log Rafters -->
+                            <rect x="-120" y="-120" width="1440" height="${ceilY + 120}" fill="#362214"/>
+                            ${[184, 212, 240, 268].map(cy => `<line x1="-120" y1="${cy}" x2="1320" y2="${cy}" stroke="#1f1209" stroke-width="1.6" opacity="0.82"/>`).join('')}
+                            ${[180, 320, 480, 650, 830, 990].map(rx => `
+                                <line x1="${rx - 90}" y1="${ceilY - 88}" x2="${rx + 28}" y2="${ceilY - 2}" stroke="#7d4f28" stroke-width="18" stroke-linecap="round"/>
+                                <line x1="${rx - 88}" y1="${ceilY - 90}" x2="${rx + 26}" y2="${ceilY - 4}" stroke="#b88450" stroke-width="5" stroke-linecap="round" opacity="0.58"/>
+                            `).join('')}
+                            <rect x="-120" y="${ceilY - 8}" width="1440" height="15" fill="#5c361a" stroke="#24140a" stroke-width="2"/>
+                            <line x1="-120" y1="${ceilY - 4}" x2="1320" y2="${ceilY - 4}" stroke="#9e6b3d" stroke-width="2.5" opacity="0.55"/>
+                            <!-- Left & Right Cabin Corner Shadow Bounds -->
+                            <rect x="-120" y="-120" width="320" height="${floorY + 120}" fill="rgba(4,5,10,0.44)"/>
+                            <rect x="976" y="-120" width="344" height="${floorY + 120}" fill="rgba(4,5,10,0.48)"/>
+                            <!-- Wood-Cased Multi-Pane Casement Midnight Forest Window (One Sash Cracked Open) -->
+                            <g transform="translate(218, ${floorY - 216})">
+                                <rect x="-7" y="-7" width="118" height="126" rx="2" fill="#5c3416" stroke="#2e1808" stroke-width="2.5"/>
+                                <rect x="0" y="0" width="104" height="112" fill="#040914"/>
+                                <rect x="0" y="54" width="104" height="58" fill="#091529" opacity="0.72"/>
+                                <circle cx="80" cy="24" r="6" fill="#fef08a" opacity="0.76"/>
+                                ${renderPineTreeSVG(22, 112, 86, 18, '#0f2b42', '#071522', true)}
+                                ${renderPineTreeSVG(56, 112, 98, 20, '#13354f', '#091b2b', true)}
+                                ${renderPineTreeSVG(86, 112, 82, 17, '#0c2336', '#06121e', true)}
+                                <!-- Center Post & Left 6-Pane Grid + Slightly Ajar Right Casement -->
+                                <rect x="49" y="0" width="6" height="112" fill="#7c4b26"/>
+                                <line x1="0" y1="37" x2="50" y2="37" stroke="#6b3e1b" stroke-width="2.6"/>
+                                <line x1="0" y1="75" x2="50" y2="75" stroke="#6b3e1b" stroke-width="2.6"/>
+                                <line x1="25" y1="0" x2="25" y2="112" stroke="#6b3e1b" stroke-width="2.6"/>
+                                <polygon points="56,3 98,9 98,105 56,110" fill="rgba(186,230,253,0.09)" stroke="#8b5324" stroke-width="3"/>
+                                <line x1="56" y1="39" x2="98" y2="42" stroke="#7c4b26" stroke-width="2.2"/>
+                                <line x1="56" y1="74" x2="98" y2="74" stroke="#7c4b26" stroke-width="2.2"/>
+                                <rect x="-10" y="110" width="124" height="8" rx="1.5" fill="#7c4b26" stroke="#3b1d0b" stroke-width="1.2"/>
                             </g>
-                            <rect x="460" y="${floorY + 12}" width="170" height="18" rx="3" fill="#57534e" stroke="#a8a29e" stroke-width="1.5"/>
+                            <!-- Crimson Buffalo-Plaid Curtain & Leaning Bent-Wood Snowshoe -->
+                            <g transform="translate(328, ${floorY - 220})">
+                                <line x1="-114" y1="0" x2="40" y2="0" stroke="#18181b" stroke-width="3.5" stroke-linecap="round"/>
+                                <rect x="0" y="2" width="36" height="214" rx="2" fill="url(#redBuffaloPlaid_${uid})" stroke="#450a0a" stroke-width="1.5"/>
+                                <line x1="11" y1="4" x2="9" y2="215" stroke="#180404" stroke-width="2.4" opacity="0.55"/>
+                                <line x1="25" y1="4" x2="26" y2="215" stroke="#180404" stroke-width="2.4" opacity="0.55"/>
+                            </g>
+                            <g transform="translate(370, ${floorY - 122})">
+                                <path d="M13 2 Q26 18 23 58 Q19 96 13 120 Q7 96 3 58 Q0 18 13 2 Z" fill="#4f2c12" fill-opacity="0.35" stroke="#a16207" stroke-width="3"/>
+                                <path d="M6 22 L20 42 M20 22 L6 42 M5 48 L21 68 M21 48 L5 68 M7 74 L19 92 M19 74 L7 92" stroke="#d6c4a8" stroke-width="1.2" opacity="0.82"/>
+                                <rect x="7" y="45" width="12" height="10" rx="2" fill="#1c1917"/>
+                            </g>
+                            <!-- Built-In 4-Bay Reclaimed Timber Mudroom Locker Bench Unit (x=640..952) -->
+                            <g transform="translate(${lockerX}, ${lockerTopY})">
+                                <!-- Main Timber Frame & Crown -->
+                                <rect x="-4" y="-8" width="320" height="10" rx="2" fill="#5c381c" stroke="#2e1808" stroke-width="1.8"/>
+                                <rect x="0" y="0" width="312" height="248" fill="#3a2313" stroke="#754b29" stroke-width="2.5"/>
+                                <!-- Top Shelf Divider & Bench Ledge & Under-Bench Drawer Rail -->
+                                <rect x="0" y="36" width="312" height="7" fill="#7c5230" stroke="#3b200e" stroke-width="1.2"/>
+                                <rect x="-3" y="186" width="318" height="9" rx="1.5" fill="#8b5d36" stroke="#3b200e" stroke-width="1.4"/>
+                                <rect x="0" y="218" width="312" height="6" fill="#6b4527"/>
+                                <!-- Vertical Locker Bays (0, 76, 153, 230, 305) -->
+                                ${[0, 76, 153, 230, 305].map(bx => `<rect x="${bx}" y="0" width="7" height="248" fill="#6b4527" stroke="#2e1808" stroke-width="1.2"/>`).join('')}
+                                <!-- 4 Top Woven Storage Baskets -->
+                                ${[11, 87, 164, 241].map(wx => `
+                                    <g transform="translate(${wx}, 10)">
+                                        <rect x="0" y="0" width="60" height="26" rx="2" fill="#6e4b2b" stroke="#422a16" stroke-width="1.5"/>
+                                        <line x1="2" y1="7" x2="58" y2="7" stroke="#422a16" stroke-width="1.3"/>
+                                        <line x1="2" y1="14" x2="58" y2="14" stroke="#9e7448" stroke-width="1.1" opacity="0.65"/>
+                                        <line x1="2" y1="21" x2="58" y2="21" stroke="#422a16" stroke-width="1.3"/>
+                                    </g>
+                                `).join('')}
+                                <!-- Bay 1 Gear: Dark Olive/Charcoal Parka Coat -->
+                                <g transform="translate(16, 48)">
+                                    <circle cx="24" cy="6" r="2.8" fill="#94a3b8"/>
+                                    <path d="M15 10 L33 10 L42 36 L37 86 L10 86 L6 36 Z" fill="#1f2937" stroke="#0f172a" stroke-width="1.5"/>
+                                    <line x1="24" y1="12" x2="24" y2="85" stroke="#334155" stroke-width="1.4"/>
+                                </g>
+                                <!-- Bay 2 Gear: Blue Plaid Flannel Shirt & Dark Lace Boots -->
+                                <g transform="translate(92, 48)">
+                                    <circle cx="24" cy="6" r="2.8" fill="#94a3b8"/>
+                                    <path d="M14 11 L34 11 L44 38 L38 78 L11 78 L5 38 Z" fill="#1e3a8a" stroke="#172554" stroke-width="1.4"/>
+                                    <line x1="16" y1="26" x2="36" y2="26" stroke="#60a5fa" stroke-width="1.8" opacity="0.55"/>
+                                    <line x1="14" y1="48" x2="37" y2="48" stroke="#60a5fa" stroke-width="1.8" opacity="0.55"/>
+                                    <line x1="25" y1="12" x2="25" y2="77" stroke="#93c5fd" stroke-width="1.3" opacity="0.5"/>
+                                    <rect x="10" y="106" width="13" height="32" rx="2" fill="#451a03" stroke="#1c1917" stroke-width="1.2"/>
+                                    <rect x="27" y="106" width="13" height="32" rx="2" fill="#3b1d0b" stroke="#1c1917" stroke-width="1.2"/>
+                                </g>
+                                <!-- Bay 3 Gear: Tan Ranger Felt Hat + Suede Jacket + Tan Hiking Boots -->
+                                <g transform="translate(168, 48)">
+                                    <circle cx="26" cy="6" r="2.8" fill="#94a3b8"/>
+                                    <ellipse cx="22" cy="30" rx="16" ry="20" fill="#d6c4a8" stroke="#78350f" stroke-width="1.5"/>
+                                    <ellipse cx="22" cy="30" rx="8" ry="11" fill="#b89f7d" stroke="#451a03" stroke-width="1.4"/>
+                                    <path d="M32 34 L46 36 L50 88 L30 88 L28 50 Z" fill="#92400e" stroke="#451a03" stroke-width="1.4"/>
+                                    <rect x="8" y="114" width="15" height="24" rx="2" fill="#a16207" stroke="#451a03" stroke-width="1.2"/>
+                                    <rect x="28" y="114" width="15" height="24" rx="2" fill="#854d0e" stroke="#451a03" stroke-width="1.2"/>
+                                </g>
+                                <!-- Bay 4 Gear: Canvas/Leather Satchel Bag + Laced Winter Duck Boots -->
+                                <g transform="translate(245, 48)">
+                                    <circle cx="26" cy="6" r="2.8" fill="#94a3b8"/>
+                                    <path d="M18 10 L14 48 M34 10 L38 48" stroke="#5c280b" stroke-width="2.5"/>
+                                    <rect x="11" y="44" width="30" height="32" rx="3" fill="#c2a378" stroke="#5c280b" stroke-width="1.6"/>
+                                    <path d="M11 46 L41 46 L38 58 L14 58 Z" fill="#78350f"/>
+                                    <rect x="8" y="106" width="15" height="32" rx="2" fill="#14532d" stroke="#0f172a" stroke-width="1.3"/>
+                                    <rect x="27" y="106" width="15" height="32" rx="2" fill="#14532d" stroke="#0f172a" stroke-width="1.3"/>
+                                    <rect x="7" y="128" width="17" height="10" rx="2" fill="#451a03"/>
+                                    <rect x="26" y="128" width="17" height="10" rx="2" fill="#451a03"/>
+                                    <line x1="12" y1="112" x2="19" y2="112" stroke="#fef3c7" stroke-width="1.4"/>
+                                    <line x1="12" y1="119" x2="19" y2="119" stroke="#fef3c7" stroke-width="1.4"/>
+                                    <line x1="31" y1="112" x2="38" y2="112" stroke="#fef3c7" stroke-width="1.4"/>
+                                    <line x1="31" y1="119" x2="38" y2="119" stroke="#fef3c7" stroke-width="1.4"/>
+                                </g>
+                                <!-- 4 Under-Bench Timber Storage Drawers w/ Bronze Pulls -->
+                                ${[10, 86, 163, 240].map(dx => `
+                                    <rect x="${dx}" y="198" width="62" height="18" rx="1.5" fill="#7c5230" stroke="#3b200e" stroke-width="1.4"/>
+                                    <rect x="${dx + 24}" y="205" width="14" height="4" rx="1.5" fill="#271408" stroke="#d97706" stroke-width="0.9"/>
+                                `).join('')}
+                                <!-- Lower Black Woven Gear Basket Overflowing w/ Rolled Wool Gear -->
+                                <g transform="translate(222, 224)">
+                                    <path d="M4 2 L66 2 L60 24 L10 24 Z" fill="#18181b" stroke="#3f3f46" stroke-width="1.5"/>
+                                    <circle cx="20" cy="3" r="6" fill="#d6c4a8"/><circle cx="34" cy="2" r="6.5" fill="#92400e"/><circle cx="50" cy="3" r="6" fill="#e7e5e4"/>
+                                </g>
+                                <!-- Hanging Wood/Mesh Landing Net on Right Side Panel -->
+                                <g transform="translate(314, 72)">
+                                    <line x1="4" y1="0" x2="4" y2="28" stroke="#a16207" stroke-width="3.5" stroke-linecap="round"/>
+                                    <ellipse cx="5" cy="48" rx="8" ry="22" fill="#09090b" fill-opacity="0.72" stroke="#a16207" stroke-width="2.5"/>
+                                </g>
+                            </g>
+                            <!-- Two Distressed Oil-Rubbed Bronze Drum Pendant Lights Over Mudroom -->
+                            ${[
+                                { x: 396, topY: ceilY - 46, cy: ceilY - 12, w: 54, h: 30 },
+                                { x: 716, topY: ceilY - 76, cy: ceilY - 26, w: 66, h: 36 }
+                            ].map(p => `
+                                <g transform="translate(${p.x}, ${p.topY})">
+                                    <line x1="0" y1="0" x2="0" y2="${p.cy - p.topY}" stroke="#18181b" stroke-width="2.8" stroke-dasharray="4 2"/>
+                                    <rect x="${-p.w / 2}" y="${p.cy - p.topY}" width="${p.w}" height="${p.h}" rx="3" fill="#29211b" stroke="#78350f" stroke-width="1.6"/>
+                                    <ellipse cx="0" cy="${p.cy - p.topY + p.h}" rx="${p.w / 2}" ry="5.5" fill="#e7e5e4" stroke="#451a03" stroke-width="1.4"/>
+                                    <circle cx="0" cy="${p.cy - p.topY + p.h - 2}" r="4.5" fill="#fef08a"/>
+                                    <ellipse cx="0" cy="${p.cy - p.topY + p.h + 14}" rx="34" ry="12" fill="rgba(253,224,71,0.18)" class="fs-lantern-pulse"/>
+                                </g>
+                            `).join('')}
+                            <!-- Left Foreground Southwest Kilim-Cushioned Mudroom Bench Ottoman w/ Blanket & Glove Tray -->
+                            <g transform="translate(226, ${floorY - 42})">
+                                <rect x="4" y="24" width="154" height="30" rx="2" fill="#4f3524" stroke="#24140a" stroke-width="2"/>
+                                <rect x="18" y="32" width="126" height="16" rx="1.5" fill="#5c3e2a" stroke="#24140a" stroke-width="1.2"/>
+                                <rect x="0" y="4" width="162" height="22" rx="4" fill="url(#kilimCushion_${uid})" stroke="#7f1d1d" stroke-width="1.8"/>
+                                <path d="M12 6 L72 6 Q64 18 46 24 L8 22 Z" fill="#d6d3d1" opacity="0.82"/>
+                                <!-- Dark Metal Tray & Leather Winter Gloves on Top -->
+                                <rect x="76" y="4" width="44" height="10" rx="2" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+                                <ellipse cx="92" cy="6" rx="7" ry="3" fill="#92400e"/>
+                                <ellipse cx="105" cy="7" rx="7" ry="3" fill="#78350f"/>
+                            </g>
                         `);
-                        parts.push(drawWindow(786, floorY - 196, 78, 84));
                         break;
                     }
                     case 'bathroom': {
@@ -9025,8 +9187,9 @@
                         break;
                     }
                     case 'mirror_selfie': {
+                        const mx = beat?.room === 'mudroom' ? (centerX - 32) : (centerX + 58);
                         bg.push(`
-                            <g transform="translate(${centerX + 58}, ${floorY - 152})">
+                            <g transform="translate(${mx}, ${floorY - 152})">
                                 <rect x="0" y="0" width="44" height="84" rx="22" fill="#78350f" stroke="#d97706" stroke-width="3"/>
                                 <rect x="5" y="5" width="34" height="74" rx="17" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
                                 <line x1="12" y1="26" x2="28" y2="14" stroke="#bae6fd" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
@@ -9216,8 +9379,9 @@
                         break;
                     }
                     case 'coat_hooks': {
+                        const chx = beat?.room === 'mudroom' ? (centerX - 156) : (centerX - 64);
                         bg.push(`
-                            <g transform="translate(${centerX - 64}, ${floorY - 134})">
+                            <g transform="translate(${chx}, ${floorY - 134})">
                                 <rect x="0" y="0" width="128" height="13" rx="3" fill="#78350f" stroke="#d97706" stroke-width="1.8"/>
                                 <circle cx="22" cy="6.5" r="3.8" fill="#fbbf24"/>
                                 <circle cx="64" cy="6.5" r="3.8" fill="#fbbf24"/>
@@ -10000,7 +10164,12 @@
                         <ellipse cx="360" cy="${floorY - 240}" rx="115" ry="62" fill="rgba(253,224,71,0.08)"/>
                         <ellipse cx="660" cy="${floorY - 240}" rx="115" ry="62" fill="rgba(253,224,71,0.07)"/>
                     </g>
-                ` : '');
+                ` : (roomKey === 'mudroom' ? `
+                    <g opacity="0.92">
+                        <polygon points="374,${floorY - 248} 418,${floorY - 248} 456,${floorY + 18} 336,${floorY + 18}" fill="rgba(253,224,71,0.09)" class="fs-lantern-pulse"/>
+                        <polygon points="690,${floorY - 254} 742,${floorY - 254} 788,${floorY + 18} 644,${floorY + 18}" fill="rgba(253,224,71,0.10)" class="fs-lantern-pulse"/>
+                    </g>
+                ` : ''));
 
                 return `
                     <svg id="kill-stage-svg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid meet" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
