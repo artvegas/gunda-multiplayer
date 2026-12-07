@@ -800,7 +800,7 @@ function buildSanitizedView(room, viewerId) {
             },
             players: sanitizedPlayers,
             night: myFactionNight,
-            readyPlayerIds: Object.keys(match.readyMap || {}),
+            readyPlayerIds: Object.keys(match.readyMap || {}).filter(id => Boolean(match.readyMap[id])),
             itemVote: {
                 votedTownIds: itemVotedIds,
                 myVoteKey: match.itemVotes[viewerId] || null,

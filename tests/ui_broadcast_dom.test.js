@@ -158,7 +158,43 @@ async function run(capturedSnapshots) {
     }
     assert.ok(phoneRenderedChecks >= 5, `Expected >= 5 phone role UI snapshots checked, got ${phoneRenderedChecks}`);
 
-    return { tvRenderedPhases, phoneRenderedChecks };
+    // 5. Regression check: clicking "Ready & Put On Disguise" marks player ready in BOTH Phone CTA and TV status panel
+    const tvBriefSnap = capturedSnapshots.get('tv:briefing');
+    const phoneBriefSnap = capturedSnapshots.get('gunda:briefing') || capturedSnapshots.get('citizen:briefing') || capturedSnapshots.get('detective:briefing');
+    assert.ok(tvBriefSnap && phoneBriefSnap, 'Expected briefing snapshots for ready regression test');
+
+    const readyMeId = phoneBriefSnap.match.me.id;
+    const readyTvCopy = JSON.parse(JSON.stringify(tvBriefSnap));
+    readyTvCopy.match.readyPlayerIds = [readyMeId];
+    const readyPhoneCopy = JSON.parse(JSON.stringify(phoneBriefSnap));
+    readyPhoneCopy.match.readyPlayerIds = [readyMeId];
+
+    const regTvHarness = createIndexDomHarness({ urlSearch: '?simEmbed=1&simMute=1' });
+    const regPhoneHarness = createIndexDomHarness({ urlSearch: '?simEmbed=1&simMute=1' });
+    try {
+        regTvHarness.applyStateView(readyTvCopy);
+        const tvVisual = regTvHarness.$('briefing-deal-visual').innerHTML;
+        assert.ok(tvVisual.includes('✓'), 'TV briefing status must show checkmark once a player marks Ready');
+        assert.ok(tvVisual.includes('⏳'), 'TV briefing status must still show pending icon for unready players');
+
+        // Also test unready first -> then ready transition on Phone
+        const unreadyPhone = JSON.parse(JSON.stringify(phoneBriefSnap));
+        unreadyPhone.match.readyPlayerIds = [];
+        regPhoneHarness.applyStateView(unreadyPhone);
+        assert.strictEqual(regPhoneHarness.$('btn-begin-night').disabled, false, 'Unready phone must keep Ready & Put On Disguise enabled');
+
+        regPhoneHarness.applyStateView(readyPhoneCopy);
+        assert.strictEqual(regPhoneHarness.$('btn-begin-night').disabled, true, 'Ready phone must disable Ready & Put On Disguise button');
+        assert.ok(
+            regPhoneHarness.$('btn-begin-night').textContent.includes('✓ Ready (1/'),
+            `Ready phone button must display Ready count, got: ${regPhoneHarness.$('btn-begin-night').textContent}`
+        );
+    } finally {
+        regTvHarness.destroy();
+        regPhoneHarness.destroy();
+    }
+
+    return { tvRenderedPhases, phoneRenderedChecks, readyRegressionChecked: true };
 }
 
 module.exports = { run };

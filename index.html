@@ -6126,7 +6126,7 @@
                             SoundEngine.playSfxDelayed('role_reveal', 220);
 
                             cardDealTimer = setTimeout(() => {
-                                finishCardDealIntoBriefing(view, false);
+                                finishCardDealIntoBriefing(serverView || view, false);
                             }, 1600);
                         }, 1450);
                     }, 1550);
@@ -6150,7 +6150,17 @@
                         revealStage.classList.add('opacity-100');
                     }
                     $('btn-begin-night')?.classList.remove('hidden');
-                    revealBriefingScreen(view || serverView);
+                    const activeView = serverView || view;
+                    revealBriefingScreen(activeView);
+                    const readySet = new Set(state?.readyPlayerIds || []);
+                    const readyBtn = $('btn-begin-night');
+                    if (readyBtn && state?.me) {
+                        const imReady = readySet.has(state.me.id);
+                        readyBtn.disabled = imReady;
+                        readyBtn.textContent = imReady
+                            ? `✓ Ready (${readySet.size}/${state.players.length}) — Waiting for Cabin…`
+                            : 'Ready & Put On Disguise →';
+                    }
                     return;
                 }
                 dealStage.classList.remove('opacity-100');
@@ -6167,6 +6177,15 @@
                         revealStage.classList.add('opacity-100');
                     });
                     $('btn-begin-night')?.classList.remove('hidden');
+                    const readySet = new Set(state?.readyPlayerIds || []);
+                    const readyBtn = $('btn-begin-night');
+                    if (readyBtn && state?.me) {
+                        const imReady = readySet.has(state.me.id);
+                        readyBtn.disabled = imReady;
+                        readyBtn.textContent = imReady
+                            ? `✓ Ready (${readySet.size}/${state.players.length}) — Waiting for Cabin…`
+                            : 'Ready & Put On Disguise →';
+                    }
                 }, 460);
             }
 
@@ -6225,6 +6244,7 @@
                     morningIcon: m.morningIcon || '💀',
                     morningText: m.morningText || '',
                     night: m.night || null,
+                    readyPlayerIds: Array.isArray(m.readyPlayerIds) ? m.readyPlayerIds : [],
                     itemVote: m.itemVote || {},
                     discussion: m.discussion || {},
                     morningReveal: m.morningReveal || null,
