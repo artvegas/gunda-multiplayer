@@ -1,0 +1,170 @@
+'use strict';
+
+const assert = require('assert');
+const { createIndexDomHarness } = require('./helpers');
+
+/**
+ * Validates Broadcast Mode UI/DOM rendering across Setup (up to 20 players), TV Broadcast View,
+ * and Phone Player Views (Gunda, Detective, Medic, Citizen, Dead Spectator) using index.html's actual JS.
+ */
+async function run(capturedSnapshots) {
+    assert.ok(capturedSnapshots && capturedSnapshots.size > 0, 'Expected live snapshots from broadcast_sim');
+
+    // 1. Validate Setup Screen UI controls scaling cleanly up to 20 players / 6 special roles
+    const setupHarness = createIndexDomHarness({ urlSearch: '' });
+    try {
+        const bChk = setupHarness.$('input-broadcast-mode');
+        const botChk = setupHarness.$('input-bot-mode');
+        const gEl = setupHarness.$('input-gunda-count');
+        const dEl = setupHarness.$('input-detective-count');
+        const mEl = setupHarness.$('input-medic-count');
+        const tEl = setupHarness.$('input-total-players');
+
+        assert.ok(bChk && gEl && dEl && mEl && tEl, 'Setup DOM controls missing');
+        assert.strictEqual(tEl.max, '20', 'input-total-players max attribute must be 20');
+        assert.strictEqual(gEl.max, '6', 'input-gunda-count max attribute must be 6');
+        assert.strictEqual(dEl.max, '6', 'input-detective-count max attribute must be 6');
+        assert.strictEqual(mEl.max, '6', 'input-medic-count max attribute must be 6');
+
+        // Step Gunda count -> 5, Detective -> 3, Medic -> 3 with Broadcast ON
+        bChk.checked = true;
+        bChk.dispatchEvent({ type: 'change' });
+        assert.strictEqual(botChk.checked, false, 'Broadcast mode must uncheck bot mode in UI');
+
+        gEl.value = '5';
+        gEl.dispatchEvent({ type: 'change' });
+        dEl.value = '3';
+        dEl.dispatchEvent({ type: 'change' });
+        mEl.value = '3';
+        mEl.dispatchEvent({ type: 'change' });
+
+        const summary = setupHarness.$('setup-squad-summary').textContent;
+        assert.ok(summary.includes('20'), `Broadcast setup summary must show max 20 players, got: ${summary}`);
+        assert.ok(setupHarness.$('btn-create-room-label').textContent.includes('Broadcast Lobby & QR Code'));
+
+        // Turn off Broadcast, turn ON Bots, verify Total Table Size accepts 20
+        bChk.checked = false;
+        bChk.dispatchEvent({ type: 'change' });
+        botChk.checked = true;
+        botChk.dispatchEvent({ type: 'change' });
+        tEl.value = '20';
+        tEl.dispatchEvent({ type: 'change' });
+        assert.strictEqual(tEl.value, '20', 'Setup total table size must retain 20 when bots enabled');
+    } finally {
+        setupHarness.destroy();
+    }
+
+    // 2. Render captured Phone Role-Pick snapshot (verifies 20 interactive cards render in #role-pick-grid)
+    const phonePickSnap = capturedSnapshots.get('phone_role_pick:role_pick');
+    if (phonePickSnap) {
+        const pickHarness = createIndexDomHarness({ urlSearch: '?simEmbed=1&simMute=1' });
+        try {
+            pickHarness.applyStateView(phonePickSnap);
+            const visualHtml = pickHarness.$('briefing-deal-visual').innerHTML;
+            assert.ok(visualHtml.includes('id="role-pick-grid"'), 'Phone role_pick must render #role-pick-grid');
+            const cardCount = (visualHtml.match(/Card #|Pick #/g) || []).length;
+            assert.strictEqual(cardCount, 20, `Phone role pick grid must render 20 cards, saw ${cardCount}`);
+        } finally {
+            pickHarness.destroy();
+        }
+    }
+
+    // 3. Render every captured TV Display snapshot from 20-player Broadcast game
+    const tvHarness = createIndexDomHarness({ urlSearch: '?simEmbed=1&simMute=1' });
+    let tvRenderedPhases = 0;
+    try {
+        for (const [key, view] of capturedSnapshots.entries()) {
+            if (!key.startsWith('tv:')) continue;
+            const phase = view.phase;
+            tvHarness.applyStateView(view);
+            tvRenderedPhases += 1;
+
+            if (phase === 'lobby') {
+                assert.strictEqual(tvHarness.$('lobby-broadcast-hero').classList.contains('hidden'), false, 'TV lobby hero must be visible');
+                assert.strictEqual(tvHarness.$('lobby-broadcast-phone-banner').classList.contains('hidden'), true, 'TV must hide phone banner');
+                const qrHtml = tvHarness.$('lobby-broadcast-qr').innerHTML;
+                assert.ok(qrHtml.includes('<svg') && qrHtml.includes('<rect'), 'TV lobby must render SVG QR code');
+                if ((view.lobby || []).length === 20) {
+                    const countTxt = tvHarness.$('lobby-players-count').textContent;
+                    assert.ok(countTxt.includes('20 / 20'), `Expected 20 / 20 Joined, got '${countTxt}'`);
+                    const rowMatches = tvHarness.$('lobby-players-list').innerHTML.match(/Connected/g) || [];
+                    assert.strictEqual(rowMatches.length, 20, 'Lobby DOM must render all 20 player rows');
+                }
+            } else if (phase === 'role_pick') {
+                const visualHtml = tvHarness.$('briefing-deal-visual').innerHTML;
+                const playerChipCount = (visualHtml.match(/Player\d+/g) || []).length;
+                assert.strictEqual(playerChipCount, 20, `TV role_pick must show 20 player chips, saw ${playerChipCount}`);
+                assert.ok(!visualHtml.includes('data-pick-role-card'), 'TV must not show interactive pickable card buttons');
+            } else if (phase === 'briefing') {
+                const visualHtml = tvHarness.$('briefing-deal-visual').innerHTML;
+                assert.ok(visualHtml.length > 50, 'TV briefing status panel must render');
+                assert.strictEqual(tvHarness.$('briefing-reveal-stage').classList.contains('hidden'), true, 'TV must keep personal role card hidden');
+            } else if (phase === 'item_vote') {
+                assert.strictEqual(tvHarness.$('btn-submit-item-vote').classList.contains('hidden'), true, 'TV must hide item vote submit button');
+            } else if (phase === 'night_actions') {
+                assert.strictEqual(tvHarness.$('night-waiting-panel').classList.contains('hidden'), false, 'TV must show night waiting screen');
+                assert.strictEqual(tvHarness.$('night-active-view').classList.contains('hidden'), true, 'TV must hide private night target selector');
+                assert.strictEqual(tvHarness.$('ingame-chat-drawer').classList.contains('hidden'), true, 'TV must hide chat drawer during night actions');
+            } else if (phase === 'discussion') {
+                assert.strictEqual(tvHarness.$('btn-lock-vote').classList.contains('hidden'), true, 'TV must hide lock vote button');
+                assert.strictEqual(tvHarness.$('ingame-chat-tabs').classList.contains('hidden'), true, 'TV must never show private faction chat tabs');
+            } else if (phase === 'vote_result') {
+                const tallyHtml = tvHarness.$('vote-tally-box').innerHTML;
+                assert.ok(tallyHtml.length > 0, 'Vote result tally must render');
+            } else if (phase === 'gameover') {
+                const rosterHtml = tvHarness.$('gameover-roles-list').innerHTML;
+                const revealCount = (rosterHtml.match(/Gunda|Detective|Medic|Citizen/g) || []).length;
+                assert.ok(revealCount >= 20, `Gameover roster must display all 20 players with roles, got ${revealCount}`);
+            }
+        }
+        assert.ok(tvRenderedPhases >= 6, `Expected >= 6 TV phases rendered, got ${tvRenderedPhases}`);
+    } finally {
+        tvHarness.destroy();
+    }
+
+    // 4. Render phone views (Gunda, Detective, Medic, Citizen, Dead Spectator) in 20p Broadcast match
+    let phoneRenderedChecks = 0;
+    for (const [key, view] of capturedSnapshots.entries()) {
+        if (key.startsWith('tv:') || key.startsWith('phone_role_pick:')) continue;
+        const phoneHarness = createIndexDomHarness({ urlSearch: '?simEmbed=1&simMute=1' });
+        try {
+            phoneHarness.applyStateView(view);
+            phoneRenderedChecks += 1;
+
+            const me = view.match?.me;
+            if (me) {
+                const badgeText = phoneHarness.$('hud-role-label')?.textContent || '';
+                assert.ok(badgeText.length > 0, `${key}: HUD role label missing`);
+            }
+            if (view.phase === 'briefing' && me) {
+                assert.strictEqual(phoneHarness.$('briefing-reveal-stage').classList.contains('hidden'), false, `${key}: Phone must see secret role briefing`);
+            }
+            if (view.phase === 'night_actions' && me && me.alive && ['gunda', 'detective', 'medic'].includes(me.role)) {
+                const rosterHtml = phoneHarness.$('night-target-grid')?.innerHTML || '';
+                assert.ok(rosterHtml.length > 20, `${key}: Phone night targets grid must render for ${me.role}`);
+            }
+            if (view.phase === 'discussion' && me && me.alive) {
+                assert.strictEqual(phoneHarness.$('btn-lock-vote').classList.contains('hidden'), false, `${key}: Phone must see Lock Vote button`);
+            }
+        } finally {
+            phoneHarness.destroy();
+        }
+    }
+    assert.ok(phoneRenderedChecks >= 5, `Expected >= 5 phone role UI snapshots checked, got ${phoneRenderedChecks}`);
+
+    return { tvRenderedPhases, phoneRenderedChecks };
+}
+
+module.exports = { run };
+
+if (require.main === module) {
+    const sim = require('./broadcast_sim.test');
+    const snaps = new Map();
+    sim.run({ capturedSnapshots: snaps })
+        .then(() => run(snaps))
+        .then(r => console.log('UI_DOM_TESTS_OK', r))
+        .catch(err => {
+            console.error(err);
+            process.exit(1);
+        });
+}

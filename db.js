@@ -4,8 +4,11 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const DATA_DIR = path.join(__dirname, 'data');
-const LOCAL_DB_PATH = path.join(DATA_DIR, 'gunda-db.json');
+const DEFAULT_DATA_DIR = path.join(__dirname, 'data');
+const LOCAL_DB_PATH = process.env.GUNDA_DB_PATH
+    ? path.resolve(process.env.GUNDA_DB_PATH)
+    : path.join(process.env.GUNDA_DATA_DIR ? path.resolve(process.env.GUNDA_DATA_DIR) : DEFAULT_DATA_DIR, 'gunda-db.json');
+const DATA_DIR = path.dirname(LOCAL_DB_PATH);
 
 let pool = null;
 let mode = 'local';

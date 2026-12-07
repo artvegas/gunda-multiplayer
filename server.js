@@ -56,7 +56,9 @@ const BEARDS = [
     { key: 'none', label: 'No Beard' }
 ];
 const COVERING_KEYS = ['hat', 'sunglasses', 'mask'];
-const PLAYER_AVATAR_ICONS = ['🦊', '🐼', '🦁', '🐯', '🐸', '🐙', '🦄', '🐢', '🦉', '🐳', '🐨', '🐝', '🦋', '🐧', '🦥', '🦔', '🐬', '🦩'];
+const MAX_ROOM_PLAYERS = 20;
+const MAX_ROLE_COUNT = 6;
+const PLAYER_AVATAR_ICONS = ['🦊', '🐼', '🦁', '🐯', '🐸', '🐙', '🦄', '🐢', '🦉', '🐳', '🐨', '🐝', '🦋', '🐧', '🦥', '🦔', '🐬', '🦩', '🦝', '🦚', '🦜', '🐘'];
 
 function pickUniquePlayerIcon(existingMembers = []) {
     const used = new Set((existingMembers || []).map(m => m && m.avatarEmoji).filter(Boolean));
@@ -64,7 +66,7 @@ function pickUniquePlayerIcon(existingMembers = []) {
     const pool = available.length ? available : PLAYER_AVATAR_ICONS;
     return pool[Math.floor(Math.random() * pool.length)];
 }
-const SHIRTS = ['#e11d48', '#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#65a30d', '#ea580c', '#0d9488', '#9333ea'];
+const SHIRTS = ['#e11d48', '#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#65a30d', '#ea580c', '#0d9488', '#9333ea', '#dc2626', '#0284c7', '#16a34a', '#ca8a04', '#a21caf', '#0f766e', '#be123c', '#4338ca'];
 const PANTS = ['#18181b', '#1e293b', '#27272a', '#172554', '#1f2937', '#292524'];
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -72,7 +74,8 @@ const rooms = new Map();       // roomCode -> room object
 const roomTimers = new Map();  // roomCode -> timeout handle
 const botTimers = new Map();   // roomCode -> bot automation timeout
 const roomSockets = new Map(); // roomCode -> Map<playerId, Set<WebSocket>>
-const BOT_NAMES = ['Aarav', 'Maya', 'Zayn', 'Nadia', 'Rohan', 'Priya', 'Kabir', 'Elena', 'Vikram', 'Sonia', 'Arjun', 'Dev'];
+let activeTimerScale = 1;
+const BOT_NAMES = ['Aarav', 'Maya', 'Zayn', 'Nadia', 'Rohan', 'Priya', 'Kabir', 'Elena', 'Vikram', 'Sonia', 'Arjun', 'Dev', 'Tara', 'Kiran', 'Meera', 'Samir', 'Ananya', 'Ishaan', 'Kavya', 'Neil'];
 const ttsAudioCache = new Map(); // cacheKey -> Buffer (max 50)
 const TTS_DRUSKI_INSTRUCTIONS = 'Speak with an authentic, charismatic New York City (NYC) hip-hop rapper and street comedy host voice — deep confident chesty cadence, laid-back NYC rhythmic flow, expressive "Yooo" and "Deadass?!" reactions, sharp comedic punchline drops, animated surprise, and natural swagger. Never sound flat or robotic.';
 
@@ -176,9 +179,9 @@ function isAbilityEnabled(roomOrCfg, key) {
 }
 
 function normalizeConfig(raw = {}, lobbySeatCount = null) {
-    let gundaCount = Math.max(1, Math.min(4, parseInt(raw.gundaCount, 10) || 1));
-    let detectiveCount = Math.max(0, Math.min(4, raw.detectiveCount === undefined ? 1 : (parseInt(raw.detectiveCount, 10) || 0)));
-    let medicCount = Math.max(0, Math.min(4, raw.medicCount === undefined ? 1 : (parseInt(raw.medicCount, 10) || 0)));
+    let gundaCount = Math.max(1, Math.min(MAX_ROLE_COUNT, parseInt(raw.gundaCount, 10) || 1));
+    let detectiveCount = Math.max(0, Math.min(MAX_ROLE_COUNT, raw.detectiveCount === undefined ? 1 : (parseInt(raw.detectiveCount, 10) || 0)));
+    let medicCount = Math.max(0, Math.min(MAX_ROLE_COUNT, raw.medicCount === undefined ? 1 : (parseInt(raw.medicCount, 10) || 0)));
     const nightTimeoutSec = Math.max(20, Math.min(300, parseInt(raw.nightTimeoutSec, 10) || 60));
     const discussionTimeoutSec = Math.max(240, Math.min(600, parseInt(raw.discussionTimeoutSec, 10) || 240));
     const itemVoteTimeoutSec = Math.max(20, Math.min(120, parseInt(raw.itemVoteTimeoutSec, 10) || 45));
@@ -200,10 +203,10 @@ function normalizeConfig(raw = {}, lobbySeatCount = null) {
         if (humanRole === 'gunda' && gundaCount < 1) gundaCount = 1;
     }
     const minNeeded = Math.max(5, gundaCount + detectiveCount + medicCount + (botMode && humanRole === 'citizen' ? 1 : 0), gundaCount * 2 + 1);
-    const totalPlayers = Math.max(minNeeded, Math.min(12, parseInt(raw.totalPlayers, 10) || minNeeded));
+    const totalPlayers = Math.max(minNeeded, Math.min(MAX_ROOM_PLAYERS, parseInt(raw.totalPlayers, 10) || minNeeded));
     const effectiveSize = botMode
         ? totalPlayers
-        : Math.max(minNeeded, Math.min(12, Number(lobbySeatCount) || minNeeded));
+        : Math.max(minNeeded, Math.min(MAX_ROOM_PLAYERS, Number(lobbySeatCount) || minNeeded));
     const recommendedAbilities = computeRecommendedAbilities({
         totalPlayers: effectiveSize,
         gundaCount,
@@ -258,10 +261,10 @@ function syncBotsInLobby(room) {
     if (!room.config || !room.config.botMode) return;
 
     const minNeeded = Math.max(5, (room.config.gundaCount || 1) + (room.config.detectiveCount || 0) + (room.config.medicCount || 0) + (room.lobby.length <= 1 && room.config.humanRole === 'citizen' ? 1 : 0), (room.config.gundaCount || 1) * 2 + 1);
-    const targetTotal = Math.max(room.lobby.length, minNeeded, Math.min(12, room.config.totalPlayers || minNeeded));
+    const targetTotal = Math.max(room.lobby.length, minNeeded, Math.min(MAX_ROOM_PLAYERS, room.config.totalPlayers || minNeeded));
     const takenNames = new Set(room.lobby.map(m => m.name.toLowerCase()));
     let poolIdx = 0;
-    while (room.lobby.length < targetTotal && room.lobby.length < 12) {
+    while (room.lobby.length < targetTotal && room.lobby.length < MAX_ROOM_PLAYERS) {
         let baseName = BOT_NAMES[poolIdx % BOT_NAMES.length];
         if (poolIdx >= BOT_NAMES.length) baseName = `${baseName} ${Math.floor(poolIdx / BOT_NAMES.length) + 1}`;
         poolIdx += 1;
@@ -285,8 +288,8 @@ function validateRoomStart(room) {
     const minPlayers = Math.max(5, specialRoles, cfg.gundaCount * 2 + 1);
     const citizenCount = Math.max(0, count - specialRoles);
 
-    if (count > 12) {
-        return { ok: false, minPlayers, citizenCount, reason: 'Maximum 12 players allowed per room.' };
+    if (count > MAX_ROOM_PLAYERS) {
+        return { ok: false, minPlayers, citizenCount, reason: `Maximum ${MAX_ROOM_PLAYERS} players allowed per room.` };
     }
     if (count < minPlayers) {
         const need = minPlayers - count;
@@ -328,20 +331,24 @@ function clearRoomTimer(roomCode) {
 function schedulePhaseTimer(room, durationMs, handler) {
     clearRoomTimer(room.roomCode);
     room._simPendingHandler = handler;
+    const interactiveWaitPhases = new Set(['role_pick', 'briefing', 'item_vote', 'night_actions', 'discussion']);
+    const effectiveMs = (durationMs && activeTimerScale < 1 && (!interactiveWaitPhases.has(room.phase) || durationMs <= 5000))
+        ? Math.max(15, Math.round(durationMs * activeTimerScale))
+        : durationMs;
     const now = Date.now();
     room.phaseStartedAt = now;
-    if (room._simPaused && durationMs && durationMs > 0) {
+    if (room._simPaused && effectiveMs && effectiveMs > 0) {
         room.phaseEndsAt = now + 99 * 60 * 1000;
         return;
     }
-    room.phaseEndsAt = durationMs ? (now + durationMs) : null;
-    if (durationMs && durationMs > 0) {
+    room.phaseEndsAt = effectiveMs ? (now + effectiveMs) : null;
+    if (effectiveMs && effectiveMs > 0) {
         const tid = setTimeout(() => {
             roomTimers.delete(room.roomCode);
             const liveRoom = rooms.get(room.roomCode);
             if (!liveRoom) return;
             handler(liveRoom);
-        }, durationMs);
+        }, effectiveMs);
         roomTimers.set(room.roomCode, tid);
     }
 }
@@ -2856,18 +2863,21 @@ function resumeRecoveredRoomTimers(room) {
     } else if (phase === 'vote_result') schedulePhaseTimer(room, remainingMs, enterNightfallPhase);
 }
 
-async function startServer() {
+async function startServer({ port = PORT, recoverRooms = true, timerScale = 1 } = {}) {
+    activeTimerScale = (Number(timerScale) > 0 && Number(timerScale) <= 1) ? Number(timerScale) : 1;
     await db.initDb();
-    const recovered = await db.loadAllRecentRooms();
-    recovered.forEach(r => {
-        rooms.set(r.roomCode, r);
-        resumeRecoveredRoomTimers(r);
-    });
-    if (recovered.length) {
-        console.log(`[server] Recovered ${recovered.length} recent room(s) from database`);
+    if (recoverRooms) {
+        const recovered = await db.loadAllRecentRooms();
+        recovered.forEach(r => {
+            rooms.set(r.roomCode, r);
+            resumeRecoveredRoomTimers(r);
+        });
+        if (recovered.length) {
+            console.log(`[server] Recovered ${recovered.length} recent room(s) from database`);
+        }
     }
 
-    setInterval(() => {
+    const cleanupInterval = setInterval(() => {
         db.cleanupExpiredRooms().catch(() => {});
         const cutoff = Date.now() - 1000 * 60 * 60 * 12;
         for (const [code, room] of rooms.entries()) {
@@ -2876,7 +2886,8 @@ async function startServer() {
                 rooms.delete(code);
             }
         }
-    }, 1000 * 60 * 30).unref();
+    }, 1000 * 60 * 30);
+    cleanupInterval.unref();
 
     const app = express();
     app.set('trust proxy', 1);
@@ -3252,12 +3263,12 @@ async function startServer() {
                     roomCode: code,
                     status: room.status,
                     playerCount: room.lobby.length,
-                    maxPlayers: 12,
+                    maxPlayers: MAX_ROOM_PLAYERS,
                     error: 'This lobby is locked — match already started.'
                 });
             }
             const humanCount = room.lobby.filter(m => !m.isBot).length;
-            if (humanCount >= 12 && !isMember) {
+            if (humanCount >= MAX_ROOM_PLAYERS && !isMember) {
                 return res.json({
                     exists: true,
                     joinable: false,
@@ -3265,8 +3276,8 @@ async function startServer() {
                     roomCode: code,
                     status: room.status,
                     playerCount: humanCount,
-                    maxPlayers: 12,
-                    error: 'This room is full (12 / 12 human players).'
+                    maxPlayers: MAX_ROOM_PLAYERS,
+                    error: `This room is full (${MAX_ROOM_PLAYERS} / ${MAX_ROOM_PLAYERS} human players).`
                 });
             }
             return res.json({
@@ -3279,7 +3290,7 @@ async function startServer() {
                 roomCode: code,
                 status: room.status,
                 playerCount: room.lobby.length,
-                maxPlayers: 12
+                maxPlayers: MAX_ROOM_PLAYERS
             });
         } catch (err) {
             console.error('[api] GET /api/rooms/:code error:', err);
@@ -3337,8 +3348,8 @@ async function startServer() {
                 }
             } else {
                 const humanCount = room.lobby.filter(m => !m.isBot).length;
-                if (humanCount >= 12) {
-                    return res.status(409).json({ error: 'Room is full (max 12 human players).' });
+                if (humanCount >= MAX_ROOM_PLAYERS) {
+                    return res.status(409).json({ error: `Room is full (max ${MAX_ROOM_PLAYERS} human players).` });
                 }
                 // Disambiguate identical display names cleanly within the room
                 let assignedName = player.displayName;
@@ -3483,12 +3494,61 @@ async function startServer() {
         });
     });
 
-    server.listen(PORT, () => {
-        console.log(`[server] Gunda multiplayer listening on http://localhost:${PORT} (DB: ${db.getDbMode()})`);
+    await new Promise((resolve) => {
+        server.listen(port, () => {
+            const actualPort = server.address()?.port || port;
+            console.log(`[server] Gunda multiplayer listening on http://localhost:${actualPort} (DB: ${db.getDbMode()})`);
+            resolve();
+        });
+    });
+
+    return {
+        server,
+        wss,
+        app,
+        rooms,
+        port: server.address()?.port || port,
+        async close() {
+            activeTimerScale = 1;
+            clearInterval(cleanupInterval);
+            for (const code of Array.from(rooms.keys())) {
+                clearRoomTimer(code);
+                rooms.delete(code);
+            }
+            for (const setMap of roomSockets.values()) {
+                for (const sockSet of setMap.values()) {
+                    for (const sock of sockSet) {
+                        try { sock.terminate(); } catch (_) {}
+                    }
+                }
+            }
+            roomSockets.clear();
+            await new Promise(resolve => wss.close(() => resolve()));
+            await new Promise(resolve => server.close(() => resolve()));
+        }
+    };
+}
+
+if (require.main === module) {
+    startServer().catch(err => {
+        console.error('Fatal startup error:', err);
+        process.exit(1);
     });
 }
 
-startServer().catch(err => {
-    console.error('Fatal startup error:', err);
-    process.exit(1);
-});
+module.exports = {
+    startServer,
+    normalizeConfig,
+    validateRoomStart,
+    computeRecommendedAbilities,
+    buildSanitizedView,
+    rooms,
+    MAX_ROOM_PLAYERS,
+    MAX_ROLE_COUNT,
+    WEAPONS,
+    HAIR_OPTIONS,
+    EYE_COLORS,
+    BEARDS,
+    SHIRTS,
+    PLAYER_AVATAR_ICONS
+};
