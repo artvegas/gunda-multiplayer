@@ -154,7 +154,7 @@
         }
 
         /* Layout */
-        .app-body { padding: 14px 16px 32px; max-width: 1780px; margin: 0 auto; }
+        .app-body { padding: 14px 16px 32px; max-width: 1960px; margin: 0 auto; }
         .card {
             background: var(--panel);
             border: 1px solid var(--border);
@@ -252,21 +252,45 @@
 
         .workspace-grid {
             display: grid;
-            grid-template-columns: 1fr 340px;
+            grid-template-columns: minmax(0, 1fr) 300px;
             gap: 14px;
             margin-top: 14px;
             align-items: start;
         }
         @media (max-width: 1180px) {
-            .workspace-grid { grid-template-columns: 1fr; }
+            .workspace-grid { grid-template-columns: minmax(0, 1fr); }
         }
         .panes-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
+            gap: 14px;
+            min-width: 0;
         }
-        .panes-grid.single-focus { grid-template-columns: 1fr; }
-        @media (max-width: 860px) {
+        .panes-grid.single-focus,
+        .panes-grid.layout-single { grid-template-columns: 1fr; }
+        .panes-grid.layout-hstrip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .panes-grid.layout-hstrip .pane-box.role-broadcast {
+            flex: 0 0 100%;
+            width: 100%;
+        }
+        .panes-grid.layout-hstrip .hstrip-phones-row {
+            flex: 0 0 100%;
+            width: 100%;
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 14px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        .panes-grid.layout-hstrip .hstrip-phones-row .pane-box {
+            flex: 0 0 700px;
+            width: 700px;
+        }
+        @media (max-width: 1040px) {
             .panes-grid { grid-template-columns: 1fr; }
         }
         .pane-box {
@@ -276,6 +300,7 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            min-width: 0;
         }
         .pane-box.role-broadcast {
             border-color: rgba(251, 191, 36, 0.7);
@@ -286,7 +311,7 @@
             background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(225, 29, 72, 0.14));
             color: #fde68a;
         }
-        .pane-box.role-broadcast .pane-iframe { height: 590px; }
+        .pane-box.role-broadcast .pane-iframe { height: 640px; }
         .pane-box.role-gunda { border-color: rgba(244, 63, 94, 0.45); }
         .pane-box.role-detective { border-color: rgba(56, 189, 248, 0.45); }
         .pane-box.role-medic { border-color: rgba(16, 185, 129, 0.45); }
@@ -304,11 +329,13 @@
         }
         .pane-iframe {
             width: 100%;
-            height: 540px;
+            height: 760px;
             border: 0;
             background: #070709;
         }
-        .panes-grid.single-focus .pane-iframe { height: 700px; }
+        .panes-grid.single-focus .pane-iframe,
+        .panes-grid.layout-single .pane-iframe,
+        .panes-grid.layout-hstrip .pane-iframe { height: 800px; }
 
         .inspector-panel {
             position: sticky;
@@ -586,6 +613,11 @@
                         <button type="button" id="btn-complete-pending" class="btn btn-primary" title="Auto-submit remaining unacted phones to test auto-advance">⚡ Auto-Complete Phones</button>
                         <button type="button" id="btn-advance-phase" class="btn btn-emerald">⏭ Advance Phase</button>
                         <button type="button" id="btn-reset-cooldowns" class="btn btn-sky">🔄 Reset Ability Cooldowns</button>
+                        <select id="dbg-layout-select" class="input" style="width: auto; padding: 6px 10px; font-size: 12px; font-weight: 700;" title="Split pane layout">
+                            <option value="grid2" selected>⊞ 2 Columns (Tall Scroll)</option>
+                            <option value="hstrip">↔️ Horizontal Big Panes (700px)</option>
+                            <option value="single">▤ 1 Column (Full Width)</option>
+                        </select>
                         <button type="button" id="btn-focus-all" class="btn btn-active">⊞ All Panes</button>
                         <button type="button" id="btn-refresh-inspector" class="btn">↻ Refresh</button>
                     </div>
@@ -1082,10 +1114,11 @@
                 grid.classList.toggle('single-focus', focusSeatIdx !== null);
 
                 const panesHtml = [];
+                let tvHtml = '';
                 if (isBroadcast) {
                     const tvMuteParam = muteAll ? '&simMute=1' : '';
                     const tvUrl = `/?simEmbed=1&simRoom=${encodeURIComponent(roomCode)}&simToken=${encodeURIComponent(broadcastDisplay.sessionToken)}${tvMuteParam}&v=${Date.now()}`;
-                    panesHtml.push(`
+                    tvHtml = `
                         <div class="pane-box role-broadcast" data-seat-box="tv">
                             <div class="pane-head">
                                 <span>📺 BROADCAST SCREEN (TV PUBLIC DISPLAY • ZERO SPOILERS)</span>
@@ -1095,18 +1128,18 @@
                             </div>
                             <iframe class="pane-iframe" src="${tvUrl}" loading="eager"></iframe>
                         </div>
-                    `);
+                    `;
                 }
 
                 // For very large 15-20p Broadcast rooms in debugger UI, cap simultaneous browser phone iframes to 10 (with TV on top) while keeping all seats live for Auto-Complete
                 const paneLimit = isBroadcast ? Math.min(humanSeats.length, 10) : humanSeats.length;
-                humanSeats.slice(0, paneLimit).forEach((seat, idx) => {
+                const phonePanesHtml = humanSeats.slice(0, paneLimit).map((seat, idx) => {
                     const role = seat.role || 'citizen';
                     const roleEmoji = role === 'gunda' ? '🔫' : role === 'detective' ? '🕵️' : role === 'medic' ? '🩺' : '🧑';
                     const roleLabel = isBroadcast && !seat.role ? 'PLAYER PHONE' : role.toUpperCase();
                     const muteParam = (isBroadcast || muteAll || idx > 0) ? '&simMute=1' : '';
                     const url = `/?simEmbed=1&simRoom=${encodeURIComponent(roomCode)}&simToken=${encodeURIComponent(seat.sessionToken)}${muteParam}&v=${Date.now()}`;
-                    panesHtml.push(`
+                    return `
                         <div class="pane-box role-${esc(role)}" data-seat-box="${idx}">
                             <div class="pane-head">
                                 <span>${isBroadcast ? '📱' : roleEmoji} ${esc(seat.name)} (${esc(roleLabel)})</span>
@@ -1116,11 +1149,11 @@
                             </div>
                             <iframe class="pane-iframe" src="${url}" loading="eager"></iframe>
                         </div>
-                    `);
+                    `;
                 });
 
                 if (isBroadcast && humanSeats.length > paneLimit) {
-                    panesHtml.push(`
+                    phonePanesHtml.push(`
                         <div class="pane-box" style="padding: 16px; grid-column: 1 / -1; background: rgba(251,191,36,0.08); border-color: rgba(251,191,36,0.3);">
                             <div style="font-size:13px; font-weight:800; color:#fde68a;">📱 Showing 1 TV Screen + first ${paneLimit} of ${humanSeats.length} Player Phones</div>
                             <div style="font-size:12px; color:var(--muted); margin-top:4px;">All ${humanSeats.length} players are active on the server. Use <strong>⚡ Auto-Complete Phones</strong> in the toolbar to finish unshown/remaining phones cleanly!</div>
@@ -1128,8 +1161,31 @@
                     `);
                 }
 
+                if (tvHtml) panesHtml.push(tvHtml);
+                panesHtml.push(`<div class="hstrip-phones-row" style="display:contents;">${phonePanesHtml.join('')}</div>`);
                 grid.innerHTML = panesHtml.join('');
+                applyDebuggerPaneLayout();
             }
+
+            function applyDebuggerPaneLayout() {
+                const grid = $('panes-grid');
+                if (!grid) return;
+                const mode = $('dbg-layout-select')?.value || 'grid2';
+                const row = grid.querySelector('.hstrip-phones-row');
+                grid.classList.toggle('layout-hstrip', mode === 'hstrip' && focusSeatIdx === null);
+                grid.classList.toggle('layout-single', mode === 'single' && focusSeatIdx === null);
+                if (row) {
+                    row.style.display = (mode === 'hstrip' && focusSeatIdx === null) ? 'flex' : 'contents';
+                }
+            }
+
+            $('dbg-layout-select')?.addEventListener('change', () => {
+                focusSeatIdx = null;
+                const grid = $('panes-grid');
+                grid?.classList.remove('single-focus');
+                grid?.querySelectorAll('[data-seat-box]').forEach(b => b.classList.remove('hidden'));
+                applyDebuggerPaneLayout();
+            });
 
             $('panes-grid')?.addEventListener('click', (e) => {
                 const btn = e.target.closest('[data-focus-seat]');
@@ -1142,6 +1198,7 @@
                     const bKey = box.getAttribute('data-seat-box');
                     box.classList.toggle('hidden', focusSeatIdx !== null && focusSeatIdx !== bKey);
                 });
+                applyDebuggerPaneLayout();
             });
 
             $('btn-focus-all')?.addEventListener('click', () => {
@@ -1150,6 +1207,7 @@
                 if (!grid) return;
                 grid.classList.remove('single-focus');
                 grid.querySelectorAll('[data-seat-box]').forEach(b => b.classList.remove('hidden'));
+                applyDebuggerPaneLayout();
             });
 
             function updateLiveBar(ins) {

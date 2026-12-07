@@ -40,6 +40,61 @@
             width: 0;
             height: 0;
         }
+        /* Debugger / sandbox embedded panes allow vertical scrolling so grids never collapse on short panes */
+        body.sim-embed {
+            height: auto !important;
+            min-height: 100dvh;
+            overflow-y: auto !important;
+            overflow-x: hidden;
+        }
+        body.sim-embed #app-shell,
+        body.sim-embed main {
+            height: auto !important;
+            min-height: 100dvh;
+            overflow: visible !important;
+        }
+        body.sim-embed main {
+            justify-content: flex-start;
+        }
+        body.sim-embed #screen-lobby,
+        body.sim-embed #screen-briefing,
+        body.sim-embed #screen-night,
+        body.sim-embed #screen-discussion,
+        body.sim-embed #screen-vote-select,
+        body.sim-embed #screen-item-vote,
+        body.sim-embed #screen-vote-result,
+        body.sim-embed #screen-gameover {
+            flex: 1 0 auto !important;
+            min-height: 0;
+        }
+        body.sim-embed #night-target-grid,
+        body.sim-embed #roster-grid,
+        body.sim-embed #vote-avatar-grid,
+        body.sim-embed #item-vote-grid,
+        body.sim-embed #lobby-players-list {
+            flex: 0 0 auto !important;
+            min-height: 220px;
+            max-height: none !important;
+            overflow-y: visible !important;
+        }
+        body.sim-embed #night-ended-overlay {
+            position: fixed;
+            inset: 0;
+            overflow-y: auto;
+        }
+        body.sim-embed * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+        }
+        body.sim-embed *::-webkit-scrollbar {
+            display: block;
+            width: 6px;
+            height: 6px;
+        }
+        body.sim-embed *::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.28);
+            border-radius: 9999px;
+        }
         .tabular {
             font-variant-numeric: tabular-nums;
         }
@@ -3545,6 +3600,9 @@
             const SIM_ROOM = (_simUrlParams.get('simRoom') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
             const SIM_EMBED = _simUrlParams.get('simEmbed') === '1';
             const SIM_MUTE = _simUrlParams.get('simMute') === '1';
+            if (SIM_EMBED && document.body?.classList) {
+                document.body.classList.add('sim-embed');
+            }
 
             let state = null;
             let serverView = null;
