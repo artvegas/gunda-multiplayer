@@ -337,7 +337,7 @@ function schedulePhaseTimer(room, durationMs, handler) {
         : durationMs;
     const now = Date.now();
     room.phaseStartedAt = now;
-    if (room._simPaused && effectiveMs && effectiveMs > 0) {
+    if (room._simPaused && effectiveMs && durationMs > 5000) {
         room.phaseEndsAt = now + 99 * 60 * 1000;
         return;
     }
@@ -3077,7 +3077,7 @@ async function startServer({ port = PORT, recoverRooms = true, timerScale = 1 } 
             botTimers,
             roomSockets,
             db,
-            constants: { WEAPONS, HAIR_OPTIONS, EYE_COLORS, BEARDS, SHIRTS, PANTS, ABILITY_KEYS, COVERING_KEYS },
+            constants: { WEAPONS, HAIR_OPTIONS, EYE_COLORS, BEARDS, SHIRTS, PANTS, ABILITY_KEYS, COVERING_KEYS, MAX_ROOM_PLAYERS },
             helpers: {
                 normalizeConfig,
                 computeRecommendedAbilities,
@@ -3113,7 +3113,10 @@ async function startServer({ port = PORT, recoverRooms = true, timerScale = 1 } 
                 buildSanitizedView,
                 checkWinConditions,
                 finishMatch,
-                getRemainingCoverings
+                getRemainingCoverings,
+                handleWsAction,
+                getEligibleNightTargets,
+                isDoubleStrikeRound
             },
             stories: require('./stories')
         });

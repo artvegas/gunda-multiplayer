@@ -140,8 +140,14 @@ async function run(capturedSnapshots) {
                 assert.strictEqual(phoneHarness.$('briefing-reveal-stage').classList.contains('hidden'), false, `${key}: Phone must see secret role briefing`);
             }
             if (view.phase === 'night_actions' && me && me.alive && ['gunda', 'detective', 'medic'].includes(me.role)) {
-                const rosterHtml = phoneHarness.$('night-target-grid')?.innerHTML || '';
-                assert.ok(rosterHtml.length > 20, `${key}: Phone night targets grid must render for ${me.role}`);
+                if (me.role === 'gunda' && view.match?.night?.isUnanimous) {
+                    const swapVis = !phoneHarness.$('gunda-swap-panel')?.classList.contains('hidden');
+                    const waitVis = !phoneHarness.$('night-waiting-panel')?.classList.contains('hidden');
+                    assert.ok(swapVis || waitVis, `${key}: Locked gunda must see powerup or waiting panel`);
+                } else {
+                    const rosterHtml = phoneHarness.$('night-target-grid')?.innerHTML || '';
+                    assert.ok(rosterHtml.length > 20, `${key}: Phone night targets grid must render for ${me.role}`);
+                }
             }
             if (view.phase === 'discussion' && me && me.alive) {
                 assert.strictEqual(phoneHarness.$('btn-lock-vote').classList.contains('hidden'), false, `${key}: Phone must see Lock Vote button`);

@@ -253,6 +253,13 @@ async function simulateBroadcastScenario(srv, scenario, capturedSnapshots) {
                 await Promise.all(players.map(p => p.waitFor(v => v.phase === 'night_actions' || v.phase === 'gameover', `${p.label} sees night_actions`)));
                 if (tvClient.view.phase === 'gameover') break;
 
+                if (captureSnapshots && capturedSnapshots) {
+                    for (const roleName of ['gunda', 'detective', 'medic', 'citizen']) {
+                        const mp = players.find(p => p.view?.phase === 'night_actions' && p.view?.match?.me?.alive && p.view.match.me.role === roleName);
+                        if (mp) recordSnapshot(mp.view, roleName);
+                    }
+                }
+
                 const aliveViews = players.map(p => ({ c: p, me: p.view.match.me, night: p.view.match.night, playersList: p.view.match.players || [] })).filter(x => x.me?.alive);
                 const aliveGundas = aliveViews.filter(x => x.me.role === 'gunda');
                 const aliveDetectives = aliveViews.filter(x => x.me.role === 'detective');

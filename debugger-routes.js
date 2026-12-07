@@ -93,9 +93,20 @@ module.exports = function registerDebuggerRoutes(ctx) {
         next();
     }
 
+    function isPlayerSocketOnline(roomCode, playerId) {
+        const byPlayer = roomSockets.get(roomCode);
+        const set = byPlayer?.get(playerId);
+        if (!set) return false;
+        for (const ws of set) {
+            if (ws.readyState === 1) return true;
+        }
+        return false;
+    }
+
     function buildInspectorSnapshot(room) {
         if (!room) return null;
         const m = room.match;
+        const broadcastMode = Boolean(room.config?.broadcastMode);
         return {
             roomCode: room.roomCode,
             status: room.status,
@@ -103,6 +114,9 @@ module.exports = function registerDebuggerRoutes(ctx) {
             round: room.round,
             paused: Boolean(room._simPaused),
             phaseEndsAt: room.phaseEndsAt,
+            broadcastMode,
+            broadcastHostId: broadcastMode ? room.hostPlayerId : null,
+            broadcastHostConnected: broadcastMode ? isPlayerSocketOnline(room.roomCode, room.hostPlayerId) : false,
             config: room.config,
             lobby: (room.lobby || []).map(l => ({
                 id: l.id,
@@ -124,15 +138,7 @@ module.exports = function registerDebuggerRoutes(ctx) {
                     usedTraitSwap: Boolean(p.usedTraitSwap),
                     usedWeaponSwap: Boolean(p.usedWeaponSwap),
                     usedDoubleVote: Boolean(p.usedDoubleVote),
-                    connected: (() => {
-                        const byPlayer = roomSockets.get(room.roomCode);
-                        const set = byPlayer?.get(p.id);
-                        if (!set) return false;
-                        for (const ws of set) {
-                            if (ws.readyState === 1) return true;
-                        }
-                        return false;
-                    })()
+                    connected: isPlayerSocketOnline(room.roomCode, p.id)
                 })),
                 coverings: m.coverings,
                 itemVoteCountdown: m.itemVoteCountdown,
@@ -329,8 +335,14 @@ module.exports = function registerDebuggerRoutes(ctx) {
     app.post('/api/debugger/scenario', requireDebuggerAuth, async (req, res) => {
         try {
             const body = req.body || {};
-            const totalPlayers = Math.max(5, Math.min(12, parseInt(body.totalPlayers, 10) || 6));
-            const humanSeatCount = Math.max(1, Math.min(Math.min(4, totalPlayers), parseInt(body.humanSeatCount, 10) || 4));
+            const maxPlayers = constants.MAX_ROOM_PLAYERS || 20;
+            const broadcastMode = Boolean(body.broadcastMode);
+            const totalPlayers = Math.max(5, Math.min(maxPlayers, parseInt(body.totalPlayers, 10) || 6));
+            // Broadcast Mode has no AI bots: every player joins as a human device alongside a dedicated TV Broadcast host
+            const humanSeatCount = broadcastMode
+                ? totalPlayers
+                : Math.max(1, Math.min(Math.min(8, totalPlayers), parseInt(body.humanSeatCount, 10) || 4));
+            const maxPanePhones = broadcastMode ? totalPlayers : humanSeatCount;
             const forcedRoles = Array.isArray(body.forcedRoles) ? body.forcedRoles.slice(0, totalPlayers) : [];
 
             const roleCounts = {
@@ -338,15 +350,24 @@ module.exports = function registerDebuggerRoutes(ctx) {
                 detective: forcedRoles.filter(r => r === 'detective').length,
                 medic: forcedRoles.filter(r => r === 'medic').length
             };
-            const gundaCount = Math.max(1, parseInt(body.gundaCount, 10) || roleCounts.gunda || 2);
+            const gundaCount = Math.max(1, parseInt(body.gundaCount, 10) || roleCounts.gunda || (totalPlayers >= 10 ? 3 : 2));
             const detectiveCount = body.detectiveCount !== undefined ? Math.max(0, parseInt(body.detectiveCount, 10) || 0) : (roleCounts.detective || 1);
             const medicCount = body.medicCount !== undefined ? Math.max(0, parseInt(body.medicCount, 10) || 0) : (roleCounts.medic || 1);
+
+            let broadcastDisplayPlayer = null;
+            if (broadcastMode) {
+                broadcastDisplayPlayer = await db.resolveOrCreatePlayer({
+                    sessionToken: '',
+                    ipAddress: '127.0.0.1',
+                    preferredName: 'Broadcast TV Host'
+                });
+            }
 
             const seatTemplates = [];
             const roleLabelMap = { gunda: 'Gunda', detective: 'Detective', medic: 'Medic', citizen: 'Citizen' };
             for (let i = 0; i < humanSeatCount; i++) {
-                const roleTag = roleLabelMap[forcedRoles[i]] || `Seat ${i + 1}`;
-                const preferredName = String(body.seatNames?.[i] || `Sim ${roleTag}`).trim().slice(0, 18);
+                const roleTag = roleLabelMap[forcedRoles[i]] || `Phone ${i + 1}`;
+                const preferredName = String(body.seatNames?.[i] || (broadcastMode ? `P${i + 1} ${roleTag}` : `Sim ${roleTag}`)).trim().slice(0, 18);
                 const player = await db.resolveOrCreatePlayer({
                     sessionToken: '',
                     ipAddress: '127.0.0.1',
@@ -367,7 +388,8 @@ module.exports = function registerDebuggerRoutes(ctx) {
                 disguiseVoteIntervalRounds: parseInt(body.disguiseVoteIntervalRounds, 10) || 2,
                 weaponRevealRound: body.weaponRevealRound === 0 || body.weaponRevealRound === '0' ? 0 : (parseInt(body.weaponRevealRound, 10) || 3),
                 aiNarrationEnabled: body.aiNarrationEnabled !== false,
-                botMode: totalPlayers > humanSeatCount,
+                broadcastMode,
+                botMode: !broadcastMode && totalPlayers > humanSeatCount,
                 totalPlayers,
                 humanRole: 'random',
                 abilities: body.abilities && typeof body.abilities === 'object' ? body.abilities : undefined,
@@ -389,7 +411,7 @@ module.exports = function registerDebuggerRoutes(ctx) {
 
             const room = {
                 roomCode,
-                hostPlayerId: seatTemplates[0].player.id,
+                hostPlayerId: broadcastMode ? broadcastDisplayPlayer.id : seatTemplates[0].player.id,
                 status: 'lobby',
                 locked: false,
                 phase: 'lobby',
@@ -405,7 +427,7 @@ module.exports = function registerDebuggerRoutes(ctx) {
                 updatedAt: Date.now()
             };
 
-            if (totalPlayers > humanSeatCount) {
+            if (!broadcastMode && totalPlayers > humanSeatCount) {
                 helpers.syncBotsInLobby(room);
             }
 
@@ -495,7 +517,14 @@ module.exports = function registerDebuggerRoutes(ctx) {
             return res.status(201).json({
                 ok: true,
                 roomCode,
+                broadcastMode,
+                broadcastDisplay: broadcastDisplayPlayer ? {
+                    id: broadcastDisplayPlayer.id,
+                    name: broadcastDisplayPlayer.displayName,
+                    sessionToken: broadcastDisplayPlayer.sessionToken
+                } : null,
                 seats,
+                maxPanePhones,
                 inspector: buildInspectorSnapshot(room)
             });
         } catch (err) {
@@ -581,5 +610,146 @@ module.exports = function registerDebuggerRoutes(ctx) {
         }
         helpers.broadcastRoom(room);
         return res.json({ ok: true, inspector: buildInspectorSnapshot(room) });
+    });
+
+    /**
+     * Simulates completion for any remaining unsubmitted player devices in the current phase
+     * so debugger users testing Broadcast Mode (especially 6-20 player rooms) can trigger auto-advance cleanly.
+     */
+    app.post('/api/debugger/rooms/:code/complete-pending', requireDebuggerAuth, (req, res) => {
+        const code = String(req.params.code || '').trim().toUpperCase();
+        const room = rooms.get(code);
+        if (!room) return res.status(404).json({ error: 'Room not found' });
+        const m = room.match;
+        if (!m) {
+            if (room.phase === 'lobby' && room.config?.broadcastMode) {
+                helpers.handleWsAction(room, room.hostPlayerId, { type: 'start_match' });
+                return res.json({ ok: true, actedCount: 1, from: 'lobby', to: room.phase, inspector: buildInspectorSnapshot(room) });
+            }
+            return res.status(400).json({ error: 'Match not active yet' });
+        }
+
+        const startPhase = room.phase;
+        let actedCount = 0;
+
+        if (startPhase === 'role_pick') {
+            const unclaimed = (m.roleDeck || []).filter(s => !s.claimed).map(s => s.index);
+            for (const p of m.players) {
+                if (room.phase !== 'role_pick') break;
+                if (p.pickedCardIndex === null || p.pickedCardIndex === undefined) {
+                    const idx = unclaimed.shift();
+                    if (idx !== undefined) {
+                        helpers.handleWsAction(room, p.id, { type: 'pick_role_card', cardIndex: idx });
+                        actedCount += 1;
+                    }
+                }
+            }
+        } else if (startPhase === 'briefing') {
+            for (const p of m.players) {
+                if (room.phase !== 'briefing') break;
+                if (!m.readyMap?.[p.id]) {
+                    helpers.handleWsAction(room, p.id, { type: 'ready_for_night' });
+                    actedCount += 1;
+                }
+            }
+        } else if (startPhase === 'item_vote') {
+            const remaining = helpers.getRemainingCoverings(m.coverings);
+            const pickItem = remaining[0];
+            if (pickItem) {
+                for (const p of m.players) {
+                    if (room.phase !== 'item_vote') break;
+                    if (p.alive && ['citizen', 'detective', 'medic'].includes(p.role) && !m.itemVotes?.[p.id]) {
+                        helpers.handleWsAction(room, p.id, { type: 'cast_item_vote', itemKey: pickItem });
+                        actedCount += 1;
+                    }
+                }
+            }
+        } else if (startPhase === 'night_actions') {
+            const isDouble = helpers.isDoubleStrikeRound(room.round, m, room.config);
+            ['gunda', 'detective', 'medic'].forEach(role => {
+                if (room.phase !== 'night_actions') return;
+                const eligible = helpers.getEligibleNightTargets(m, role);
+                if (!eligible.length) return;
+                const existingPick = m.nightResolvedTargets?.[role] ||
+                    Object.values(m.nightVotes?.[role] || {}).find(Boolean) ||
+                    eligible[0].id;
+                const existingPick2 = isDouble && role === 'gunda'
+                    ? (m.nightResolvedTargets?.gunda2 || Object.values(m.nightVotes?.gunda2 || {}).find(Boolean) || (eligible[1]?.id || existingPick))
+                    : null;
+
+                for (const p of m.players) {
+                    if (room.phase !== 'night_actions') break;
+                    if (!p.alive || p.role !== role) continue;
+                    const alreadyVoted = isDouble && role === 'gunda'
+                        ? Boolean(m.nightVotes?.gunda?.[p.id] && m.nightVotes?.gunda2?.[p.id])
+                        : Boolean(m.nightVotes?.[role]?.[p.id]);
+                    if (!alreadyVoted) {
+                        if (isDouble && role === 'gunda' && existingPick2 && existingPick2 !== existingPick) {
+                            helpers.handleWsAction(room, p.id, { type: 'cast_night_vote', targetIds: [existingPick, existingPick2] });
+                        } else {
+                            helpers.handleWsAction(room, p.id, { type: 'cast_night_vote', targetId: existingPick });
+                        }
+                        actedCount += 1;
+                    }
+                }
+            });
+            if (room.phase === 'night_actions') {
+                for (const p of m.players) {
+                    if (room.phase !== 'night_actions') break;
+                    if (p.alive && p.role === 'gunda' && !m.gundaSwapDecided?.[p.id]) {
+                        helpers.handleWsAction(room, p.id, { type: 'gunda_powerup_done' });
+                        actedCount += 1;
+                    }
+                }
+            }
+        } else if (startPhase === 'detective_inspect') {
+            for (const p of m.players) {
+                if (room.phase !== 'detective_inspect') break;
+                if (p.alive && p.role === 'detective' && !m.readyMap?.[p.id]) {
+                    helpers.handleWsAction(room, p.id, { type: 'ready_reveal' });
+                    actedCount += 1;
+                }
+            }
+        } else if (['morning_death_scan', 'morning_weapon_clue', 'morning_trait_clue'].includes(startPhase)) {
+            for (const p of m.players) {
+                if (room.phase !== startPhase) break;
+                if (p.alive && !m.readyMap?.[p.id]) {
+                    helpers.handleWsAction(room, p.id, { type: 'ready_reveal' });
+                    actedCount += 1;
+                }
+            }
+        } else if (startPhase === 'discussion') {
+            const firstTown = m.players.find(p => p.alive)?.id || 'abstain';
+            const voteChoice = req.body?.targetId || 'abstain';
+            const safeChoice = voteChoice === 'abstain' || m.players.some(p => p.alive && p.id === voteChoice)
+                ? voteChoice
+                : firstTown;
+            for (const p of m.players) {
+                if (room.phase !== 'discussion') break;
+                if (p.alive && !m.lockedVotes?.[p.id]) {
+                    helpers.handleWsAction(room, p.id, { type: 'lock_vote', targetId: safeChoice });
+                    actedCount += 1;
+                }
+            }
+        } else if (startPhase === 'vote_result') {
+            for (const p of m.players) {
+                if (room.phase !== 'vote_result') break;
+                if (p.alive && !m.readyMap?.[p.id]) {
+                    helpers.handleWsAction(room, p.id, { type: 'ready_next_night' });
+                    actedCount += 1;
+                }
+            }
+        } else {
+            const stepped = advanceRoomOneStep(room);
+            if (stepped.ok) actedCount = 1;
+        }
+
+        return res.json({
+            ok: true,
+            actedCount,
+            from: startPhase,
+            to: room.phase,
+            inspector: buildInspectorSnapshot(room)
+        });
     });
 };
