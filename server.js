@@ -191,8 +191,9 @@ function normalizeConfig(raw = {}, lobbySeatCount = null) {
         ? (rawWeaponRound <= 0 ? 0 : Math.max(1, Math.min(10, rawWeaponRound)))
         : 3;
     const aiNarrationEnabled = raw.aiNarrationEnabled === undefined ? true : Boolean(raw.aiNarrationEnabled);
-    const botMode = Boolean(raw.botMode);
-    const humanRole = ['random', 'citizen', 'detective', 'medic', 'gunda'].includes(raw.humanRole) ? raw.humanRole : 'random';
+    const broadcastMode = Boolean(raw.broadcastMode);
+    const botMode = broadcastMode ? false : Boolean(raw.botMode);
+    const humanRole = broadcastMode ? 'random' : (['random', 'citizen', 'detective', 'medic', 'gunda'].includes(raw.humanRole) ? raw.humanRole : 'random');
     if (botMode) {
         if (humanRole === 'detective' && detectiveCount < 1) detectiveCount = 1;
         if (humanRole === 'medic' && medicCount < 1) medicCount = 1;
@@ -234,6 +235,7 @@ function normalizeConfig(raw = {}, lobbySeatCount = null) {
         disguiseVoteIntervalRounds,
         weaponRevealRound,
         aiNarrationEnabled,
+        broadcastMode,
         botMode,
         totalPlayers,
         humanRole,
@@ -292,9 +294,11 @@ function validateRoomStart(room) {
             ok: false,
             minPlayers,
             citizenCount,
-            reason: cfg.botMode
-                ? `Add at least ${need} more bot/player seat to satisfy role rules (min ${minPlayers} players).`
-                : `Need at least ${minPlayers} players to start (${need} more needed; enable AI bots or invite friends).`
+            reason: cfg.broadcastMode
+                ? `Need at least ${minPlayers} players to join via phone/browser (${need} more needed).`
+                : cfg.botMode
+                    ? `Add at least ${need} more bot/player seat to satisfy role rules (min ${minPlayers} players).`
+                    : `Need at least ${minPlayers} players to start (${need} more needed; enable AI bots or invite friends).`
         };
     }
     if (cfg.gundaCount >= count - cfg.gundaCount) {
@@ -572,10 +576,13 @@ function buildSanitizedView(room, viewerId) {
         isMe: m.id === viewerId
     }));
 
+    const isBroadcastDisplay = Boolean(room.config?.broadcastMode && room.hostPlayerId === viewerId);
     const base = {
         roomCode: room.roomCode,
         hostPlayerId: room.hostPlayerId,
         isHost: room.hostPlayerId === viewerId,
+        isBroadcastDisplay,
+        broadcastConnected: room.config?.broadcastMode ? isPlayerConnected(room.roomCode, room.hostPlayerId) : false,
         status: room.status,
         locked: Boolean(room.locked || room.status !== 'lobby'),
         phase: room.phase,
@@ -1125,7 +1132,7 @@ function startMatchInRoom(room) {
     const shuffledRoles = shuffle(rolesPool);
 
     const humanCount = room.lobby.filter(m => !m.isBot).length;
-    const hasFixedSoloRole = humanCount <= 1 && cfg.botMode && cfg.humanRole && cfg.humanRole !== 'random';
+    const hasFixedSoloRole = !cfg.broadcastMode && humanCount <= 1 && cfg.botMode && cfg.humanRole && cfg.humanRole !== 'random';
     const roleDeckEnabled = !hasFixedSoloRole;
     if (hasFixedSoloRole) {
         const hostIdx = room.lobby.findIndex(m => m.id === room.hostPlayerId);
@@ -2294,7 +2301,10 @@ function handleWsAction(room, playerId, msg) {
         const id = `msg_${now}_${crypto.randomBytes(3).toString('hex')}`;
 
         if (room.phase === 'lobby' || !room.match || room.phase === 'gameover') {
-            const member = room.lobby.find(m => m.id === playerId) || (room.match && room.match.players.find(p => p.id === playerId));
+            const isBroadcastSender = Boolean(room.config?.broadcastMode && room.hostPlayerId === playerId);
+            const member = room.lobby.find(m => m.id === playerId)
+                || (room.match && room.match.players.find(p => p.id === playerId))
+                || (isBroadcastSender ? { name: 'Broadcast Screen', avatarEmoji: '📺' } : null);
             if (!member) return;
             if (!Array.isArray(room.lobbyChat)) room.lobbyChat = [];
             const entry = {
@@ -2378,7 +2388,11 @@ function handleWsAction(room, playerId, msg) {
     if (room.phase === 'lobby' && type === 'update_config') {
         if (room.hostPlayerId !== playerId) return;
         const humanCount = (room.lobby || []).filter(m => !m.isBot).length;
-        room.config = normalizeConfig(Object.assign({}, room.config, msg.config || {}), humanCount);
+        const mergedCfg = Object.assign({}, room.config, msg.config || {});
+        if (room.config?.broadcastMode && !Object.prototype.hasOwnProperty.call(msg.config || {}, 'broadcastMode')) {
+            mergedCfg.broadcastMode = true;
+        }
+        room.config = normalizeConfig(mergedCfg, humanCount);
         syncBotsInLobby(room);
         broadcastRoom(room);
         return;
@@ -2421,6 +2435,11 @@ function handleWsAction(room, playerId, msg) {
                 }
             }
         }
+        return;
+    }
+
+    if (room.phase === 'vote_result' && type === 'ready_next_night' && room.config?.broadcastMode && room.hostPlayerId === playerId && msg.forceHost) {
+        enterNightfallPhase(room);
         return;
     }
 
@@ -3164,6 +3183,7 @@ async function startServer() {
 
             const roomCode = generateRoomCode();
             const config = normalizeConfig(body.config || body);
+            const isBroadcast = !!config.broadcastMode;
             const room = {
                 roomCode,
                 hostPlayerId: player.id,
@@ -3172,7 +3192,9 @@ async function startServer() {
                 phase: 'lobby',
                 round: 1,
                 config,
-                lobby: [{ id: player.id, name: player.displayName, avatarEmoji: pickUniquePlayerIcon([]), isBot: false, joinedAt: Date.now() }],
+                lobby: isBroadcast
+                    ? []
+                    : [{ id: player.id, name: player.displayName, avatarEmoji: pickUniquePlayerIcon([]), isBot: false, joinedAt: Date.now() }],
                 lobbyChat: [],
                 match: null,
                 phaseStartedAt: Date.now(),
@@ -3187,6 +3209,7 @@ async function startServer() {
             res.status(201).json({
                 roomCode,
                 invitePath: `/?room=${roomCode}`,
+                isBroadcastHost: isBroadcast,
                 playerId: player.id,
                 sessionToken: player.sessionToken,
                 displayName: player.displayName
@@ -3213,7 +3236,9 @@ async function startServer() {
 
             const tok = extractSessionToken(req);
             const player = tok ? await db.getPlayerByToken(tok) : null;
+            const isBroadcastHost = !!(player && room.config?.broadcastMode && room.hostPlayerId === player.id);
             const isMember = !!(player && (
+                isBroadcastHost ||
                 room.lobby.some(m => m.id === player.id) ||
                 (room.match && room.match.players.some(p => p.id === player.id))
             ));
@@ -3249,6 +3274,8 @@ async function startServer() {
                 joinable: true,
                 reason: isMember ? 'rejoin' : 'open',
                 isMember,
+                isBroadcastHost,
+                broadcastMode: !!room.config?.broadcastMode,
                 roomCode: code,
                 status: room.status,
                 playerCount: room.lobby.length,
@@ -3275,6 +3302,18 @@ async function startServer() {
                 preferredName: body.displayName
             });
             setSessionCookie(res, player.sessionToken);
+
+            const isBroadcastHost = Boolean(room.config?.broadcastMode && room.hostPlayerId === player.id);
+            if (isBroadcastHost) {
+                return res.json({
+                    roomCode: code,
+                    reconnected: true,
+                    isBroadcastHost: true,
+                    playerId: player.id,
+                    sessionToken: player.sessionToken,
+                    displayName: player.displayName
+                });
+            }
 
             const existingLobbyMember = room.lobby.find(m => m.id === player.id);
             const existingMatchMember = room.match && room.match.players.find(p => p.id === player.id);
@@ -3344,15 +3383,23 @@ async function startServer() {
             const player = await db.getPlayerByToken(token);
             if (!player) return res.json({ ok: true });
 
+            if (room.config?.broadcastMode && room.hostPlayerId === player.id) {
+                broadcastToast(room, 'Broadcast Host ended the room.', 'warn');
+                clearRoomTimer(code);
+                rooms.delete(code);
+                return res.json({ ok: true, closed: true });
+            }
+
             if (room.phase === 'lobby') {
                 room.lobby = room.lobby.filter(m => m.id !== player.id);
                 const remainingHumans = room.lobby.filter(m => !m.isBot);
-                if (remainingHumans.length === 0) {
+                const broadcastAlive = Boolean(room.config?.broadcastMode && isPlayerConnected(code, room.hostPlayerId));
+                if (remainingHumans.length === 0 && !broadcastAlive) {
                     clearRoomTimer(code);
                     rooms.delete(code);
                     return res.json({ ok: true, closed: true });
                 }
-                if (room.hostPlayerId === player.id) {
+                if (room.hostPlayerId === player.id && remainingHumans.length > 0 && !room.config?.broadcastMode) {
                     room.hostPlayerId = remainingHumans[0].id;
                 }
                 syncBotsInLobby(room);
@@ -3385,9 +3432,10 @@ async function startServer() {
                 return;
             }
 
-            const inRoom = room.lobby.some(m => m.id === player.id) ||
+            const isBroadcastHost = Boolean(room.config?.broadcastMode && room.hostPlayerId === player.id);
+            const inRoom = isBroadcastHost || room.lobby.some(m => m.id === player.id) ||
                 (room.match && room.match.players.some(p => p.id === player.id));
-            if (!inRoom || ((room.status !== 'lobby' || room.locked) && !(room.match && room.match.players.some(p => p.id === player.id)))) {
+            if (!inRoom || ((room.status !== 'lobby' || room.locked) && !isBroadcastHost && !(room.match && room.match.players.some(p => p.id === player.id)))) {
                 ws.send(JSON.stringify({ type: 'error', error: (room.status !== 'lobby' || room.locked) ? 'This lobby is locked — match already started.' : 'You are not a member of this room' }));
                 ws.close(4003, 'Lobby locked or not in room');
                 return;

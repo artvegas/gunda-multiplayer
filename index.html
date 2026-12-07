@@ -2368,8 +2368,19 @@
                         <p id="setup-create-sub" class="text-xs sm:text-sm text-zinc-300">Set secret roles and timers before creating your room code.</p>
                     </div>
 
+                    <!-- BROADCAST MODE TOGGLE (PUBLIC DISPLAY + PLAYER PHONES) -->
+                    <label id="setup-broadcast-mode-wrap" class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer border border-amber-400/35 bg-amber-500/[0.06]">
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-extrabold text-amber-200 flex items-center gap-1.5">
+                                <span>📺 Broadcast Mode (Public TV Screen + Phones)</span>
+                            </div>
+                            <div id="input-broadcast-mode-sub" class="text-[11px] sm:text-xs text-zinc-300 mt-0.5">This device broadcasts animations, clues &amp; votes publicly. Every player (5–12) joins from another phone/browser.</div>
+                        </div>
+                        <input id="input-broadcast-mode" type="checkbox" class="w-5 h-5 accent-amber-400 cursor-pointer shrink-0">
+                    </label>
+
                     <!-- OPTIONAL AI BOT FILL TOGGLE (CAN STILL INVITE HUMAN FRIENDS ANYTIME) -->
-                    <label class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer border border-violet-400/25">
+                    <label id="setup-bot-mode-wrap" class="field-open px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer border border-violet-400/25">
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-extrabold text-violet-200 flex items-center gap-1.5">
                                 <span>🤖 Fill Empty Slots with AI Bots</span>
@@ -2646,6 +2657,26 @@
                 </div>
             </div>
 
+            <div id="lobby-broadcast-hero" class="hidden my-2 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/[0.12] via-rose-500/[0.08] to-indigo-500/[0.12] border border-amber-400/40 flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
+                <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                    <div id="lobby-broadcast-qr" class="shrink-0"></div>
+                    <div class="space-y-1 min-w-0 text-left">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[11px] font-black uppercase tracking-wider">📺 Broadcast Mode Active</div>
+                        <h3 class="text-sm sm:text-lg font-black text-white">Scan QR or Enter Room ID on Your Phone!</h3>
+                        <div id="lobby-broadcast-url" class="text-xs sm:text-sm font-mono font-bold text-indigo-200 truncate select-all"></div>
+                        <p class="text-[11px] sm:text-xs text-zinc-300">This screen broadcasts animations, audio &amp; public boards — it does not take a player seat.</p>
+                    </div>
+                </div>
+                <div class="text-center px-4 py-2.5 rounded-2xl bg-zinc-950/90 border border-amber-400/45 shrink-0">
+                    <div class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Room Code</div>
+                    <div id="lobby-broadcast-code" class="text-2xl sm:text-3xl font-black tracking-[0.2em] text-white font-mono select-all">------</div>
+                </div>
+            </div>
+
+            <div id="lobby-broadcast-phone-banner" class="hidden my-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm font-bold text-amber-100 flex items-center justify-between gap-2 shrink-0">
+                <span>📱 Joined Broadcast Room — Watch the public TV / host screen for animations, clues &amp; room audio!</span>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-5 sm:gap-6 my-auto py-3 overflow-y-auto overscroll-contain min-h-0 flex-1 content-start lg:content-normal">
                 <!-- Connected Players + Lobby Chat -->
                 <div class="flex flex-col space-y-3 min-w-0 lg:min-h-0">
@@ -2722,7 +2753,7 @@
                             <button type="button" id="btn-lobby-toggle-narration" class="host-only-ctrl px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-xs font-extrabold cursor-pointer">Toggle</button>
                         </div>
 
-                        <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between col-span-2">
+                        <div id="lobby-bots-toggle-card" class="field-open px-3 py-2 rounded-xl flex items-center justify-between col-span-2">
                             <div>
                                 <div class="text-[11px] sm:text-xs font-bold uppercase text-violet-300">AI Bot Fill (Open Seats)</div>
                                 <div id="lobby-val-bot-mode" class="text-xs sm:text-sm font-black text-zinc-300">OFF (Humans Only)</div>
@@ -3120,6 +3151,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:ml-auto">
+                    <span id="discussion-broadcast-hint" class="hidden px-3.5 py-2 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm font-extrabold text-amber-100">📱 Discuss clues &amp; lock your vote on your phone!</span>
                     <button type="button" id="btn-citizen-slam"
                         class="hidden min-h-[46px] flex-1 sm:flex-initial px-3.5 sm:px-4 py-2.5 rounded-2xl bg-amber-600/90 hover:bg-amber-500 border border-amber-300/45 text-xs sm:text-sm font-extrabold text-white transition cursor-pointer whitespace-nowrap">
                         ⚖️ 2x Jury Slam
@@ -3564,7 +3596,8 @@
                 setupAdvancedOpen: false,
                 lobbyAdvancedOpen: false,
                 setupAbilityOverrides: {},
-                setupAbilities: {}
+                setupAbilities: {},
+                broadcastPhoneMutedRoom: ''
             };
 
             const ABILITY_META = [
@@ -4089,6 +4122,25 @@
                         }
                         updateButtons();
                         if (!muted) this.playSfx('select');
+                    },
+                    setMuted(nextMuted) {
+                        const target = !!nextMuted;
+                        if (muted === target) return;
+                        muted = target;
+                        const ac = ensureCtx();
+                        if (masterGain && ac) {
+                            masterGain.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL, ac.currentTime, 0.08);
+                        }
+                        if (muted && loopTimer) {
+                            clearInterval(loopTimer);
+                            loopTimer = null;
+                        } else if (!muted) {
+                            restartLoop();
+                        }
+                        if (muted && typeof NarratorEngine !== 'undefined') {
+                            NarratorEngine.stop();
+                        }
+                        updateButtons();
                     },
                     isMuted() {
                         return muted;
@@ -5353,6 +5405,105 @@
                 return player.visibleTraitsText || 'Disguised';
             }
 
+            const renderQRCodeSVG = (() => {
+                const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+                for (let i = 0, x = 1; i < 255; i++) {
+                    GF_EXP[i] = x;
+                    GF_EXP[i + 255] = x;
+                    GF_LOG[x] = i;
+                    x = (x << 1) ^ (x & 128 ? 0x11d : 0);
+                }
+                const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+                function rsECC(data, ecLen) {
+                    let g = [1];
+                    for (let i = 0; i < ecLen; i++) {
+                        const n = new Array(g.length + 1).fill(0);
+                        for (let j = 0; j < g.length; j++) {
+                            n[j] ^= g[j];
+                            n[j + 1] ^= gfMul(g[j], GF_EXP[i]);
+                        }
+                        g = n;
+                    }
+                    const r = new Array(data.length + ecLen).fill(0);
+                    for (let i = 0; i < data.length; i++) r[i] = data[i];
+                    for (let i = 0; i < data.length; i++) {
+                        const coef = r[i];
+                        if (!coef) continue;
+                        for (let j = 0; j < g.length; j++) r[i + j] ^= gfMul(g[j], coef);
+                    }
+                    return r.slice(data.length);
+                }
+                const SPECS = [
+                    { v: 2, sz: 25, dc: 34, ec: 10, align: [18] },
+                    { v: 3, sz: 29, dc: 55, ec: 15, align: [22] },
+                    { v: 4, sz: 33, dc: 80, ec: 20, align: [26] },
+                    { v: 5, sz: 37, dc: 108, ec: 26, align: [30] }
+                ];
+                return function qrSvg(str, sizeClass = 'w-24 h-24 sm:w-28 sm:h-28') {
+                    const bytes = Array.from(new TextEncoder().encode(String(str || '')));
+                    const spec = SPECS.find(s => bytes.length <= s.dc - 2) || SPECS[SPECS.length - 1];
+                    const maxBytes = Math.min(bytes.length, spec.dc - 2);
+                    const bits = [0, 1, 0, 0];
+                    for (let i = 7; i >= 0; i--) bits.push((maxBytes >> i) & 1);
+                    for (let i = 0; i < maxBytes; i++) for (let b = 7; b >= 0; b--) bits.push((bytes[i] >> b) & 1);
+                    const capBits = spec.dc * 8;
+                    for (let i = 0; i < 4 && bits.length < capBits; i++) bits.push(0);
+                    while (bits.length % 8) bits.push(0);
+                    const data = [];
+                    for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+                    for (let p = 0; data.length < spec.dc; p++) data.push(p % 2 === 0 ? 0xEC : 0x11);
+                    const all = data.concat(rsECC(data, spec.ec));
+                    const sz = spec.sz;
+                    const mat = Array.from({ length: sz }, () => new Int8Array(sz).fill(-1));
+                    const res = Array.from({ length: sz }, () => new Uint8Array(sz));
+                    const set = (r, c, v) => { if (r >= 0 && c >= 0 && r < sz && c < sz) { mat[r][c] = v ? 1 : 0; res[r][c] = 1; } };
+                    const finder = (r0, c0) => {
+                        for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+                            const inside = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+                            const on = inside && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+                            set(r0 + r, c0 + c, on);
+                        }
+                    };
+                    finder(0, 0); finder(0, sz - 7); finder(sz - 7, 0);
+                    for (let i = 8; i < sz - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+                    for (const ar of [6, ...spec.align]) for (const ac of [6, ...spec.align]) {
+                        if ((ar === 6 && ac === 6) || (ar === 6 && ac > 10) || (ac === 6 && ar > 10)) continue;
+                        for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) set(ar + r, ac + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+                    }
+                    set(sz - 8, 8, 1);
+                    for (let i = 0; i < 9; i++) { if (i !== 6) { res[8][i] = 1; res[i][8] = 1; } }
+                    for (let i = 0; i < 8; i++) { res[8][sz - 1 - i] = 1; if (i < 7) res[sz - 1 - i][8] = 1; }
+                    let bi = 0, dir = -1;
+                    const totalBits = all.length * 8;
+                    for (let col = sz - 1; col > 0; col -= 2) {
+                        if (col === 6) col--;
+                        for (let i = 0; i < sz; i++) {
+                            const r = dir === -1 ? sz - 1 - i : i;
+                            for (const c of [col, col - 1]) {
+                                if (res[r][c]) continue;
+                                const bit = bi < totalBits ? ((all[bi >> 3] >> (7 - (bi & 7))) & 1) : 0;
+                                bi++;
+                                mat[r][c] = bit ^ (((r + c) % 2 === 0) ? 1 : 0);
+                            }
+                        }
+                        dir = -dir;
+                    }
+                    let d = 8 << 10;
+                    for (let i = 4; i >= 0; i--) if (d & (1 << (i + 10))) d ^= (0x537 << i);
+                    const fmt = ((8 << 10) | d) ^ 0x5412;
+                    for (let i = 0; i <= 5; i++) set(8, i, (fmt >> (14 - i)) & 1);
+                    set(8, 7, (fmt >> 8) & 1); set(8, 8, (fmt >> 7) & 1); set(7, 8, (fmt >> 6) & 1);
+                    for (let i = 9; i <= 14; i++) set(14 - i, 8, (fmt >> (14 - i)) & 1);
+                    for (let i = 0; i <= 7; i++) set(sz - 1 - i, 8, (fmt >> (14 - i)) & 1);
+                    for (let i = 8; i <= 14; i++) set(8, sz - 15 + i, (fmt >> (14 - i)) & 1);
+                    const rects = [];
+                    for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
+                        if (mat[r][c] === 1) rects.push(`<rect x="${c + 2}" y="${r + 2}" width="1" height="1" fill="#09090b"/>`);
+                    }
+                    return `<svg viewBox="0 0 ${sz + 4} ${sz + 4}" class="${sizeClass} rounded-xl bg-white shadow-lg border-2 border-white shrink-0" shape-rendering="crispEdges" role="img" aria-label="Room QR Code">${rects.join('')}</svg>`;
+                };
+            })();
+
             function getRemainingCoverings() {
                 if (!state || !state.coverings) return [];
                 return ['hat', 'sunglasses', 'mask'].filter(k => state.coverings[k]);
@@ -5488,11 +5639,79 @@
                 rolePickIntroTimers = [];
             }
 
+            function renderBroadcastRoleStatusPanel(badgeText, titleText, mode = 'pick') {
+                const dealStage = $('briefing-deal-stage');
+                const revealStage = $('briefing-reveal-stage');
+                const visual = $('briefing-deal-visual');
+                if (!dealStage || !revealStage || !visual || !state) return;
+                updateHud();
+                showScreen('screen-briefing');
+                dealStage.classList.remove('hidden', 'opacity-0');
+                dealStage.classList.add('opacity-100');
+                revealStage.classList.add('hidden', 'opacity-0');
+                revealStage.classList.remove('opacity-100');
+                $('btn-begin-night')?.classList.add('hidden');
+                $('btn-skip-card-deal')?.classList.add('hidden');
+                $('briefing-ready-status')?.classList.toggle('hidden', mode === 'coverup');
+                const badge = $('briefing-deal-badge');
+                const title = $('briefing-deal-title');
+                if (badge) badge.textContent = badgeText;
+                if (title) title.textContent = titleText;
+                const players = state.players || [];
+                const deck = Array.isArray(state.roleDeck) ? state.roleDeck : [];
+                const claimedIds = new Set(deck.filter(s => s.claimedBy).map(s => s.claimedBy));
+                const readyIds = new Set(state.readyPlayerIds || []);
+                const statusChips = players.map(p => {
+                    const done = mode === 'pick' ? claimedIds.has(p.id) : (mode === 'coverup' ? true : readyIds.has(p.id));
+                    return `
+                        <span class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border ${done ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-200' : 'bg-white/[0.06] border-white/15 text-zinc-200'}">
+                            ${done ? '✓' : '⏳'} ${esc(p.avatarEmoji || '🦊')} ${esc(p.name)}
+                        </span>
+                    `;
+                }).join('');
+                visual.innerHTML = `
+                    <div class="w-full max-w-2xl p-5 rounded-3xl bg-white/[0.04] border border-white/15 space-y-4 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                        <div class="flex items-center justify-center gap-3">
+                            <div class="htp-float-loop">${renderRoleCardSVG('citizen', false, true)}</div>
+                            <div class="htp-float-loop hidden sm:block" style="animation-delay:0.25s">${renderRoleCardSVG('gunda', false, true)}</div>
+                            <div class="htp-float-loop" style="animation-delay:0.5s">${renderRoleCardSVG('detective', false, true)}</div>
+                        </div>
+                        <div class="text-sm sm:text-base font-extrabold text-amber-200">
+                            ${mode === 'pick'
+                                ? '👀 Look Down at Your Phone! Tap 1 face-down card on your device.'
+                                : (mode === 'coverup'
+                                    ? '🎩 🕶️ 😷 Everyone is putting on Hat, Shades & Mask before Nightfall…'
+                                    : '📱 Review your secret Role & Disguise on your phone, then tap Ready!')}
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">${statusChips}</div>
+                    </div>
+                `;
+            }
+
+            function renderBroadcastPhoneWatchScene(badgeText, headlineText, bodyText, iconEmoji = '📺') {
+                return `
+                    <div class="w-full h-full flex-1 flex flex-col items-center justify-center p-5 sm:p-8 text-center"
+                         style="background: radial-gradient(circle at 50% 25%, rgba(251,191,36,0.16), transparent 55%), linear-gradient(170deg, #11121a 0%, #09090d 100%);">
+                        <div class="max-w-md w-full p-6 rounded-3xl bg-white/[0.05] border border-amber-400/40 space-y-3.5 shadow-2xl">
+                            <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-3xl htp-float-loop">${iconEmoji}</div>
+                            <div class="inline-block px-3 py-1 rounded-full bg-amber-400 text-zinc-950 text-[11px] font-black uppercase tracking-wider">${esc(badgeText)}</div>
+                            <h3 class="text-2xl sm:text-3xl font-black text-white">${esc(headlineText)}</h3>
+                            <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${esc(bodyText)}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
             function playRolePickSequence(view, isNewPhase) {
                 const dealStage = $('briefing-deal-stage');
                 const revealStage = $('briefing-reveal-stage');
                 const visual = $('briefing-deal-visual');
-                if (!dealStage || !revealStage || !visual || !state?.me) return;
+                if (!dealStage || !revealStage || !visual) return;
+                if (view?.isBroadcastDisplay || serverView?.isBroadcastDisplay) {
+                    renderBroadcastRoleStatusPanel('📺 Broadcast Screen • Secret Role Draw', '📱 Look Down at Your Phone & Tap a Mystery Card!', 'pick');
+                    return;
+                }
+                if (!state?.me) return;
 
                 updateHud();
                 showScreen('screen-briefing');
@@ -5997,9 +6216,11 @@
                         : 'text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/30 tabular';
                 }
                 const human = state.me;
-                $('hud-role-label').textContent = rolePeekVisible && human && ROLE_META[human.role]
-                    ? ROLE_META[human.role].label
-                    : 'Hidden';
+                const peekBtn = $('btn-role-peek');
+                if (peekBtn) peekBtn.classList.toggle('hidden', !!serverView?.isBroadcastDisplay);
+                $('hud-role-label').textContent = serverView?.isBroadcastDisplay
+                    ? '📺 Broadcast'
+                    : (rolePeekVisible && human && ROLE_META[human.role] ? ROLE_META[human.role].label : 'Hidden');
                 if (typeof NarratorEngine?.repositionHost === 'function') {
                     requestAnimationFrame(() => NarratorEngine.repositionHost());
                 }
@@ -12440,9 +12661,12 @@
                     if (swapPanel) swapPanel.classList.add('hidden');
                     if (waitingPanel) {
                         waitingPanel.classList.remove('hidden');
-                        $('night-waiting-badge').textContent = me && !me.alive ? 'Spectator Mode' : 'Cabin Sleeps';
-                        $('night-waiting-title').textContent = me && !me.alive ? 'Watching From the Shadows…' : 'Night Actions in Progress…';
-                        $('night-waiting-sub').textContent = 'Gundas, Detectives & Medics must each reach unanimous agreement before timeout.';
+                        const isBc = !!view?.isBroadcastDisplay;
+                        $('night-waiting-badge').textContent = isBc ? '📺 Broadcast Screen • Cabin Night' : (me && !me.alive ? 'Spectator Mode' : 'Cabin Sleeps');
+                        $('night-waiting-title').textContent = isBc ? '📱 Check Your Phones — Night Underway…' : (me && !me.alive ? 'Watching From the Shadows…' : 'Night Actions in Progress…');
+                        $('night-waiting-sub').textContent = isBc
+                            ? 'Players perform secret night roles, tactical labs & disguise votes on their phones. Phase advances automatically once all needed players finish!'
+                            : 'Gundas, Detectives & Medics must each reach unanimous agreement before timeout.';
                         if (waitAbilityBox) {
                             if (me && me.alive && me.role === 'citizen' && state.abilities?.citizen?.enabled !== false) {
                                 const used = !!state.abilities?.citizen?.myUsedDoubleVote;
@@ -13243,7 +13467,8 @@
             }
 
             function updateDiscussionVoteBar() {
-                if (!state || !state.me) return;
+                const isBc = !!serverView?.isBroadcastDisplay;
+                if (!state || (!state.me && !isBc)) return;
                 const alive = state.players.filter(p => p.alive);
                 const human = state.me;
                 const disc = state.discussion || {};
@@ -13262,7 +13487,18 @@
                 const slamBtn = $('btn-citizen-slam');
                 const skipBtn = $('btn-skip-lock');
                 const lockBtn = $('btn-lock-vote');
+                const bcHint = $('discussion-broadcast-hint');
                 if (!lockBtn || !skipBtn) return;
+
+                if (isBc) {
+                    if (slamBtn) slamBtn.classList.add('hidden');
+                    skipBtn.classList.add('hidden');
+                    lockBtn.classList.add('hidden');
+                    if (bcHint) bcHint.classList.remove('hidden');
+                    return;
+                }
+                lockBtn.classList.remove('hidden');
+                if (bcHint) bcHint.classList.add('hidden');
 
                 if (slamBtn) {
                     if (human && human.alive && human.role === 'citizen' && !myLockedChoice && state.abilities?.citizen?.enabled !== false) {
@@ -13408,7 +13644,8 @@
             }
 
             function renderDiscussionScreen(isNewPhase = false) {
-                if (!state || !state.me) return;
+                const isBc = !!serverView?.isBroadcastDisplay;
+                if (!state || (!state.me && !isBc)) return;
                 if (isNewPhase) {
                     hidePhaseOverlay();
                     uiState.activeClueFilter = null;
@@ -13511,8 +13748,9 @@
             }
 
             function renderRosterGrid() {
-                if (!state || !state.me) return '';
-                const human = state.me;
+                const isBc = !!serverView?.isBroadcastDisplay;
+                if (!state || (!state.me && !isBc)) return '';
+                const human = state.me || null;
                 const disc = state.discussion || {};
                 const lockedSet = new Set(disc.lockedVoterIds || []);
                 const myLockedChoice = disc.myLockedChoice || null;
@@ -13598,7 +13836,8 @@
             }
 
             function renderItemVoteScreen(view, isNewPhase) {
-                if (!state || !state.me) return;
+                const isBc = !!(view?.isBroadcastDisplay || serverView?.isBroadcastDisplay);
+                if (!state || (!state.me && !isBc)) return;
                 if (isNewPhase) {
                     hidePhaseOverlay();
                     uiState.selectedItemVoteKey = state.itemVote?.myVoteKey || null;
@@ -13609,7 +13848,7 @@
 
                 const remaining = getRemainingCoverings();
                 const human = state.me;
-                const isTownVoter = !!(human.alive && ['citizen', 'detective', 'medic'].includes(human.role));
+                const isTownVoter = !!(!isBc && human && human.alive && ['citizen', 'detective', 'medic'].includes(human.role));
                 const myVoteKey = state.itemVote?.myVoteKey || null;
                 const activePick = uiState.selectedItemVoteKey || myVoteKey;
                 const icons = { hat: '🎩', sunglasses: '🕶️', mask: '😷' };
@@ -13654,7 +13893,9 @@
                             : 'Cast Item Vote';
                     }
                 } else {
-                    if (subEl) subEl.textContent = 'Only alive Town roles (Citizens, Detectives & Medics) vote on disguise removal. Waiting for Town ballots…';
+                    if (subEl) subEl.textContent = isBc
+                        ? '📱 Town players (Citizens, Detectives & Medics) are voting on phones to remove a disguise item. Advances automatically when all Town votes are in!'
+                        : 'Only alive Town roles (Citizens, Detectives & Medics) vote on disguise removal. Waiting for Town ballots…';
                     if (submitBtn) submitBtn.classList.add('hidden');
                 }
                 updatePhaseCountdowns();
@@ -13851,7 +14092,12 @@
                 const meReady = state.me && readySet.has(state.me.id);
                 const needItemVote = state.itemVoteCountdown <= 0 && getRemainingCoverings().length > 0;
                 if (nextBtn) {
-                    if (!state.me?.alive) {
+                    if (view?.isBroadcastDisplay) {
+                        nextBtn.disabled = false;
+                        nextBtn.textContent = needItemVote
+                            ? 'Advance to Night (🎭 Disguise Vote) Now →'
+                            : 'Advance to Night Now →';
+                    } else if (!state.me?.alive) {
                         nextBtn.disabled = true;
                         nextBtn.textContent = 'Waiting for Alive Survivors…';
                     } else if (meReady && !view.isHost) {
@@ -14025,13 +14271,27 @@
                 detEl.value = String(d);
                 medEl.value = String(m);
 
-                const isBots = !!$('input-bot-mode')?.checked;
+                const isBroadcast = !!$('input-broadcast-mode')?.checked;
+                const botChk = $('input-bot-mode');
+                if ($('setup-bot-mode-wrap')) $('setup-bot-mode-wrap').classList.toggle('hidden', isBroadcast);
+                if (isBroadcast && botChk) {
+                    botChk.checked = false;
+                }
+                const isBots = !isBroadcast && !!botChk?.checked;
                 if ($('setup-bots-extra')) $('setup-bots-extra').classList.toggle('hidden', !isBots);
                 if ($('setup-create-mode-pill')) {
-                    $('setup-create-mode-pill').textContent = isBots ? 'Bots + Friends' : 'Humans Only';
-                    $('setup-create-mode-pill').className = isBots
-                        ? 'text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-violet-300'
-                        : 'text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-emerald-300';
+                    $('setup-create-mode-pill').textContent = isBroadcast ? '📺 Broadcast Screen' : (isBots ? 'Bots + Friends' : 'Humans Only');
+                    $('setup-create-mode-pill').className = isBroadcast
+                        ? 'text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-amber-300'
+                        : (isBots
+                            ? 'text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-violet-300'
+                            : 'text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-emerald-300');
+                }
+                if ($('btn-create-room-icon')) $('btn-create-room-icon').textContent = isBroadcast ? '📺' : '🏠';
+                if ($('btn-create-room-label')) {
+                    $('btn-create-room-label').textContent = isBroadcast
+                        ? 'Launch Broadcast Lobby & QR Code →'
+                        : 'Create Lobby & Get Room ID →';
                 }
                 const totalInput = $('input-total-players');
                 const humanRoleSel = $('input-human-role');
@@ -14089,9 +14349,11 @@
 
                 if (summaryEl) {
                     const wrTxt = formatWeaponRevealLabel(weaponRev);
-                    summaryEl.textContent = isBots
-                        ? `${totalPlayers} total seats (AI bots fill empty slots; friends can still join via invite!) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
-                        : `Requires ${minPlayers}+ human players (max 12) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}.`;
+                    summaryEl.textContent = isBroadcast
+                        ? `Broadcast Mode: This screen displays animations & results publicly; ${minPlayers}–12 players join from phones/browsers • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
+                        : isBots
+                            ? `${totalPlayers} total seats (AI bots fill empty slots; friends can still join via invite!) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
+                            : `Requires ${minPlayers}+ human players (max 12) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}.`;
                 }
                 syncAdvancedTogglesUI();
             }
@@ -14136,6 +14398,8 @@
             });
 
             function resetSetupConfigDefaults() {
+                if ($('input-broadcast-mode')) $('input-broadcast-mode').checked = false;
+                if ($('input-bot-mode')) $('input-bot-mode').checked = false;
                 if ($('input-night-timeout')) $('input-night-timeout').value = '60';
                 if ($('input-discussion-timeout')) $('input-discussion-timeout').value = '240';
                 if ($('input-disguise-interval')) $('input-disguise-interval').value = '2';
@@ -14631,17 +14895,28 @@
                     $('lobby-val-narration').textContent = nOn ? 'ON (Host Mic)' : 'OFF';
                     $('lobby-val-narration').className = nOn ? 'text-sm sm:text-base font-black text-emerald-300' : 'text-sm sm:text-base font-black text-zinc-400';
                 }
+                const isBroadcastDisplay = !!view.isBroadcastDisplay;
+                const isBroadcastMode = !!cfg.broadcastMode;
+                if ($('lobby-broadcast-hero')) $('lobby-broadcast-hero').classList.toggle('hidden', !isBroadcastDisplay);
+                if ($('lobby-broadcast-phone-banner')) $('lobby-broadcast-phone-banner').classList.toggle('hidden', !(isBroadcastMode && !isBroadcastDisplay));
+                if (isBroadcastDisplay && view.roomCode) {
+                    const joinUrl = `${apiBase || location.origin}/?room=${encodeURIComponent(view.roomCode)}`;
+                    if ($('lobby-broadcast-code')) $('lobby-broadcast-code').textContent = view.roomCode;
+                    if ($('lobby-broadcast-url')) $('lobby-broadcast-url').textContent = joinUrl;
+                    if ($('lobby-broadcast-qr')) $('lobby-broadcast-qr').innerHTML = renderQRCodeSVG(joinUrl, 'w-24 h-24 sm:w-28 sm:h-28');
+                }
+                if ($('lobby-bots-toggle-card')) $('lobby-bots-toggle-card').classList.toggle('hidden', isBroadcastMode);
                 if ($('lobby-val-bot-mode')) {
                     const bm = !!cfg.botMode;
-                    $('lobby-val-bot-mode').textContent = bm ? 'ON (AI Bots Fill Empty Seats)' : 'OFF (Humans Only)';
-                    $('lobby-val-bot-mode').className = bm ? 'text-xs sm:text-sm font-black text-violet-300' : 'text-xs sm:text-sm font-black text-zinc-300';
+                    $('lobby-val-bot-mode').textContent = isBroadcastMode ? '📺 Broadcast Mode (Phones Only)' : (bm ? 'ON (AI Bots Fill Empty Seats)' : 'OFF (Humans Only)');
+                    $('lobby-val-bot-mode').className = isBroadcastMode ? 'text-xs sm:text-sm font-black text-amber-300' : (bm ? 'text-xs sm:text-sm font-black text-violet-300' : 'text-xs sm:text-sm font-black text-zinc-300');
                 }
                 if ($('btn-lobby-toggle-bots')) {
                     $('btn-lobby-toggle-bots').textContent = cfg.botMode ? 'Disable Bots' : 'Enable Bots';
                 }
                 const humanMembersCount = (view.lobby || []).filter(mem => !mem.isBot).length;
                 const botsRow = $('lobby-bots-cfg-row');
-                if (botsRow) botsRow.classList.toggle('hidden', !cfg.botMode);
+                if (botsRow) botsRow.classList.toggle('hidden', isBroadcastMode || !cfg.botMode);
                 if ($('lobby-human-role-wrap')) {
                     $('lobby-human-role-wrap').classList.toggle('opacity-50', humanMembersCount > 1);
                     if ($('lobby-human-role-select')) {
@@ -14663,7 +14938,7 @@
                 });
                 const hostBadge = $('lobby-host-badge');
                 if (hostBadge) {
-                    hostBadge.textContent = view.isHost ? 'You are Host' : 'Host Controlled';
+                    hostBadge.textContent = view.isBroadcastDisplay ? '📺 Broadcast Screen' : (view.isHost ? 'You are Host' : 'Host Controlled');
                 }
 
                 const list = $('lobby-players-list');
@@ -14888,6 +15163,8 @@
                         ? 'Talk with dead players…'
                         : (isTeamActive ? `Whisper to ${teamNames[teamRole] || 'team'}…` : 'Say something to the cabin…');
                 }
+                const chatForm = $('ingame-chat-form');
+                if (chatForm) chatForm.classList.toggle('hidden', !!serverView?.isBroadcastDisplay);
             }
 
             function renderIngameChat() {
@@ -14932,9 +15209,10 @@
                 const drawer = $('ingame-chat-drawer');
                 const mobileDock = $('mobile-chat-dock');
                 const inMatch = !!(serverView && serverView.phase && serverView.phase !== 'lobby') || !!(typeof demoState !== 'undefined' && demoState.active);
+                const bcHiddenPhase = !!(serverView?.isBroadcastDisplay && !['discussion', 'vote_result', 'gameover'].includes(serverView.phase));
                 if (!drawer) return;
 
-                if (!inMatch) {
+                if (!inMatch || bcHiddenPhase) {
                     drawer.classList.add('hidden');
                     if (mobileDock) mobileDock.classList.add('hidden');
                     return;
@@ -15047,6 +15325,15 @@
                 syncChatCollectionsFromView(view);
                 syncCompatState(view);
 
+                const isBcDisplay = !!view.isBroadcastDisplay;
+                const isBcPhone = !!(view.config?.broadcastMode && !isBcDisplay);
+                if (isBcPhone && view.roomCode && uiState.broadcastPhoneMutedRoom !== view.roomCode) {
+                    uiState.broadcastPhoneMutedRoom = view.roomCode;
+                    SoundEngine.setMuted(true);
+                    NarratorEngine.setMuted(true, true);
+                    wsSend({ type: 'set_client_narration', muted: true });
+                }
+
                 const phase = view.phase || 'lobby';
                 const round = view.round || 1;
                 const phaseKey = `${phase}:${round}`;
@@ -15073,6 +15360,10 @@
                         hidePhaseOverlay();
                         clearTimers();
                         lastMorningHadEvent = false;
+                        if (isBcPhone) {
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Intro', 'Eyes Up on the Broadcast Screen!', 'Watch the animated cabin arrival & intro narration on the main display.', '🚐'), 'scene-hold-anim');
+                            return;
+                        }
                         SoundEngine.unlock();
                         SoundEngine.playSfx('car_start');
                         SoundEngine.setMusicTheme('travel');
@@ -15100,7 +15391,11 @@
                 if (phase === 'role_pick') {
                     if (isNewPhase) {
                         hidePhaseOverlay();
-                        NarratorEngine.speakDelayed('The secret deck is shuffled! Grab a face-down card right now to claim your role!', 650, () => lastRenderedPhaseKey === phaseKey);
+                        if (isBcDisplay) {
+                            NarratorEngine.speakDelayed('The secret deck is shuffled! Look at your phone and grab a card right now!', 650, () => lastRenderedPhaseKey === phaseKey);
+                        } else if (!isBcPhone) {
+                            NarratorEngine.speakDelayed('The secret deck is shuffled! Grab a face-down card right now to claim your role!', 650, () => lastRenderedPhaseKey === phaseKey);
+                        }
                     }
                     playRolePickSequence(view, isNewPhase);
                     updatePhaseCountdowns();
@@ -15108,6 +15403,12 @@
                 }
 
                 if (phase === 'briefing') {
+                    if (isBcDisplay) {
+                        if (isNewPhase) hidePhaseOverlay();
+                        renderBroadcastRoleStatusPanel('📺 Broadcast Screen • Role Briefing', '📱 Review Your Role Card & Hit Ready on Your Phone!', 'briefing');
+                        updatePhaseCountdowns();
+                        return;
+                    }
                     if (isNewPhase) {
                         hidePhaseOverlay();
                         if (state?.roleDeckEnabled) {
@@ -15133,6 +15434,15 @@
                 }
 
                 if (phase === 'coverup') {
+                    if (isBcDisplay) {
+                        if (isNewPhase) {
+                            hidePhaseOverlay();
+                            SoundEngine.playSfx('coverup');
+                            SoundEngine.setMusicTheme('coverup');
+                        }
+                        renderBroadcastRoleStatusPanel('📺 Broadcast Screen • Cover Up', '🎭 Players Covering Up Identities…', 'coverup');
+                        return;
+                    }
                     if (isNewPhase) {
                         hidePhaseOverlay();
                         SoundEngine.playSfx('coverup');
@@ -15155,6 +15465,11 @@
                 if (phase === 'nightfall') {
                     if (isNewPhase) {
                         lastMorningHadEvent = false;
+                        if (isBcPhone) {
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Nightfall', 'Lights Out Over the Cabin!', 'Watch the main screen — your phone controls will open right after nightfall.', '🌙'), 'scene-hold-anim');
+                            updateHud();
+                            return;
+                        }
                         SoundEngine.setMusicTheme('night');
                         SoundEngine.playSfx('nightfall');
                         const needItem = state && state.itemVoteCountdown <= 0 && getRemainingCoverings().length > 0 && state.itemVoteDoneRound !== round;
@@ -15175,6 +15490,11 @@
 
                 if (phase === 'item_strip_reveal') {
                     if (isNewPhase && state?.itemVote?.lastResult) {
+                        if (isBcPhone) {
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Disguise Reveal', 'Look at the Broadcast Screen!', 'Watch which covering Town just ripped off before Night Actions start.', '🎭'), 'scene-hold-anim');
+                            updateHud();
+                            return;
+                        }
                         const res = state.itemVote.lastResult;
                         const summaryText = Object.entries(res.counts || {})
                             .map(([k, v]) => `${COVERING_META[k]?.label || k}: ${v} vote${v === 1 ? '' : 's'}`)
@@ -15225,6 +15545,10 @@
 
                 if (phase === 'dawn_sunrise') {
                     if (isNewPhase) {
+                        if (isBcPhone) {
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Dawn', 'Eyes Up on the Broadcast Screen!', 'Morning is breaking at the forest cabin — watch the Broadcast screen!', '🌅'), 'sunrise-stage-anim', 3150);
+                            return;
+                        }
                         SoundEngine.setMusicTheme('dawn');
                         SoundEngine.playSfx('morning_sunrise');
                         showPhaseOverlay(
@@ -15239,6 +15563,11 @@
                 if (phase === 'morning_eliminated') {
                     if (isNewPhase && state?.morningReveal?.killedId) {
                         lastMorningHadEvent = true;
+                        if (isBcPhone) {
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Night Report', 'Look at the Broadcast Screen!', 'The midnight crime animation & narrator report are playing live on TV!', '💀'), 'scene-hold-anim');
+                            updateRevealContinueBar(phase);
+                            return;
+                        }
                         const killedIdsList = Array.isArray(state.morningReveal.killedIds) && state.morningReveal.killedIds.length
                             ? state.morningReveal.killedIds
                             : [state.morningReveal.killedId];
@@ -15304,6 +15633,11 @@
                 if (phase === 'morning_saved') {
                     if (isNewPhase && state?.morningReveal?.savedId) {
                         lastMorningHadEvent = true;
+                        if (isBcPhone) {
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Medic Rescue', 'Look at the Broadcast Screen!', 'Watch the Medic rescue animation & live narrator breakdown on the main display!', '🛡️'), 'scene-hold-anim');
+                            updateRevealContinueBar(phase);
+                            return;
+                        }
                         const saved = state.players.find(p => p.id === state.morningReveal.savedId);
                         if (saved) {
                             const story = state.morningReveal.story || `Medic pulled up clutch as hell and dragged ${saved.name} back from the edge!`;
@@ -15351,6 +15685,10 @@
 
                 if (phase === 'ballot_count') {
                     if (isNewPhase) {
+                        if (isBcPhone) {
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Tribunal', 'Eyes Up on the Broadcast Screen!', 'Counting sealed ballots & revealing the verdict on the main screen!', '⚖️'), 'scene-hold-anim');
+                            return;
+                        }
                         const res = state?.discussion?.lastVoteResult;
                         SoundEngine.setMusicTheme('tribunal');
                         SoundEngine.playSfx('ballot');
@@ -15368,6 +15706,10 @@
 
                 if (phase === 'exec_impact') {
                     if (isNewPhase && state?.discussion?.lastVoteResult?.executedId) {
+                        if (isBcPhone) {
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Verdict', 'Watch the Broadcast Screen!', 'Majority reached — execution reveal is playing on the main screen!', '💥'), 'scene-hold-anim');
+                            return;
+                        }
                         const res = state.discussion.lastVoteResult;
                         const execP = state.players.find(p => p.id === res.executedId);
                         if (execP) {
@@ -15385,6 +15727,10 @@
 
                 if (phase === 'gunda_killed') {
                     if (isNewPhase && state?.discussion?.lastVoteResult?.executedId) {
+                        if (isBcPhone) {
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Gunda Caught', 'Watch the Broadcast Screen!', 'Role reveal playing on TV right now!', '🎉'), 'scene-hold-anim');
+                            return;
+                        }
                         const execP = state.players.find(p => p.id === state.discussion.lastVoteResult.executedId);
                         if (execP) {
                             SoundEngine.playSfx('knife_slice');
@@ -15398,6 +15744,10 @@
 
                 if (phase === 'innocent_executed') {
                     if (isNewPhase && state?.discussion?.lastVoteResult?.executedId) {
+                        if (isBcPhone) {
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Verdict Reveal', 'Watch the Broadcast Screen!', 'Role reveal playing on TV right now!', '🕊️'), 'scene-hold-anim');
+                            return;
+                        }
                         const execP = state.players.find(p => p.id === state.discussion.lastVoteResult.executedId);
                         if (execP) {
                             SoundEngine.playSfx('knife_slice');
@@ -15411,6 +15761,10 @@
 
                 if (phase === 'item_accel') {
                     if (isNewPhase && state?.discussion?.lastVoteResult) {
+                        if (isBcPhone) {
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Disguise Speedup', 'Watch the Broadcast Screen!', 'Disguise removal countdown accelerated!', '⚡'), 'scene-hold-anim');
+                            return;
+                        }
                         const res = state.discussion.lastVoteResult;
                         const execP = res.executedId ? state.players.find(p => p.id === res.executedId) : null;
                         SoundEngine.playSfx('accelerate');
@@ -16671,6 +17025,7 @@
                 uiState.chatUnreadCount = 0;
                 uiState.chatTeamUnreadCount = 0;
                 uiState.chatSeenIds.clear();
+                uiState.broadcastPhoneMutedRoom = '';
                 syncInGameChatShell();
                 clearTimeout(wsReconnectTimer);
                 clearInterval(countdownInterval);
@@ -16706,14 +17061,15 @@
                     const dtParsed = parseInt($('input-discussion-timeout')?.value, 10);
                     const dvParsed = parseInt($('input-disguise-interval')?.value, 10);
                     const wrParsed = parseInt($('input-weapon-reveal-round')?.value, 10);
-                    const isBots = !!$('input-bot-mode')?.checked;
+                    const isBroadcast = !!$('input-broadcast-mode')?.checked;
+                    const isBots = !isBroadcast && !!$('input-bot-mode')?.checked;
                     const totalParsed = parseInt($('input-total-players')?.value, 10);
-                    const humanRole = $('input-human-role')?.value || 'random';
+                    const humanRole = isBroadcast ? 'random' : ($('input-human-role')?.value || 'random');
                     const aiNarrationEnabled = $('input-ai-narration') ? !!$('input-ai-narration').checked : true;
                     const res = await apiFetch('/api/rooms', {
                         method: 'POST',
                         body: JSON.stringify({
-                            displayName,
+                            displayName: isBroadcast && !displayName ? 'Broadcast Screen' : displayName,
                             config: {
                                 gundaCount: Number.isFinite(gParsed) ? gParsed : 2,
                                 detectiveCount: Number.isFinite(dParsed) ? dParsed : 2,
@@ -16725,6 +17081,7 @@
                                 abilities: Object.assign({}, uiState.setupAbilities || {}),
                                 abilityOverrides: Object.assign({}, uiState.setupAbilityOverrides || {}),
                                 aiNarrationEnabled,
+                                broadcastMode: isBroadcast,
                                 botMode: isBots,
                                 totalPlayers: Number.isFinite(totalParsed) ? totalParsed : 6,
                                 humanRole
@@ -17038,6 +17395,7 @@
                 if (e.key === 'Escape') closeOpenRoleDropdown();
             });
 
+            $('input-broadcast-mode')?.addEventListener('change', syncConfigInputs);
             $('input-bot-mode')?.addEventListener('change', syncConfigInputs);
             $('input-total-players')?.addEventListener('change', syncConfigInputs);
             $('input-human-role')?.addEventListener('change', syncConfigInputs);
@@ -17410,7 +17768,7 @@
                 if (!serverView) return;
                 const readySet = new Set(state?.readyPlayerIds || []);
                 const alreadyReady = state?.me && readySet.has(state.me.id);
-                wsSend({ type: 'ready_next_night', forceHost: !!(serverView.isHost && alreadyReady) });
+                wsSend({ type: 'ready_next_night', forceHost: !!(serverView.isHost && (alreadyReady || serverView.isBroadcastDisplay)) });
             });
 
             $('item-vote-grid')?.addEventListener('click', (e) => {
