@@ -17,8 +17,8 @@ async function run() {
     assert.ok(lastOpen !== -1 && lastClose > lastOpen, 'Could not locate <script> in debugger.html');
     new Function(dbgHtml.slice(lastOpen + '<script>'.length, lastClose));
 
-    // Check required Broadcast UI hooks exist in debugger.html
-    for (const marker of ['sc-broadcast-mode', 'btn-complete-pending', 'broadcast_lobby_qr', 'role-broadcast']) {
+    // Check required Broadcast & iPhone layout UI hooks exist in debugger.html
+    for (const marker of ['sc-broadcast-mode', 'btn-complete-pending', 'broadcast_lobby_qr', 'role-broadcast', 'iphone-std', 'iphone-pro', 'iphone-max', 'btn-vp-iphone-pro']) {
         assert.ok(dbgHtml.includes(marker), `debugger.html missing '${marker}'`);
     }
 

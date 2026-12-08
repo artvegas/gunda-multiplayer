@@ -290,6 +290,35 @@
             flex: 0 0 700px;
             width: 700px;
         }
+        .panes-grid.layout-iphone {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .panes-grid.layout-iphone .pane-box.role-broadcast {
+            flex: 0 0 100%;
+            width: 100%;
+        }
+        .panes-grid.layout-iphone .hstrip-phones-row {
+            flex: 0 0 100%;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            align-items: flex-start;
+            gap: 18px;
+        }
+        .panes-grid.layout-iphone .hstrip-phones-row .pane-box {
+            flex: 0 0 auto;
+            width: var(--dbg-phone-w, 402px);
+            border-radius: 30px;
+            border-width: 3px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+        }
+        .panes-grid.layout-iphone .hstrip-phones-row .pane-iframe {
+            width: 100%;
+            height: var(--dbg-phone-h, 874px);
+        }
         @media (max-width: 1040px) {
             .panes-grid { grid-template-columns: 1fr; }
         }
@@ -617,6 +646,9 @@
                             <option value="grid2" selected>⊞ 2 Columns (Tall Scroll)</option>
                             <option value="hstrip">↔️ Horizontal Big Panes (700px)</option>
                             <option value="single">▤ 1 Column (Full Width)</option>
+                            <option value="iphone-std">📱 iPhone Std (393×852)</option>
+                            <option value="iphone-pro">📱 iPhone Pro (402×874)</option>
+                            <option value="iphone-max">📱 iPhone Pro Max (440×956)</option>
                         </select>
                         <button type="button" id="btn-focus-all" class="btn btn-active">⊞ All Panes</button>
                         <button type="button" id="btn-refresh-inspector" class="btn">↻ Refresh</button>
@@ -722,9 +754,11 @@
                     <div class="sandbox-stage-wrap">
                         <div style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
                             <div style="font-size: 13px; font-weight: 800;">Live Game Renderer Preview</div>
-                            <div style="display: flex; gap: 6px;">
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                                 <button type="button" id="btn-vp-desktop" class="btn btn-active">🖥️ Desktop (960×640)</button>
-                                <button type="button" id="btn-vp-mobile" class="btn">📱 iPhone (390×780)</button>
+                                <button type="button" id="btn-vp-iphone-std" class="btn">📱 iPhone Std (393×852)</button>
+                                <button type="button" id="btn-vp-iphone-pro" class="btn">📱 iPhone Pro (402×874)</button>
+                                <button type="button" id="btn-vp-iphone-max" class="btn">📱 iPhone Pro Max (440×956)</button>
                             </div>
                         </div>
                         <div class="sandbox-frame-holder">
@@ -1167,15 +1201,32 @@
                 applyDebuggerPaneLayout();
             }
 
+            const IPHONE_VP_SPECS = {
+                'iphone-std': { w: 393, h: 852 },
+                'iphone-pro': { w: 402, h: 874 },
+                'iphone-max': { w: 440, h: 956 }
+            };
+
             function applyDebuggerPaneLayout() {
                 const grid = $('panes-grid');
                 if (!grid) return;
                 const mode = $('dbg-layout-select')?.value || 'grid2';
+                const iphoneSpec = IPHONE_VP_SPECS[mode] || null;
                 const row = grid.querySelector('.hstrip-phones-row');
+                const isPhoneSingle = Boolean(iphoneSpec && focusSeatIdx !== null && focusSeatIdx !== 'tv');
                 grid.classList.toggle('layout-hstrip', mode === 'hstrip' && focusSeatIdx === null);
                 grid.classList.toggle('layout-single', mode === 'single' && focusSeatIdx === null);
+                grid.classList.toggle('layout-iphone', Boolean(iphoneSpec && (focusSeatIdx === null || isPhoneSingle)));
+                if (iphoneSpec) {
+                    grid.style.setProperty('--dbg-phone-w', `${iphoneSpec.w}px`);
+                    grid.style.setProperty('--dbg-phone-h', `${iphoneSpec.h}px`);
+                } else {
+                    grid.style.removeProperty('--dbg-phone-w');
+                    grid.style.removeProperty('--dbg-phone-h');
+                }
                 if (row) {
-                    row.style.display = (mode === 'hstrip' && focusSeatIdx === null) ? 'flex' : 'contents';
+                    const useFlexRow = (mode === 'hstrip' && focusSeatIdx === null) || Boolean(iphoneSpec && (focusSeatIdx === null || isPhoneSingle));
+                    row.style.display = useFlexRow ? 'flex' : 'contents';
                 }
             }
 
@@ -1474,19 +1525,23 @@
                 applyStoryToTextarea(idx);
             });
 
-            $('btn-vp-desktop')?.addEventListener('click', () => {
-                const f = $('sandbox-iframe');
-                f.style.width = '960px';
-                f.style.height = '640px';
-                $('btn-vp-desktop').classList.add('btn-active');
-                $('btn-vp-mobile').classList.remove('btn-active');
-            });
-            $('btn-vp-mobile')?.addEventListener('click', () => {
-                const f = $('sandbox-iframe');
-                f.style.width = '390px';
-                f.style.height = '780px';
-                $('btn-vp-mobile').classList.add('btn-active');
-                $('btn-vp-desktop').classList.remove('btn-active');
+            const SANDBOX_VP_BUTTONS = {
+                'btn-vp-desktop': { w: 960, h: 640 },
+                'btn-vp-iphone-std': { w: 393, h: 852 },
+                'btn-vp-iphone-pro': { w: 402, h: 874 },
+                'btn-vp-iphone-max': { w: 440, h: 956 }
+            };
+            Object.entries(SANDBOX_VP_BUTTONS).forEach(([btnId, dims]) => {
+                $(btnId)?.addEventListener('click', () => {
+                    const f = $('sandbox-iframe');
+                    if (f) {
+                        f.style.width = `${dims.w}px`;
+                        f.style.height = `${dims.h}px`;
+                    }
+                    Object.keys(SANDBOX_VP_BUTTONS).forEach(otherId => {
+                        $(otherId)?.classList.toggle('btn-active', otherId === btnId);
+                    });
+                });
             });
 
             $('sb-audio')?.addEventListener('change', (e) => {
