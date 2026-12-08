@@ -3076,8 +3076,24 @@
                 </div>
 
                 <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 px-1 py-1">
-                    <!-- Jammer (1/Game) & Reverse Scan (Every 2R) Tactical Abilities -->
-                    <div id="gunda-tactical-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
+                    <!-- Shapeshift (Highlighted First), Jammer (1/Game) & Reverse Scan (Every 2R) Tactical Abilities -->
+                    <div id="gunda-tactical-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-left">
+                        <div id="gunda-shapeshift-card" class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-rose-500/[0.14] via-zinc-900/95 to-amber-500/[0.08] border-2 border-rose-400/65 shadow-[0_0_24px_rgba(244,63,94,0.18)] space-y-2.5 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-rose-300">🧬 Shapeshift</span>
+                                    <span id="gunda-shapeshift-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">1 Use Left</span>
+                                </div>
+                                <p id="gunda-shapeshift-desc" class="text-xs text-zinc-200 leading-relaxed">
+                                    Alter your <span class="font-bold text-rose-200">hair, eyes, beard</span> or <span class="font-bold text-amber-200">weapon</span> to dodge leaked clues. <span class="text-amber-300 font-semibold">Disables Reverse Scan tonight!</span>
+                                </p>
+                            </div>
+                            <button type="button" id="btn-gunda-open-shapeshift"
+                                class="min-h-[42px] w-full py-2.5 px-4 rounded-xl depth-btn-primary text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
+                                🧬 Update Characteristics ▼
+                            </button>
+                        </div>
+
                         <div id="gunda-jammer-card" class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-sky-500/30 space-y-2.5 flex flex-col justify-between">
                             <div class="space-y-1.5">
                                 <div class="flex items-center justify-between gap-2">
@@ -3113,48 +3129,51 @@
                         </div>
                     </div>
 
-                    <!-- Current Identity + Live Proposed Preview + Leaked Clues Warning -->
-                    <div id="gunda-shapeshift-preview" class="p-3 sm:p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col sm:flex-row items-center gap-3 text-left">
-                        <div id="gunda-swap-avatar" class="shrink-0 flex items-center justify-center"></div>
-                        <div class="flex-1 min-w-0 space-y-2 text-center sm:text-left">
-                            <div id="gunda-swap-traits" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-xs sm:text-sm"></div>
-                            <div id="gunda-proposed-banner" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-bold flex flex-wrap items-center justify-center sm:justify-between gap-2"></div>
-                            <div id="gunda-swap-clues" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-xs"></div>
-                        </div>
-                    </div>
-
-                    <div id="gunda-shapeshift-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
-                        <!-- Characteristic Selector (1 Use Per Game) -->
-                        <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-rose-500/30 space-y-2.5 flex flex-col justify-between">
-                            <div class="space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-rose-300">🧬 1. Pick Characteristic</span>
-                                    <span id="gunda-trait-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">1 Use Available</span>
-                                </div>
-                                <div id="gunda-trait-category-tabs" class="grid grid-cols-3 gap-1.5"></div>
-                                <div id="gunda-trait-options" class="grid grid-cols-2 gap-1.5"></div>
-                                <div id="gunda-swap-result" class="hidden px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs sm:text-sm font-bold"></div>
+                    <!-- Expandable Shapeshift Characteristic & Weapon Editor (Opens When Shapeshift Card Clicked) -->
+                    <div id="gunda-shapeshift-workspace" class="hidden space-y-3 pt-1">
+                        <!-- Current Identity + Live Proposed Preview + Leaked Clues Warning -->
+                        <div id="gunda-shapeshift-preview" class="p-3 sm:p-4 rounded-2xl bg-zinc-900/90 border border-white/10 flex flex-col sm:flex-row items-center gap-3 text-left">
+                            <div id="gunda-swap-avatar" class="shrink-0 flex items-center justify-center"></div>
+                            <div class="flex-1 min-w-0 space-y-2 text-center sm:text-left">
+                                <div id="gunda-swap-traits" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-xs sm:text-sm"></div>
+                                <div id="gunda-proposed-banner" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-bold flex flex-wrap items-center justify-center sm:justify-between gap-2"></div>
+                                <div id="gunda-swap-clues" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-xs"></div>
                             </div>
-                            <button type="button" id="btn-gunda-swap-trait"
-                                class="min-h-[42px] w-full py-2.5 px-4 rounded-xl depth-btn-primary disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
-                                🧬 Apply Characteristic Change
-                            </button>
                         </div>
 
-                        <!-- Weapon Selector (1 Use Per Game) -->
-                        <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-amber-500/30 space-y-2.5 flex flex-col justify-between">
-                            <div class="space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300">🗡️ 2. Pick Weapon</span>
-                                    <span id="gunda-weapon-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">1 Use Available</span>
+                        <div id="gunda-shapeshift-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
+                            <!-- Characteristic Selector (1 Use Per Game) -->
+                            <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-rose-500/30 space-y-2.5 flex flex-col justify-between">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-rose-300">🧬 1. Pick Characteristic</span>
+                                        <span id="gunda-trait-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">1 Use Available</span>
+                                    </div>
+                                    <div id="gunda-trait-category-tabs" class="grid grid-cols-3 gap-1.5"></div>
+                                    <div id="gunda-trait-options" class="grid grid-cols-2 gap-1.5"></div>
+                                    <div id="gunda-swap-result" class="hidden px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs sm:text-sm font-bold"></div>
                                 </div>
-                                <div id="gunda-weapon-options" class="grid grid-cols-2 gap-1.5"></div>
-                                <div id="gunda-weapon-result" class="hidden px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs sm:text-sm font-bold"></div>
+                                <button type="button" id="btn-gunda-swap-trait"
+                                    class="min-h-[42px] w-full py-2.5 px-4 rounded-xl depth-btn-primary disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
+                                    🧬 Apply Characteristic Change
+                                </button>
                             </div>
-                            <button type="button" id="btn-gunda-swap-weapon"
-                                class="min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(217,119,6,0.35)] transition cursor-pointer">
-                                🗡️ Apply Weapon Change
-                            </button>
+
+                            <!-- Weapon Selector (1 Use Per Game) -->
+                            <div class="p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-amber-500/30 space-y-2.5 flex flex-col justify-between">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300">🗡️ 2. Pick Weapon</span>
+                                        <span id="gunda-weapon-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">1 Use Available</span>
+                                    </div>
+                                    <div id="gunda-weapon-options" class="grid grid-cols-2 gap-1.5"></div>
+                                    <div id="gunda-weapon-result" class="hidden px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs sm:text-sm font-bold"></div>
+                                </div>
+                                <button type="button" id="btn-gunda-swap-weapon"
+                                    class="min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(217,119,6,0.35)] transition cursor-pointer">
+                                    🗡️ Apply Weapon Change
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -3631,6 +3650,7 @@
                 gundaReverseScanTargetId: null,
                 selectedItemVoteKey: null,
                 gundaSwapJustMutated: false,
+                gundaShapeshiftExpanded: false,
                 gundaTraitCategory: 'hair',
                 gundaTraitValue: null,
                 gundaWeaponKey: null,
@@ -12719,6 +12739,7 @@
                     uiState.gundaReverseScanTargetId = null;
                     uiState.gundaSwapJustMutated = false;
                     uiState.gundaWeaponJustChanged = false;
+                    uiState.gundaShapeshiftExpanded = false;
                     uiState.gundaTraitValue = null;
                     uiState.gundaWeaponKey = null;
                     SoundEngine.setMusicTheme('night');
@@ -12792,11 +12813,61 @@
                     const reverseScanEnabled = abEnabled.reverseScan !== false;
                     const shapeshiftEnabled = abEnabled.shapeshift !== false;
 
+                    $('gunda-shapeshift-card')?.classList.toggle('hidden', !shapeshiftEnabled);
                     $('gunda-jammer-card')?.classList.toggle('hidden', !jammerEnabled);
                     $('gunda-rscan-card')?.classList.toggle('hidden', !reverseScanEnabled);
-                    $('gunda-tactical-grid')?.classList.toggle('hidden', !jammerEnabled && !reverseScanEnabled);
+                    $('gunda-tactical-grid')?.classList.toggle('hidden', !shapeshiftEnabled && !jammerEnabled && !reverseScanEnabled);
+
+                    const shapeshiftCard = $('gunda-shapeshift-card');
+                    const shapeshiftPill = $('gunda-shapeshift-status-pill');
+                    const shapeshiftBtn = $('btn-gunda-open-shapeshift');
+                    const bothSwapsUsed = !!night.usedTraitSwap && !!night.usedWeaponSwap;
+                    const shapeshiftExpandedNow = Boolean(uiState.gundaShapeshiftExpanded || uiState.gundaSwapJustMutated || uiState.gundaWeaponJustChanged);
+                    $('gunda-shapeshift-workspace')?.classList.toggle('hidden', !shapeshiftEnabled || !shapeshiftExpandedNow);
                     $('gunda-shapeshift-preview')?.classList.toggle('hidden', !shapeshiftEnabled);
                     $('gunda-shapeshift-grid')?.classList.toggle('hidden', !shapeshiftEnabled);
+
+                    if (shapeshiftPill && shapeshiftBtn) {
+                        if (!isHolder) {
+                            if (shapeshiftCard) shapeshiftCard.className = 'p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-rose-500/25 space-y-2.5 flex flex-col justify-between';
+                            shapeshiftPill.textContent = `Held by ${holderPlayer?.name || 'Partner'}`;
+                            shapeshiftPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-300 border border-white/15';
+                            shapeshiftBtn.setAttribute('aria-disabled', 'true');
+                            shapeshiftBtn.setAttribute('data-ability-lock-id', 'gunda_swap_partner');
+                            shapeshiftBtn.className = 'min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-zinc-800/80 border border-dashed border-white/20 text-zinc-300 font-bold text-xs sm:text-sm opacity-65 cursor-pointer';
+                            shapeshiftBtn.textContent = `🔒 Assigned to ${holderPlayer?.name || 'Partner'}`;
+                        } else if (swapBlockedByScan) {
+                            if (shapeshiftCard) shapeshiftCard.className = 'p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-rose-500/25 space-y-2.5 flex flex-col justify-between';
+                            shapeshiftPill.textContent = 'Locked Tonight';
+                            shapeshiftPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-400 border border-zinc-700';
+                            shapeshiftBtn.setAttribute('aria-disabled', 'true');
+                            shapeshiftBtn.setAttribute('data-ability-lock-id', 'gunda_swap_blocked_by_scan');
+                            shapeshiftBtn.className = 'min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-zinc-800/80 border border-dashed border-white/20 text-zinc-300 font-bold text-xs sm:text-sm opacity-65 cursor-pointer';
+                            shapeshiftBtn.textContent = '🔒 Locked (Reverse Scan)';
+                        } else if (bothSwapsUsed) {
+                            if (shapeshiftCard) shapeshiftCard.className = 'p-3.5 sm:p-4 rounded-2xl bg-zinc-900/95 border border-rose-500/25 space-y-2.5 flex flex-col justify-between';
+                            shapeshiftPill.textContent = 'Used (0 Left)';
+                            shapeshiftPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-400 border border-zinc-700';
+                            shapeshiftBtn.setAttribute('aria-disabled', 'true');
+                            shapeshiftBtn.setAttribute('data-ability-lock-id', 'gunda_swap_used');
+                            shapeshiftBtn.className = 'min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-zinc-800/80 border border-dashed border-white/20 text-zinc-300 font-bold text-xs sm:text-sm opacity-65 cursor-pointer';
+                            shapeshiftBtn.textContent = '🔒 Shapeshift Used (1/1)';
+                        } else {
+                            if (shapeshiftCard) shapeshiftCard.className = 'p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-rose-500/[0.14] via-zinc-900/95 to-amber-500/[0.08] border-2 border-rose-400/65 shadow-[0_0_24px_rgba(244,63,94,0.18)] space-y-2.5 flex flex-col justify-between';
+                            shapeshiftPill.textContent = (night.usedTraitSwap || night.usedWeaponSwap)
+                                ? (night.usedTraitSwap ? 'Weapon Left' : 'Trait Left')
+                                : '1 Use Left';
+                            shapeshiftPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35';
+                            shapeshiftBtn.removeAttribute('aria-disabled');
+                            shapeshiftBtn.removeAttribute('data-ability-lock-id');
+                            shapeshiftBtn.className = shapeshiftExpandedNow
+                                ? 'min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-rose-600/30 hover:bg-rose-600/45 border border-rose-400/65 text-rose-100 font-extrabold text-xs sm:text-sm transition cursor-pointer'
+                                : 'min-h-[42px] w-full py-2.5 px-4 rounded-xl depth-btn-primary text-white font-extrabold text-xs sm:text-sm transition cursor-pointer';
+                            shapeshiftBtn.textContent = shapeshiftExpandedNow
+                                ? '🧬 Hide Shapeshift Editor ▲'
+                                : '🧬 Update Characteristics ▼';
+                        }
+                    }
 
                     const jammerPill = $('gunda-jammer-status-pill');
                     const jammerBtn = $('btn-gunda-use-jammer');
@@ -17991,6 +18062,14 @@
                 if (!state || !uiState.selectedVoteId || state.discussion?.myLockedChoice) return;
                 SoundEngine.playSfx('lock');
                 wsSend({ type: 'citizen_double_vote', targetId: uiState.selectedVoteId });
+            });
+
+            $('btn-gunda-open-shapeshift')?.addEventListener('click', () => {
+                const btn = $('btn-gunda-open-shapeshift');
+                if (!btn || btn.hasAttribute('data-ability-lock-id') || !state?.night) return;
+                SoundEngine.playSfx('select');
+                uiState.gundaShapeshiftExpanded = !uiState.gundaShapeshiftExpanded;
+                renderNightActionsScreen(serverView, false);
             });
 
             $('btn-gunda-use-jammer')?.addEventListener('click', () => {

@@ -194,7 +194,42 @@ async function run(capturedSnapshots) {
         regPhoneHarness.destroy();
     }
 
-    return { tvRenderedPhases, phoneRenderedChecks, readyRegressionChecked: true };
+    // 6. Verify highlighted Shapeshift card ("1 Use Left") expands characteristic editor on click
+    assertGundaShapeshiftExpandableCard(capturedSnapshots.get('gunda:night_actions'));
+
+    return { tvRenderedPhases, phoneRenderedChecks, readyRegressionChecked: true, shapeshiftToggleChecked: true };
+}
+
+function assertGundaShapeshiftExpandableCard(gundaNightSnap) {
+    assert.ok(gundaNightSnap, 'Expected gunda:night_actions snapshot');
+    const lockedGunda = JSON.parse(JSON.stringify(gundaNightSnap));
+    const meId = lockedGunda.match.me.id;
+    const victimId = (lockedGunda.match.players || []).find(p => p.alive && p.role !== 'gunda')?.id;
+    assert.ok(victimId, 'Expected non-gunda victim for Shapeshift lab check');
+
+    lockedGunda.match.night.isUnanimous = true;
+    lockedGunda.match.night.unanimousTargetId = victimId;
+    lockedGunda.match.night.isGundaAbilityHolder = true;
+    lockedGunda.match.night.gundaAbilityHolderId = meId;
+    lockedGunda.match.night.usedTraitSwap = false;
+    lockedGunda.match.night.usedWeaponSwap = false;
+    lockedGunda.match.night.swapDecided = false;
+
+    const h = createIndexDomHarness({ urlSearch: '?simEmbed=1&simMute=1' });
+    try {
+        h.applyStateView(lockedGunda);
+        assert.strictEqual(h.$('gunda-swap-panel').classList.contains('hidden'), false, 'Gunda Tactical Lab must open after kill lock');
+        assert.strictEqual(h.$('gunda-shapeshift-card').classList.contains('hidden'), false, 'Shapeshift card must be visible');
+        assert.ok(h.$('gunda-shapeshift-card').className.includes('border-rose-400'), 'Shapeshift card must be highlighted');
+        assert.strictEqual(h.$('gunda-shapeshift-status-pill').textContent, '1 Use Left', 'Shapeshift pill must display 1 Use Left');
+        assert.strictEqual(h.$('gunda-shapeshift-workspace').classList.contains('hidden'), true, 'Characteristics editor must stay hidden before clicking Shapeshift card');
+
+        h.$('btn-gunda-open-shapeshift').click();
+        assert.strictEqual(h.$('gunda-shapeshift-workspace').classList.contains('hidden'), false, 'Clicking Shapeshift must reveal characteristics editor');
+        assert.ok((h.$('gunda-trait-options').innerHTML || '').length > 20, 'Shapeshift trait options must render after expanding');
+    } finally {
+        h.destroy();
+    }
 }
 
 module.exports = { run };
