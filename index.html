@@ -1920,6 +1920,48 @@
         .det-trait-2 { animation: detTraitPop 4.85s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both; }
         .det-trait-3 { animation: detTraitPop 4.85s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
         .det-trait-4 { animation: detTraitPop 4.85s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
+        /* Tribunal Post-Ballot Allegiance Detector: 2.6s Suspense Scan -> Reveal + 5s Hold */
+        @keyframes tribSuspensePhase {
+            0% { opacity: 1; transform: scale(1); visibility: visible; }
+            86% { opacity: 1; transform: scale(1.02); visibility: visible; }
+            100% { opacity: 0; transform: scale(0.95); visibility: hidden; pointer-events: none; }
+        }
+        .trib-suspense-layer {
+            animation: tribSuspensePhase 2.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes tribTensionFill {
+            0% { width: 4%; }
+            45% { width: 58%; }
+            82% { width: 90%; }
+            100% { width: 100%; }
+        }
+        .trib-progress-fill {
+            animation: tribTensionFill 2.52s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes tribResultReveal {
+            0%, 34% { opacity: 0; transform: scale(0.86) translateY(14px); visibility: hidden; }
+            39% { opacity: 1; transform: scale(1.03) translateY(-2px); visibility: visible; }
+            46%, 100% { opacity: 1; transform: scale(1) translateY(0); visibility: visible; }
+        }
+        .trib-result-layer {
+            animation: tribResultReveal 7.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes tribStampSlam {
+            0%, 35% { opacity: 0; transform: scale(2.1) rotate(-8deg); }
+            40% { opacity: 1; transform: scale(0.92) rotate(2deg); }
+            45%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        .trib-stamp-anim {
+            animation: tribStampSlam 7.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes tribShieldRipple {
+            0%, 35% { opacity: 0; transform: scale(0.7); }
+            42% { opacity: 0.78; transform: scale(1.1); }
+            62%, 100% { opacity: 0; transform: scale(1.65); }
+        }
+        .trib-shield-ripple {
+            animation: tribShieldRipple 7.6s ease-out both;
+        }
         /* Public Weapon & Characteristic Reveal Animations */
         @keyframes clueSuspenseOut {
             0% { opacity: 1; transform: scale(1); visibility: visible; }
@@ -14250,68 +14292,123 @@
                 updatePhaseCountdowns();
             }
 
-            function renderGundaKilledScene(executedPlayer) {
+            function renderTribunalRoleScannerScene(executedPlayer, isGunda) {
                 if (!executedPlayer) return '';
                 const roundVal = state ? state.round : 1;
-                return `
-                    <div class="relative w-full h-full flex-1 overflow-hidden flex flex-col items-center justify-between p-6 sm:p-10"
-                         style="background: radial-gradient(circle at 50% 45%, rgba(16,185,129,0.28) 0%, rgba(225,29,72,0.16) 42%, rgba(9,9,11,0.98) 76%);">
-                        <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-emerald-300">Threat Eliminated • Round ${roundVal}</div>
+                const weaponBadge = executedPlayer.weapon ? ` (${executedPlayer.weapon.icon} ${executedPlayer.weapon.label})` : '';
+                const bgStyle = isGunda
+                    ? 'radial-gradient(circle at 50% 45%, rgba(16,185,129,0.28) 0%, rgba(225,29,72,0.18) 42%, rgba(9,9,11,0.98) 76%);'
+                    : 'radial-gradient(circle at 50% 45%, rgba(56,189,248,0.22) 0%, rgba(71,85,105,0.18) 44%, rgba(9,9,11,0.98) 76%);';
 
-                        <div class="flex flex-col items-center text-center space-y-3 my-auto">
-                            <div class="relative flex flex-col items-center justify-center gap-2">
-                                <div class="bless-spark-anim pointer-events-none absolute w-56 h-56 rounded-full" style="background: radial-gradient(circle closest-side, rgba(52,211,153,0.28) 0%, rgba(52,211,153,0) 96%);"></div>
-                                <div class="relative z-10 grayscale opacity-80">
-                                    ${renderAvatarSVG(executedPlayer.avatar, 'w-28 h-32 sm:w-36 sm:h-40', executedPlayer.weapon ? executedPlayer.weapon.key : 'none', { hat: false, sunglasses: false, mask: false })}
+                const resultLayer = isGunda
+                    ? `
+                        <div class="trib-result-layer absolute inset-0 flex flex-col items-center justify-between p-6 sm:p-10" style="background: ${bgStyle}">
+                            <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-emerald-300">Threat Eliminated • Round ${roundVal}</div>
+
+                            <div class="flex flex-col items-center text-center space-y-3 my-auto">
+                                <div class="relative flex flex-col items-center justify-center gap-2">
+                                    <div class="trib-shield-ripple pointer-events-none absolute w-48 h-48 rounded-full border-2 border-rose-400/75"></div>
+                                    <div class="relative z-10 grayscale opacity-85">
+                                        ${renderAvatarSVG(executedPlayer.avatar, 'w-28 h-32 sm:w-36 sm:h-40', executedPlayer.weapon ? executedPlayer.weapon.key : 'none', { hat: false, sunglasses: false, mask: false })}
+                                    </div>
+                                    <span class="trib-stamp-anim relative z-20 whitespace-nowrap px-4 py-1 rounded-xl bg-rose-600/95 border-2 border-amber-300 text-white font-black text-xs sm:text-sm tracking-[0.16em] uppercase shadow-[0_6px_22px_rgba(225,29,72,0.55)]">
+                                        💀 Confirmed Gunda
+                                    </span>
                                 </div>
-                                <span class="clue-pop relative z-20 whitespace-nowrap px-4 py-1 rounded-xl bg-rose-600/90 border-2 border-amber-300 text-white font-black text-xs sm:text-sm tracking-[0.16em] uppercase shadow-[0_6px_22px_rgba(225,29,72,0.55)]">
-                                    💀 Confirmed Gunda
-                                </span>
+
+                                <div class="text-4xl sm:text-6xl font-black uppercase tracking-tight text-emerald-300 drop-shadow-[0_6px_24px_rgba(16,185,129,0.65)] pt-1">
+                                    Gunda Killed!
+                                </div>
+                                <div class="text-base sm:text-xl font-extrabold text-white">
+                                    ${esc(executedPlayer.name)} was a Gunda${weaponBadge}
+                                </div>
                             </div>
 
-                            <div class="comic-word-pop text-4xl sm:text-6xl font-black uppercase tracking-tight text-emerald-300 drop-shadow-[0_6px_24px_rgba(16,185,129,0.65)] pt-1">
-                                Gunda Killed!
-                            </div>
-                            <div class="text-base sm:text-xl font-extrabold text-white">
-                                ${executedPlayer.name} was a Gunda${executedPlayer.weapon ? ` (${executedPlayer.weapon.icon} ${executedPlayer.weapon.label})` : ''}
+                            <div class="flex flex-col items-center gap-1.5">
+                                <div class="text-sm sm:text-base text-emerald-200/95">Town eliminated a Gunda from the cabin.</div>
+                                <span id="tribunal-verdict-countdown" class="px-3.5 py-1 rounded-full bg-white/10 border border-emerald-400/35 text-xs font-extrabold text-emerald-100 tabular">Next phase in 5s…</span>
                             </div>
                         </div>
+                    `
+                    : `
+                        <div class="trib-result-layer absolute inset-0 flex flex-col items-center justify-between p-6 sm:p-10" style="background: ${bgStyle}">
+                            <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-sky-300">Mistaken Verdict • Round ${roundVal}</div>
 
-                        <div class="text-sm sm:text-base text-emerald-200/95">Town eliminated a Gunda from the cabin.</div>
+                            <div class="flex flex-col items-center text-center space-y-3 my-auto">
+                                <div class="relative flex flex-col items-center justify-center gap-2">
+                                    <div class="trib-shield-ripple pointer-events-none absolute w-48 h-48 rounded-full border-2 border-sky-400/75"></div>
+                                    <div class="relative z-10 grayscale opacity-85">
+                                        ${renderAvatarSVG(executedPlayer.avatar, 'w-28 h-32 sm:w-36 sm:h-40', executedPlayer.weapon ? executedPlayer.weapon.key : 'none', { hat: false, sunglasses: false, mask: false })}
+                                    </div>
+                                    <span class="trib-stamp-anim relative z-20 whitespace-nowrap px-4 py-1 rounded-xl bg-sky-700/95 border-2 border-sky-200 text-white font-black text-xs sm:text-sm tracking-[0.16em] uppercase shadow-[0_6px_22px_rgba(56,189,248,0.45)]">
+                                        🕊️ Innocent • Not a Gunda
+                                    </span>
+                                </div>
+
+                                <div class="text-4xl sm:text-6xl font-black uppercase tracking-tight text-sky-300 drop-shadow-[0_6px_24px_rgba(56,189,248,0.5)] pt-1">
+                                    Not a Gunda!
+                                </div>
+                                <div class="text-base sm:text-xl font-extrabold text-white">
+                                    ${esc(executedPlayer.name)} was Innocent
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-center gap-1.5 max-w-md mx-auto">
+                                <div class="text-sm sm:text-base text-sky-200/90 leading-snug">Town executed an innocent player — the Gundas are still out there.</div>
+                                <span id="tribunal-verdict-countdown" class="px-3.5 py-1 rounded-full bg-white/10 border border-sky-400/35 text-xs font-extrabold text-sky-100 tabular">Next phase in 5s…</span>
+                            </div>
+                        </div>
+                    `;
+
+                return `
+                    <div class="relative w-full h-full flex-1 overflow-hidden">
+                        <!-- Act 1: Suspense Allegiance Detector Scan (0 -> 2.6s, Matching Detective Scan Animation) -->
+                        <div class="trib-suspense-layer absolute inset-0 flex flex-col items-center justify-between p-6 sm:p-10"
+                             style="background: radial-gradient(circle at 50% 45%, rgba(56,189,248,0.18) 0%, rgba(15,23,42,0.92) 45%, rgba(3,7,18,0.99) 78%);">
+                            <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-sky-300/95">Allegiance Detector • Round ${roundVal}</div>
+
+                            <div class="flex flex-col items-center text-center space-y-4 my-auto w-full max-w-md">
+                                <div class="relative flex items-center justify-center">
+                                    <div class="det-heartbeat-anim brightness-75 contrast-125">
+                                        ${renderAvatarSVG(executedPlayer.avatar, 'w-28 h-32 sm:w-36 sm:h-40', executedPlayer.weapon ? executedPlayer.weapon.key : 'none', { hat: false, sunglasses: false, mask: false })}
+                                    </div>
+                                    <!-- Sweeping Scanner Laser -->
+                                    <div class="det-scan-beam absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-sky-400 to-transparent shadow-[0_0_18px_#38bdf8]"></div>
+                                    <!-- Sweeping Magnifying Glass -->
+                                    <svg viewBox="0 0 80 80" class="det-magnify-anim absolute w-24 h-24 sm:w-28 sm:h-28 pointer-events-none drop-shadow-[0_6px_16px_rgba(56,189,248,0.55)]" aria-hidden="true">
+                                        <circle cx="34" cy="34" r="20" fill="rgba(56,189,248,0.14)" stroke="#7dd3fc" stroke-width="4"/>
+                                        <path d="M23 26 A14 14 0 0 1 39 20" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+                                        <line x1="48" y1="48" x2="68" y2="68" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
+                                        <line x1="48" y1="48" x2="68" y2="68" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+
+                                <div class="space-y-1">
+                                    <div class="text-2xl sm:text-4xl font-black text-white tracking-tight">Scanning ${esc(executedPlayer.name)}…</div>
+                                    <div class="text-sm sm:text-base text-sky-200/90">Gunda or Innocent? Verifying secret cabin file…</div>
+                                </div>
+
+                                <!-- Rising Tension Progress Bar -->
+                                <div class="w-full max-w-xs h-2 rounded-full bg-white/10 overflow-hidden">
+                                    <div class="trib-progress-fill h-full rounded-full bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500"></div>
+                                </div>
+                            </div>
+
+                            <div class="text-sm text-zinc-300 tracking-wide">Hold on… verdict incoming</div>
+                        </div>
+
+                        <!-- Act 2: Dramatic Allegiance Reveal + 5s Hold -->
+                        ${resultLayer}
                     </div>
                 `;
             }
 
+            function renderGundaKilledScene(executedPlayer) {
+                return renderTribunalRoleScannerScene(executedPlayer, true);
+            }
+
             function renderInnocentExecutedScene(executedPlayer) {
-                if (!executedPlayer) return '';
-                const roundVal = state ? state.round : 1;
-                return `
-                    <div class="relative w-full h-full flex-1 overflow-hidden flex flex-col items-center justify-between p-6 sm:p-10"
-                         style="background: radial-gradient(circle at 50% 45%, rgba(56,189,248,0.20) 0%, rgba(71,85,105,0.18) 44%, rgba(9,9,11,0.98) 76%);">
-                        <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-sky-300">Mistaken Verdict • Round ${roundVal}</div>
-
-                        <div class="flex flex-col items-center text-center space-y-3 my-auto">
-                            <div class="relative flex flex-col items-center justify-center gap-2">
-                                <div class="pointer-events-none absolute w-56 h-56 rounded-full" style="background: radial-gradient(circle closest-side, rgba(56,189,248,0.26) 0%, rgba(56,189,248,0) 96%);"></div>
-                                <div class="relative z-10 grayscale opacity-80">
-                                    ${renderAvatarSVG(executedPlayer.avatar, 'w-28 h-32 sm:w-36 sm:h-40', executedPlayer.weapon ? executedPlayer.weapon.key : 'none', { hat: false, sunglasses: false, mask: false })}
-                                </div>
-                                <span class="clue-pop relative z-20 whitespace-nowrap px-4 py-1 rounded-xl bg-sky-700/90 border-2 border-sky-200 text-white font-black text-xs sm:text-sm tracking-[0.16em] uppercase shadow-[0_6px_22px_rgba(56,189,248,0.45)]">
-                                    🕊️ Innocent • Not a Gunda
-                                </span>
-                            </div>
-
-                            <div class="comic-word-pop text-4xl sm:text-6xl font-black uppercase tracking-tight text-sky-300 drop-shadow-[0_6px_24px_rgba(56,189,248,0.5)] pt-1">
-                                Not a Gunda!
-                            </div>
-                            <div class="text-base sm:text-xl font-extrabold text-white">
-                                ${executedPlayer.name} was Innocent
-                            </div>
-                        </div>
-
-                        <div class="text-sm sm:text-base text-sky-200/90">Town executed an innocent player — the Gundas are still out there.</div>
-                    </div>
-                `;
+                return renderTribunalRoleScannerScene(executedPlayer, false);
             }
 
             function renderVoteResultScreen(view, isNewPhase) {
@@ -15083,6 +15180,17 @@
                     const aliveCount = (state?.players || []).filter(p => p.alive).length;
                     const el = $('vote-result-progress');
                     if (el) el.textContent = `Ready for night: ${readyCount} / ${aliveCount} • Auto-advancing in ${formatTimer(remSec)}`;
+                } else if (phase === 'gunda_killed' || phase === 'innocent_executed') {
+                    const vc = $('tribunal-verdict-countdown');
+                    if (vc) {
+                        const holdRem = Math.max(0, Math.min(5, remSec));
+                        vc.textContent = holdRem > 0 ? `Next phase in ${holdRem}s…` : 'Advancing…';
+                    }
+                    const widgetEl = $('narrator-host-widget');
+                    if (widgetEl) {
+                        widgetEl.classList.add('sm:bottom-24');
+                        widgetEl.classList.remove('sm:bottom-5');
+                    }
                 } else if (phase === 'detective_inspect' || phase === 'morning_eliminated' || phase === 'morning_death_scan' || phase === 'morning_saved' || phase === 'morning_weapon_clue' || phase === 'morning_trait_clue') {
                     updateRevealContinueBar(phase, remSec);
                 }
@@ -16077,14 +16185,15 @@
                 if (phase === 'gunda_killed') {
                     if (isNewPhase && state?.discussion?.lastVoteResult?.executedId) {
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Gunda Caught', 'Watch the Broadcast Screen!', 'Role reveal playing on TV right now!', '🎉'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Verdict Reveal', 'Watch the Broadcast Screen!', 'Allegiance scan & verdict reveal playing on TV right now!', '⚖️'), 'scene-hold-anim');
                             return;
                         }
                         const execP = state.players.find(p => p.id === state.discussion.lastVoteResult.executedId);
                         if (execP) {
-                            SoundEngine.playSfx('knife_slice');
-                            SoundEngine.playSfxDelayed('gunda_killed', 380);
-                            NarratorEngine.speakDelayed(`BOOOOM! Pack it up! ${execP.name} was a whole Gunda! Get up outta here!`, 980, () => lastRenderedPhaseKey === phaseKey);
+                            SoundEngine.playSfx('inspect_scan');
+                            SoundEngine.playSfxDelayed('inspect_gunda', 2600);
+                            SoundEngine.playSfxDelayed('gunda_killed', 2780);
+                            NarratorEngine.speakDelayed(`BOOOOM! Pack it up! ${execP.name} was a whole Gunda! Get up outta here!`, 2900, () => lastRenderedPhaseKey === phaseKey);
                             showPhaseOverlay(renderGundaKilledScene(execP), 'scene-hold-anim');
                         }
                     }
@@ -16094,14 +16203,15 @@
                 if (phase === 'innocent_executed') {
                     if (isNewPhase && state?.discussion?.lastVoteResult?.executedId) {
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Verdict Reveal', 'Watch the Broadcast Screen!', 'Role reveal playing on TV right now!', '🕊️'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Verdict Reveal', 'Watch the Broadcast Screen!', 'Allegiance scan & verdict reveal playing on TV right now!', '⚖️'), 'scene-hold-anim');
                             return;
                         }
                         const execP = state.players.find(p => p.id === state.discussion.lastVoteResult.executedId);
                         if (execP) {
-                            SoundEngine.playSfx('knife_slice');
-                            SoundEngine.playSfxDelayed('innocent_executed', 380);
-                            NarratorEngine.speakDelayed(`Bro WHAT?! Y'all really just voted out ${execP.name} and they were innocent?! Come on man, y'all selling!`, 1320, () => lastRenderedPhaseKey === phaseKey);
+                            SoundEngine.playSfx('inspect_scan');
+                            SoundEngine.playSfxDelayed('inspect_clear', 2600);
+                            SoundEngine.playSfxDelayed('innocent_executed', 2780);
+                            NarratorEngine.speakDelayed(`Bro WHAT?! Y'all really just voted out ${execP.name} and they were innocent?! Come on man, y'all selling!`, 2950, () => lastRenderedPhaseKey === phaseKey);
                             showPhaseOverlay(renderInnocentExecutedScene(execP), 'scene-hold-anim');
                         }
                     }
@@ -18586,7 +18696,7 @@
                             isDeadOnly: false
                         }
                     }) },
-                    { title: '8/11 • ⚖️ Kabir Executed (Gunda!)', holdMs: 5000, view: makeView('gunda_killed', 1, {
+                    { title: '8/11 • ⚖️ Kabir Verdict Detector (Gunda!)', holdMs: 7600, view: makeView('gunda_killed', 1, {
                         priyaAlive: false,
                         kabirAlive: false,
                         kabirRevealed: true,

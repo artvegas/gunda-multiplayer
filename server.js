@@ -2259,7 +2259,8 @@ function resolveDiscussionVotes(room) {
         schedulePhaseTimer(r, 1850, (r2) => {
             if (isGundaExecuted) {
                 r2.phase = 'gunda_killed';
-                schedulePhaseTimer(r2, 3900, (r3) => {
+                // 2.6s suspense detector scan + 5.0s post-reveal wait = 7600ms before advancing
+                schedulePhaseTimer(r2, 7600, (r3) => {
                     if (winOutcome) {
                         finishMatch(r3, winOutcome);
                     } else if (showItemBonusAnim) {
@@ -2273,7 +2274,8 @@ function resolveDiscussionVotes(room) {
                 broadcastRoom(r2);
             } else {
                 r2.phase = 'innocent_executed';
-                schedulePhaseTimer(r2, 4100, (r3) => {
+                // 2.6s suspense detector scan + 5.0s post-reveal wait = 7600ms before advancing
+                schedulePhaseTimer(r2, 7600, (r3) => {
                     if (winOutcome) {
                         finishMatch(r3, winOutcome);
                     } else {
