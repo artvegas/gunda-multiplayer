@@ -985,108 +985,115 @@
             background-image: radial-gradient(rgba(253, 224, 71, 0.22) 1.5px, transparent 1.5px), radial-gradient(circle at 50% 45%, rgba(220, 38, 38, 0.18), rgba(9, 9, 11, 0.56) 78%);
             background-size: 16px 16px, 100% 100%;
         }
-        /* Angel Revival / Saved ("Blessssseed") Dark Forest Cabin Collar-Hoist Animations */
+        /* Angel Revival / Saved ("Blessssseed") Dark Forest Cabin Collar-Hoist -> Slow Skyward Ascent */
         @keyframes suspenseNightDim {
-            0%, 24% { opacity: 0.92; }
-            45% { opacity: 0.35; }
-            75%, 100% { opacity: 0.12; }
+            0%, 16% { opacity: 0.92; }
+            34% { opacity: 0.34; }
+            65%, 100% { opacity: 0.12; }
         }
         .suspense-dark-veil {
-            animation: suspenseNightDim 3.2s ease-out both;
+            animation: suspenseNightDim 3.6s ease-out both;
         }
         @keyframes dangerPulseRing {
-            0%, 22% { opacity: 0.72; transform: scale(0.92); }
-            36%, 100% { opacity: 0; transform: scale(1.45); }
+            0%, 18% { opacity: 0.72; transform: scale(0.92); }
+            34%, 100% { opacity: 0; transform: scale(1.45); }
         }
         .danger-pulse-ring {
             transform-box: fill-box;
             transform-origin: center;
-            animation: dangerPulseRing 3.2s ease-out both;
+            animation: dangerPulseRing 3.6s ease-out both;
         }
         @keyframes angelLightRadiate {
-            0%, 18% { opacity: 0; transform: scale(0.25); }
-            38% { opacity: 0.95; transform: scale(1.08); }
-            72%, 100% { opacity: 0.85; transform: scale(1); }
+            0%, 12% { opacity: 0; transform: translateY(36px) scale(0.28); }
+            24% { opacity: 0.95; transform: translateY(28px) scale(1.04); }
+            65% { opacity: 0.9; transform: translateY(-12px) scale(1.08); }
+            100% { opacity: 0.85; transform: translateY(-54px) scale(1.14); }
         }
         @keyframes angelLightBreathe {
-            0%, 100% { opacity: 0.82; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.06); }
+            0%, 100% { opacity: 0.84; transform: translateY(-54px) scale(1.12); }
+            50% { opacity: 1; transform: translateY(-58px) scale(1.18); }
         }
         .angel-radiate-glow {
             transform-box: fill-box;
             transform-origin: center;
             animation:
-                angelLightRadiate 3.1s cubic-bezier(0.22, 1, 0.36, 1) both,
-                angelLightBreathe 3.0s ease-in-out 3.1s infinite;
+                angelLightRadiate 11.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both,
+                angelLightBreathe 3.2s ease-in-out 11.5s infinite;
         }
         @keyframes angelSwoopGrab {
-            0%, 18% { opacity: 0; transform: translate(115px, -110px) rotate(14deg) scale(0.9); }
-            36% { opacity: 1; transform: translate(2px, 52px) rotate(-4deg) scale(1.02); }
-            48% { opacity: 1; transform: translate(0px, 50px) rotate(0deg) scale(1.04); }
-            84% { opacity: 1; transform: translate(0px, -6px) rotate(0deg) scale(1); }
-            100% { opacity: 1; transform: translate(0px, -10px) rotate(0deg) scale(1); }
+            0%, 10% { opacity: 0; transform: translate(135px, -165px) rotate(14deg) scale(0.88); }
+            22% { opacity: 1; transform: translate(2px, 4px) rotate(-3deg) scale(1.02); }
+            30%, 100% { opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }
         }
-        @keyframes rescueHoverPair {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-7px); }
+        @keyframes rescueSkywardAscent {
+            0%, 22% { transform: translateY(48px) scale(1.03); }
+            42% { transform: translateY(18px) scale(1.0); }
+            64% { transform: translateY(-16px) scale(0.93); }
+            84% { transform: translateY(-50px) scale(0.84); }
+            100% { transform: translateY(-78px) scale(0.78); }
+        }
+        @keyframes rescueHoverHigh {
+            0%, 100% { transform: translateY(-78px) scale(0.78); }
+            50% { transform: translateY(-85px) scale(0.78); }
         }
         .angel-rescue-stage {
             transform-box: fill-box;
-            transform-origin: center;
-            animation: rescueHoverPair 2.9s ease-in-out 3.1s infinite;
+            transform-origin: 50% 45%;
+            animation:
+                rescueSkywardAscent 11.5s cubic-bezier(0.28, 0.48, 0.42, 0.94) both,
+                rescueHoverHigh 3.0s ease-in-out 11.5s infinite;
         }
         .angel-swoop-anim {
             transform-box: fill-box;
             transform-origin: center;
-            animation: angelSwoopGrab 3.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: angelSwoopGrab 11.5s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes angelWingFlutter {
             0%, 100% { transform: scaleY(1) rotate(0deg); }
-            50% { transform: scaleY(1.07) rotate(-4deg); }
+            50% { transform: scaleY(1.09) rotate(-5deg); }
         }
         .angel-wings-anim {
             transform-box: fill-box;
             transform-origin: 20% 85%;
-            animation: angelWingFlutter 0.9s ease-in-out infinite;
+            animation: angelWingFlutter 0.78s ease-in-out infinite;
         }
         @keyframes rescuedHoistRise {
-            0%, 24% { opacity: 0.78; filter: grayscale(0.88); transform: translate(-8px, 58px) rotate(8deg) scale(0.94); }
-            46% { opacity: 0.95; filter: grayscale(0.5); transform: translate(0px, 50px) rotate(4deg) scale(0.98); }
-            84% { opacity: 1; filter: grayscale(0) drop-shadow(0 0 22px rgba(52, 211, 153, 0.85)); transform: translate(0px, -6px) rotate(-1deg) scale(1.01); }
-            100% { opacity: 1; filter: grayscale(0) drop-shadow(0 0 18px rgba(251, 191, 36, 0.65)); transform: translate(0px, -10px) rotate(0deg) scale(1); }
+            0%, 16% { opacity: 0.80; filter: grayscale(0.88); transform: translate(-6px, 12px) rotate(7deg) scale(0.95); }
+            28% { opacity: 1; filter: grayscale(0.22) drop-shadow(0 0 18px rgba(52, 211, 153, 0.75)); transform: translate(0px, 0px) rotate(1deg) scale(1); }
+            48%, 100% { opacity: 1; filter: grayscale(0) drop-shadow(0 0 20px rgba(251, 191, 36, 0.72)); transform: translate(0px, 0px) rotate(0deg) scale(1); }
         }
         @keyframes ragdollDangleSway {
-            0%, 100% { transform: rotate(-1.8deg); }
-            50% { transform: rotate(2.2deg); }
+            0%, 100% { transform: rotate(-2.2deg); }
+            50% { transform: rotate(2.6deg); }
         }
         .rescued-hoist-anim {
             transform-box: fill-box;
             transform-origin: 50% 18%;
-            animation: rescuedHoistRise 3.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: rescuedHoistRise 11.5s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .ragdoll-dangle-sway {
             transform-box: fill-box;
             transform-origin: 48% 18%;
-            animation: ragdollDangleSway 2.5s ease-in-out 3.1s infinite;
+            animation: ragdollDangleSway 2.4s ease-in-out 2.4s infinite;
         }
         @keyframes healSparkDrift {
-            0%, 100% { opacity: 0.2; transform: translateY(6px) scale(0.85); }
-            50% { opacity: 0.95; transform: translateY(-10px) scale(1.15); }
+            0%, 100% { opacity: 0.2; transform: translateY(10px) scale(0.85); }
+            50% { opacity: 0.95; transform: translateY(-22px) scale(1.15); }
         }
         .heal-spark-drift {
             transform-box: fill-box;
             transform-origin: center;
-            animation: healSparkDrift 2.2s ease-in-out infinite;
+            animation: healSparkDrift 2.4s ease-in-out infinite;
         }
         @keyframes blessTouchSpark {
-            0%, 34% { opacity: 0; transform: scale(0.2) rotate(0deg); }
-            48% { opacity: 1; transform: scale(1.4) rotate(25deg); }
-            78%, 100% { opacity: 0.25; transform: scale(1.85) rotate(45deg); }
+            0%, 16% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+            24% { opacity: 1; transform: scale(1.45) rotate(25deg); }
+            38%, 100% { opacity: 0.2; transform: scale(1.9) rotate(45deg); }
         }
         .bless-spark-anim {
             transform-box: fill-box;
             transform-origin: center;
-            animation: blessTouchSpark 3.0s ease-out both;
+            animation: blessTouchSpark 11.5s ease-out both;
         }
         /* Story-Acted Multi-Character Death Choreography Stage (Victim + Gunda Logo Attacker) */
         @keyframes deadEyesHide { 0%, 60% { opacity: 1; } 66%, 100% { opacity: 0; } }
