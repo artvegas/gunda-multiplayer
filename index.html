@@ -976,13 +976,46 @@
             background-image: radial-gradient(rgba(253, 224, 71, 0.22) 1.5px, transparent 1.5px), radial-gradient(circle at 50% 45%, rgba(220, 38, 38, 0.18), rgba(9, 9, 11, 0.56) 78%);
             background-size: 16px 16px, 100% 100%;
         }
-        /* Angel Revival / Saved ("Blessssseed") Skyline Collar-Hoist Animations */
+        /* Angel Revival / Saved ("Blessssseed") Dark Forest Cabin Collar-Hoist Animations */
+        @keyframes suspenseNightDim {
+            0%, 24% { opacity: 0.92; }
+            45% { opacity: 0.35; }
+            75%, 100% { opacity: 0.12; }
+        }
+        .suspense-dark-veil {
+            animation: suspenseNightDim 3.2s ease-out both;
+        }
+        @keyframes dangerPulseRing {
+            0%, 22% { opacity: 0.72; transform: scale(0.92); }
+            36%, 100% { opacity: 0; transform: scale(1.45); }
+        }
+        .danger-pulse-ring {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: dangerPulseRing 3.2s ease-out both;
+        }
+        @keyframes angelLightRadiate {
+            0%, 18% { opacity: 0; transform: scale(0.25); }
+            38% { opacity: 0.95; transform: scale(1.08); }
+            72%, 100% { opacity: 0.85; transform: scale(1); }
+        }
+        @keyframes angelLightBreathe {
+            0%, 100% { opacity: 0.82; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        .angel-radiate-glow {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation:
+                angelLightRadiate 3.1s cubic-bezier(0.22, 1, 0.36, 1) both,
+                angelLightBreathe 3.0s ease-in-out 3.1s infinite;
+        }
         @keyframes angelSwoopGrab {
-            0% { opacity: 0; transform: translate(115px, -96px) rotate(12deg) scale(0.92); }
-            22% { opacity: 1; transform: translate(4px, 42px) rotate(-3deg) scale(1); }
-            34% { opacity: 1; transform: translate(0px, 40px) rotate(0deg) scale(1.02); }
-            72% { opacity: 1; transform: translate(0px, -4px) rotate(0deg) scale(1); }
-            100% { opacity: 1; transform: translate(0px, -8px) rotate(0deg) scale(1); }
+            0%, 18% { opacity: 0; transform: translate(115px, -110px) rotate(14deg) scale(0.9); }
+            36% { opacity: 1; transform: translate(2px, 52px) rotate(-4deg) scale(1.02); }
+            48% { opacity: 1; transform: translate(0px, 50px) rotate(0deg) scale(1.04); }
+            84% { opacity: 1; transform: translate(0px, -6px) rotate(0deg) scale(1); }
+            100% { opacity: 1; transform: translate(0px, -10px) rotate(0deg) scale(1); }
         }
         @keyframes rescueHoverPair {
             0%, 100% { transform: translateY(0px); }
@@ -991,60 +1024,60 @@
         .angel-rescue-stage {
             transform-box: fill-box;
             transform-origin: center;
-            animation: rescueHoverPair 2.8s ease-in-out 2.0s infinite;
+            animation: rescueHoverPair 2.9s ease-in-out 3.1s infinite;
         }
         .angel-swoop-anim {
             transform-box: fill-box;
             transform-origin: center;
-            animation: angelSwoopGrab 2.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: angelSwoopGrab 3.1s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes angelWingFlutter {
             0%, 100% { transform: scaleY(1) rotate(0deg); }
-            50% { transform: scaleY(1.06) rotate(-4deg); }
+            50% { transform: scaleY(1.07) rotate(-4deg); }
         }
         .angel-wings-anim {
             transform-box: fill-box;
-            transform-origin: 18% 85%;
-            animation: angelWingFlutter 0.85s ease-in-out infinite;
+            transform-origin: 20% 85%;
+            animation: angelWingFlutter 0.9s ease-in-out infinite;
         }
         @keyframes rescuedHoistRise {
-            0% { opacity: 0.72; filter: grayscale(0.85); transform: translate(-8px, 46px) rotate(6deg) scale(0.95); }
-            28% { opacity: 0.92; filter: grayscale(0.45); transform: translate(0px, 40px) rotate(3deg) scale(0.98); }
-            72% { opacity: 1; filter: grayscale(0) drop-shadow(0 0 22px rgba(52, 211, 153, 0.85)); transform: translate(0px, -4px) rotate(-1deg) scale(1.01); }
-            100% { opacity: 1; filter: grayscale(0) drop-shadow(0 0 16px rgba(251, 191, 36, 0.6)); transform: translate(0px, -8px) rotate(0deg) scale(1); }
+            0%, 24% { opacity: 0.78; filter: grayscale(0.88); transform: translate(-8px, 58px) rotate(8deg) scale(0.94); }
+            46% { opacity: 0.95; filter: grayscale(0.5); transform: translate(0px, 50px) rotate(4deg) scale(0.98); }
+            84% { opacity: 1; filter: grayscale(0) drop-shadow(0 0 22px rgba(52, 211, 153, 0.85)); transform: translate(0px, -6px) rotate(-1deg) scale(1.01); }
+            100% { opacity: 1; filter: grayscale(0) drop-shadow(0 0 18px rgba(251, 191, 36, 0.65)); transform: translate(0px, -10px) rotate(0deg) scale(1); }
         }
         @keyframes ragdollDangleSway {
-            0%, 100% { transform: rotate(-1.6deg); }
+            0%, 100% { transform: rotate(-1.8deg); }
             50% { transform: rotate(2.2deg); }
         }
         .rescued-hoist-anim {
             transform-box: fill-box;
-            transform-origin: 50% 10%;
-            animation: rescuedHoistRise 2.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+            transform-origin: 50% 18%;
+            animation: rescuedHoistRise 3.1s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .ragdoll-dangle-sway {
             transform-box: fill-box;
-            transform-origin: 48% 12%;
-            animation: ragdollDangleSway 2.4s ease-in-out 2.0s infinite;
+            transform-origin: 48% 18%;
+            animation: ragdollDangleSway 2.5s ease-in-out 3.1s infinite;
         }
         @keyframes healSparkDrift {
-            0%, 100% { opacity: 0.25; transform: translateY(6px) scale(0.85); }
+            0%, 100% { opacity: 0.2; transform: translateY(6px) scale(0.85); }
             50% { opacity: 0.95; transform: translateY(-10px) scale(1.15); }
         }
         .heal-spark-drift {
             transform-box: fill-box;
             transform-origin: center;
-            animation: healSparkDrift 2.1s ease-in-out infinite;
+            animation: healSparkDrift 2.2s ease-in-out infinite;
         }
         @keyframes blessTouchSpark {
-            0%, 18% { opacity: 0; transform: scale(0.2) rotate(0deg); }
-            34% { opacity: 1; transform: scale(1.35) rotate(25deg); }
-            72%, 100% { opacity: 0.22; transform: scale(1.75) rotate(45deg); }
+            0%, 34% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+            48% { opacity: 1; transform: scale(1.4) rotate(25deg); }
+            78%, 100% { opacity: 0.25; transform: scale(1.85) rotate(45deg); }
         }
         .bless-spark-anim {
             transform-box: fill-box;
             transform-origin: center;
-            animation: blessTouchSpark 2.0s ease-out both;
+            animation: blessTouchSpark 3.0s ease-out both;
         }
         /* Story-Acted Multi-Character Death Choreography Stage (Victim + Gunda Logo Attacker) */
         @keyframes deadEyesHide { 0%, 60% { opacity: 1; } 66%, 100% { opacity: 0; } }
@@ -11429,151 +11462,220 @@
 
             function renderSavedReviveScene(savedPlayer) {
                 const name = (savedPlayer && savedPlayer.name) ? savedPlayer.name : 'A player';
-                const jacketColor = '#1e2433';
-                const jacketShade = '#111622';
-                const hairColor = savedPlayer?.avatar?.hairColor || '#18181b';
-                const isBald = !!savedPlayer?.avatar?.isBald;
+                const cov = state?.coverings ? {
+                    hat: !!state.coverings.hat,
+                    sunglasses: !!state.coverings.sunglasses,
+                    mask: !!state.coverings.mask
+                } : { hat: false, sunglasses: false, mask: false };
+                const survAv = {
+                    shirt: savedPlayer?.avatar?.shirt || '#475569',
+                    pants: savedPlayer?.avatar?.pants || '#1e293b',
+                    hairColor: savedPlayer?.avatar?.hairColor || '#18181b',
+                    eyeColor: savedPlayer?.avatar?.eyeColor || '#10b981',
+                    isBald: !!savedPlayer?.avatar?.isBald,
+                    beard: savedPlayer?.avatar?.beard || 'none'
+                };
+                const angelAv = {
+                    hairColor: '#fde047',
+                    eyeColor: '#38bdf8',
+                    isBald: false,
+                    beard: 'none'
+                };
 
                 return `
                     <div class="relative w-full h-full flex-1 overflow-hidden flex flex-col justify-between py-4 sm:py-6"
-                         style="background: linear-gradient(180deg, #607dc9 0%, #89a2de 46%, #a6bae8 76%, #6474a8 100%);">
-                        <!-- Anime Azure Sky + Heavenly Light Shafts + Distant Skyline -->
+                         style="background: radial-gradient(circle at 52% 28%, rgba(254, 240, 138, 0.14) 0%, rgba(16, 185, 129, 0.10) 28%, #070b15 62%, #020308 100%);">
+                        <!-- Dark Midnight Forest & Log Cabin Backdrop with Light Radiating Outward From Angel -->
                         <svg viewBox="0 0 800 460" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
                             <defs>
-                                <linearGradient id="angelSkyGrad" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#5d79c4"/>
-                                    <stop offset="52%" stop-color="#87a2e0"/>
-                                    <stop offset="100%" stop-color="#9cb2e3"/>
+                                <radialGradient id="angelHaloLight" cx="50%" cy="29%" r="54%">
+                                    <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.62"/>
+                                    <stop offset="22%" stop-color="#fde68a" stop-opacity="0.30"/>
+                                    <stop offset="50%" stop-color="#34d399" stop-opacity="0.12"/>
+                                    <stop offset="100%" stop-color="#02040a" stop-opacity="0"/>
+                                </radialGradient>
+                                <linearGradient id="angelRayGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+                                    <stop offset="0%" stop-color="#fef9c3" stop-opacity="0"/>
+                                    <stop offset="18%" stop-color="#fef9c3" stop-opacity="0.28"/>
+                                    <stop offset="65%" stop-color="#34d399" stop-opacity="0.09"/>
+                                    <stop offset="100%" stop-color="#02040a" stop-opacity="0"/>
                                 </linearGradient>
-                                <linearGradient id="angelBeamGrad" x1="0.55" y1="0" x2="0.45" y2="1">
-                                    <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.48"/>
-                                    <stop offset="55%" stop-color="#fde68a" stop-opacity="0.16"/>
-                                    <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+                                <linearGradient id="darkNightSky" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#02040a"/>
+                                    <stop offset="62%" stop-color="#070d1b"/>
+                                    <stop offset="100%" stop-color="#0b1322"/>
                                 </linearGradient>
-                                <linearGradient id="skylineFar" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#7c8db8"/>
-                                    <stop offset="100%" stop-color="#556183"/>
+                                <linearGradient id="cabinWall" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#4a2c1a"/>
+                                    <stop offset="100%" stop-color="#221209"/>
                                 </linearGradient>
                             </defs>
-                            <rect width="800" height="460" fill="url(#angelSkyGrad)"/>
-                            <!-- Divine Light Beams -->
-                            <polygon points="360,-20 560,-20 640,460 220,460" fill="url(#angelBeamGrad)"/>
-                            <polygon points="415,-20 510,-20 535,460 320,460" fill="url(#angelBeamGrad)" opacity="0.75"/>
 
-                            <!-- Distant City / Rooftop Skyline Below the Airborne Rescue -->
-                            <g fill="url(#skylineFar)" opacity="0.88">
-                                <rect x="12" y="255" width="76" height="205" rx="2"/>
-                                <rect x="18" y="242" width="38" height="13"/>
-                                <rect x="96" y="285" width="92" height="175" rx="2"/>
-                                <rect x="196" y="272" width="68" height="188" rx="2"/>
-                                <rect x="282" y="305" width="110" height="155" rx="2"/>
-                                <rect x="410" y="268" width="98" height="192" rx="2"/>
-                                <rect x="524" y="232" width="122" height="228" rx="2"/>
-                                <rect x="658" y="258" width="118" height="202" rx="2"/>
+                            <!-- Pitch-Dark Midnight Sky & Subtle Stars -->
+                            <rect width="800" height="460" fill="url(#darkNightSky)"/>
+                            <g fill="#cbd5e1" opacity="0.45">
+                                <circle cx="58" cy="48" r="1.2"/><circle cx="132" cy="74" r="1.5"/><circle cx="215" cy="36" r="1"/>
+                                <circle cx="612" cy="52" r="1.4"/><circle cx="694" cy="84" r="1.1"/><circle cx="748" cy="42" r="1.6"/>
+                                <circle cx="94" cy="130" r="1"/><circle cx="722" cy="144" r="1.2"/>
                             </g>
-                            <!-- Closer Highlighted Buildings & Rooftop Ledge -->
-                            <g fill="#47516e">
-                                <rect x="0" y="335" width="145" height="125"/>
-                                <rect x="245" y="346" width="165" height="114"/>
-                                <rect x="550" y="318" width="250" height="142"/>
+
+                            <!-- Dense Dark Pine Ridge Keeping Outer Forest Dark -->
+                            <g fill="#0a111d">
+                                <polygon points="-10,390 28,236 68,390"/>
+                                <polygon points="44,390 86,210 130,390"/>
+                                <polygon points="104,390 144,250 186,390"/>
+                                <polygon points="164,390 202,272 242,390"/>
+                                <polygon points="546,390 584,262 624,390"/>
+                                <polygon points="602,390 644,218 688,390"/>
+                                <polygon points="664,390 710,240 756,390"/>
+                                <polygon points="730,390 772,208 814,390"/>
                             </g>
-                            <!-- Architectural Window Stripes & Rooftop Trim -->
-                            <g fill="#cbd5e1" opacity="0.34">
-                                <rect x="260" y="362" width="135" height="8" rx="1"/>
-                                <rect x="260" y="378" width="135" height="8" rx="1"/>
-                                <rect x="572" y="336" width="190" height="10" rx="1"/>
-                                <rect x="572" y="354" width="190" height="10" rx="1"/>
-                                <rect x="572" y="372" width="190" height="10" rx="1"/>
+
+                            <!-- Soft Feathered Celestial Radiance Erupting Outward From the Angel -->
+                            <g class="angel-radiate-glow">
+                                <ellipse cx="404" cy="132" rx="310" ry="205" fill="url(#angelHaloLight)"/>
+                                <polygon points="404,48 565,445 245,445" fill="url(#angelRayGrad)"/>
+                                <polygon points="404,58 492,435 316,435" fill="url(#angelRayGrad)" opacity="0.85"/>
                             </g>
-                            <rect x="0" y="424" width="800" height="36" fill="#2e3447"/>
-                            <rect x="0" y="421" width="800" height="5" fill="#7c87a6" opacity="0.7"/>
+
+                            <!-- Timber Log Cabin Resting Clearly in the Dark Forest Clearing -->
+                            <g transform="translate(284, 294)">
+                                <rect x="172" y="-12" width="24" height="54" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+                                <ellipse cx="186" cy="-24" rx="13" ry="6" fill="#475569" opacity="0.25"/>
+                                <rect x="24" y="42" width="194" height="92" fill="url(#cabinWall)" stroke="#120904" stroke-width="2"/>
+                                <g stroke="#1c0f08" stroke-width="1.6" opacity="0.65">
+                                    <line x1="24" y1="60" x2="218" y2="60"/><line x1="24" y1="78" x2="218" y2="78"/>
+                                    <line x1="24" y1="96" x2="218" y2="96"/><line x1="24" y1="114" x2="218" y2="114"/>
+                                </g>
+                                <!-- Sloped Cabin Roof Catching Golden Rim Light From Angel Overhead -->
+                                <polygon points="8,46 121,-6 234,46 220,54 121,10 22,54" fill="#1b2232" stroke="#090d16" stroke-width="2"/>
+                                <polyline points="12,45 121,-6 230,45" fill="none" stroke="#fde68a" stroke-width="2" opacity="0.58"/>
+                                <!-- Glowing Warm Cabin Windows & Wooden Door -->
+                                <rect x="44" y="64" width="38" height="30" rx="2" fill="#f59e0b" opacity="0.62" stroke="#1c0f08" stroke-width="2"/>
+                                <line x1="63" y1="64" x2="63" y2="94" stroke="#1c0f08" stroke-width="2"/>
+                                <line x1="44" y1="79" x2="82" y2="79" stroke="#1c0f08" stroke-width="2"/>
+                                <rect x="160" y="64" width="38" height="30" rx="2" fill="#f59e0b" opacity="0.56" stroke="#1c0f08" stroke-width="2"/>
+                                <line x1="179" y1="64" x2="179" y2="94" stroke="#1c0f08" stroke-width="2"/>
+                                <line x1="160" y1="79" x2="198" y2="79" stroke="#1c0f08" stroke-width="2"/>
+                                <rect x="105" y="74" width="34" height="60" rx="2" fill="#2c190e" stroke="#140a05" stroke-width="2"/>
+                                <circle cx="132" cy="105" r="2.2" fill="#fbbf24"/>
+                            </g>
+
+                            <!-- Foreground Dark Pine Silhouettes Framing the Dark Woods -->
+                            <g fill="#04070e">
+                                <polygon points="-24,460 36,144 98,460"/>
+                                <polygon points="32,460 100,188 172,460"/>
+                                <polygon points="626,460 694,180 764,460"/>
+                                <polygon points="704,460 768,136 836,460"/>
+                            </g>
+                            <rect x="0" y="424" width="800" height="40" fill="#04070e"/>
+                            <ellipse cx="406" cy="426" rx="185" ry="12" fill="#34d399" opacity="0.14"/>
                         </svg>
 
+                        <!-- Suspense Darkening Veil That Parts as Angel Light Ignites -->
+                        <div class="suspense-dark-veil absolute inset-0 pointer-events-none bg-zinc-950/85 z-[1]"></div>
+
                         <div class="relative z-10 px-6 flex items-center justify-between">
-                            <span class="px-3.5 py-1 rounded-full bg-zinc-950/60 border border-emerald-400/50 text-xs sm:text-sm font-black uppercase tracking-[0.22em] text-emerald-300 shadow">
+                            <span class="px-3.5 py-1 rounded-full bg-zinc-950/80 border border-emerald-400/50 text-xs sm:text-sm font-black uppercase tracking-[0.22em] text-emerald-300 shadow">
                                 🩺 Night Report • Saved
                             </span>
-                            <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/60 text-xs font-extrabold text-amber-100 backdrop-blur-sm">
-                                👼 Divine Airlift
+                            <span class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/50 text-xs font-extrabold text-amber-100 backdrop-blur-sm">
+                                👼 Forest Airlift
                             </span>
                         </div>
 
-                        <!-- Center Stage: Angel Hoisting Saved Player by Back Jacket Collar High Above Skyline -->
-                        <div class="relative z-10 my-auto w-full flex flex-col items-center justify-center gap-2">
-                            <svg viewBox="0 0 420 330" class="w-full max-w-xl h-60 sm:h-72 mx-auto overflow-visible drop-shadow-[0_14px_28px_rgba(0,0,0,0.55)]"
-                                 aria-label="Guardian angel swooping down and hoisting wounded player high above the skyline by their jacket collar">
+                        <!-- Center Stage: Exact Game-Style Rescued Player & Game-Style Angel Gripping Collar Seamlessly -->
+                        <div class="relative z-10 my-auto w-full flex flex-col items-center justify-center gap-1.5">
+                            <svg viewBox="0 0 420 290" class="w-full max-w-xl h-56 sm:h-68 mx-auto overflow-visible drop-shadow-[0_14px_28px_rgba(0,0,0,0.75)]"
+                                 aria-label="Guardian angel radiating light over the dark cabin woods, hoisting our player avatar up by the jacket collar">
                                 <defs>
-                                    <radialGradient id="touchAura" cx="50%" cy="50%" r="50%">
-                                        <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.98"/>
-                                        <stop offset="45%" stop-color="#34d399" stop-opacity="0.68"/>
+                                    <radialGradient id="angelPointAura" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.92"/>
+                                        <stop offset="35%" stop-color="#fde68a" stop-opacity="0.48"/>
+                                        <stop offset="68%" stop-color="#34d399" stop-opacity="0.22"/>
                                         <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
                                     </radialGradient>
-                                    <linearGradient id="angelSweater" x1="0" y1="0" x2="1" y2="1">
-                                        <stop offset="0%" stop-color="#ffffff"/>
-                                        <stop offset="100%" stop-color="#d8dee9"/>
+                                    <radialGradient id="touchAura" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.98"/>
+                                        <stop offset="45%" stop-color="#34d399" stop-opacity="0.72"/>
+                                        <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+                                    </radialGradient>
+                                    <linearGradient id="revSurvSkin" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#fde6d2"/>
+                                        <stop offset="100%" stop-color="#f2be99"/>
                                     </linearGradient>
-                                    <linearGradient id="wingWhite" x1="0" y1="0" x2="1" y2="1">
+                                    <linearGradient id="revAngelSkin" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#fff1e6"/>
+                                        <stop offset="100%" stop-color="#f5cba7"/>
+                                    </linearGradient>
+                                    <linearGradient id="angelRobe" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="0%" stop-color="#ffffff"/>
-                                        <stop offset="70%" stop-color="#f1f5f9"/>
                                         <stop offset="100%" stop-color="#cbd5e1"/>
                                     </linearGradient>
-                                    <linearGradient id="skinWarm" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stop-color="#fde6d2"/>
-                                        <stop offset="100%" stop-color="#f0b995"/>
+                                    <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#ffffff"/>
+                                        <stop offset="100%" stop-color="#fde68a"/>
                                     </linearGradient>
                                 </defs>
 
+                                <!-- Initial Danger Ring on Dark Forest Ground Before Rescue -->
+                                <ellipse cx="195" cy="248" rx="56" ry="12" fill="none" stroke="#ef4444" stroke-width="2.5" class="danger-pulse-ring"/>
+
                                 <!-- Gentle Ambient Healing Sparkles Around Airlift -->
                                 <g class="heal-spark-drift" fill="#fef08a">
-                                    <circle cx="96" cy="112" r="2.8"/>
-                                    <circle cx="315" cy="95" r="3.2"/>
-                                    <circle cx="118" cy="245" r="2.5" fill="#6ee7b7"/>
-                                    <circle cx="298" cy="215" r="3" fill="#6ee7b7"/>
+                                    <circle cx="98" cy="108" r="2.8"/>
+                                    <circle cx="316" cy="92" r="3.2"/>
+                                    <circle cx="116" cy="228" r="2.5" fill="#6ee7b7"/>
+                                    <circle cx="302" cy="208" r="3" fill="#6ee7b7"/>
                                     <polygon points="304,132 307,140 315,143 307,146 304,154 301,146 293,143 301,140" fill="#fef08a"/>
-                                    <polygon points="108,166 110,172 116,174 110,176 108,182 106,176 100,174 106,172" fill="#a7f3d0"/>
+                                    <polygon points="108,164 110,170 116,172 110,174 108,180 106,174 100,172 106,170" fill="#a7f3d0"/>
                                 </g>
 
                                 <g class="angel-rescue-stage">
-                                    <!-- LIFTED / SAVED PLAYER (Dangling Limply Below Angel's Grip, Arched Back like Reference) -->
+                                    <!-- Radiant Light Aura Centered Directly on the Angel -->
+                                    <g class="angel-radiate-glow">
+                                        <circle cx="212" cy="96" r="145" fill="url(#angelPointAura)"/>
+                                    </g>
+
+                                    <!-- LIFTED / SAVED GAME AVATAR (Back Collar Peak Computed Exactly at (197, 175)) -->
                                     <g class="rescued-hoist-anim">
                                         <g class="ragdoll-dangle-sway">
-                                            <!-- Limp Boots & Bent Legs Dangling Downward -->
-                                            <path d="M225 222 L254 275 L270 268 L244 214 Z" fill="${jacketShade}" stroke="#0f172a" stroke-width="1.4"/>
-                                            <path d="M212 228 L238 282 L254 276 L232 220 Z" fill="${jacketColor}" stroke="#0f172a" stroke-width="1.4"/>
-                                            <!-- Brown Boots at Bottom -->
-                                            <path d="M250 273 L271 267 L276 280 Q268 292 246 294 Q242 288 250 273 Z" fill="#784b26" stroke="#29180c" stroke-width="1.5"/>
-                                            <path d="M234 279 L256 274 L261 288 Q252 302 230 304 Q226 296 234 279 Z" fill="#925e31" stroke="#29180c" stroke-width="1.5"/>
-                                            <path d="M232 299 Q245 299 258 287" fill="none" stroke="#1c1108" stroke-width="2.5"/>
-
-                                            <!-- Arched Jacket / Torso Held Up by Upper Back Collar -->
-                                            <path d="M135 198 C145 156, 178 148, 198 156 L248 214 C242 228, 224 234, 208 228 L175 192 L152 218 Z"
-                                                  fill="${jacketColor}" stroke="#090d16" stroke-width="1.8"/>
-                                            <!-- Scruff / Pinched Jacket Fabric Tugged Up Into Angel's Fist -->
-                                            <polygon points="164,158 176,144 190,156" fill="${jacketColor}" stroke="#090d16" stroke-width="1.5"/>
-                                            <!-- Red Attack Scratch Streak Along Shoulder & Sleeve (Medic Save Evidence!) -->
-                                            <path d="M148 184 Q158 186 164 196 L154 202 Q146 196 144 188 Z" fill="#b91c1c" opacity="0.88"/>
-                                            <path d="M138 210 Q145 212 148 222 L140 226 Q135 220 134 212 Z" fill="#dc2626" opacity="0.82"/>
-
-                                            <!-- Limply Hanging Arms & Hands Reaching Toward Ground -->
-                                            <path d="M145 198 L138 256 L152 258 L161 206 Z" fill="${jacketShade}" stroke="#090d16" stroke-width="1.4"/>
-                                            <path d="M158 205 L164 252 L177 251 L172 204 Z" fill="${jacketColor}" stroke="#090d16" stroke-width="1.4"/>
-                                            <path d="M139 256 C136 266, 144 274, 150 268 C153 272, 157 265, 152 256 Z" fill="url(#skinWarm)" stroke="#9a6b4c" stroke-width="1"/>
-                                            <path d="M164 251 C163 262, 171 268, 176 262 C179 266, 182 258, 176 250 Z" fill="url(#skinWarm)" stroke="#9a6b4c" stroke-width="1"/>
-
-                                            <!-- Limply Hanging Head (Uses Player's Real Hair Color) -->
-                                            <g transform="translate(132, 198) rotate(32)">
-                                                <ellipse cx="0" cy="0" rx="15" ry="16" fill="url(#skinWarm)" stroke="#472e1e" stroke-width="1.3"/>
-                                                ${isBald ? '' : `
-                                                    <path d="M-16 -4 C-18 -18, -4 -24, 6 -20 L14 -26 L12 -15 L22 -18 L14 -8 L20 -2 L10 0 C2 -9, -10 -7, -14 4 Z"
-                                                          fill="${hairColor}" stroke="#09090b" stroke-width="1.2"/>
-                                                `}
-                                                <path d="M-6 4 Q-2 6 2 4" fill="none" stroke="#3f2818" stroke-width="1.6" stroke-linecap="round"/>
+                                            <g transform="translate(122, 192) rotate(-58) scale(1.18)">
+                                                <!-- Hanging Legs & Game Sneakers -->
+                                                <path d="M38 89 L49 89 L44 114 L33 113 Z" fill="${survAv.pants}"/>
+                                                <path d="M56 89 L67 89 L64 114 L53 113 Z" fill="${survAv.pants}"/>
+                                                <path d="M31 112 L44 112 L44 117 Q36 118 30 116 Z" fill="#18181b" stroke="#52525b" stroke-width="0.9"/>
+                                                <path d="M53 112 L66 112 Q67 116 61 117 L53 117 Z" fill="#18181b" stroke="#52525b" stroke-width="0.9"/>
+                                                <line x1="32" y1="116" x2="44" y2="116" stroke="#e4e4e7" stroke-width="1.2"/>
+                                                <line x1="53" y1="116" x2="65" y2="116" stroke="#e4e4e7" stroke-width="1.2"/>
+                                                <!-- Standard Game Layered Jacket, Lapels & Gold Belt Buckle -->
+                                                <path d="M29 66 C29 57, 77 57, 77 66 L74 90 L32 90 Z" fill="${survAv.shirt}"/>
+                                                <path d="M45 60 L53 77 L61 60 Z" fill="#18181b"/>
+                                                <path d="M40 59 L49 76 L45 78 L36 62 Z" fill="#ffffff" opacity="0.18"/>
+                                                <path d="M66 59 L57 76 L61 78 L70 62 Z" fill="#ffffff" opacity="0.18"/>
+                                                <rect x="32.5" y="86" width="41" height="4" rx="1.2" fill="#09090b"/>
+                                                <rect x="49.5" y="85.5" width="7" height="5" rx="1" fill="#fbbf24"/>
+                                                <!-- Pinched Scruff / Back Collar Pulled Up Into Angel's Grip at (46, 46) -> World (197, 175) -->
+                                                <polygon points="34,62 46,46 56,60" fill="${survAv.shirt}" stroke="#09090b" stroke-width="1.2"/>
+                                                <!-- Red Night Attack Marks Near Shoulder -->
+                                                <path d="M34 66 L44 74 L39 78 L31 71 Z" fill="#dc2626" opacity="0.9"/>
+                                                <!-- Limply Drooping Arms & Hands -->
+                                                <path d="M31 64 L10 76" stroke="${survAv.shirt}" stroke-width="9" stroke-linecap="round"/>
+                                                <circle cx="8" cy="77" r="4.3" fill="#fde6d2"/>
+                                                <path d="M75 64 L61 88" stroke="${survAv.shirt}" stroke-width="9" stroke-linecap="round"/>
+                                                <circle cx="60" cy="90" r="4.3" fill="#fde6d2"/>
+                                                <!-- Neck & Exact Game Avatar Head -->
+                                                <rect x="47" y="51" width="12" height="12" rx="4" fill="#eab38f"/>
+                                                <path d="M47 54 Q53 58 59 54" fill="none" stroke="#c2835a" stroke-width="1.3"/>
+                                                <g transform="translate(0, 2) rotate(18 53 38)">
+                                                    ${renderAvatarHeadSVG(survAv, 'revSurvSkin', cov, false, false, true)}
+                                                </g>
                                             </g>
                                         </g>
                                     </g>
 
-                                    <!-- COLLAR GRAB CONTACT FLASH -->
-                                    <g transform="translate(176, 144)">
+                                    <!-- COLLAR GRAB CONTACT FLASH AT EXACT PINCH POINT (197, 175) -->
+                                    <g transform="translate(197, 175)">
                                         <g class="bless-spark-anim">
                                             <circle cx="0" cy="0" r="28" fill="url(#touchAura)"/>
                                             <polygon points="0,-22 5,-5 22,0 5,5 0,22 -5,5 -22,0 -5,-5" fill="#fef9c3"/>
@@ -11581,50 +11683,50 @@
                                         </g>
                                     </g>
 
-                                    <!-- GUARDIAN ANGEL SWOOPING ABOVE & HOISTING BY COLLAR (Exact Reference Silhouette!) -->
+                                    <!-- GUARDIAN ANGEL (Exact Game Avatar Design + Swept Wings Behind Shoulders + Hand on (197, 175)) -->
                                     <g class="angel-swoop-anim">
-                                        <!-- Tall Upright Feathered Angel Wings Pointing High Above -->
-                                        <g class="angel-wings-anim">
-                                            <path d="M222 86 C214 44, 218 -10, 238 -36 C244 -14, 240 24, 236 58 C246 22, 258 -14, 274 -28 C274 2, 260 44, 242 84 Z"
-                                                  fill="url(#wingWhite)" stroke="#94a3b8" stroke-width="1.6"/>
-                                            <path d="M227 56 Q232 22 238 -14" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
-                                            <path d="M236 68 Q250 34 266 -4" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
-                                            <circle cx="225" cy="84" r="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
-                                        </g>
+                                        <g transform="translate(158, 42) rotate(-26) scale(1.12)">
+                                            <!-- Tall Upright Feathered Wings Sweeping Behind Back Away From Halo -->
+                                            <g class="angel-wings-anim">
+                                                <path d="M58 64 C78 16, 108 -18, 128 -26 C126 -2, 114 34, 96 60 C116 32, 138 4, 152 -2 C142 26, 114 60, 74 78 Z"
+                                                      fill="url(#wingGrad)" stroke="#fbbf24" stroke-width="1.6"/>
+                                                <path d="M68 62 Q96 22 122 -14" fill="none" stroke="#fef08a" stroke-width="1.4"/>
+                                                <path d="M76 68 Q112 34 144 6" fill="none" stroke="#fef08a" stroke-width="1.4"/>
+                                            </g>
 
-                                        <!-- Angel Legs & Boots Floating Bent Behind -->
-                                        <path d="M244 108 L266 136 L256 164 L268 168 L284 132 L262 100 Z" fill="#3f3f46" stroke="#18181b" stroke-width="1.4"/>
-                                        <path d="M254 106 L278 130 L272 158 L286 160 L296 126 L274 96 Z" fill="#52525b" stroke="#18181b" stroke-width="1.4"/>
-                                        <!-- Angel White & Taupe Heeled Boots -->
-                                        <path d="M255 162 L271 165 L278 184 L250 182 Z" fill="#a89f91" stroke="#3f3f46" stroke-width="1.3"/>
-                                        <path d="M270 155 L288 158 L292 177 L265 174 Z" fill="#f8fafc" stroke="#64748b" stroke-width="1.3"/>
+                                            <!-- Floating Bent Legs & Boots Behind -->
+                                            <path d="M58 88 L76 106 L72 126 L62 124 L66 107 L50 92 Z" fill="#3f3f46" stroke="#18181b" stroke-width="1.2"/>
+                                            <path d="M68 85 L88 100 L86 120 L76 119 L78 103 L60 90 Z" fill="#52525b" stroke="#18181b" stroke-width="1.2"/>
+                                            <path d="M61 122 L73 124 L76 134 L59 132 Z" fill="#a89f91" stroke="#3f3f46" stroke-width="1.2"/>
+                                            <path d="M75 117 L88 119 L91 129 L74 127 Z" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
 
-                                        <!-- Angel Reaching Arm Gripping Straight Down to Jacket Collar Peak -->
-                                        <path d="M204 82 L182 114 L173 142 L183 144 L196 118 L216 90 Z"
-                                              fill="url(#angelSweater)" stroke="#cbd5e1" stroke-width="1.5"/>
-                                        <circle cx="176" cy="144" r="5.5" fill="url(#skinWarm)" stroke="#fef08a" stroke-width="1.5"/>
+                                            <!-- Angel White Robe Jacket & Golden Sash -->
+                                            <path d="M29 66 C29 56, 77 56, 77 66 L82 96 Q53 102 24 96 Z" fill="url(#angelRobe)" stroke="#e2e8f0" stroke-width="1.4"/>
+                                            <path d="M44 59 L53 82 L62 59" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
+                                            <rect x="30" y="82" width="46" height="4.5" rx="2" fill="#fbbf24"/>
 
-                                        <!-- Angel Oversized White Sweater / Cape Leaning Horizontally -->
-                                        <path d="M196 68 C210 56, 250 56, 272 72 C280 84, 280 104, 266 112 L226 110 L214 96 L194 84 Z"
-                                              fill="url(#angelSweater)" stroke="#cbd5e1" stroke-width="1.6"/>
-                                        <path d="M204 72 C220 78, 240 86, 250 102" fill="none" stroke="#e2e8f0" stroke-width="1.6"/>
-                                        <rect x="228" y="106" width="38" height="6" rx="2" fill="#e2e8f0"/>
+                                            <!-- Reaching White Arm Gripping Exact World Collar Pinch (197, 175) = Local (-21, 122) -->
+                                            <path d="M32 66 L6 96 L-19 120" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+                                            <path d="M32 66 L6 96 L-19 120" fill="none" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
+                                            <circle cx="-21" cy="122" r="5.5" fill="#fde6d2" stroke="#fef08a" stroke-width="1.5"/>
 
-                                        <!-- Angel Head Looking Down + Blonde Hair + Glowing Golden Halo -->
-                                        <g transform="translate(184, 62) rotate(-14)">
-                                            <circle cx="0" cy="4" r="14" fill="url(#skinWarm)" stroke="#94a3b8" stroke-width="1.2"/>
-                                            <path d="M-15 2 C-16 -14, 0 -18, 12 -10 L10 14 C2 16, -2 12, -2 2 C-8 0, -12 4, -15 2 Z"
-                                                  fill="#fde68a" stroke="#ca8a04" stroke-width="1.3"/>
-                                            <ellipse cx="-2" cy="-21" rx="18" ry="4.5" fill="none" stroke="#fbbf24" stroke-width="3"/>
-                                            <ellipse cx="-2" cy="-21" rx="18" ry="4.5" fill="none" stroke="#fef9c3" stroke-width="1.5"/>
+                                            <!-- Neck & Exact Game Avatar Head + Halo -->
+                                            <rect x="47" y="51" width="12" height="12" rx="4" fill="#eab38f"/>
+                                            <path d="M47 54 Q53 58 59 54" fill="none" stroke="#c2835a" stroke-width="1.3"/>
+                                            <g transform="translate(0, 0) rotate(14 53 38)">
+                                                ${renderAvatarHeadSVG(angelAv, 'revAngelSkin', { hat: false, sunglasses: false, mask: false })}
+                                                <ellipse cx="53" cy="9" rx="18" ry="4.5" fill="none" stroke="#fbbf24" stroke-width="2.8"/>
+                                                <ellipse cx="53" cy="9" rx="18" ry="4.5" fill="none" stroke="#fef08a" stroke-width="1.2"/>
+                                            </g>
                                         </g>
                                     </g>
                                 </g>
                             </svg>
 
-                            <!-- Screen-Wide Sweeping Banner ("Blessssseed") -->
+                            <!-- Screen-Wide Sweeping Banner ("Blessssseed" timed to collar-hoist climax) -->
                             <div class="w-full overflow-hidden py-1">
-                                <div class="comic-sweep-anim w-[108%] -ml-[4%] bg-gradient-to-r from-emerald-500 via-amber-300 to-emerald-500 border-y-4 border-zinc-950 py-2 sm:py-3 shadow-[0_10px_0_#09090b]">
+                                <div class="comic-sweep-anim w-[108%] -ml-[4%] bg-gradient-to-r from-emerald-500 via-amber-300 to-emerald-500 border-y-4 border-zinc-950 py-2 sm:py-3 shadow-[0_10px_0_#09090b]"
+                                     style="animation-delay: 1.55s;">
                                     <div class="comic-word-stroke text-center text-3xl sm:text-5xl font-black italic uppercase tracking-wider text-white px-4">
                                         Blessssseed
                                     </div>
@@ -11633,8 +11735,8 @@
                         </div>
 
                         <div class="relative z-10 px-4 sm:px-6 text-center space-y-2 max-w-2xl mx-auto w-full">
-                            <div class="inline-block px-4 py-1.5 rounded-full bg-zinc-950/65 border border-emerald-400/40 text-sm sm:text-base font-bold text-emerald-100 drop-shadow backdrop-blur-sm">
-                                ${esc(name)} was attacked in the night — airlifted &amp; saved by a Medic!
+                            <div class="inline-block px-4 py-1.5 rounded-full bg-zinc-950/75 border border-emerald-400/45 text-sm sm:text-base font-bold text-emerald-100 drop-shadow backdrop-blur-sm">
+                                ${esc(name)} was attacked in the dark forest — saved by a Medic!
                             </div>
                             ${state?.morningReveal?.story ? CctvCaptionController.renderBoxHtml('border-emerald-400/35') : ''}
                         </div>
