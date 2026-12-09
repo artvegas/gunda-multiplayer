@@ -10,20 +10,38 @@ const storiesMod = require('../stories');
 const { REPO_ROOT } = require('./helpers');
 
 function assertConfigBounds() {
-    // 1. Default Broadcast normalization enforces botMode=false and humanRole=random
-    const bCfg = serverMod.normalizeConfig({
+    // 1. Broadcast Mode allows enabling AI bots OR playing phones-only
+    const bBotsCfg = serverMod.normalizeConfig({
         broadcastMode: true,
         botMode: true,
-        humanRole: 'gunda',
+        humanRole: 'detective',
         gundaCount: 2,
         detectiveCount: 2,
         medicCount: 1,
         totalPlayers: 10
     }, 10);
-    assert.strictEqual(bCfg.broadcastMode, true);
-    assert.strictEqual(bCfg.botMode, false, 'Broadcast Mode must disable bots');
-    assert.strictEqual(bCfg.humanRole, 'random', 'Broadcast Mode must force random roles');
-    assert.strictEqual(bCfg.totalPlayers, 10);
+    assert.strictEqual(bBotsCfg.broadcastMode, true);
+    assert.strictEqual(bBotsCfg.botMode, true, 'Broadcast Mode must support AI bots');
+    assert.strictEqual(bBotsCfg.humanRole, 'detective', 'Broadcast Mode + bots preserves solo phone role preference');
+    assert.strictEqual(bBotsCfg.totalPlayers, 10);
+
+    // Syncing bots on an empty Broadcast+Bots lobby fills seats cleanly up to totalPlayers
+    const fakeRoom = { lobby: [], config: bBotsCfg };
+    serverMod.syncBotsInLobby(fakeRoom);
+    assert.strictEqual(fakeRoom.lobby.length, 10, 'syncBotsInLobby should fill 10 AI bots when 0 humans joined');
+    assert.strictEqual(serverMod.validateRoomStart(fakeRoom).ok, true, 'Broadcast+Bots lobby should validate start ready');
+
+    // Broadcast Phones-Only preserves botMode=false
+    const bPhonesOnly = serverMod.normalizeConfig({
+        broadcastMode: true,
+        botMode: false,
+        gundaCount: 2,
+        detectiveCount: 2,
+        medicCount: 1,
+        totalPlayers: 10
+    }, 10);
+    assert.strictEqual(bPhonesOnly.broadcastMode, true);
+    assert.strictEqual(bPhonesOnly.botMode, false);
 
     // 2. Role caps allow up to 6 each and clamp totalPlayers up to 20
     const maxed = serverMod.normalizeConfig({

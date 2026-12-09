@@ -338,11 +338,12 @@ module.exports = function registerDebuggerRoutes(ctx) {
             const maxPlayers = constants.MAX_ROOM_PLAYERS || 20;
             const broadcastMode = Boolean(body.broadcastMode);
             const totalPlayers = Math.max(5, Math.min(maxPlayers, parseInt(body.totalPlayers, 10) || 6));
-            // Broadcast Mode has no AI bots: every player joins as a human device alongside a dedicated TV Broadcast host
+            // Broadcast Mode defaults to full human phones, or fills open seats with AI bots if fewer humans specified
+            const hasExplicitHumans = body.humanSeatCount !== undefined && body.humanSeatCount !== null && body.humanSeatCount !== '';
             const humanSeatCount = broadcastMode
-                ? totalPlayers
+                ? (hasExplicitHumans ? Math.max(0, Math.min(totalPlayers, parseInt(body.humanSeatCount, 10) || 0)) : totalPlayers)
                 : Math.max(1, Math.min(Math.min(8, totalPlayers), parseInt(body.humanSeatCount, 10) || 4));
-            const maxPanePhones = broadcastMode ? totalPlayers : humanSeatCount;
+            const maxPanePhones = humanSeatCount;
             const forcedRoles = Array.isArray(body.forcedRoles) ? body.forcedRoles.slice(0, totalPlayers) : [];
 
             const roleCounts = {
@@ -389,7 +390,7 @@ module.exports = function registerDebuggerRoutes(ctx) {
                 weaponRevealRound: body.weaponRevealRound === 0 || body.weaponRevealRound === '0' ? 0 : (parseInt(body.weaponRevealRound, 10) || 3),
                 aiNarrationEnabled: body.aiNarrationEnabled !== false,
                 broadcastMode,
-                botMode: !broadcastMode && totalPlayers > humanSeatCount,
+                botMode: Boolean(body.botMode) || totalPlayers > humanSeatCount,
                 totalPlayers,
                 humanRole: 'random',
                 abilities: body.abilities && typeof body.abilities === 'object' ? body.abilities : undefined,
@@ -427,7 +428,7 @@ module.exports = function registerDebuggerRoutes(ctx) {
                 updatedAt: Date.now()
             };
 
-            if (!broadcastMode && totalPlayers > humanSeatCount) {
+            if (config.botMode || totalPlayers > humanSeatCount) {
                 helpers.syncBotsInLobby(room);
             }
 

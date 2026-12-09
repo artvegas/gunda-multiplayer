@@ -2574,7 +2574,7 @@
                     <div id="setup-bots-extra" class="hidden grid grid-cols-2 gap-2 sm:gap-2.5">
                         <div class="field-open px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl flex items-center justify-between gap-1.5">
                             <div class="w-full min-w-0">
-                                <label for="input-human-role-btn" class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-violet-300 truncate">Your Role (Solo)</label>
+                                <label id="setup-human-role-label" for="input-human-role-btn" class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-violet-300 truncate">Your Role (Solo)</label>
                                 <select id="input-human-role" class="sr-only" tabindex="-1" aria-hidden="true">
                                     <option value="random" selected>Random Role</option>
                                     <option value="detective">Detective</option>
@@ -14853,14 +14853,16 @@
 
                 const isBroadcast = !!$('input-broadcast-mode')?.checked;
                 const botChk = $('input-bot-mode');
-                if ($('setup-bot-mode-wrap')) $('setup-bot-mode-wrap').classList.toggle('hidden', isBroadcast);
-                if (isBroadcast && botChk) {
-                    botChk.checked = false;
-                }
-                const isBots = !isBroadcast && !!botChk?.checked;
+                if ($('setup-bot-mode-wrap')) $('setup-bot-mode-wrap').classList.remove('hidden');
+                const isBots = !!botChk?.checked;
                 if ($('setup-bots-extra')) $('setup-bots-extra').classList.toggle('hidden', !isBots);
+                if ($('setup-human-role-label')) {
+                    $('setup-human-role-label').textContent = isBroadcast ? '1-Phone Solo Role' : 'Your Role (Solo)';
+                }
                 if ($('setup-create-mode-pill')) {
-                    $('setup-create-mode-pill').textContent = isBroadcast ? '📺 Broadcast Screen' : (isBots ? 'Bots + Friends' : 'Humans Only');
+                    $('setup-create-mode-pill').textContent = (isBroadcast && isBots)
+                        ? '📺 Broadcast + AI Bots'
+                        : (isBroadcast ? '📺 Broadcast Screen' : (isBots ? 'Bots + Friends' : 'Humans Only'));
                     $('setup-create-mode-pill').className = isBroadcast
                         ? 'text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-amber-300'
                         : (isBots
@@ -14929,7 +14931,9 @@
 
                 if (summaryEl) {
                     const wrTxt = formatWeaponRevealLabel(weaponRev);
-                    summaryEl.textContent = isBroadcast
+                    summaryEl.textContent = (isBroadcast && isBots)
+                        ? `Broadcast + AI Bots: ${totalPlayers} total seats (TV displays screen; phones & AI bots fill the table!) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
+                        : isBroadcast
                         ? `Broadcast Mode: This screen displays animations & results publicly; ${minPlayers}–20 players join from phones/browsers • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
                         : isBots
                             ? `${totalPlayers} total seats (AI bots fill empty slots; friends can still join via invite!) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
@@ -15496,18 +15500,22 @@
                     if ($('lobby-broadcast-url')) $('lobby-broadcast-url').textContent = joinUrl;
                     if ($('lobby-broadcast-qr')) $('lobby-broadcast-qr').innerHTML = renderQRCodeSVG(joinUrl, 'w-24 h-24 sm:w-28 sm:h-28');
                 }
-                if ($('lobby-bots-toggle-card')) $('lobby-bots-toggle-card').classList.toggle('hidden', isBroadcastMode);
+                if ($('lobby-bots-toggle-card')) $('lobby-bots-toggle-card').classList.remove('hidden');
                 if ($('lobby-val-bot-mode')) {
                     const bm = !!cfg.botMode;
-                    $('lobby-val-bot-mode').textContent = isBroadcastMode ? '📺 Broadcast Mode (Phones Only)' : (bm ? 'ON (AI Bots Fill Empty Seats)' : 'OFF (Humans Only)');
-                    $('lobby-val-bot-mode').className = isBroadcastMode ? 'text-xs sm:text-sm font-black text-amber-300' : (bm ? 'text-xs sm:text-sm font-black text-violet-300' : 'text-xs sm:text-sm font-black text-zinc-300');
+                    $('lobby-val-bot-mode').textContent = bm
+                        ? (isBroadcastMode ? 'ON (Broadcast + AI Bots)' : 'ON (AI Bots Fill Empty Seats)')
+                        : (isBroadcastMode ? 'OFF (Phones Only)' : 'OFF (Humans Only)');
+                    $('lobby-val-bot-mode').className = bm
+                        ? 'text-xs sm:text-sm font-black text-violet-300'
+                        : (isBroadcastMode ? 'text-xs sm:text-sm font-black text-amber-300' : 'text-xs sm:text-sm font-black text-zinc-300');
                 }
                 if ($('btn-lobby-toggle-bots')) {
                     $('btn-lobby-toggle-bots').textContent = cfg.botMode ? 'Disable Bots' : 'Enable Bots';
                 }
                 const humanMembersCount = (view.lobby || []).filter(mem => !mem.isBot).length;
                 const botsRow = $('lobby-bots-cfg-row');
-                if (botsRow) botsRow.classList.toggle('hidden', isBroadcastMode || !cfg.botMode);
+                if (botsRow) botsRow.classList.toggle('hidden', !cfg.botMode);
                 if ($('lobby-human-role-wrap')) {
                     $('lobby-human-role-wrap').classList.toggle('opacity-50', humanMembersCount > 1);
                     if ($('lobby-human-role-select')) {
@@ -17655,9 +17663,9 @@
                     const dvParsed = parseInt($('input-disguise-interval')?.value, 10);
                     const wrParsed = parseInt($('input-weapon-reveal-round')?.value, 10);
                     const isBroadcast = !!$('input-broadcast-mode')?.checked;
-                    const isBots = !isBroadcast && !!$('input-bot-mode')?.checked;
+                    const isBots = !!$('input-bot-mode')?.checked;
                     const totalParsed = parseInt($('input-total-players')?.value, 10);
-                    const humanRole = isBroadcast ? 'random' : ($('input-human-role')?.value || 'random');
+                    const humanRole = $('input-human-role')?.value || 'random';
                     const aiNarrationEnabled = $('input-ai-narration') ? !!$('input-ai-narration').checked : true;
                     const res = await apiFetch('/api/rooms', {
                         method: 'POST',

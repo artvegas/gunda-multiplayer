@@ -81,8 +81,8 @@ async function simulateBroadcastScenario(srv, scenario, capturedSnapshots) {
             displayName: 'Living Room TV',
             config: {
                 broadcastMode: true,
-                botMode: true, // Should be overridden to false by server
-                humanRole: 'gunda', // Should be overridden to random by server
+                botMode: false,
+                humanRole: 'random',
                 gundaCount: g,
                 detectiveCount: d,
                 medicCount: m,
@@ -113,7 +113,7 @@ async function simulateBroadcastScenario(srv, scenario, capturedSnapshots) {
     try {
         await tvClient.waitFor(v => v.phase === 'lobby', 'TV lobby state');
         assert.strictEqual(tvClient.view.lobby.length, 0, `${label}: Broadcast host must not consume a player seat`);
-        assert.strictEqual(tvClient.view.config.botMode, false, `${label}: Server must force botMode=false in Broadcast`);
+        assert.strictEqual(tvClient.view.config.botMode, false, `${label}: Broadcast scenario expects botMode=false`);
         recordSnapshot(tvClient.view, 'tv');
 
         // 2. Join all N mobile/browser players
@@ -426,6 +426,128 @@ async function simulateBroadcastScenario(srv, scenario, capturedSnapshots) {
     }
 }
 
+async function simulateBroadcastWithBots(srv) {
+    const label = '6p[1G/1D/1M+Bots]';
+    const created = await httpJson(srv.baseUrl, '/api/rooms', {
+        method: 'POST',
+        body: {
+            displayName: 'Living Room TV',
+            config: {
+                broadcastMode: true,
+                botMode: true,
+                humanRole: 'detective',
+                gundaCount: 1,
+                detectiveCount: 1,
+                medicCount: 1,
+                totalPlayers: 6,
+                disguiseVoteIntervalRounds: 1,
+                weaponRevealRound: 2
+            }
+        }
+    });
+    assert.strictEqual(created.status, 201, `${label}: room creation failed: ${created.text}`);
+    const { roomCode, sessionToken: tvToken } = created.json;
+    const tvClient = await connectWsClient(srv.wsBaseUrl, roomCode, tvToken, `${label}-TV`);
+    let humanPhone = null;
+
+    try {
+        await tvClient.waitFor(v => v.phase === 'lobby' && v.lobby.length === 6, `${label}: TV sees 6 AI bots in lobby`);
+        assert.strictEqual(tvClient.view.lobby.every(m => m.isBot), true);
+        assert.strictEqual(tvClient.view.config.botMode, true);
+        assert.strictEqual(tvClient.view.startValidation.ok, true);
+
+        const joined = await httpJson(srv.baseUrl, `/api/rooms/${roomCode}/join`, {
+            method: 'POST',
+            body: { displayName: 'SoloPhone' }
+        });
+        assert.strictEqual(joined.status, 200, `${label}: human phone join failed`);
+        humanPhone = await connectWsClient(srv.wsBaseUrl, roomCode, joined.json.sessionToken, `${label}-Human`);
+        await tvClient.waitFor(v => v.lobby.filter(m => !m.isBot).length === 1 && v.lobby.length === 6, `${label}: 1 human replaced 1 bot cleanly`);
+
+        tvClient.send({ type: 'start_match' });
+        await tvClient.waitFor(v => v.phase !== 'lobby' && v.phase !== 'intro', `${label}: leave intro`);
+
+        let guard = 0;
+        while (tvClient.view.phase !== 'gameover' && guard < 120) {
+            guard += 1;
+            const curPhase = tvClient.view.phase;
+            assertBroadcastDisplayPrivacy(tvClient.view, label);
+            if (curPhase === 'gameover') break;
+
+            if (curPhase === 'briefing') {
+                await humanPhone.waitFor(v => v.phase === 'briefing' || v.phase === 'gameover', `${label}: human sees briefing`);
+                if (tvClient.view.phase === 'gameover') break;
+                assert.strictEqual(humanPhone.view.match.me.role, 'detective', `${label}: sole human phone should receive selected detective role`);
+                humanPhone.send({ type: 'ready_for_night' });
+                await tvClient.waitFor(v => v.phase !== 'briefing', `${label}: bots + human complete briefing`);
+                continue;
+            }
+            if (curPhase === 'item_vote') {
+                await humanPhone.waitFor(v => v.phase === 'item_vote' || v.phase === 'gameover', `${label}: human sees item_vote`);
+                if (tvClient.view.phase === 'gameover') break;
+                if (humanPhone.view?.match?.me?.alive) {
+                    const rem = ['hat', 'sunglasses', 'mask'].filter(k => humanPhone.view.match.coverings?.[k]);
+                    if (rem.length) humanPhone.send({ type: 'cast_item_vote', itemKey: rem[0] });
+                }
+                await tvClient.waitFor(v => v.phase !== 'item_vote', `${label}: bots + human complete item_vote`);
+                continue;
+            }
+            if (curPhase === 'night_actions') {
+                await humanPhone.waitFor(v => v.phase === 'night_actions' || v.phase === 'gameover', `${label}: human sees night`);
+                if (tvClient.view.phase === 'gameover') break;
+                if (humanPhone.view?.match?.me?.alive && humanPhone.view?.match?.me?.role === 'detective') {
+                    const targets = (humanPhone.view.match.players || []).filter(p => p.alive && !p.isMe);
+                    const inspected = new Set((humanPhone.view.match.detectiveHistory || []).map(h => h.id));
+                    const pick = targets.find(t => !inspected.has(t.id)) || targets[0];
+                    if (pick) humanPhone.send({ type: 'cast_night_vote', targetId: pick.id });
+                }
+                await tvClient.waitFor(v => v.phase !== 'night_actions', `${label}: bots + human complete night_actions`);
+                continue;
+            }
+            if (curPhase === 'detective_inspect') {
+                await humanPhone.waitFor(v => v.phase === 'detective_inspect' || v.phase !== curPhase, `${label}: sync detective_inspect`);
+                if (tvClient.view.phase !== curPhase) continue;
+                if (humanPhone.view?.match?.me?.alive && humanPhone.view?.match?.me?.role === 'detective') {
+                    humanPhone.send({ type: 'ready_reveal' });
+                }
+                await tvClient.waitFor(v => v.phase !== 'detective_inspect', `${label}: advance from detective_inspect`);
+                continue;
+            }
+            if (curPhase === 'morning_death_scan' || curPhase === 'morning_weapon_clue' || curPhase === 'morning_trait_clue') {
+                await humanPhone.waitFor(v => v.phase === curPhase || v.phase !== curPhase, `${label}: sync ${curPhase}`);
+                if (tvClient.view.phase !== curPhase) continue;
+                if (humanPhone.view?.match?.me?.alive) humanPhone.send({ type: 'ready_reveal' });
+                await tvClient.waitFor(v => v.phase !== curPhase, `${label}: leave ${curPhase}`);
+                continue;
+            }
+            if (curPhase === 'discussion') {
+                await humanPhone.waitFor(v => v.phase === 'discussion' || v.phase === 'gameover', `${label}: human sees discussion`);
+                if (tvClient.view.phase === 'gameover') break;
+                if (humanPhone.view?.match?.me?.alive) {
+                    const target = (humanPhone.view?.match?.players || []).find(p => p.alive && !p.isMe);
+                    humanPhone.send({ type: 'lock_vote', targetId: target ? target.id : 'abstain' });
+                }
+                await tvClient.waitFor(v => v.phase !== 'discussion', `${label}: bots + human finish discussion`);
+                continue;
+            }
+            if (curPhase === 'vote_result') {
+                await humanPhone.waitFor(v => v.phase === 'vote_result' || v.phase === 'gameover', `${label}: human sees vote_result`);
+                if (tvClient.view.phase === 'gameover') break;
+                if (humanPhone.view?.match?.me?.alive) humanPhone.send({ type: 'ready_next_night' });
+                await tvClient.waitFor(v => v.phase !== 'vote_result', `${label}: bots + human leave vote_result`);
+                continue;
+            }
+            await tvClient.waitFor(v => v.phase !== curPhase, `${label}: leave transient phase ${curPhase}`);
+        }
+
+        assert.strictEqual(tvClient.view.phase, 'gameover', `${label}: expected gameover, ended at ${tvClient.view.phase}`);
+        return { label, rounds: tvClient.view.round, winner: tvClient.view.match.gameover?.side };
+    } finally {
+        tvClient.close();
+        if (humanPhone) humanPhone.close();
+    }
+}
+
 async function run({ capturedSnapshots = null } = {}) {
     const srv = await createIsolatedServer({ timerScale: 0.01 });
     const scenarios = [
@@ -446,6 +568,7 @@ async function run({ capturedSnapshots = null } = {}) {
             const res = await simulateBroadcastScenario(srv, sc, capturedSnapshots);
             results.push(res);
         }
+        results.push(await simulateBroadcastWithBots(srv));
     } finally {
         await srv.cleanup();
     }

@@ -195,8 +195,8 @@ function normalizeConfig(raw = {}, lobbySeatCount = null) {
         : 3;
     const aiNarrationEnabled = raw.aiNarrationEnabled === undefined ? true : Boolean(raw.aiNarrationEnabled);
     const broadcastMode = Boolean(raw.broadcastMode);
-    const botMode = broadcastMode ? false : Boolean(raw.botMode);
-    const humanRole = broadcastMode ? 'random' : (['random', 'citizen', 'detective', 'medic', 'gunda'].includes(raw.humanRole) ? raw.humanRole : 'random');
+    const botMode = Boolean(raw.botMode);
+    const humanRole = ['random', 'citizen', 'detective', 'medic', 'gunda'].includes(raw.humanRole) ? raw.humanRole : 'random';
     if (botMode) {
         if (humanRole === 'detective' && detectiveCount < 1) detectiveCount = 1;
         if (humanRole === 'medic' && medicCount < 1) medicCount = 1;
@@ -298,7 +298,9 @@ function validateRoomStart(room) {
             minPlayers,
             citizenCount,
             reason: cfg.broadcastMode
-                ? `Need at least ${minPlayers} players to join via phone/browser (${need} more needed).`
+                ? (cfg.botMode
+                    ? `Add at least ${need} more bot/phone player seat to satisfy role rules (min ${minPlayers} players on phone/browser or bots).`
+                    : `Need at least ${minPlayers} players to join via phone/browser (${need} more needed; enable AI bots or invite friends).`)
                 : cfg.botMode
                     ? `Add at least ${need} more bot/player seat to satisfy role rules (min ${minPlayers} players).`
                     : `Need at least ${minPlayers} players to start (${need} more needed; enable AI bots or invite friends).`
@@ -896,13 +898,14 @@ function scheduleBotActions(room) {
     const roleDeckClaimedCount = (room.phase === 'role_pick' && Array.isArray(room.match.roleDeck))
         ? room.match.roleDeck.filter(c => c.claimedBy !== null).length
         : 0;
-    const delayMs = room.phase === 'role_pick'
+    const rawDelayMs = room.phase === 'role_pick'
         ? (roleDeckClaimedCount === 0 ? 4000 : 1600)
         : room.phase === 'briefing'
             ? 7500
             : (['vote_result', 'detective_inspect', 'morning_weapon_clue', 'morning_trait_clue'].includes(room.phase)
                 ? 4200
                 : (['night_actions', 'item_vote', 'discussion'].includes(room.phase) ? 3500 : 2800));
+    const delayMs = activeTimerScale < 1 ? Math.max(15, Math.round(rawDelayMs * activeTimerScale)) : rawDelayMs;
     const tid = setTimeout(() => {
         botTimers.delete(room.roomCode);
         const live = rooms.get(room.roomCode);
@@ -1063,11 +1066,12 @@ function runBotTurn(room) {
         }
         if (changed) broadcastRoom(room);
         else if (needDelayedSuggestion && !botTimers.has(room.roomCode)) {
+            const suggestDelay = activeTimerScale < 1 ? Math.max(20, Math.round(4600 * activeTimerScale)) : 4600;
             const bt = setTimeout(() => {
                 botTimers.delete(room.roomCode);
                 const live = rooms.get(room.roomCode);
                 if (live) runBotTurn(live);
-            }, 4600);
+            }, suggestDelay);
             botTimers.set(room.roomCode, bt);
         }
         checkNightFactionsComplete(room);
@@ -1139,14 +1143,14 @@ function startMatchInRoom(room) {
     const shuffledRoles = shuffle(rolesPool);
 
     const humanCount = room.lobby.filter(m => !m.isBot).length;
-    const hasFixedSoloRole = !cfg.broadcastMode && humanCount <= 1 && cfg.botMode && cfg.humanRole && cfg.humanRole !== 'random';
+    const hasFixedSoloRole = humanCount === 1 && cfg.botMode && cfg.humanRole && cfg.humanRole !== 'random';
     const roleDeckEnabled = !hasFixedSoloRole;
     if (hasFixedSoloRole) {
-        const hostIdx = room.lobby.findIndex(m => m.id === room.hostPlayerId);
+        const soleHumanIdx = room.lobby.findIndex(m => !m.isBot);
         const matchRoleIdx = shuffledRoles.indexOf(cfg.humanRole);
-        if (hostIdx !== -1 && matchRoleIdx !== -1) {
-            const tmp = shuffledRoles[hostIdx];
-            shuffledRoles[hostIdx] = shuffledRoles[matchRoleIdx];
+        if (soleHumanIdx !== -1 && matchRoleIdx !== -1) {
+            const tmp = shuffledRoles[soleHumanIdx];
+            shuffledRoles[soleHumanIdx] = shuffledRoles[matchRoleIdx];
             shuffledRoles[matchRoleIdx] = tmp;
         }
     }
@@ -3544,6 +3548,7 @@ if (require.main === module) {
 module.exports = {
     startServer,
     normalizeConfig,
+    syncBotsInLobby,
     validateRoomStart,
     computeRecommendedAbilities,
     buildSanitizedView,
