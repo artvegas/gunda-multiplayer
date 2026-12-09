@@ -981,37 +981,51 @@
         .choke-slowmo-active .choke-slowmo-vignette {
             opacity: 1;
         }
-        @keyframes killSplatterHit {
-            0% { opacity: 0; transform: scale(0.38); }
-            14% { opacity: 0.96; transform: scale(1.03); }
-            100% { opacity: 0.93; transform: scale(1.0); }
+        @keyframes killSplatBurst {
+            0% { opacity: 0; transform: scale(0.32); }
+            42% { opacity: 0.96; transform: scale(1.04); }
+            100% { opacity: 0.94; transform: scale(1.0); }
         }
-        @keyframes killSplatterOoze {
-            0%, 15% { transform: translateY(0px) scaleY(1); }
-            100% { transform: translateY(18px) scaleY(1.04); }
+        @keyframes killSplatSag {
+            0%, 10% { transform: translateY(0px) scaleY(1); }
+            100% { transform: translateY(8px) scaleY(1.018); }
         }
-        @keyframes killSplatterDropTrail {
-            0%, 22% { opacity: 0; transform: translateY(-10px) scaleY(0.2); }
-            42% { opacity: 0.92; transform: translateY(4px) scaleY(0.7); }
-            100% { opacity: 0.88; transform: translateY(34px) scaleY(1.1); }
+        @keyframes killDripRivulet {
+            0% { opacity: 0; transform: scaleY(0.02) scaleX(1.28); }
+            12% { opacity: 0.95; transform: scaleY(0.14) scaleX(1.12); }
+            45% { opacity: 0.96; transform: scaleY(0.56) scaleX(1.02); }
+            100% { opacity: 0.94; transform: scaleY(1) scaleX(0.96); }
         }
-        .kill-blood-overlay {
-            transform-origin: 50% 48%;
-            animation: killSplatterHit 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+        @keyframes killBeadSlide {
+            0% { opacity: 0; transform: translateY(-6px) scaleY(0.65); }
+            18% { opacity: 0.94; transform: translateY(0px) scaleY(1); }
+            100% { opacity: 0.9; transform: translateY(88px) scaleY(1.32); }
         }
-        .kill-blood-stream {
+        .kill-blood-cluster {
+            transform-box: fill-box;
+            transform-origin: center center;
+            animation: killSplatBurst 0.34s cubic-bezier(0.12, 0.95, 0.28, 1) both;
+        }
+        .kill-blood-sag {
             transform-box: fill-box;
             transform-origin: center top;
-            animation: killSplatterOoze 2.6s ease-out both;
+            animation: killSplatSag 7.2s ease-in-out both;
         }
-        .kill-blood-drop {
+        .kill-drip-rivulet {
             transform-box: fill-box;
             transform-origin: center top;
-            animation: killSplatterDropTrail 2.4s ease-out both;
+            animation: killDripRivulet 6.4s cubic-bezier(0.35, 0.04, 0.45, 1) both;
+        }
+        .kill-bead-slide {
+            transform-box: fill-box;
+            transform-origin: center top;
+            animation: killBeadSlide 7.0s cubic-bezier(0.38, 0.02, 0.62, 1) both;
         }
         .comic-impact-pending .kill-blood-overlay,
-        .comic-impact-pending .kill-blood-stream,
-        .comic-impact-pending .kill-blood-drop {
+        .comic-impact-pending .kill-blood-cluster,
+        .comic-impact-pending .kill-blood-sag,
+        .comic-impact-pending .kill-drip-rivulet,
+        .comic-impact-pending .kill-bead-slide {
             opacity: 0 !important;
             animation: none !important;
         }
@@ -11462,90 +11476,166 @@
                         </div>
 
                         ${!isExec ? (() => {
-                            const bUid = (victims[0]?.id || 'x').replace(/[^a-zA-Z0-9_-]/g, '');
-                            // Deterministic PRNG organic arterial splatter (high-velocity whips, ragged impact pools & micro-spray matching reference)
-                            let seed = 133742;
-                            for (let i = 0; i < bUid.length; i++) seed = (seed * 31 + bUid.charCodeAt(i)) >>> 0;
+                            const seedStr = `${resolvedAnimKey}:${victims.map(v => `${v.id || ''}_${v.name || ''}`).join('|')}:${String(cctvStory || '').slice(0, 48)}`;
+                            const bUid = `${(victims[0]?.id || 'x').replace(/[^a-zA-Z0-9_-]/g, '')}_${resolvedAnimKey}`;
+                            // Multi-stage arterial hit-then-slow-drip generator (varies uniquely per kill)
+                            let seed = 2166136261;
+                            for (let i = 0; i < seedStr.length; i++) {
+                                seed ^= seedStr.charCodeAt(i);
+                                seed = Math.imul(seed, 16777619) >>> 0;
+                            }
                             const rnd = () => {
                                 seed = (seed * 1664525 + 1013904223) >>> 0;
                                 return seed / 4294967296;
                             };
-                            const buildRaggedPoly = (cx, cy, rx, ry, lobes = 22, jitter = 0.45) => {
+                            const buildRaggedPoly = (cx, cy, rx, ry, lobes = 22, jitter = 0.52) => {
                                 const pts = [];
                                 for (let i = 0; i < lobes; i++) {
-                                    const a = (i / lobes) * Math.PI * 2;
-                                    const spike = i % 3 === 0 ? (1 + rnd() * 0.55) : (0.62 + rnd() * jitter);
+                                    const a = (i / lobes) * Math.PI * 2 + (rnd() - 0.5) * 0.14;
+                                    const spike = i % 3 === 0 ? (1 + rnd() * 0.62) : (0.58 + rnd() * jitter);
                                     const px = (cx + Math.cos(a) * rx * spike).toFixed(1);
                                     const py = (cy + Math.sin(a) * ry * spike).toFixed(1);
                                     pts.push(`${px},${py}`);
                                 }
                                 return `<polygon points="${pts.join(' ')}"/>`;
                             };
-                            const hubs = [
-                                { x: 165, y: 120, rx: 145, ry: 95, whips: 14, spread: [0.1, 1.4] },
-                                { x: 430, y: 82, rx: 120, ry: 68, whips: 11, spread: [0.2, 2.2] },
-                                { x: 960, y: 108, rx: 165, ry: 115, whips: 16, spread: [1.5, 3.6] },
-                                { x: 1095, y: 270, rx: 118, ry: 125, whips: 12, spread: [2.2, 4.2] },
-                                { x: 95, y: 390, rx: 112, ry: 135, whips: 12, spread: [-1.1, 0.9] },
-                                { x: 265, y: 515, rx: 115, ry: 72, whips: 10, spread: [-1.8, -0.2] },
-                                { x: 915, y: 505, rx: 125, ry: 78, whips: 11, spread: [2.8, 4.7] }
-                            ];
-                            const poolsHtml = [];
-                            const whipsHtml = [];
-                            const specksHtml = [];
-                            hubs.forEach((h) => {
-                                poolsHtml.push(buildRaggedPoly(h.x, h.y, h.rx, h.ry, 26, 0.55));
-                                poolsHtml.push(buildRaggedPoly(h.x + (rnd() - 0.5) * 60, h.y + (rnd() - 0.5) * 45, h.rx * 0.68, h.ry * 0.68, 18, 0.65));
-                                for (let w = 0; w < h.whips; w++) {
-                                    const ang = h.spread[0] + rnd() * (h.spread[1] - h.spread[0]);
-                                    const len = 55 + rnd() * 195;
-                                    const baseW = 4 + rnd() * 14;
-                                    const nx = Math.cos(ang + Math.PI / 2);
-                                    const ny = Math.sin(ang + Math.PI / 2);
-                                    const sx = h.x + Math.cos(ang) * (h.rx * 0.35);
-                                    const sy = h.y + Math.sin(ang) * (h.ry * 0.35);
-                                    const mx = sx + Math.cos(ang) * len * 0.55 + (rnd() - 0.5) * 26;
-                                    const my = sy + Math.sin(ang) * len * 0.55 + (rnd() - 0.5) * 26;
-                                    const ex = sx + Math.cos(ang) * len;
-                                    const ey = sy + Math.sin(ang) * len;
-                                    whipsHtml.push(`<path d="M${(sx - nx * baseW).toFixed(1)},${(sy - ny * baseW).toFixed(1)} Q${(mx - nx * baseW * 0.25).toFixed(1)},${(my - ny * baseW * 0.25).toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} Q${(mx + nx * baseW * 0.25).toFixed(1)},${(my + ny * baseW * 0.25).toFixed(1)} ${(sx + nx * baseW).toFixed(1)},${(sy + ny * baseW).toFixed(1)} Z"/>`);
-                                    const dropD = len + 8 + rnd() * 68;
-                                    const dx = sx + Math.cos(ang) * dropD + (rnd() - 0.5) * 24;
-                                    const dy = sy + Math.sin(ang) * dropD + (rnd() - 0.5) * 24;
-                                    const dr = 2.2 + rnd() * 7.5;
-                                    specksHtml.push(`<ellipse cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" rx="${(dr * (0.7 + rnd() * 0.9)).toFixed(1)}" ry="${(dr * (0.5 + rnd() * 0.6)).toFixed(1)}" transform="rotate(${Math.round((ang * 180) / Math.PI)} ${dx.toFixed(1)} ${dy.toFixed(1)})"/>`);
+                            const isDoubleSplash = victims.length >= 2;
+                            const flipX = rnd() > 0.5;
+                            const mapX = (x) => flipX ? (1200 - x) : x;
+                            const mapAng = (a) => flipX ? (Math.PI - a) : a;
+                            // Three staggered impact clusters: Hit 1 (0ms), Hit 2 (130ms / 240ms double), Lower Spray (190ms)
+                            const clusters = [
+                                {
+                                    delay: 0.0,
+                                    sagDelay: 0.25,
+                                    hubs: [
+                                        { x: mapX(135 + rnd() * 75), y: 95 + rnd() * 65, rx: 125 + rnd() * 35, ry: 85 + rnd() * 30, whips: 14, spread: [0.0, 1.5] },
+                                        { x: mapX(85 + rnd() * 60), y: 340 + rnd() * 85, rx: 105 + rnd() * 30, ry: 115 + rnd() * 35, whips: 11, spread: [-1.1, 0.9] },
+                                        { x: mapX(380 + rnd() * 85), y: 65 + rnd() * 48, rx: 95 + rnd() * 30, ry: 55 + rnd() * 24, whips: 9, spread: [0.3, 2.3] }
+                                    ]
+                                },
+                                {
+                                    delay: isDoubleSplash ? 0.24 : 0.12,
+                                    sagDelay: isDoubleSplash ? 0.48 : 0.36,
+                                    hubs: [
+                                        { x: mapX(955 + rnd() * 90), y: 95 + rnd() * 75, rx: 140 + rnd() * 45, ry: 95 + rnd() * 35, whips: 16, spread: [1.5, 3.6] },
+                                        { x: mapX(1080 - rnd() * 45), y: 265 + rnd() * 80, rx: 110 + rnd() * 30, ry: 110 + rnd() * 35, whips: 12, spread: [2.2, 4.2] }
+                                    ]
+                                },
+                                {
+                                    delay: isDoubleSplash ? 0.34 : 0.19,
+                                    sagDelay: 0.52,
+                                    hubs: [
+                                        { x: mapX(255 + rnd() * 90), y: 515 + rnd() * 45, rx: 110 + rnd() * 30, ry: 68 + rnd() * 24, whips: 9, spread: [-1.9, -0.1] },
+                                        { x: mapX(895 + rnd() * 80), y: 500 + rnd() * 48, rx: 115 + rnd() * 35, ry: 72 + rnd() * 24, whips: 10, spread: [2.8, 4.7] }
+                                    ]
                                 }
-                            });
-                            for (let m = 0; m < 120; m++) {
+                            ];
+
+                            const dripRivulets = [];
+                            const slidingBeads = [];
+
+                            const clusterGroupsHtml = clusters.map((cl, cIdx) => {
+                                const pools = [];
+                                const whips = [];
+                                const droplets = [];
+                                cl.hubs.forEach((h) => {
+                                    pools.push(buildRaggedPoly(h.x, h.y, h.rx, h.ry, 24, 0.56));
+                                    pools.push(buildRaggedPoly(h.x + (rnd() - 0.5) * 58, h.y + (rnd() - 0.5) * 44, h.rx * 0.64, h.ry * 0.64, 18, 0.62));
+                                    // Anchor 3..4 slow gravity drip rivulets from bottom edge of upper/mid hubs
+                                    if (h.y < 430) {
+                                        const rCount = 3 + (rnd() > 0.45 ? 1 : 0);
+                                        for (let r = 0; r < rCount; r++) {
+                                            const rx = h.x + (rnd() - 0.5) * (h.rx * 1.35);
+                                            const ry = h.y + h.ry * (0.45 + rnd() * 0.35);
+                                            const dLen = 92 + rnd() * 175;
+                                            const dW = 3.2 + rnd() * 4.8;
+                                            const delay = (cl.delay + 0.38 + rnd() * 2.15).toFixed(2);
+                                            const dur = (5.0 + rnd() * 3.6).toFixed(2);
+                                            const sway = (rnd() - 0.5) * 9;
+                                            dripRivulets.push(`
+                                                <g class="kill-drip-rivulet" style="animation-delay:${delay}s; animation-duration:${dur}s;">
+                                                    <path d="M${(rx - dW * 0.95).toFixed(1)},${ry.toFixed(1)} Q${(rx - dW * 0.26 + sway).toFixed(1)},${(ry + dLen * 0.45).toFixed(1)} ${(rx - dW * 0.32).toFixed(1)},${(ry + dLen - dW * 1.4).toFixed(1)} C${(rx - dW * 1.05).toFixed(1)},${(ry + dLen - dW * 0.3).toFixed(1)} ${(rx - dW * 0.85).toFixed(1)},${(ry + dLen + dW * 0.4).toFixed(1)} ${rx.toFixed(1)},${(ry + dLen + dW * 0.5).toFixed(1)} C${(rx + dW * 0.85).toFixed(1)},${(ry + dLen + dW * 0.4).toFixed(1)} ${(rx + dW * 1.05).toFixed(1)},${(ry + dLen - dW * 0.3).toFixed(1)} ${(rx + dW * 0.32).toFixed(1)},${(ry + dLen - dW * 1.4).toFixed(1)} Q${(rx + dW * 0.26 + sway).toFixed(1)},${(ry + dLen * 0.45).toFixed(1)} ${(rx + dW * 0.95).toFixed(1)},${ry.toFixed(1)} Z" fill="#730505" opacity="0.95"/>
+                                                    <ellipse cx="${rx.toFixed(1)}" cy="${(ry + dLen - dW * 0.1).toFixed(1)}" rx="${(dW * 0.72).toFixed(1)}" ry="${(dW * 0.95).toFixed(1)}" fill="#9e0b0b" opacity="0.88"/>
+                                                    <circle cx="${(rx - dW * 0.24).toFixed(1)}" cy="${(ry + dLen - dW * 0.35).toFixed(1)}" r="${Math.max(1.1, dW * 0.24).toFixed(1)}" fill="#fecaca" opacity="0.34"/>
+                                                </g>
+                                            `);
+                                        }
+                                    }
+                                    for (let w = 0; w < h.whips; w++) {
+                                        const aRaw = h.spread[0] + rnd() * (h.spread[1] - h.spread[0]);
+                                        const ang = mapAng(aRaw);
+                                        const len = 52 + rnd() * 185;
+                                        const baseW = 3.5 + rnd() * 13;
+                                        const nx = Math.cos(ang + Math.PI / 2);
+                                        const ny = Math.sin(ang + Math.PI / 2);
+                                        const sx = h.x + Math.cos(ang) * (h.rx * 0.34);
+                                        const sy = h.y + Math.sin(ang) * (h.ry * 0.34);
+                                        const mx = sx + Math.cos(ang) * len * 0.55 + (rnd() - 0.5) * 26;
+                                        const my = sy + Math.sin(ang) * len * 0.55 + (rnd() - 0.5) * 26;
+                                        const ex = sx + Math.cos(ang) * len;
+                                        const ey = sy + Math.sin(ang) * len;
+                                        whips.push(`<path d="M${(sx - nx * baseW).toFixed(1)},${(sy - ny * baseW).toFixed(1)} Q${(mx - nx * baseW * 0.25).toFixed(1)},${(my - ny * baseW * 0.25).toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} Q${(mx + nx * baseW * 0.25).toFixed(1)},${(my + ny * baseW * 0.25).toFixed(1)} ${(sx + nx * baseW).toFixed(1)},${(sy + ny * baseW).toFixed(1)} Z"/>`);
+                                        const dropD = len + 8 + rnd() * 64;
+                                        const dx = sx + Math.cos(ang) * dropD + (rnd() - 0.5) * 24;
+                                        const dy = sy + Math.sin(ang) * dropD + (rnd() - 0.5) * 24;
+                                        const dr = 2.0 + rnd() * 7.0;
+                                        droplets.push(`<ellipse cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" rx="${(dr * (0.7 + rnd() * 0.9)).toFixed(1)}" ry="${(dr * (0.5 + rnd() * 0.6)).toFixed(1)}" transform="rotate(${Math.round((ang * 180) / Math.PI)} ${dx.toFixed(1)} ${dy.toFixed(1)})"/>`);
+                                        if (w % 4 === 0 && dy < 440) {
+                                            const bDelay = (cl.delay + 0.5 + rnd() * 2.1).toFixed(2);
+                                            const bDur = (5.0 + rnd() * 3.2).toFixed(2);
+                                            const br = (2.8 + rnd() * 4.2).toFixed(1);
+                                            slidingBeads.push(`<ellipse class="kill-bead-slide" style="animation-delay:${bDelay}s; animation-duration:${bDur}s;" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" rx="${br}" ry="${(Number(br) * 1.45).toFixed(1)}" fill="#990909" opacity="0.9"/>`);
+                                        }
+                                    }
+                                });
+                                return `
+                                    <g class="kill-blood-cluster" style="animation-delay:${cl.delay.toFixed(2)}s;">
+                                        <g class="kill-blood-sag" style="animation-delay:${cl.sagDelay.toFixed(2)}s;">
+                                            <g filter="url(#bloodSplatEdge_${bUid})" fill="url(#bloodArtGrad_${bUid})" opacity="0.94">
+                                                ${pools.join('')}
+                                                ${whips.join('')}
+                                            </g>
+                                            <g fill="${cIdx === 1 ? '#b00e0e' : '#940808'}" opacity="0.9">
+                                                ${droplets.join('')}
+                                            </g>
+                                        </g>
+                                    </g>
+                                `;
+                            }).join('');
+
+                            const fineMistHtml = Array.from({ length: 105 }, () => {
                                 const ang = rnd() * Math.PI * 2;
-                                const dist = 160 + rnd() * 440;
+                                const dist = 155 + rnd() * 450;
                                 const mx = 600 + Math.cos(ang) * dist * 1.15;
                                 const my = 310 + Math.sin(ang) * dist * 0.72;
-                                const mr = 1.4 + rnd() * 5.2;
-                                specksHtml.push(`<ellipse cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="${(mr * (0.8 + rnd() * 1.1)).toFixed(1)}" ry="${(mr * (0.6 + rnd() * 0.7)).toFixed(1)}" transform="rotate(${Math.round((ang * 180) / Math.PI)} ${mx.toFixed(1)} ${my.toFixed(1)})"/>`);
-                            }
+                                const mr = 1.3 + rnd() * 4.8;
+                                return `<ellipse cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="${(mr * (0.8 + rnd() * 1.0)).toFixed(1)}" ry="${(mr * (0.55 + rnd() * 0.65)).toFixed(1)}" transform="rotate(${Math.round((ang * 180) / Math.PI)} ${mx.toFixed(1)} ${my.toFixed(1)})"/>`;
+                            }).join('');
+
                             return `
                                 <div class="kill-blood-overlay absolute inset-0 pointer-events-none z-[18] overflow-hidden" aria-hidden="true">
                                     <svg viewBox="0 0 1200 675" preserveAspectRatio="none" class="w-full h-full">
                                         <defs>
                                             <filter id="bloodSplatEdge_${bUid}" x="-12%" y="-12%" width="124%" height="124%">
-                                                <feTurbulence type="fractalNoise" baseFrequency="0.068" numOctaves="4" seed="19" result="n1"/>
+                                                <feTurbulence type="fractalNoise" baseFrequency="0.068" numOctaves="4" seed="${11 + Math.floor(rnd() * 80)}" result="n1"/>
                                                 <feDisplacementMap in="SourceGraphic" in2="n1" scale="22" xChannelSelector="R" yChannelSelector="G"/>
                                             </filter>
                                             <linearGradient id="bloodArtGrad_${bUid}" x1="0" y1="0" x2="1" y2="1">
-                                                <stop offset="0%" stop-color="#6b0404"/>
-                                                <stop offset="48%" stop-color="#990909"/>
+                                                <stop offset="0%" stop-color="#5c0303"/>
+                                                <stop offset="48%" stop-color="#960808"/>
                                                 <stop offset="100%" stop-color="#b91c1c"/>
                                             </linearGradient>
                                         </defs>
-                                        <!-- Main High-Contrast Arterial Splatter Pools & Radiating Velocity Whips -->
-                                        <g class="kill-blood-stream" filter="url(#bloodSplatEdge_${bUid})" fill="url(#bloodArtGrad_${bUid})" opacity="0.94">
-                                            ${poolsHtml.join('')}
-                                            ${whipsHtml.join('')}
+                                        ${clusterGroupsHtml}
+                                        <!-- Fine Scattered Arterial Mist -->
+                                        <g class="kill-blood-cluster" style="animation-delay:0.16s;" fill="#990909" opacity="0.86">
+                                            ${fineMistHtml}
                                         </g>
-                                        <!-- Highlighted Secondary Spatter Texture & Fine Satellite Mist -->
-                                        <g class="kill-blood-drop" fill="#a80d0d" opacity="0.9">
-                                            ${specksHtml.join('')}
+                                        <!-- Independent Slow Viscous Gravity Drips Oozing Down After Hit -->
+                                        <g>
+                                            ${dripRivulets.join('')}
+                                            ${slidingBeads.join('')}
                                         </g>
                                     </svg>
                                 </div>
