@@ -970,16 +970,49 @@
             animation: none !important;
         }
         .choke-slowmo-active #kill-stage-svg {
-            filter: contrast(1.10) saturate(1.18);
-            transition: filter 0.32s ease;
+            filter: contrast(1.08) saturate(1.16);
+            transition: filter 0.25s ease;
         }
         .choke-slowmo-vignette {
             opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.25s ease;
             background: radial-gradient(circle at 50% 48%, rgba(0,0,0,0) 36%, rgba(127,29,29,0.42) 82%, rgba(9,9,11,0.72) 100%);
         }
         .choke-slowmo-active .choke-slowmo-vignette {
             opacity: 1;
+        }
+        @keyframes killBloodDripStream {
+            0% { transform: scaleY(0.04); opacity: 0.96; }
+            68% { transform: scaleY(0.86); opacity: 0.96; }
+            100% { transform: scaleY(1); opacity: 0.92; }
+        }
+        @keyframes killBloodDropFall {
+            0%, 38% { opacity: 0; transform: translateY(-20px) scale(0.75); }
+            52% { opacity: 0.96; transform: translateY(0px) scale(1); }
+            100% { opacity: 0.92; transform: translateY(84px) scale(1.04); }
+        }
+        @keyframes killBloodTopBar {
+            0% { opacity: 0; transform: translateY(-18px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .kill-blood-overlay {
+            animation: killBloodTopBar 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .kill-blood-stream {
+            transform-box: fill-box;
+            transform-origin: center top;
+            animation: killBloodDripStream 1.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .kill-blood-drop {
+            transform-box: fill-box;
+            transform-origin: center top;
+            animation: killBloodDropFall 2.35s ease-in both;
+        }
+        .comic-impact-pending .kill-blood-overlay,
+        .comic-impact-pending .kill-blood-stream,
+        .comic-impact-pending .kill-blood-drop {
+            opacity: 0 !important;
+            animation: none !important;
         }
         .comic-halftone-backdrop {
             background-image: radial-gradient(rgba(253, 224, 71, 0.22) 1.5px, transparent 1.5px), radial-gradient(circle at 50% 45%, rgba(220, 38, 38, 0.18), rgba(9, 9, 11, 0.56) 78%);
@@ -1333,39 +1366,113 @@
         }
         .fs-fx-bubble { transform-box: fill-box; transform-origin: bottom center; animation: fsFxBubble 4.4s ease both; }
 
-        /* Rigged Gunda Stalk Stride & Choke/Grab Arms */
+        /* Rigged Gunda Stalk Stride & Tactical Pistol Aim / Double-Shot Recoil */
         @keyframes fsGLegF {
             0%, 26% { transform: rotate(0deg); }
             34% { transform: rotate(18deg); }
             41% { transform: rotate(-12deg); }
-            48%, 76% { transform: rotate(-16deg); }
+            48%, 76% { transform: rotate(-14deg); }
             90%, 100% { transform: rotate(0deg); }
         }
         @keyframes fsGLegB {
             0%, 26% { transform: rotate(0deg); }
             34% { transform: rotate(-16deg); }
             41% { transform: rotate(16deg); }
-            48%, 76% { transform: rotate(14deg); }
+            48%, 76% { transform: rotate(12deg); }
             90%, 100% { transform: rotate(0deg); }
         }
-        @keyframes fsGundaArmFront {
-            0%, 34% { transform: rotate(-48deg); }
-            42% { transform: rotate(-18deg); }
-            48%, 60%, 72% { transform: rotate(2deg); }
-            54%, 66% { transform: rotate(-7deg); }
-            88%, 100% { transform: rotate(-46deg); }
+        @keyframes fsGundaAimSingle {
+            0%, 34% { transform: rotate(-44deg); }
+            42%, 49% { transform: rotate(-2deg); }
+            52% { transform: rotate(13deg); }
+            58%, 76% { transform: rotate(-3deg); }
+            88%, 100% { transform: rotate(-36deg); }
+        }
+        @keyframes fsGundaAimDouble {
+            0%, 34% { transform: rotate(-44deg); }
+            42%, 49% { transform: rotate(-2deg); }
+            52% { transform: rotate(13deg); }
+            57%, 64% { transform: rotate(-3deg); }
+            67% { transform: rotate(13deg); }
+            73%, 78% { transform: rotate(-3deg); }
+            88%, 100% { transform: rotate(-36deg); }
         }
         @keyframes fsGundaArmBack {
             0%, 34% { transform: rotate(-44deg); }
-            42% { transform: rotate(-14deg); }
-            48%, 62%, 74% { transform: rotate(0deg); }
-            55%, 68% { transform: rotate(-8deg); }
-            88%, 100% { transform: rotate(-42deg); }
+            42%, 76% { transform: rotate(-18deg); }
+            88%, 100% { transform: rotate(-40deg); }
+        }
+        @keyframes fsPistolFlash1 {
+            0%, 46.5% { opacity: 0; transform: scale(0.3); }
+            48% { opacity: 1; transform: scale(1.25); }
+            52.5%, 100% { opacity: 0; transform: scale(0.45); }
+        }
+        @keyframes fsPistolFlash2 {
+            0%, 61.5% { opacity: 0; transform: scale(0.3); }
+            63% { opacity: 1; transform: scale(1.28); }
+            67.5%, 100% { opacity: 0; transform: scale(0.45); }
+        }
+        @keyframes fsBulletTracer1 {
+            0%, 46.5% { opacity: 0; transform: translateX(0px) scaleX(0.25); }
+            48.2% { opacity: 1; transform: translateX(-28px) scaleX(1.0); }
+            53%, 100% { opacity: 0; transform: translateX(-110px) scaleX(0.35); }
+        }
+        @keyframes fsBulletTracer2 {
+            0%, 61.5% { opacity: 0; transform: translateX(0px) scaleX(0.25); }
+            63.2% { opacity: 1; transform: translateX(-24px) scaleX(1.0); }
+            68%, 100% { opacity: 0; transform: translateX(-85px) scaleX(0.35); }
+        }
+        @keyframes fsGPistolLaneSingle {
+            0%, 34% { transform: translate(0px, 0px); }
+            44%, 100% { transform: translate(135px, -2px); }
+        }
+        @keyframes fsGPistolLaneDouble {
+            0%, 34% { transform: translate(0px, 0px); }
+            44%, 100% { transform: translate(220px, -4px); }
+        }
+        @keyframes fsV2Spread {
+            0%, 32% { transform: translate(0px, 0px); }
+            42%, 100% { transform: translate(96px, -16px); }
+        }
+        @keyframes fsV1Hit {
+            0%, 47% { transform: none; }
+            50% { transform: translate(-14px, 4px) rotate(-14deg); }
+            62% { transform: translate(-18px, 6px) rotate(-16deg); }
+            78%, 100% { transform: none; }
+        }
+        @keyframes fsV2Hit {
+            0%, 62% { transform: none; }
+            65% { transform: translate(-14px, 4px) rotate(-14deg); }
+            76% { transform: translate(-16px, 6px) rotate(-16deg); }
+            88%, 100% { transform: none; }
+        }
+        @keyframes fsCamDoubleFrame {
+            0%, 34% { transform: translate(-24px, 0px) scale(0.92); }
+            46%, 78% { transform: translate(-64px, 4px) scale(0.82); }
+            90%, 100% { transform: translate(-28px, 0px) scale(0.92); }
+        }
+        @keyframes fsFxPop2 {
+            0%, 60% { opacity: 0; transform: scale(0.5); }
+            64% { opacity: 1; transform: scale(1.18); }
+            78% { opacity: 1; transform: scale(1.0); }
+            92%, 100% { opacity: 0; transform: scale(0.85); }
         }
         .fs-g-leg-f { transform-origin: 69px 107px; animation: fsGLegF 4.4s ease-in-out both; }
         .fs-g-leg-b { transform-origin: 45px 107px; animation: fsGLegB 4.4s ease-in-out both; }
-        .fs-arm-strike { transform-origin: 58px 77px; animation: fsGundaArmFront 4.4s ease-in-out both; }
+        .fs-arm-strike { transform-origin: 58px 77px; animation: fsGundaAimSingle 4.4s ease-in-out both; }
+        .fs-arm-strike.is-double { animation: fsGundaAimDouble 4.4s ease-in-out both; }
         .fs-arm-strike-back { transform-origin: 36px 75px; animation: fsGundaArmBack 4.4s ease-in-out both; }
+        .fs-muzzle-flash-1 { transform-box: fill-box; transform-origin: right center; animation: fsPistolFlash1 4.4s linear both; }
+        .fs-muzzle-flash-2 { transform-box: fill-box; transform-origin: right center; animation: fsPistolFlash2 4.4s linear both; }
+        .fs-bullet-tracer-1 { transform-box: fill-box; transform-origin: right center; animation: fsBulletTracer1 4.4s linear both; }
+        .fs-bullet-tracer-2 { transform-box: fill-box; transform-origin: right center; animation: fsBulletTracer2 4.4s linear both; }
+        .fs-g-pistol-lane { animation: fsGPistolLaneSingle 4.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .fs-g-pistol-lane.is-double { animation: fsGPistolLaneDouble 4.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .fs-v2-spread { animation: fsV2Spread 4.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .fs-v1-hit { transform-box: fill-box; transform-origin: 55px 142px; animation: fsV1Hit 4.4s ease-out both; }
+        .fs-v2-hit { transform-box: fill-box; transform-origin: 55px 142px; animation: fsV2Hit 4.4s ease-out both; }
+        .fs-cam-double-frame { transform-origin: 600px 415px; animation: fsCamDoubleFrame 4.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .fs-fx-pop-2 { transform-box: fill-box; transform-origin: center; animation: fsFxPop2 4.4s ease both; }
 
         @keyframes fsSweatPop {
             0%, 42% { opacity: 0; transform: translateY(4px) scale(0.5); }
@@ -1383,20 +1490,20 @@
 
         /* 1. Stairwell Descent -> Flat Oak Floor Ambush (1200x675) */
         @keyframes fsCamStairs {
-            0% { transform: translate(115px, -54px) scale(1.34); }
-            34% { transform: translate(35px, -62px) scale(1.42); }
-            48% { transform: translate(-74px, -138px) scale(2.14); }
-            78% { transform: translate(-84px, -152px) scale(2.32); }
-            90%, 100% { transform: translate(-18px, -214px) scale(1.26); }
+            0% { transform: translate(88px, -48px) scale(1.28); }
+            34% { transform: translate(22px, -56px) scale(1.34); }
+            48% { transform: translate(-52px, -86px) scale(1.48); }
+            78% { transform: translate(-60px, -92px) scale(1.52); }
+            90%, 100% { transform: translate(-18px, -118px) scale(1.22); }
         }
         @keyframes fsVStairs {
             0% { transform: translate(164px, 126px); }
             28% { transform: translate(368px, 274px); }
             38% { transform: translate(452px, 326px); }
             48% { transform: translate(678px, 386px); }
-            58% { transform: translate(681px, 384px) rotate(-3deg); }
-            67% { transform: translate(677px, 383px) rotate(2deg); }
-            76% { transform: translate(681px, 384px) rotate(-4deg); }
+            58% { transform: translate(674px, 386px) rotate(-4deg); }
+            67% { transform: translate(676px, 386px) rotate(-2deg); }
+            76% { transform: translate(674px, 386px) rotate(-6deg); }
             88%, 100% { transform: translate(745px, 376px) rotate(-88deg); }
         }
         @keyframes fsGStairs {
@@ -1411,11 +1518,11 @@
 
         /* 2. Kitchen Fridge Ambush (1200x675, floor y=550) */
         @keyframes fsCamKitchen {
-            0% { transform: translate(12px, -82px) scale(1.48); }
-            34% { transform: translate(20px, -96px) scale(1.56); }
-            50% { transform: translate(36px, -152px) scale(2.14); }
-            78% { transform: translate(40px, -162px) scale(2.32); }
-            92%, 100% { transform: translate(6px, -236px) scale(1.26); }
+            0% { transform: translate(12px, -68px) scale(1.32); }
+            34% { transform: translate(-20px, -78px) scale(1.38); }
+            50% { transform: translate(-38px, -88px) scale(1.48); }
+            78% { transform: translate(-44px, -94px) scale(1.52); }
+            92%, 100% { transform: translate(-18px, -120px) scale(1.22); }
         }
         @keyframes fsVKitchen {
             0% { transform: translate(252px, 402px); }
@@ -1435,11 +1542,11 @@
 
         /* 3. Doorway / Closet Ambush (1200x675, floor y=550) */
         @keyframes fsCamDoor {
-            0% { transform: translate(-12px, -82px) scale(1.48); }
-            34% { transform: translate(-24px, -96px) scale(1.56); }
-            50% { transform: translate(-14px, -154px) scale(2.14); }
-            78% { transform: translate(-18px, -166px) scale(2.32); }
-            92%, 100% { transform: translate(-18px, -234px) scale(1.26); }
+            0% { transform: translate(-12px, -68px) scale(1.32); }
+            34% { transform: translate(-24px, -78px) scale(1.38); }
+            50% { transform: translate(-42px, -88px) scale(1.48); }
+            78% { transform: translate(-48px, -94px) scale(1.52); }
+            92%, 100% { transform: translate(-22px, -120px) scale(1.22); }
         }
         @keyframes fsVDoor {
             0% { transform: translate(260px, 402px); }
@@ -1465,11 +1572,11 @@
 
         /* 4. Phone / Tech Distracted (1200x675, floor y=550) */
         @keyframes fsCamTech {
-            0% { transform: translate(-6px, -82px) scale(1.48); }
-            34% { transform: translate(-18px, -96px) scale(1.56); }
-            50% { transform: translate(20px, -154px) scale(2.14); }
-            78% { transform: translate(16px, -166px) scale(2.32); }
-            92%, 100% { transform: translate(-12px, -234px) scale(1.26); }
+            0% { transform: translate(-6px, -68px) scale(1.32); }
+            34% { transform: translate(-18px, -78px) scale(1.38); }
+            50% { transform: translate(-34px, -88px) scale(1.48); }
+            78% { transform: translate(-40px, -94px) scale(1.52); }
+            92%, 100% { transform: translate(-16px, -120px) scale(1.22); }
         }
         @keyframes fsVTech {
             0%, 40% { transform: translate(470px, 402px); filter: drop-shadow(0 0 18px rgba(56,189,248,0.65)); }
@@ -1487,11 +1594,11 @@
 
         /* 5. Freeze Outside Porch (1200x675, deck y=545) */
         @keyframes fsCamFreeze {
-            0% { transform: translate(26px, -74px) scale(1.42); }
-            34% { transform: translate(-18px, -90px) scale(1.52); }
-            50% { transform: translate(22px, -152px) scale(2.14); }
-            78% { transform: translate(26px, -164px) scale(2.32); }
-            92%, 100% { transform: translate(-15px, -232px) scale(1.26); }
+            0% { transform: translate(18px, -64px) scale(1.30); }
+            34% { transform: translate(-18px, -76px) scale(1.38); }
+            50% { transform: translate(-36px, -88px) scale(1.48); }
+            78% { transform: translate(-42px, -94px) scale(1.52); }
+            92%, 100% { transform: translate(-18px, -118px) scale(1.22); }
         }
         @keyframes fsVFreeze {
             0% { opacity: 0.15; transform: translate(284px, 397px) scale(0.95); }
@@ -1511,11 +1618,11 @@
 
         /* 6. Breaker Blackout (1200x675, floor y=550) */
         @keyframes fsCamBreaker {
-            0% { transform: translate(8px, -82px) scale(1.48); }
-            34% { transform: translate(18px, -96px) scale(1.56); }
-            50% { transform: translate(52px, -154px) scale(2.14); }
-            78% { transform: translate(60px, -164px) scale(2.32); }
-            92%, 100% { transform: translate(10px, -234px) scale(1.26); }
+            0% { transform: translate(8px, -68px) scale(1.32); }
+            34% { transform: translate(-12px, -78px) scale(1.38); }
+            50% { transform: translate(-28px, -88px) scale(1.48); }
+            78% { transform: translate(-34px, -94px) scale(1.52); }
+            92%, 100% { transform: translate(-10px, -120px) scale(1.22); }
         }
         @keyframes fsVBreaker {
             0%, 34% { transform: translate(430px, 402px); filter: brightness(0.78); }
@@ -1534,11 +1641,11 @@
 
         /* 7. Folded / Living Room Sofa Ambush (1200x675, rug floor y=554) */
         @keyframes fsCamFolded {
-            0% { transform: translate(-6px, -82px) scale(1.48); }
-            34% { transform: translate(-18px, -96px) scale(1.56); }
-            50% { transform: translate(-2px, -156px) scale(2.14); }
-            78% { transform: translate(4px, -168px) scale(2.32); }
-            92%, 100% { transform: translate(-12px, -236px) scale(1.26); }
+            0% { transform: translate(-6px, -68px) scale(1.32); }
+            34% { transform: translate(-18px, -78px) scale(1.38); }
+            50% { transform: translate(-38px, -88px) scale(1.48); }
+            78% { transform: translate(-44px, -94px) scale(1.52); }
+            92%, 100% { transform: translate(-18px, -120px) scale(1.22); }
         }
         @keyframes fsVFolded {
             0% { transform: translate(270px, 406px); }
@@ -1557,11 +1664,11 @@
 
         /* 8. Slip & Takedown (1200x675, polished floor y=550) */
         @keyframes fsCamSlip {
-            0% { transform: translate(-4px, -82px) scale(1.48); }
-            34% { transform: translate(-16px, -96px) scale(1.56); }
-            50% { transform: translate(-4px, -154px) scale(2.14); }
-            78% { transform: translate(2px, -166px) scale(2.32); }
-            92%, 100% { transform: translate(-10px, -234px) scale(1.26); }
+            0% { transform: translate(-4px, -68px) scale(1.32); }
+            34% { transform: translate(-16px, -78px) scale(1.38); }
+            50% { transform: translate(-36px, -88px) scale(1.48); }
+            78% { transform: translate(-42px, -94px) scale(1.52); }
+            92%, 100% { transform: translate(-16px, -120px) scale(1.22); }
         }
         @keyframes fsVSlip {
             0% { transform: translate(210px, 402px) rotate(0deg); }
@@ -1581,11 +1688,11 @@
 
         /* 9. Cover Blown / Spotlight Ambush (1200x675, stage floor y=550) */
         @keyframes fsCamSpot {
-            0% { transform: translate(-4px, -82px) scale(1.48); }
-            34% { transform: translate(-18px, -96px) scale(1.56); }
-            50% { transform: translate(8px, -154px) scale(2.14); }
-            78% { transform: translate(14px, -166px) scale(2.32); }
-            92%, 100% { transform: translate(-10px, -234px) scale(1.26); }
+            0% { transform: translate(-4px, -68px) scale(1.32); }
+            34% { transform: translate(-18px, -78px) scale(1.38); }
+            50% { transform: translate(-34px, -88px) scale(1.48); }
+            78% { transform: translate(-40px, -94px) scale(1.52); }
+            92%, 100% { transform: translate(-16px, -120px) scale(1.22); }
         }
         @keyframes fsVSpot {
             0%, 36% { transform: translate(495px, 402px); }
@@ -1603,11 +1710,11 @@
 
         /* 10. Wildlife / Critter Chaos (1200x675, mudroom floor y=550) */
         @keyframes fsCamWild {
-            0% { transform: translate(-4px, -82px) scale(1.48); }
-            34% { transform: translate(-16px, -96px) scale(1.56); }
-            50% { transform: translate(8px, -154px) scale(2.14); }
-            78% { transform: translate(14px, -166px) scale(2.32); }
-            92%, 100% { transform: translate(-10px, -234px) scale(1.26); }
+            0% { transform: translate(-4px, -68px) scale(1.32); }
+            34% { transform: translate(-16px, -78px) scale(1.38); }
+            50% { transform: translate(-34px, -88px) scale(1.48); }
+            78% { transform: translate(-40px, -94px) scale(1.52); }
+            92%, 100% { transform: translate(-16px, -120px) scale(1.22); }
         }
         @keyframes fsVWild {
             0% { transform: translate(240px, 402px); }
@@ -1627,11 +1734,11 @@
 
         /* 11. Heavy Ambush / Trap Bonk (1200x675, cabin hall floor y=550) */
         @keyframes fsCamBonk {
-            0% { transform: translate(-4px, -82px) scale(1.48); }
-            34% { transform: translate(-16px, -96px) scale(1.56); }
-            50% { transform: translate(8px, -154px) scale(2.14); }
-            78% { transform: translate(14px, -166px) scale(2.32); }
-            92%, 100% { transform: translate(-10px, -234px) scale(1.26); }
+            0% { transform: translate(-4px, -68px) scale(1.32); }
+            34% { transform: translate(-16px, -78px) scale(1.38); }
+            50% { transform: translate(-34px, -88px) scale(1.48); }
+            78% { transform: translate(-40px, -94px) scale(1.52); }
+            92%, 100% { transform: translate(-16px, -120px) scale(1.22); }
         }
         @keyframes fsVBonk {
             0% { transform: translate(260px, 402px); }
@@ -4403,6 +4510,13 @@
                                 playTone(2250, { dur: 0.09, type: 'sine', vol: 0.09, slideTo: 3150, delay: 1.48, attack: 0.012, directMaster: true });
                                 playTone(2950, { dur: 0.08, type: 'sine', vol: 0.08, slideTo: 2450, delay: 1.60, attack: 0.01, directMaster: true });
                                 playTone(2450, { dur: 0.10, type: 'sine', vol: 0.08, slideTo: 3350, delay: 1.76, attack: 0.012, directMaster: true });
+                                break;
+                            case 'pistol_shot':
+                                // High-impact pistol crack + crisp mechanical slide snap + low chest boom
+                                playNoiseBand({ dur: 0.22, filterType: 'bandpass', startHz: 3200, endHz: 680, q: 1.1, vol: 0.44, delay: 0.00, attack: 0.003, directMaster: true });
+                                playNoiseBand({ dur: 0.34, filterType: 'lowpass', startHz: 1400, endHz: 240, q: 0.9, vol: 0.30, delay: 0.015, attack: 0.004, directMaster: true });
+                                playTone(920, { dur: 0.09, type: 'sawtooth', vol: 0.26, slideTo: 140, delay: 0.00, attack: 0.002, directMaster: true });
+                                playTone(165, { dur: 0.24, type: 'triangle', vol: 0.38, slideTo: 42, delay: 0.005, attack: 0.003, directMaster: true });
                                 break;
                             case 'knife_slice':
                                 // Sharp blade whip + metallic steel ring + clean slice impact
@@ -7815,7 +7929,7 @@
                 `;
             }
 
-            function renderThreeQuarterGundaSVG(uid) {
+            function renderThreeQuarterGundaSVG(uid, isDoubleKill = false) {
                 return `
                     <ellipse cx="56" cy="150" rx="36" ry="6" fill="rgba(225,29,72,0.48)"/>
                     <g class="fs-arm-strike-back">
@@ -7852,14 +7966,49 @@
                         <path d="M30.5 24.5 Q52 27.5 73.5 25 L73.5 28.5 Q52 31 30.5 28 Z" fill="#e11d48"/>
                         <ellipse cx="48" cy="29" rx="32" ry="4.8" fill="#09090b" stroke="#71717a" stroke-width="1.2"/>
                     </g>
-                    <g class="fs-arm-strike">
-                        <path d="M58 77 L31 85 L-5 66" fill="none" stroke="#18181b" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M58 77 L31 85 L-5 66" fill="none" stroke="#3f3f46" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
-                        <path d="M2 70 L-3 67" fill="none" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round"/>
-                        <g transform="translate(-8, 64.5)">
-                            <circle cx="0" cy="0" r="5.8" fill="#27272a" stroke="#e11d48" stroke-width="1.4"/>
-                            <circle cx="1.5" cy="-3.8" r="2.6" fill="#27272a" stroke="#e11d48" stroke-width="1.0"/>
+                    <g class="fs-arm-strike${isDoubleKill ? ' is-double' : ''}">
+                        <!-- Outstretched Sleeve + Crimson Tactical Cuff -->
+                        <path d="M58 77 L32 80 L4 68" fill="none" stroke="#18181b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M58 77 L32 80 L4 68" fill="none" stroke="#3f3f46" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+                        <path d="M10 70.5 L4 68" fill="none" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round"/>
+                        <!-- Tactical Pistol (facing left toward victim) -->
+                        <g transform="translate(2, 66)">
+                            <path d="M-2 2 L3 14 L-3 15 L-7 3 Z" fill="#09090b" stroke="#52525b" stroke-width="1.1"/>
+                            <path d="M-11 2 Q-11 8 -6 8 L-5 2 Z" fill="none" stroke="#64748b" stroke-width="1.3"/>
+                            <rect x="-26" y="-4" width="29" height="6.2" rx="1.2" fill="#1e293b" stroke="#94a3b8" stroke-width="1.0"/>
+                            <rect x="-28" y="-2.5" width="4" height="3.2" rx="0.8" fill="#09090b"/>
+                            <rect x="-23" y="2.2" width="19" height="2.4" rx="0.8" fill="#0f172a"/>
+                            <circle cx="-1" cy="-5" r="1.1" fill="#f43f5e"/>
+                            <circle cx="0" cy="3" r="4.6" fill="#27272a" stroke="#e11d48" stroke-width="1.3"/>
                         </g>
+                        <!-- Shot #1 Muzzle Flash & Bullet Tracer -->
+                        <g transform="translate(-26, 61)">
+                            <g class="fs-muzzle-flash-1">
+                                <polygon points="0,0 -18,-10 -12,-3 -29,-2 -14,3 -20,11 -6,4 0,9" fill="#fef08a" stroke="#f97316" stroke-width="1.3"/>
+                                <circle cx="-6" cy="0" r="4.8" fill="#ffffff" opacity="0.95"/>
+                            </g>
+                        </g>
+                        <g transform="translate(-28, 61)">
+                            <g class="fs-bullet-tracer-1">
+                                <line x1="0" y1="0" x2="${isDoubleKill ? '-155' : '-105'}" y2="3" stroke="#fef08a" stroke-width="3.2" stroke-linecap="round"/>
+                                <line x1="0" y1="0" x2="${isDoubleKill ? '-138' : '-90'}" y2="3" stroke="#fb923c" stroke-width="5.5" stroke-linecap="round" opacity="0.48"/>
+                            </g>
+                        </g>
+                        ${isDoubleKill ? `
+                            <!-- Shot #2 Muzzle Flash & Bullet Tracer -->
+                            <g transform="translate(-26, 61)">
+                                <g class="fs-muzzle-flash-2">
+                                    <polygon points="0,0 -19,-11 -12,-3 -31,-1 -14,4 -21,11 -6,4 0,9" fill="#fef08a" stroke="#ef4444" stroke-width="1.3"/>
+                                    <circle cx="-6" cy="0" r="5" fill="#ffffff" opacity="0.96"/>
+                                </g>
+                            </g>
+                            <g transform="translate(-28, 61)">
+                                <g class="fs-bullet-tracer-2">
+                                    <line x1="0" y1="0" x2="-96" y2="1" stroke="#fef08a" stroke-width="3.4" stroke-linecap="round"/>
+                                    <line x1="0" y1="0" x2="-82" y2="1" stroke="#f97316" stroke-width="5.5" stroke-linecap="round" opacity="0.5"/>
+                                </g>
+                            </g>
+                        ` : ''}
                     </g>
                 `;
             }
@@ -10855,7 +11004,7 @@
                     walkBob: true,
                     floorY: 534,
                     calloutPos: [744, 344],
-                    calloutText: 'ACK!! CHOKE!',
+                    calloutText: 'BANG!!',
                     calloutFill: '#dc2626',
                     auraPos: [744, 434],
                     bgSvg: `
@@ -11150,21 +11299,29 @@
                 const roomKey = beat.room || getDefaultRoomForStageClient(stageKey);
                 const roomBgHtml = renderRoomEnvironmentSVG(roomKey, floorY, gUid, stageKey, beat);
                 const interactiveScene = renderStoryInteractiveSceneSVG(beat, floorY, stageKey, gUid);
+                const isDoubleKill = victims.length >= 2;
                 const victimActorsHtml = victims.map((v, vIdx) => {
-                    const xOffset = vIdx === 0 ? 0 : -72;
-                    const yOffset = vIdx === 0 ? 0 : 8;
-                    return `
-                        <g class="fs-v-${stageKey}" style="animation-delay: ${vIdx * 90}ms;">
-                            <g transform="translate(${xOffset}, ${yOffset}) scale(${actorScale})">
-                                ${renderThreeQuarterVictimSVG(v.avatar || {}, coverings, stageMeta.walkBob !== false, vIdx === 0 ? beat : { ...beat, held: 'none' })}
+                    const hitCls = vIdx === 0 ? 'fs-v1-hit' : 'fs-v2-hit';
+                    const yLayerOffset = isDoubleKill ? (vIdx === 0 ? 12 : 0) : 0;
+                    const bodyHtml = `
+                        <g class="${hitCls}">
+                            <g class="fs-v-${stageKey}" style="animation-delay: ${vIdx * 160}ms;">
+                                <g transform="translate(0, ${yLayerOffset}) scale(${actorScale})">
+                                    ${renderThreeQuarterVictimSVG(v.avatar || {}, coverings, stageMeta.walkBob !== false, vIdx === 0 ? beat : { ...beat, held: 'none' })}
+                                </g>
                             </g>
                         </g>
                     `;
+                    return isDoubleKill && vIdx === 1
+                        ? `<g class="fs-v2-spread">${bodyHtml}</g>`
+                        : bodyHtml;
                 }).join('');
 
                 const gundaActorHtml = stageMeta.hasGunda ? `
-                    <g class="fs-g-${stageKey}">
-                        ${renderThreeQuarterGundaSVG(gUid)}
+                    <g class="fs-g-pistol-lane${isDoubleKill ? ' is-double' : ''}">
+                        <g class="fs-g-${stageKey}">
+                            ${renderThreeQuarterGundaSVG(gUid, isDoubleKill)}
+                        </g>
                     </g>
                 ` : '';
 
@@ -11227,6 +11384,7 @@
                                 <stop offset="100%" stop-color="#02030a" stop-opacity="0.68"/>
                             </radialGradient>
                         </defs>
+                        ${isDoubleKill ? '<g class="fs-cam-double-frame">' : ''}
                         <g class="fs-cam-${stageKey}">
                             ${roomBgHtml}
                             ${interactiveScene.bgHtml}
@@ -11243,7 +11401,14 @@
                                 <rect x="-56" y="0" width="112" height="28" rx="8" fill="${stageMeta.calloutFill || '#dc2626'}" stroke="#fde047" stroke-width="2.4"/>
                                 <text x="0" y="19" text-anchor="middle" fill="#fef08a" font-size="14" font-weight="900">${esc(stageMeta.calloutText || 'AMBUSHED!')}</text>
                             </g>
+                            ${isDoubleKill && stageMeta.hasGunda ? `
+                                <g class="fs-fx-pop-2" transform="translate(${cx + 114}, ${cy - 34})">
+                                    <rect x="-54" y="0" width="108" height="28" rx="8" fill="#b91c1c" stroke="#fde047" stroke-width="2.4"/>
+                                    <text x="0" y="19" text-anchor="middle" fill="#fef08a" font-size="14" font-weight="900">BANG #2!!</text>
+                                </g>
+                            ` : ''}
                         </g>
+                        ${isDoubleKill ? '</g>' : ''}
                     </svg>
                 `;
             }
@@ -11275,6 +11440,47 @@
                             </svg>
                         </div>
 
+                        ${!isExec ? `
+                            <!-- Crimson Blood Dripping Down Screen (Night Kill DEAD Impact) -->
+                            <div class="kill-blood-overlay absolute inset-x-0 top-0 h-[56%] pointer-events-none z-[25] overflow-hidden" aria-hidden="true">
+                                <svg viewBox="0 0 1200 340" preserveAspectRatio="none" class="w-full h-full drop-shadow-[0_4px_10px_rgba(69,10,10,0.85)]">
+                                    <defs>
+                                        <linearGradient id="killBloodGrad_${victims[0]?.id || 'x'}" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#450a0a"/>
+                                            <stop offset="30%" stop-color="#991b1b"/>
+                                            <stop offset="76%" stop-color="#b91c1c"/>
+                                            <stop offset="100%" stop-color="#7f1d1d"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M0,0 L1200,0 L1200,26 Q1135,44 1070,22 Q1000,52 930,24 Q850,48 770,22 Q685,54 590,26 Q500,48 415,24 Q330,52 245,22 Q160,46 85,20 Q35,38 0,26 Z" fill="url(#killBloodGrad_${victims[0]?.id || 'x'})" opacity="0.98"/>
+                                    ${[
+                                        { x: 56, w: 22, h: 178, d: 0.05 },
+                                        { x: 132, w: 14, h: 118, d: 0.14 },
+                                        { x: 205, w: 28, h: 245, d: 0.02 },
+                                        { x: 298, w: 16, h: 142, d: 0.22 },
+                                        { x: 392, w: 24, h: 215, d: 0.10 },
+                                        { x: 478, w: 15, h: 126, d: 0.26 },
+                                        { x: 562, w: 30, h: 262, d: 0.04 },
+                                        { x: 660, w: 18, h: 158, d: 0.16 },
+                                        { x: 745, w: 26, h: 232, d: 0.08 },
+                                        { x: 838, w: 15, h: 132, d: 0.24 },
+                                        { x: 920, w: 29, h: 254, d: 0.06 },
+                                        { x: 1018, w: 17, h: 148, d: 0.18 },
+                                        { x: 1104, w: 24, h: 204, d: 0.12 },
+                                        { x: 1168, w: 14, h: 112, d: 0.28 }
+                                    ].map((s, idx) => `
+                                        <g class="kill-blood-stream" style="animation-delay:${s.d}s;">
+                                            <path d="M${s.x - s.w * 0.65},16 Q${s.x - s.w * 0.45},${s.h * 0.55} ${s.x - s.w * 0.36},${s.h - s.w * 0.45} A${s.w * 0.42},${s.w * 0.48} 0 1 0 ${s.x + s.w * 0.42},${s.h - s.w * 0.45} Q${s.x + s.w * 0.45},${s.h * 0.55} ${s.x + s.w * 0.65},16 Z" fill="url(#killBloodGrad_${victims[0]?.id || 'x'})"/>
+                                            <path d="M${s.x - s.w * 0.12},26 L${s.x - s.w * 0.1},${s.h - s.w * 0.72}" stroke="#fca5a5" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+                                        </g>
+                                        ${idx % 2 === 0 ? `
+                                            <path class="kill-blood-drop" style="animation-delay:${(s.d + 0.18).toFixed(2)}s;" d="M${s.x},${s.h + 2} C${s.x - 6},${s.h + 16} ${s.x - 7},${s.h + 24} ${s.x},${s.h + 26} C${s.x + 7},${s.h + 24} ${s.x + 6},${s.h + 16} ${s.x},${s.h + 2} Z" fill="#dc2626"/>
+                                        ` : ''}
+                                    `).join('')}
+                                </svg>
+                            </div>
+                        ` : ''}
+
                         <!-- Full-Screen Centered Comic Burst Word ("DEAD" / Action) -->
                         <div class="comic-bam-anim absolute inset-0 flex items-center justify-center -mt-12 sm:-mt-16 pointer-events-none z-20 px-4">
                             <svg viewBox="0 0 540 310" class="w-[82%] max-w-[520px] h-auto drop-shadow-[0_14px_0_#09090b] overflow-visible opacity-90" aria-hidden="true">
@@ -11293,7 +11499,7 @@
                         <div class="comic-flash-anim absolute inset-0 bg-amber-200/45 pointer-events-none z-30"></div>
 
                         <!-- Top Edge HUD: Phase Label & Scene Pill -->
-                        <div class="relative z-20 px-4 sm:px-6 pt-3 sm:pt-4 flex items-start justify-between gap-2 pointer-events-none">
+                        <div class="relative z-[28] px-4 sm:px-6 pt-3 sm:pt-4 flex items-start justify-between gap-2 pointer-events-none">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="px-3 py-1 rounded-full bg-black/75 border border-amber-300/35 text-xs sm:text-sm font-black uppercase tracking-[0.22em] text-amber-300 drop-shadow">${badgeText}</span>
                                 <span class="px-2.5 py-1 rounded-full bg-rose-950/85 border border-rose-400/45 text-[11px] font-extrabold text-rose-200 tracking-wide">${stageMeta.pill}</span>
@@ -11370,7 +11576,7 @@
                     }
                 }
 
-                function start(storyText, victimNames = [], animKey = 'trap_bonk', sfxKey = 'knife_slice') {
+                function start(storyText, victimNames = [], animKey = 'trap_bonk', sfxKey = 'pistol_shot', isDoubleShot = false) {
                     stop();
                     const mySeq = activeSeq;
                     const svgEl = $('kill-stage-svg');
@@ -11394,6 +11600,7 @@
 
                     let mode = 'WAIT_MOVE'; // WAIT_MOVE -> WALKING -> WAIT_STRIKE -> STRIKING -> DONE
                     let lungeSfxFired = false;
+                    let secondShotSfxFired = false;
                     let comicSlamFired = false;
                     let chokeSlowMoOn = false;
                     let postChokeSpeedOn = false;
@@ -11420,7 +11627,7 @@
                     const fireLungeSfx = () => {
                         if (lungeSfxFired) return;
                         lungeSfxFired = true;
-                        SoundEngine.playSfx(sfxKey || 'knife_slice');
+                        SoundEngine.playSfx(sfxKey || 'pistol_shot');
                     };
 
                     const fireComicSlam = () => {
@@ -11483,13 +11690,18 @@
                             }
                         } else if (mode === 'STRIKING') {
                             if (animKey !== 'executed') {
-                                if (!chokeSlowMoOn && curMs >= 2180 && curMs < 3380) {
+                                if (!chokeSlowMoOn && curMs >= 2050 && curMs < 3520) {
                                     chokeSlowMoOn = true;
                                     rootEl.classList.add('choke-slowmo-active');
-                                    setAllRateAndPlay(0.46);
-                                } else if (!postChokeSpeedOn && curMs >= 3380) {
+                                    setAllRateAndPlay(1.0);
+                                }
+                                if (isDoubleShot && !secondShotSfxFired && curMs >= 2680) {
+                                    secondShotSfxFired = true;
+                                    SoundEngine.playSfx(sfxKey || 'pistol_shot');
+                                }
+                                if (!postChokeSpeedOn && curMs >= 3520) {
                                     postChokeSpeedOn = true;
-                                    setAllRateAndPlay(1.12);
+                                    setAllRateAndPlay(1.08);
                                     fireComicSlam();
                                 }
                             }
@@ -16192,7 +16404,7 @@
                                 'scene-hold-anim'
                             );
                             NarratorEngine.speakDelayed(story, 850, () => lastRenderedPhaseKey === phaseKey, { cctv: true });
-                            KillTimelineSync.start(story, victims.map(v => v.name), resolvedAnim, 'knife_slice');
+                            KillTimelineSync.start(story, victims.map(v => v.name), resolvedAnim, 'pistol_shot', victims.length >= 2 || !!state.morningReveal.doubleStrike);
                         }
                     }
                     updateRevealContinueBar(phase);
