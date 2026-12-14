@@ -147,6 +147,15 @@
                 0 0 0 2px rgba(244, 63, 94, 0.25),
                 0 12px 28px -6px rgba(225, 29, 72, 0.45) !important;
         }
+        /* Mobile layout visibility helpers (do not mutate .hidden for JSDOM desktop assertions) */
+        @media (max-width: 639px) {
+            .mob-only-hide { display: none !important; }
+            .mob-tab-hidden { display: none !important; }
+            .mob-collapsed-hide { display: none !important; }
+        }
+        @media (max-width: 1023px) {
+            .lobby-mob-hide { display: none !important; }
+        }
         @media (hover: hover) and (pointer: fine) {
             .night-choice:hover, .vote-card:hover {
                 background: rgba(255, 255, 255, 0.05);
@@ -2520,32 +2529,63 @@
     <main class="glass-card flex-1 min-w-0 min-h-0 md:h-full rounded-none sm:rounded-[24px] flex flex-col justify-between px-3 py-2 sm:px-7 sm:py-2.5 lg:px-9 lg:py-3 relative overflow-hidden transition-all duration-300 ease-out">
 
         <!-- TOP COMPACT HUD BAR -->
-        <header id="top-hud" class="hidden flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2 border-b border-white/10 shrink-0">
-            <div class="order-2 sm:order-1 w-full sm:w-auto flex items-center gap-1.5 sm:gap-2.5 flex-wrap min-w-0">
-                <div id="hud-gunda-logo" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0" title="Gunda"></div>
-                <span id="hud-room-code" class="hidden text-[11px] sm:text-sm font-bold px-2 sm:px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30 tracking-wider tabular">ROOM: ------</span>
-                <span id="hud-round" class="text-[11px] sm:text-sm font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-white/10 text-zinc-200 tabular">Round 1</span>
-                <span id="hud-item-countdown" class="text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 tabular">🎭 Disguise removal vote in 1 round</span>
-                <span id="hud-weapon-countdown" class="text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/30 tabular">🔫 Weapons reveal in 2 rounds</span>
+        <header id="top-hud" class="hidden relative z-30 flex items-center justify-between gap-1.5 sm:gap-2 pb-2 sm:pb-2.5 mb-1.5 sm:mb-2 border-b border-white/10 shrink-0 sm:flex-wrap">
+            <div class="order-1 flex items-center gap-1.5 sm:gap-2.5 sm:flex-wrap min-w-0">
+                <div id="hud-gunda-logo" class="w-7 h-7 sm:w-9 sm:h-9 shrink-0" title="Gunda"></div>
+                <span id="hud-room-code" class="hidden mob-only-hide text-[11px] sm:text-sm font-bold px-2 sm:px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30 tracking-wider tabular">ROOM: ------</span>
+                <span id="hud-round" class="text-[11px] sm:text-sm font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-white/10 text-zinc-200 tabular whitespace-nowrap shrink-0">Round 1</span>
+                <span id="hud-mobile-timer" class="hidden sm:hidden text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30 tabular whitespace-nowrap shrink-0">⏱ 0:00</span>
+                <button type="button" id="btn-hud-info-mobile" title="Match details (Room code &amp; countdowns)" class="sm:hidden min-h-[30px] w-7 h-7 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-zinc-200 text-xs font-black inline-flex items-center justify-center shrink-0 cursor-pointer">ⓘ</button>
+                <span id="hud-item-countdown" class="mob-only-hide text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 tabular">🎭 Disguise removal vote in 1 round</span>
+                <span id="hud-weapon-countdown" class="mob-only-hide text-[11px] sm:text-xs font-semibold px-2 sm:px-3 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/30 tabular">🔫 Weapons reveal in 2 rounds</span>
             </div>
-            <div class="order-1 sm:order-2 w-full sm:w-auto max-w-full pb-2 sm:pb-0 border-b border-white/10 sm:border-b-0 flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 min-w-0 sm:ml-auto">
-                <button type="button" id="btn-ingame-chat" title="Toggle Cabin Chat" class="shrink-0 whitespace-nowrap relative min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-100 transition cursor-pointer inline-flex items-center gap-1.5">
+            <div class="order-2 flex items-center justify-end gap-1 sm:gap-2 min-w-0 ml-auto shrink-0">
+                <button type="button" id="btn-ingame-chat" title="Toggle Cabin Chat" class="shrink-0 whitespace-nowrap relative min-h-[32px] sm:min-h-[36px] text-xs sm:text-sm font-semibold px-2 sm:px-3 py-1 sm:py-1.5 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-100 transition cursor-pointer inline-flex items-center gap-1.5">
                     <span id="ingame-chat-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
                     <span>💬</span>
                     <span id="ingame-chat-label" class="hidden sm:inline">Chat On</span>
                     <span id="ingame-chat-unread" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black tabular">0</span>
                 </button>
-                <button type="button" id="btn-sound-toggle" title="Toggle instrumental music & sound effects" class="shrink-0 whitespace-nowrap min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
+                <button type="button" id="btn-sound-toggle" title="Toggle instrumental music & sound effects" class="mob-only-hide shrink-0 whitespace-nowrap min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
                     🔊 <span class="hidden sm:inline">Audio</span>
                 </button>
-                <button type="button" id="btn-narrator-toggle" title="Toggle AI voice narration" class="shrink-0 whitespace-nowrap min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-amber-200 transition cursor-pointer">
+                <button type="button" id="btn-narrator-toggle" title="Toggle AI voice narration" class="mob-only-hide shrink-0 whitespace-nowrap min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-amber-200 transition cursor-pointer">
                     🎙️ <span class="hidden sm:inline">Narrator</span>
                 </button>
-                <button type="button" id="btn-role-peek" class="shrink-0 whitespace-nowrap min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
+                <button type="button" id="btn-role-peek" class="shrink-0 whitespace-nowrap min-h-[32px] sm:min-h-[36px] text-[11px] sm:text-sm font-semibold px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-zinc-200 transition cursor-pointer">
                     Role: <span id="hud-role-label" class="text-rose-400">Hidden</span>
                 </button>
-                <button type="button" id="btn-leave-room" class="shrink-0 whitespace-nowrap min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 transition cursor-pointer">
+                <button type="button" id="btn-leave-room" class="mob-only-hide shrink-0 whitespace-nowrap min-h-[36px] text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 transition cursor-pointer">
                     Leave
+                </button>
+                <button type="button" id="btn-hud-more-mobile" title="Match menu" class="sm:hidden shrink-0 min-h-[32px] w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-zinc-200 text-sm font-black inline-flex items-center justify-center cursor-pointer">⋯</button>
+            </div>
+            <!-- Mobile Info Popover (Room ID + Disguise + Weapon Countdowns) -->
+            <div id="hud-info-popover" class="hidden sm:hidden absolute top-full left-0 mt-1.5 z-50 w-64 max-w-[calc(100vw-2rem)] rounded-2xl bg-zinc-950/95 backdrop-blur-xl border border-white/15 shadow-2xl p-3 space-y-2 text-left">
+                <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-zinc-400">Cabin Status</span>
+                    <span id="hud-info-room-code" class="text-xs font-black text-amber-300 tracking-wider tabular">ROOM: ------</span>
+                </div>
+                <div id="hud-info-item-text" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-purple-500/15 text-purple-200 border border-purple-400/25">🎭 Disguise removal vote</div>
+                <div id="hud-info-weapon-text" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-200 border border-rose-400/25">🔫 Weapons reveal</div>
+            </div>
+            <!-- Mobile More Menu Popover (Audio, Narrator, Rules, Leave) -->
+            <div id="hud-more-popover" class="hidden sm:hidden absolute top-full right-0 mt-1.5 z-50 w-52 max-w-[calc(100vw-2rem)] rounded-2xl bg-zinc-950/95 backdrop-blur-xl border border-white/15 shadow-2xl p-2 space-y-1 text-left">
+                <button type="button" id="btn-hud-more-sound" class="w-full px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] text-xs font-bold text-zinc-100 flex items-center justify-between cursor-pointer">
+                    <span id="hud-more-sound-lbl">🔊 Audio</span>
+                    <span class="text-[10px] text-zinc-400">Toggle</span>
+                </button>
+                <button type="button" id="btn-hud-more-narrator" class="w-full px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] text-xs font-bold text-amber-200 flex items-center justify-between cursor-pointer">
+                    <span id="hud-more-narrator-lbl">🎙️ Narrator</span>
+                    <span class="text-[10px] text-zinc-400">Toggle</span>
+                </button>
+                <button type="button" id="btn-hud-more-rules" class="w-full px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] text-xs font-bold text-zinc-200 flex items-center justify-between cursor-pointer">
+                    <span>📖 Rules &amp; Roles</span>
+                    <span class="text-[10px] text-zinc-400">Guide</span>
+                </button>
+                <div class="border-t border-white/10 my-1"></div>
+                <button type="button" id="btn-hud-more-leave" class="w-full px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-extrabold text-rose-200 flex items-center justify-between cursor-pointer">
+                    <span>🚪 Leave Match</span>
                 </button>
             </div>
         </header>
@@ -2629,34 +2669,37 @@
                     </div>
 
                     <!-- SIMPLE HOME ACTIONS: CREATE LOBBY / JOIN LOBBY / HOW TO PLAY -->
-                    <div id="setup-step-home" class="pt-3 flex flex-col items-center gap-3.5 max-w-xl mx-auto w-full setup-stagger-2">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 w-full">
+                    <div id="setup-step-home" class="pt-2 sm:pt-3 flex flex-col items-center gap-2.5 sm:gap-3.5 max-w-xl mx-auto w-full setup-stagger-2">
+                        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full">
                             <button type="button" id="btn-go-create"
-                                class="btn-shimmer relative overflow-hidden py-3.5 sm:py-4 px-5 rounded-2xl depth-btn-primary text-white font-black text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center justify-center gap-2">
-                                <span>🏠</span>
+                                class="btn-shimmer relative overflow-hidden py-3 sm:py-4 px-3 sm:px-5 rounded-2xl depth-btn-primary text-white font-black text-sm sm:text-lg tracking-wide cursor-pointer inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+                                <span class="text-lg sm:text-xl leading-none">🏠</span>
                                 <span>Create Lobby</span>
                             </button>
                             <button type="button" id="btn-go-join"
-                                class="btn-shimmer relative overflow-hidden py-3.5 sm:py-4 px-5 rounded-2xl depth-btn-indigo text-white font-black text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center justify-center gap-2">
-                                <span>🚪</span>
+                                class="btn-shimmer relative overflow-hidden py-3 sm:py-4 px-3 sm:px-5 rounded-2xl depth-btn-indigo text-white font-black text-sm sm:text-lg tracking-wide cursor-pointer inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+                                <span class="text-lg sm:text-xl leading-none">🚪</span>
                                 <span>Join Lobby</span>
                             </button>
                         </div>
-                        <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
+                        <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 w-full">
                             <button type="button" id="btn-watch-demo"
-                                class="w-full sm:w-auto px-6 py-2.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-100 font-extrabold text-sm sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(16,185,129,0.22)]">
+                                class="order-2 sm:order-1 w-full sm:w-auto px-2 sm:px-6 py-2 sm:py-2.5 rounded-xl sm:rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-100 font-extrabold text-xs sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-1 sm:gap-2 shadow-[0_6px_20px_rgba(16,185,129,0.22)] whitespace-nowrap">
                                 <span>🎬</span>
-                                <span>Watch Simulated Game (Live AI Narration)</span>
+                                <span class="sm:hidden">Demo</span>
+                                <span class="hidden sm:inline">Watch Simulated Game (Live AI Narration)</span>
                             </button>
                             <button type="button" id="btn-how-to-play"
-                                class="flex-1 sm:flex-initial px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-amber-200 font-bold text-sm sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-2">
+                                class="order-1 sm:order-2 flex-1 sm:flex-initial px-2 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-amber-200 font-bold text-xs sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap">
                                 <span>📖</span>
-                                <span>How to Play</span>
+                                <span class="sm:hidden">Rules</span>
+                                <span class="hidden sm:inline">How to Play</span>
                             </button>
                             <button type="button" id="btn-narrator-examples"
-                                class="flex-1 sm:flex-initial px-5 py-2.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-100 font-bold text-sm sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-2">
+                                class="order-3 flex-1 sm:flex-initial px-2 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-100 font-bold text-xs sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap">
                                 <span>🎙️</span>
-                                <span>AI Narrator Examples</span>
+                                <span class="sm:hidden">Voices</span>
+                                <span class="hidden sm:inline">AI Narrator Examples</span>
                             </button>
                         </div>
                     </div>
@@ -2718,8 +2761,15 @@
                         <p id="setup-create-sub" class="text-[11px] sm:text-sm text-zinc-300">Set secret roles and timers before creating your room code.</p>
                     </div>
 
+                    <!-- MOBILE COMPACT 3-WAY PLAY MODE PILL BAR (< 640PX) -->
+                    <div id="setup-mobile-mode-pills" class="sm:hidden grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-zinc-950/80 border border-white/10">
+                        <button type="button" data-setup-mob-mode="humans" class="py-2 px-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 whitespace-nowrap">📱 Phones</button>
+                        <button type="button" data-setup-mob-mode="broadcast" class="py-2 px-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer bg-white/[0.04] text-zinc-300 border border-transparent whitespace-nowrap">📺 TV+Phones</button>
+                        <button type="button" data-setup-mob-mode="bots" class="py-2 px-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer bg-white/[0.04] text-zinc-300 border border-transparent whitespace-nowrap">🤖 w/ Bots</button>
+                    </div>
+
                     <!-- MODE TOGGLES SIDE BY SIDE ON DESKTOP: BROADCAST MODE + AI BOT FILL -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2.5">
+                    <div class="mob-only-hide grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2.5">
                         <!-- BROADCAST MODE TOGGLE (PUBLIC DISPLAY + PLAYER PHONES) -->
                         <label id="setup-broadcast-mode-wrap" class="field-open px-3 py-1.5 sm:py-2 rounded-2xl flex items-center justify-between gap-2 cursor-pointer border border-amber-400/35 bg-amber-500/[0.06]">
                             <div class="min-w-0">
@@ -2775,46 +2825,46 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
-                        <div class="field-open px-3 py-2 rounded-2xl flex items-center justify-between gap-1.5">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2.5">
+                        <div class="field-open px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-2xl flex items-center justify-between gap-1">
                             <div>
-                                <label for="input-gunda-count" class="block text-[11px] font-bold uppercase tracking-wider text-rose-400">Gundas</label>
+                                <label for="input-gunda-count" class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-400">Gundas</label>
                                 <input id="input-gunda-count" type="number" min="1" max="6" value="1"
-                                    class="w-10 bg-transparent text-xl sm:text-2xl font-black text-white tabular focus:outline-none">
+                                    class="w-9 sm:w-10 bg-transparent text-lg sm:text-2xl font-black text-white tabular focus:outline-none">
                             </div>
                             <div class="flex items-center gap-1">
-                                <button type="button" data-step-target="input-gunda-count" data-step="-1" class="w-8 h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-base transition cursor-pointer">−</button>
-                                <button type="button" data-step-target="input-gunda-count" data-step="1" class="w-8 h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-base transition cursor-pointer">+</button>
+                                <button type="button" data-step-target="input-gunda-count" data-step="-1" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-base transition cursor-pointer">−</button>
+                                <button type="button" data-step-target="input-gunda-count" data-step="1" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold text-base transition cursor-pointer">+</button>
                             </div>
                         </div>
 
-                        <div class="field-open px-3 py-2 rounded-2xl flex items-center justify-between gap-1.5">
+                        <div class="field-open px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-2xl flex items-center justify-between gap-1">
                             <div>
-                                <label for="input-detective-count" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400">Detectives</label>
+                                <label for="input-detective-count" class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-400">Detectives</label>
                                 <input id="input-detective-count" type="number" min="0" max="6" value="1"
-                                    class="w-10 bg-transparent text-xl sm:text-2xl font-black text-white tabular focus:outline-none">
+                                    class="w-9 sm:w-10 bg-transparent text-lg sm:text-2xl font-black text-white tabular focus:outline-none">
                             </div>
                             <div class="flex items-center gap-1">
-                                <button type="button" data-step-target="input-detective-count" data-step="-1" class="w-8 h-8 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold text-base transition cursor-pointer">−</button>
-                                <button type="button" data-step-target="input-detective-count" data-step="1" class="w-8 h-8 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold text-base transition cursor-pointer">+</button>
+                                <button type="button" data-step-target="input-detective-count" data-step="-1" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold text-base transition cursor-pointer">−</button>
+                                <button type="button" data-step-target="input-detective-count" data-step="1" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 font-bold text-base transition cursor-pointer">+</button>
                             </div>
                         </div>
 
-                        <div class="field-open px-3 py-2 rounded-2xl flex items-center justify-between gap-1.5">
+                        <div class="field-open px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-2xl flex items-center justify-between gap-1">
                             <div>
-                                <label for="input-medic-count" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400">Medics</label>
+                                <label for="input-medic-count" class="block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-400">Medics</label>
                                 <input id="input-medic-count" type="number" min="0" max="6" value="1"
-                                    class="w-10 bg-transparent text-xl sm:text-2xl font-black text-white tabular focus:outline-none">
+                                    class="w-9 sm:w-10 bg-transparent text-lg sm:text-2xl font-black text-white tabular focus:outline-none">
                             </div>
                             <div class="flex items-center gap-1">
-                                <button type="button" data-step-target="input-medic-count" data-step="-1" class="w-8 h-8 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-base transition cursor-pointer">−</button>
-                                <button type="button" data-step-target="input-medic-count" data-step="1" class="w-8 h-8 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-base transition cursor-pointer">+</button>
+                                <button type="button" data-step-target="input-medic-count" data-step="-1" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-base transition cursor-pointer">−</button>
+                                <button type="button" data-step-target="input-medic-count" data-step="1" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold text-base transition cursor-pointer">+</button>
                             </div>
                         </div>
 
-                        <label class="field-open px-3 py-2 rounded-2xl flex items-center justify-between gap-2 cursor-pointer">
+                        <label class="field-open px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-2xl flex items-center justify-between gap-2 cursor-pointer">
                             <div class="min-w-0">
-                                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">AI Narration</div>
+                                <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-300">AI Narration</div>
                                 <div id="input-narration-status-lbl" class="text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5 truncate">ON (Host Mic)</div>
                             </div>
                             <input id="input-ai-narration" type="checkbox" checked class="w-5 h-5 accent-amber-400 cursor-pointer shrink-0">
@@ -2822,7 +2872,7 @@
 
                         <div class="col-span-2 sm:col-span-4 space-y-2.5">
                             <button type="button" id="btn-setup-advanced" aria-expanded="false"
-                                class="w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.085] border border-white/15 flex flex-col gap-1.5 text-left transition cursor-pointer">
+                                class="w-full px-3.5 py-2 sm:py-2.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.085] border border-white/15 flex flex-col gap-1.5 text-left transition cursor-pointer">
                                 <div class="flex items-center justify-between gap-2 w-full">
                                     <div class="text-xs sm:text-sm font-extrabold text-white inline-flex items-center gap-2">
                                         <span>⚙️</span>
@@ -2830,7 +2880,7 @@
                                     </div>
                                     <span id="setup-advanced-chevron" class="text-xs font-extrabold text-zinc-200 px-2 py-0.5 rounded-lg bg-white/10 shrink-0">▾ Show</span>
                                 </div>
-                                <div id="setup-advanced-summary" class="flex flex-wrap items-center gap-1.5 w-full text-[11px] sm:text-xs font-bold text-zinc-200"></div>
+                                <div id="setup-advanced-summary" class="mob-only-hide flex flex-wrap items-center gap-1.5 w-full text-[11px] sm:text-xs font-bold text-zinc-200"></div>
                             </button>
 
                             <div id="setup-advanced-panel" class="hidden space-y-3.5 p-3.5 sm:p-4 rounded-2xl bg-zinc-950/75 border border-white/15">
@@ -2914,7 +2964,7 @@
                         </div>
                     </div>
 
-                    <div id="setup-squad-pills" class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-bold"></div>
+                    <div id="setup-squad-pills" class="mob-only-hide flex flex-wrap items-center justify-center gap-1.5 text-xs font-bold"></div>
                     <div id="setup-squad-summary" class="text-center text-xs font-semibold text-zinc-200"></div>
 
                     <button type="button" id="btn-create-room"
@@ -2983,32 +3033,34 @@
                 <!-- END #setup-scroll-viewport -->
 
                 <!-- FOOTER NOTE -->
-                <div class="relative z-10 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 setup-stagger-3 shrink-0 text-xs sm:text-sm text-zinc-300">
-                    <span>Zero sign-up — your IP session restores automatically.</span>
+                <div class="relative z-10 pt-2 border-t border-white/10 flex flex-wrap items-center justify-center sm:justify-between gap-2 setup-stagger-3 shrink-0 text-[11px] sm:text-sm text-zinc-300">
+                    <span class="mob-only-hide">Zero sign-up — your IP session restores automatically.</span>
                     <span id="setup-server-status" class="font-semibold text-emerald-300">● Online Ready • BE v-- • FE v1.12.0</span>
                 </div>
             </div>
         </section>
 
         <!-- SCREEN 1B: MULTIPLAYER WAITING LOBBY -->
-        <section id="screen-lobby" class="hidden relative flex-1 flex flex-col justify-between py-2 min-h-0 max-w-6xl w-full mx-auto">
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10 shrink-0">
-                <div class="flex items-center gap-3 flex-wrap">
-                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-zinc-400">Room ID</span>
-                    <span id="lobby-room-code" class="px-4 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-200 font-mono font-black text-xl sm:text-2xl tracking-[0.22em] select-all">------</span>
-                    <button type="button" id="btn-copy-invite" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
-                        🔗 Copy Invite Link
+        <section id="screen-lobby" class="hidden relative flex-1 flex flex-col justify-between py-1 sm:py-2 min-h-0 max-w-6xl w-full mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-white/10 shrink-0">
+                <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                    <span class="hidden sm:inline text-xs font-bold uppercase tracking-[0.2em] text-zinc-400">Room ID</span>
+                    <span id="lobby-room-code" class="px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-200 font-mono font-black text-lg sm:text-2xl tracking-[0.18em] sm:tracking-[0.22em] select-all">------</span>
+                    <button type="button" id="btn-copy-invite" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+                        🔗 <span class="sm:hidden">Copy</span><span class="hidden sm:inline">Copy Invite Link</span>
                     </button>
                     <span id="lobby-copy-feedback" class="hidden text-xs font-bold text-emerald-300">Copied!</span>
                 </div>
-                <div class="flex items-center gap-2 ml-auto">
+                <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
                     <button type="button" id="btn-lobby-how-to-play"
-                        class="min-h-[38px] px-3 sm:px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-xs sm:text-sm font-bold text-amber-200 transition cursor-pointer inline-flex items-center gap-1.5">
+                        class="min-h-[34px] sm:min-h-[38px] px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-xs sm:text-sm font-bold text-amber-200 transition cursor-pointer inline-flex items-center gap-1 sm:gap-1.5">
                         <span>📖</span>
-                        <span>How to Play</span>
+                        <span class="sm:hidden">Rules</span>
+                        <span class="hidden sm:inline">How to Play</span>
                     </button>
-                    <button type="button" id="btn-leave-lobby" class="min-h-[38px] px-3 sm:px-4 py-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-xs sm:text-sm font-bold text-zinc-300 hover:text-rose-200 transition cursor-pointer">
-                        ← Leave Room
+                    <button type="button" id="btn-leave-lobby" class="min-h-[34px] sm:min-h-[38px] px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-xs sm:text-sm font-bold text-zinc-300 hover:text-rose-200 transition cursor-pointer">
+                        <span class="sm:hidden">← Leave</span>
+                        <span class="hidden sm:inline">← Leave Room</span>
                     </button>
                 </div>
             </div>
@@ -3033,22 +3085,42 @@
                 <span>📱 Joined Broadcast Room — Watch the public TV / host screen for animations, clues &amp; room audio!</span>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-5 sm:gap-6 my-auto py-3 overflow-y-auto overscroll-contain min-h-0 flex-1 content-start lg:content-normal">
+            <!-- MOBILE / TABLET SEGMENTED TABS FOR LOBBY (< 1024PX) -->
+            <div id="lobby-mobile-tabs" class="lg:hidden grid grid-cols-3 gap-1.5 p-1 mt-1.5 rounded-2xl bg-zinc-950/75 border border-white/10 shrink-0">
+                <button type="button" data-lobby-mob-tab="players"
+                    class="py-1.5 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer bg-indigo-600/35 text-white border border-indigo-400/45 inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                    <span>👥 Players</span>
+                    <span id="lobby-tab-players-cnt" class="px-1.5 py-0.2 rounded-full bg-white/15 text-[10px] font-black tabular">0</span>
+                </button>
+                <button type="button" data-lobby-mob-tab="rules"
+                    class="py-1.5 px-2 rounded-xl text-xs font-bold transition cursor-pointer bg-white/[0.04] text-zinc-300 border border-transparent inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                    <span>⚙️ Rules</span>
+                </button>
+                <button type="button" data-lobby-mob-tab="chat"
+                    class="py-1.5 px-2 rounded-xl text-xs font-bold transition cursor-pointer bg-white/[0.04] text-zinc-300 border border-transparent inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                    <span>💬 Chat</span>
+                    <span id="lobby-tab-chat-cnt" class="hidden px-1.5 py-0.2 rounded-full bg-indigo-500/40 text-indigo-100 text-[10px] font-black tabular">0</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-4 sm:gap-6 my-auto py-2 sm:py-3 overflow-y-auto overscroll-contain min-h-0 flex-1 content-start lg:content-normal">
                 <!-- Connected Players + Lobby Chat -->
                 <div class="flex flex-col space-y-3 min-w-0 lg:min-h-0">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-lg sm:text-xl font-extrabold text-white">Players in Cabin</h2>
-                        <span id="lobby-players-count" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-white/10 text-zinc-200 tabular">0 / 20 Joined</span>
+                    <div id="lobby-mob-pane-players" class="flex flex-col space-y-2.5 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-base sm:text-xl font-extrabold text-white">Players in Cabin</h2>
+                            <span id="lobby-players-count" class="text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/10 text-zinc-200 tabular">0 / 20 Joined</span>
+                        </div>
+                        <div id="lobby-players-list" class="grid grid-cols-2 gap-1.5 sm:gap-2.5 lg:overflow-y-auto lg:overscroll-contain pr-1 content-start lg:max-h-56"></div>
                     </div>
-                    <div id="lobby-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:overflow-y-auto lg:overscroll-contain pr-1 content-start lg:max-h-56"></div>
 
                     <!-- Waiting Lobby Chat -->
-                    <div class="mt-auto rounded-2xl bg-zinc-950/75 border border-white/10 p-3 flex flex-col gap-2 min-h-[155px] sm:min-h-[175px]">
+                    <div id="lobby-mob-pane-chat" class="lobby-mob-hide mt-auto rounded-2xl bg-zinc-950/75 border border-white/10 p-3 flex flex-col gap-2 min-h-[155px] sm:min-h-[175px]">
                         <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-indigo-300">
                             <span>💬 Lobby Chat</span>
                             <span class="text-[11px] font-semibold text-zinc-400">Everyone in room</span>
                         </div>
-                        <div id="lobby-chat-messages" class="flex-1 max-h-28 overflow-y-auto overscroll-contain space-y-1.5 text-xs sm:text-sm pr-1"></div>
+                        <div id="lobby-chat-messages" class="flex-1 max-h-40 lg:max-h-28 overflow-y-auto overscroll-contain space-y-1.5 text-xs sm:text-sm pr-1"></div>
                         <form id="lobby-chat-form" class="flex items-center gap-2 pt-1">
                             <input id="lobby-chat-input" type="text" maxlength="200" placeholder="Say hello to the lobby…"
                                 class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-indigo-400">
@@ -3061,7 +3133,7 @@
                 </div>
 
                 <!-- Lobby Settings (Editable by Host, Live Sync for Guests) -->
-                <div class="space-y-4 min-w-0 lg:border-l lg:border-white/10 lg:pl-7">
+                <div id="lobby-mob-pane-rules" class="lobby-mob-hide space-y-4 min-w-0 lg:border-l lg:border-white/10 lg:pl-7">
                     <div class="flex items-center justify-between border-b border-white/10 pb-2">
                         <span class="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-zinc-300">Match Rules</span>
                         <span id="lobby-host-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200">Host Settings</span>
@@ -3240,10 +3312,10 @@
                 </div>
             </div>
 
-            <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
-                <span id="lobby-start-hint" class="text-xs sm:text-sm font-semibold text-zinc-300 text-center sm:text-left">Share the Room ID or invite link with friends to fill seats (No AI bots).</span>
+            <div class="pt-2 sm:pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 shrink-0">
+                <span id="lobby-start-hint" class="text-[11px] sm:text-sm font-semibold text-zinc-300 text-center sm:text-left leading-snug">Share the Room ID or invite link with friends to fill seats (No AI bots).</span>
                 <button type="button" id="btn-start-match" disabled
-                    class="btn-shimmer relative overflow-hidden shrink-0 w-full sm:w-auto px-8 sm:px-10 py-3.5 rounded-2xl depth-btn-primary disabled:opacity-45 disabled:cursor-not-allowed text-white font-black text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center justify-center gap-2.5">
+                    class="btn-shimmer relative overflow-hidden shrink-0 w-full sm:w-auto px-6 sm:px-10 py-3 sm:py-3.5 rounded-2xl depth-btn-primary disabled:opacity-45 disabled:cursor-not-allowed text-white font-black text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center justify-center gap-2.5">
                     <span>▶</span>
                     <span>Start Match</span>
                 </button>
@@ -3264,30 +3336,30 @@
                 </button>
             </div>
 
-            <div id="briefing-reveal-stage" class="my-auto flex flex-col items-center text-center space-y-4 overflow-y-auto overscroll-contain px-4 pt-10 sm:pt-12 pb-4 w-full transition-opacity duration-500 ease-out opacity-100">
+            <div id="briefing-reveal-stage" class="my-auto flex flex-col items-center text-center space-y-2.5 sm:space-y-4 overflow-y-auto overscroll-contain px-3 sm:px-4 pt-2 sm:pt-12 pb-2 sm:pb-4 w-full transition-opacity duration-500 ease-out opacity-100">
                 <!-- First Item: Big Centered Player Avatar (Fixed Size/Spot -> Animates Covered In-Place!) -->
                 <div class="relative flex items-center justify-center overflow-visible">
-                    <div id="briefing-cover-halo" class="pointer-events-none absolute w-56 h-56 sm:w-64 sm:h-64 rounded-full" style="background: radial-gradient(circle closest-side, rgba(99,102,241,0.36) 0%, rgba(139,92,246,0.16) 46%, rgba(99,102,241,0) 96%);"></div>
+                    <div id="briefing-cover-halo" class="pointer-events-none absolute w-44 h-44 sm:w-64 sm:h-64 rounded-full" style="background: radial-gradient(circle closest-side, rgba(99,102,241,0.36) 0%, rgba(139,92,246,0.16) 46%, rgba(99,102,241,0) 96%);"></div>
                     <div id="briefing-avatar-hero" class="relative z-10 flex items-center justify-center"></div>
                 </div>
 
                 <!-- Lower Stage: Smooth Crossfade Between "You Are" Role Info & "Covering Up Identity" -->
                 <div id="briefing-lower-stage" class="relative w-full flex flex-col items-center overflow-hidden pb-1">
-                    <div id="briefing-role-panel" class="w-full flex flex-col items-center text-center space-y-4">
-                        <div id="briefing-you-are" class="text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-zinc-400">
+                    <div id="briefing-role-panel" class="w-full flex flex-col items-center text-center space-y-2.5 sm:space-y-4">
+                        <div id="briefing-you-are" class="text-[11px] sm:text-sm font-bold uppercase tracking-[0.26em] text-zinc-400">
                             You Are
                         </div>
 
-                        <div id="briefing-role-burst" class="flex flex-col items-center space-y-2 max-w-xl">
-                            <div class="inline-flex items-center justify-center gap-3">
+                        <div id="briefing-role-burst" class="flex flex-col items-center space-y-1.5 sm:space-y-2 max-w-xl">
+                            <div class="inline-flex items-center justify-center gap-2.5 sm:gap-3">
                                 <div id="briefing-icon" class="flex justify-center shrink-0"></div>
-                                <h2 id="briefing-title" class="text-3xl sm:text-5xl font-black tracking-tight text-white">Citizen</h2>
+                                <h2 id="briefing-title" class="text-2xl sm:text-5xl font-black tracking-tight text-white">Citizen</h2>
                             </div>
-                            <p id="briefing-desc" class="text-sm sm:text-base text-zinc-200 leading-relaxed"></p>
+                            <p id="briefing-desc" class="text-xs sm:text-base text-zinc-200 leading-relaxed"></p>
                         </div>
 
                         <!-- Player Name, Weapon & Revealed Starting Characteristics -->
-                        <div id="briefing-self-card" class="border-t border-white/10 pt-3.5 w-full max-w-lg flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-center"></div>
+                        <div id="briefing-self-card" class="border-t border-white/10 pt-2 sm:pt-3.5 w-full max-w-lg flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-5 gap-y-1 text-center"></div>
                         <div id="briefing-traits" class="flex flex-wrap items-center justify-center gap-2 max-w-2xl text-sm"></div>
 
                         <div id="briefing-intel" class="hidden text-sm sm:text-base font-bold text-rose-300 tracking-wide"></div>
@@ -3343,12 +3415,12 @@
                 <div id="night-abilities-bar" class="hidden shrink-0 pb-2"></div>
                 <div id="detective-history-panel" class="hidden shrink-0 pb-2"></div>
 
-                <div id="night-target-grid" class="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(152px,1fr))] gap-2.5 sm:gap-3.5 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 py-1.5 content-start"></div>
+                <div id="night-target-grid" class="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(152px,1fr))] gap-1.5 sm:gap-3.5 my-1 sm:my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain px-1 sm:px-2 py-1 sm:py-1.5 content-start"></div>
 
-                <div class="space-y-3 pt-3 border-t border-white/10 shrink-0">
-                    <div id="detective-result-banner" class="hidden text-sm sm:text-base font-bold text-sky-200 text-center"></div>
+                <div class="space-y-2 sm:space-y-3 pt-2 sm:pt-3 border-t border-white/10 shrink-0">
+                    <div id="detective-result-banner" class="hidden text-xs sm:text-base font-bold text-sky-200 text-center"></div>
                     <button type="button" id="btn-confirm-night" disabled
-                        class="w-full max-w-md mx-auto block py-3.5 rounded-2xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-base sm:text-lg tracking-wide cursor-pointer">
+                        class="w-full max-w-md mx-auto block py-3 sm:py-3.5 rounded-2xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-lg tracking-wide cursor-pointer">
                         Propose Night Action
                     </button>
                 </div>
@@ -3367,13 +3439,20 @@
             </div>
 
             <!-- Gunda Abilities & Disguise Lab (Offered After Locking Night Kill Vote) -->
-            <div id="gunda-swap-panel" class="hidden flex-1 flex flex-col justify-between text-center py-2 sm:py-3 min-h-0 max-w-4xl w-full mx-auto">
-                <div class="shrink-0 space-y-1 pb-2">
-                    <div class="inline-block text-[11px] sm:text-xs font-bold uppercase tracking-widest px-3.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30">
-                        GUNDA TACTICAL LAB • SPECIAL ABILITIES &amp; COVER
+            <div id="gunda-swap-panel" class="hidden flex-1 flex flex-col justify-between text-center py-1 sm:py-3 min-h-0 max-w-4xl w-full mx-auto">
+                <div class="shrink-0 space-y-1 pb-1.5 sm:pb-2">
+                    <div class="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-widest px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30">
+                        GUNDA TACTICAL LAB
                     </div>
-                    <h2 class="text-xl sm:text-3xl font-black text-white">Use Abilities or Customize Cover?</h2>
-                    <p id="gunda-swap-sub" class="text-xs sm:text-sm text-zinc-300"></p>
+                    <h2 class="text-lg sm:text-3xl font-black text-white leading-tight">Use Abilities or Customize Cover?</h2>
+                    <p id="gunda-swap-sub" class="text-[11px] sm:text-sm text-zinc-300"></p>
+                </div>
+
+                <!-- MOBILE ABILITY TABS (< 640PX) -->
+                <div id="gunda-mobile-ability-tabs" class="sm:hidden grid grid-cols-3 gap-1.5 p-1 mb-1.5 rounded-2xl bg-zinc-950/80 border border-white/10 shrink-0">
+                    <button type="button" data-gunda-mob-tab="shapeshift" class="py-1.5 px-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer bg-rose-500/25 text-rose-200 border border-rose-400/45 whitespace-nowrap truncate">🧬 Shapeshift</button>
+                    <button type="button" data-gunda-mob-tab="jammer" class="py-1.5 px-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer bg-white/[0.04] text-zinc-300 border border-transparent whitespace-nowrap truncate">📡 Jammer</button>
+                    <button type="button" data-gunda-mob-tab="rscan" class="py-1.5 px-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer bg-white/[0.04] text-zinc-300 border border-transparent whitespace-nowrap truncate">🔍 Scan</button>
                 </div>
 
                 <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 px-1 py-1">
@@ -3489,54 +3568,69 @@
         </section>
 
         <!-- SCREEN 4: MORNING RESULTS, CLUES & DISCUSSION -->
-        <section id="screen-discussion" class="hidden flex-1 flex flex-col justify-between py-1 min-h-0 max-w-6xl w-full mx-auto">
+        <section id="screen-discussion" class="hidden flex-1 flex flex-col justify-between py-0.5 sm:py-1 min-h-0 max-w-6xl w-full mx-auto">
             <!-- Morning Headline & Clues -->
-            <div class="space-y-2.5 pb-3 border-b border-white/10 shrink-0">
-                <div class="border-l-4 border-rose-500 pl-3.5 py-0.5 flex items-start gap-2.5">
-                    <span id="morning-icon" class="text-2xl shrink-0 mt-0.5">💀</span>
-                    <div class="min-w-0 flex-1">
-                        <div class="text-xs font-bold uppercase tracking-wider text-zinc-400">Morning Report</div>
-                        <p id="morning-report-text" class="text-sm sm:text-base text-zinc-100 leading-snug mt-0.5"></p>
+            <div class="space-y-2 sm:space-y-2.5 pb-2 sm:pb-3 border-b border-white/10 shrink-0">
+                <!-- Compact Collapsible Mobile Morning Strip (< 640px) -->
+                <button type="button" id="morning-mobile-toggle" aria-expanded="false"
+                    class="sm:hidden w-full flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white/[0.045] hover:bg-white/[0.08] border border-white/10 border-l-4 border-l-rose-500 text-left cursor-pointer">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <span id="morning-mobile-icon" class="text-lg shrink-0">💀</span>
+                        <span id="morning-mobile-summary" class="text-xs font-bold text-zinc-100 truncate">Morning Report</span>
                     </div>
-                </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span id="morning-mobile-clue-pill" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/35 text-[10px] font-extrabold whitespace-nowrap">🔍 0 Clues</span>
+                        <span id="morning-mobile-chev" class="text-[11px] font-extrabold text-zinc-300">▾</span>
+                    </div>
+                </button>
 
-                <!-- Clue Pills & Party Bar -->
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div id="clue-strip" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
-                    <div class="flex flex-wrap items-center gap-2 ml-auto">
-                        <div id="party-members-bar" class="hidden flex items-center gap-2 text-xs sm:text-sm"></div>
+                <div id="morning-details-drawer" class="mob-collapsed-hide space-y-2 sm:space-y-2.5">
+                    <div class="border-l-4 border-rose-500 pl-3.5 py-0.5 flex items-start gap-2.5">
+                        <span id="morning-icon" class="text-2xl shrink-0 mt-0.5">💀</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold uppercase tracking-wider text-zinc-400">Morning Report</div>
+                            <p id="morning-report-text" class="text-xs sm:text-base text-zinc-100 leading-snug mt-0.5"></p>
+                        </div>
+                    </div>
+
+                    <!-- Clue Pills & Party Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div id="clue-strip" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+                        <div class="flex flex-wrap items-center gap-2 ml-auto">
+                            <div id="party-members-bar" class="hidden flex items-center gap-2 text-xs sm:text-sm"></div>
+                        </div>
                     </div>
                 </div>
                 <div id="discussion-alerts-bar" class="hidden flex flex-wrap items-center gap-2"></div>
             </div>
 
             <!-- Scrollable Larger Avatar Grid -->
-            <div id="roster-grid" class="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(152px,1fr))] gap-2.5 sm:gap-3.5 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 py-1.5 content-start"></div>
+            <div id="roster-grid" class="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(152px,1fr))] gap-1.5 sm:gap-3.5 my-1 sm:my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain px-1 sm:px-2 py-1 sm:py-1.5 content-start"></div>
 
             <!-- Compact Discussion Timer + Vote Locking Controls -->
-            <div class="pt-2.5 sm:pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
-                <div class="flex items-center justify-between sm:justify-start gap-3">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs sm:text-sm uppercase tracking-wider font-semibold text-zinc-300">Discussion</span>
-                        <span id="discussion-timer" class="text-lg sm:text-xl font-extrabold text-amber-400 tabular">04:00</span>
+            <div class="pt-2 sm:pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 shrink-0">
+                <div class="flex items-center justify-between sm:justify-start gap-2 sm:gap-3">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <span class="text-[11px] sm:text-sm uppercase tracking-wider font-semibold text-zinc-300">Discussion</span>
+                        <span id="discussion-timer" class="text-base sm:text-xl font-extrabold text-amber-400 tabular">04:00</span>
                     </div>
-                    <span id="discussion-lock-status" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-white/10 text-zinc-200 tabular">
+                    <span id="discussion-lock-status" class="text-[11px] sm:text-sm font-bold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/10 text-zinc-200 tabular">
                         🔒 0 / 8 Locked
                     </span>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:ml-auto">
-                    <span id="discussion-broadcast-hint" class="hidden px-3.5 py-2 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm font-extrabold text-amber-100">📱 Discuss clues &amp; lock your vote on your phone!</span>
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5 w-full sm:w-auto sm:ml-auto">
+                    <span id="discussion-broadcast-hint" class="hidden px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm font-extrabold text-amber-100">📱 Discuss clues &amp; lock your vote on your phone!</span>
                     <button type="button" id="btn-citizen-slam"
-                        class="hidden min-h-[46px] flex-1 sm:flex-initial px-3.5 sm:px-4 py-2.5 rounded-2xl bg-amber-600/90 hover:bg-amber-500 border border-amber-300/45 text-xs sm:text-sm font-extrabold text-white transition cursor-pointer whitespace-nowrap">
+                        class="hidden min-h-[42px] sm:min-h-[46px] flex-1 sm:flex-initial px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl bg-amber-600/90 hover:bg-amber-500 border border-amber-300/45 text-xs sm:text-sm font-extrabold text-white transition cursor-pointer whitespace-nowrap">
                         ⚖️ 2x Jury Slam
                     </button>
                     <button type="button" id="btn-skip-lock"
-                        class="min-h-[46px] flex-1 sm:flex-initial px-4 sm:px-5 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-sm sm:text-base font-bold text-zinc-100 transition cursor-pointer">
+                        class="min-h-[42px] sm:min-h-[46px] flex-1 sm:flex-initial px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-base font-bold text-zinc-100 transition cursor-pointer">
                         Skip Vote
                     </button>
                     <button type="button" id="btn-lock-vote" disabled
-                        class="min-h-[46px] flex-1 sm:flex-initial px-4 sm:px-9 py-3 rounded-2xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm sm:text-lg transition cursor-pointer truncate">
+                        class="min-h-[42px] sm:min-h-[46px] flex-1 sm:flex-initial px-4 sm:px-9 py-2.5 sm:py-3 rounded-2xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-lg transition cursor-pointer truncate">
                         🔒 Lock Vote
                     </button>
                 </div>
@@ -3551,7 +3645,7 @@
                 <p id="vote-majority-hint" class="text-sm sm:text-base text-zinc-300">Strictly more than 50% required to execute.</p>
             </div>
 
-            <div id="vote-avatar-grid" class="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(152px,1fr))] gap-2.5 sm:gap-3.5 my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 py-1.5 content-start"></div>
+            <div id="vote-avatar-grid" class="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(152px,1fr))] gap-1.5 sm:gap-3.5 my-1 sm:my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain px-1 sm:px-2 py-1 sm:py-1.5 content-start"></div>
 
             <div class="pt-2.5 sm:pt-3 border-t border-white/10 flex items-center gap-2 sm:gap-3 shrink-0">
                 <button type="button" id="btn-back-discussion"
@@ -3801,8 +3895,8 @@
 
     </main>
 
-    <!-- MOBILE BOTTOM CHAT LAUNCHER BAR (ONLY SHOWN IN-GAME WHEN CHAT COLLAPSED ON < 768PX) -->
-    <div id="mobile-chat-dock" class="hidden md:hidden shrink-0 w-full px-2.5 py-1.5 bg-zinc-950/95 border-t border-white/15 backdrop-blur-md z-40">
+    <!-- MOBILE BOTTOM CHAT LAUNCHER BAR (SHOWN ON SM/TABLET WHEN COLLAPSED; PHONES USE TOP HUD CHAT ICON) -->
+    <div id="mobile-chat-dock" class="hidden mob-only-hide md:hidden shrink-0 w-full px-2.5 py-1.5 bg-zinc-950/95 border-t border-white/15 backdrop-blur-md z-40">
         <button type="button" id="btn-mobile-chat-open" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-left cursor-pointer">
             <div class="flex items-center gap-2 min-w-0 flex-1">
                 <span class="text-sm shrink-0">💬</span>
@@ -3974,6 +4068,9 @@
                 chatSeenIds: new Set(),
                 setupAdvancedOpen: false,
                 lobbyAdvancedOpen: false,
+                lobbyMobileTab: 'players',
+                morningCollapsed: true,
+                gundaMobileAbilityTab: 'shapeshift',
                 setupAbilityOverrides: {},
                 setupAbilities: {},
                 broadcastPhoneMutedRoom: ''
@@ -4427,6 +4524,8 @@
                         btn.textContent = label;
                         btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
                     });
+                    const mobLbl = $('hud-more-sound-lbl');
+                    if (mobLbl) mobLbl.textContent = label;
                 }
 
                 let activeVoiceSource = null;
@@ -5022,6 +5121,10 @@
                 function showHostWidget(mode = 'speaking', subtitleText = null, badgeText = null) {
                     const widget = $('narrator-host-widget');
                     if (!widget) return;
+                    if (mode === 'silent' && typeof window !== 'undefined' && window.innerWidth < 640) {
+                        applyHostTransitionOut(true);
+                        return;
+                    }
                     clearHostFadeTimers();
                     syncHostWidgetPosition();
                     const box = $('narrator-host-avatar-box');
@@ -5209,6 +5312,8 @@
                         btn.classList.toggle('opacity-60', voiceMuted);
                         btn.setAttribute('aria-pressed', voiceMuted ? 'false' : 'true');
                     });
+                    const mobNarrLbl = $('hud-more-narrator-lbl');
+                    if (mobNarrLbl) mobNarrLbl.textContent = voiceMuted ? '🔇 Voice Off' : '🎙️ Narrator';
                     updateEngineStatusUI();
                 }
 
@@ -6076,13 +6181,14 @@
 
             function renderBroadcastPhoneWatchScene(badgeText, headlineText, bodyText, iconEmoji = '📺') {
                 return `
-                    <div class="w-full h-full flex-1 flex flex-col items-center justify-center p-5 sm:p-8 text-center"
+                    <div class="w-full h-full flex-1 flex flex-col items-center justify-center p-4 sm:p-8 text-center"
                          style="background: radial-gradient(circle at 50% 25%, rgba(251,191,36,0.16), transparent 55%), linear-gradient(170deg, #11121a 0%, #09090d 100%);">
-                        <div class="max-w-md w-full p-6 rounded-3xl bg-white/[0.05] border border-amber-400/40 space-y-3.5 shadow-2xl">
-                            <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-3xl htp-float-loop">${iconEmoji}</div>
-                            <div class="inline-block px-3 py-1 rounded-full bg-amber-400 text-zinc-950 text-[11px] font-black uppercase tracking-wider">${esc(badgeText)}</div>
-                            <h3 class="text-2xl sm:text-3xl font-black text-white">${esc(headlineText)}</h3>
+                        <div class="max-w-sm sm:max-w-md w-full p-5 sm:p-6 rounded-3xl bg-white/[0.05] border border-amber-400/40 space-y-3 sm:space-y-3.5 shadow-2xl">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-2xl sm:text-3xl htp-float-loop">${iconEmoji}</div>
+                            <div class="inline-block px-3 py-0.5 sm:py-1 rounded-full bg-amber-400 text-zinc-950 text-[10px] sm:text-[11px] font-black uppercase tracking-wider">${esc(badgeText)}</div>
+                            <h3 class="text-xl sm:text-3xl font-black text-white leading-tight">${esc(headlineText)}</h3>
                             <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${esc(bodyText)}</p>
+                            <div class="pt-1 border-t border-white/10 text-[11px] font-semibold text-amber-200/80">👀 Eyes up on the shared TV screen</div>
                         </div>
                     </div>
                 `;
@@ -6601,26 +6707,48 @@
                         roomBadge.classList.add('hidden');
                     }
                 }
+                const infoRoomBadge = $('hud-info-room-code');
+                if (infoRoomBadge) {
+                    infoRoomBadge.textContent = activeRoomCode ? `ROOM: ${activeRoomCode}` : 'SOLO / DEMO';
+                }
                 $('hud-round').textContent = `Round ${state.round}`;
                 const itemHud = $('hud-item-countdown');
+                const itemHudText = getItemCountdownText();
                 if (itemHud) {
                     const remaining = getRemainingCoverings();
-                    itemHud.textContent = getItemCountdownText();
+                    itemHud.textContent = itemHudText;
                     itemHud.className = remaining.length === 0
-                        ? 'text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 tabular'
+                        ? 'mob-only-hide text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 tabular'
                         : state.itemVoteCountdown <= 0
-                            ? 'text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/40 tabular'
-                            : 'text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 tabular';
+                            ? 'mob-only-hide text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/40 tabular'
+                            : 'mob-only-hide text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 tabular';
                 }
+                const infoItemText = $('hud-info-item-text');
+                if (infoItemText) infoItemText.textContent = itemHudText;
+
                 const weaponHud = $('hud-weapon-countdown');
+                const weaponHudText = getWeaponCountdownText();
                 if (weaponHud) {
                     const targetWeaponRound = state.weaponRevealRound === undefined ? 3 : state.weaponRevealRound;
                     const unlocked = targetWeaponRound > 0 && (state.round || 1) >= targetWeaponRound;
-                    weaponHud.textContent = getWeaponCountdownText();
+                    weaponHud.textContent = weaponHudText;
                     weaponHud.className = unlocked
-                        ? 'text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 tabular'
-                        : 'text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/30 tabular';
+                        ? 'mob-only-hide text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 tabular'
+                        : 'mob-only-hide text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/30 tabular';
                 }
+                const infoWeaponText = $('hud-info-weapon-text');
+                if (infoWeaponText) infoWeaponText.textContent = weaponHudText;
+
+                const isBcPhone = !!(serverView?.gameState?.broadcastMode && !serverView?.isBroadcastDisplay);
+                const mobMoreSound = $('btn-hud-more-sound');
+                const mobMoreNarr = $('btn-hud-more-narrator');
+                if (mobMoreSound) mobMoreSound.classList.toggle('hidden', isBcPhone);
+                if (mobMoreNarr) mobMoreNarr.classList.toggle('hidden', isBcPhone);
+                const soundTopBtn = $('btn-sound-toggle');
+                const narrTopBtn = $('btn-narrator-toggle');
+                if (soundTopBtn) soundTopBtn.classList.toggle('hidden', isBcPhone);
+                if (narrTopBtn) narrTopBtn.classList.toggle('hidden', isBcPhone);
+
                 const human = state.me;
                 const peekBtn = $('btn-role-peek');
                 if (peekBtn) peekBtn.classList.toggle('hidden', !!serverView?.isBroadcastDisplay);
@@ -6639,15 +6767,23 @@
                 const human = state.me;
                 const meta = ROLE_META[human.role] || ROLE_META.citizen;
 
-                const hairText = human.isBald ? 'Bald (No Hair)' : (human.avatar?.hairLabel || 'Hair');
-                const hairSwatch = human.isBald ? '#fde6d2' : (human.avatar?.hairColor || '#18181b');
+                const av = human.avatar || {};
+                const hairOpt = HAIR_OPTIONS.find(h => (av.hairColor && h.hex === av.hairColor) || (av.hairKey && h.key === av.hairKey));
+                const eyeOpt = EYE_COLORS.find(e => (av.eyeColor && e.hex === av.eyeColor) || (av.eyeKey && e.key === av.eyeKey));
+                const beardOpt = BEARDS.find(b => av.beard && b.key === av.beard);
+                const isBaldPlayer = !!(human.isBald || av.isBald || (hairOpt && hairOpt.bald));
+                const hairText = isBaldPlayer ? 'Bald (No Hair)' : (av.hairLabel || hairOpt?.label || 'Dark Hair');
+                const hairSwatch = isBaldPlayer ? '#fde6d2' : (av.hairColor || hairOpt?.hex || '#18181b');
+                const eyeText = av.eyeLabel || eyeOpt?.label || 'Blue Eyes';
+                const eyeSwatch = av.eyeColor || eyeOpt?.hex || '#3b82f6';
+                const beardText = av.beardLabel || beardOpt?.label || 'No Beard';
 
                 const briefingEl = $('screen-briefing');
                 if (briefingEl) briefingEl.classList.remove('is-covering');
 
                 $('briefing-avatar-hero').innerHTML = renderAvatarSVG(
                     human.avatar,
-                    'w-36 h-40 sm:w-44 sm:h-48',
+                    'w-28 h-32 sm:w-44 sm:h-48',
                     human.weapon.key,
                     { hat: true, sunglasses: true, mask: true },
                     true
@@ -6681,21 +6817,21 @@
                 const traitsRow = $('briefing-traits');
                 if (traitsRow) {
                     traitsRow.innerHTML = `
-                        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.06] text-zinc-100 text-sm font-semibold inline-flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded-full ring-1 ring-white/40 shrink-0" style="background:${hairSwatch}"></span>
+                        <span class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-white/[0.06] text-zinc-100 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full ring-1 ring-white/40 shrink-0" style="background:${hairSwatch}"></span>
                             <span class="text-zinc-400">Hair:</span>
                             <span>${esc(hairText)}</span>
                         </span>
-                        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.06] text-zinc-100 text-sm font-semibold inline-flex items-center gap-1.5">
-                            <span class="w-3 h-3 rounded-full ring-1 ring-white/50 shrink-0" style="background:${human.avatar?.eyeColor || '#3b82f6'}"></span>
+                        <span class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-white/[0.06] text-zinc-100 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full ring-1 ring-white/50 shrink-0" style="background:${eyeSwatch}"></span>
                             <span class="text-zinc-400">Eyes:</span>
-                            <span>${esc(human.avatar?.eyeLabel || '')}</span>
+                            <span>${esc(eyeText)}</span>
                         </span>
-                        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.06] text-zinc-100 text-sm font-semibold inline-flex items-center gap-1.5">
+                        <span class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-white/[0.06] text-zinc-100 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
                             <span class="text-zinc-400">Facial Hair:</span>
-                            <span>${esc(human.avatar?.beardLabel || '')}</span>
+                            <span>${esc(beardText)}</span>
                         </span>
-                        <span class="w-full text-xs sm:text-sm text-zinc-300 pt-1">
+                        <span class="w-full text-[11px] sm:text-sm text-zinc-300 pt-0.5 sm:pt-1">
                             Your disguise will cover these traits once night falls.
                         </span>
                     `;
@@ -13787,6 +13923,9 @@
                             }
                         }
                     }
+                    if (typeof syncGundaMobileAbilityTabs === 'function') {
+                        syncGundaMobileAbilityTabs(shapeshiftEnabled, jammerEnabled, reverseScanEnabled);
+                    }
 
                     const hairText = me.isBald ? 'Bald' : (me.avatar?.hairLabel || 'Hair');
                     const cat = uiState.gundaTraitCategory || 'hair';
@@ -13817,6 +13956,10 @@
                         ? WEAPONS.find(w => w.key === uiState.gundaWeaponKey && w.key !== currentWKey)
                         : null;
 
+                    const _eyeOpt = EYE_COLORS.find(ec => (me.avatar?.eyeColor && ec.hex === me.avatar.eyeColor) || (me.avatar?.eyeKey && ec.key === me.avatar.eyeKey));
+                    const _beardOpt = BEARDS.find(b => me.avatar?.beard && b.key === me.avatar.beard);
+                    const curEyeLabel = me.avatar?.eyeLabel || _eyeOpt?.label || 'Eyes';
+                    const curBeardLabel = me.avatar?.beardLabel || _beardOpt?.label || 'No Beard';
                     const previewAvatar = Object.assign({}, me.avatar || {});
                     let curTraitBeforeLabel = '';
                     if (proposedTraitOpt) {
@@ -13827,14 +13970,14 @@
                             previewAvatar.hairColor = (optMeta && optMeta.hex) || '#18181b';
                             previewAvatar.hairLabel = proposedTraitOpt.label;
                         } else if (cat === 'eye') {
-                            curTraitBeforeLabel = me.avatar?.eyeLabel || 'Eyes';
+                            curTraitBeforeLabel = curEyeLabel;
                             const optMeta = EYE_COLORS.find(ec => ec.key === proposedTraitOpt.key);
                             if (optMeta) {
                                 previewAvatar.eyeColor = optMeta.hex;
                                 previewAvatar.eyeLabel = optMeta.label;
                             }
                         } else {
-                            curTraitBeforeLabel = me.avatar?.beardLabel || 'Beard';
+                            curTraitBeforeLabel = curBeardLabel;
                             const optMeta = BEARDS.find(b => b.key === proposedTraitOpt.key);
                             if (optMeta) {
                                 previewAvatar.beard = optMeta.key;
@@ -13863,11 +14006,11 @@
                             ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-100 font-bold">${esc(hairText)} → ${esc(proposedTraitOpt.label)} (Proposed)</span>`
                             : `<span class="px-2.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-100 font-semibold">${esc(hairText)}</span>`;
                         const eyePill = (proposedTraitOpt && cat === 'eye')
-                            ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-100 font-bold">${esc(me.avatar?.eyeLabel || '')} → ${esc(proposedTraitOpt.label)} (Proposed)</span>`
-                            : `<span class="px-2.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-100 font-semibold">${esc(me.avatar?.eyeLabel || '')}</span>`;
+                            ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-100 font-bold">${esc(curEyeLabel)} → ${esc(proposedTraitOpt.label)} (Proposed)</span>`
+                            : `<span class="px-2.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-100 font-semibold">${esc(curEyeLabel)}</span>`;
                         const beardPill = (proposedTraitOpt && cat === 'beard')
-                            ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-100 font-bold">${esc(me.avatar?.beardLabel || '')} → ${esc(proposedTraitOpt.label)} (Proposed)</span>`
-                            : `<span class="px-2.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-100 font-semibold">${esc(me.avatar?.beardLabel || '')}</span>`;
+                            ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-100 font-bold">${esc(curBeardLabel)} → ${esc(proposedTraitOpt.label)} (Proposed)</span>`
+                            : `<span class="px-2.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-100 font-semibold">${esc(curBeardLabel)}</span>`;
                         const weaponPill = proposedWeaponOpt
                             ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/55 text-amber-100 font-bold">${me.weapon ? `${me.weapon.icon} ${esc(me.weapon.label)}` : 'None'} → ${proposedWeaponOpt.icon} ${esc(proposedWeaponOpt.label)} (Proposed)</span>`
                             : `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 font-bold">${me.weapon ? `${me.weapon.icon} ${esc(me.weapon.label)}` : ''}</span>`;
@@ -14164,7 +14307,16 @@
                         }
                         if (pills.length) {
                             abilitiesBar.classList.remove('hidden');
-                            abilitiesBar.innerHTML = `<div class="flex flex-wrap items-center justify-center gap-2">${pills.join('')}</div>`;
+                            const readyCnt = pills.filter(h => h.includes('Ready (After Kill)')).length;
+                            const mobSummaryTxt = readyCnt > 0
+                                ? `⚡ ${readyCnt} Special Abilit${readyCnt === 1 ? 'y' : 'ies'} Ready After Kill Lock`
+                                : '🔒 Special Abilities Locked / Used';
+                            abilitiesBar.innerHTML = `
+                                <div class="sm:hidden flex items-center justify-center">
+                                    <span class="px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-bold text-zinc-200">${mobSummaryTxt}</span>
+                                </div>
+                                <div class="mob-only-hide flex flex-wrap items-center justify-center gap-2">${pills.join('')}</div>
+                            `;
                         } else {
                             abilitiesBar.classList.add('hidden');
                             abilitiesBar.innerHTML = '';
@@ -14370,12 +14522,12 @@
 
                         return `
                             <button type="button" ${isLockedInspected ? 'disabled aria-disabled="true"' : `data-night-id="${p.id}"`}
-                                class="night-choice min-w-0 w-full p-2.5 sm:p-3 rounded-2xl ${cardTone} border flex flex-col items-center justify-start text-center gap-1 transition">
-                                ${renderAvatarSVG(p.avatar, 'w-16 h-20 sm:w-20 sm:h-24', p.weapon ? p.weapon.key : 'none', avatarCovers)}
-                                <div class="text-sm sm:text-base font-extrabold text-white truncate w-full mt-0.5 shrink-0">
+                                class="night-choice min-w-0 w-full p-1.5 sm:p-3 rounded-xl sm:rounded-2xl ${cardTone} border flex flex-col items-center justify-start text-center gap-0.5 sm:gap-1 transition">
+                                ${renderAvatarSVG(p.avatar, 'w-12 h-14 sm:w-20 sm:h-24', p.weapon ? p.weapon.key : 'none', avatarCovers)}
+                                <div class="text-xs sm:text-base font-extrabold text-white truncate w-full mt-0.5 shrink-0">
                                     ${esc(p.name)}${p.isMe ? ' (You)' : ''}
                                 </div>
-                                <div class="text-xs sm:text-sm text-zinc-200 truncate w-full shrink-0">
+                                <div class="text-[10px] sm:text-sm text-zinc-200 truncate w-full shrink-0">
                                     ${p.weapon ? `${p.weapon.icon} ${esc(p.weapon.label)}` : `<span class="text-zinc-400">${getHiddenWeaponLabel()}</span>`}
                                 </div>
                                 ${slotPill}
@@ -14618,6 +14770,7 @@
                     hidePhaseOverlay();
                     uiState.activeClueFilter = null;
                     uiState.selectedVoteId = null;
+                    uiState.morningCollapsed = true;
                     if (!lastMorningHadEvent) SoundEngine.playSfx('dawn_chime');
                     SoundEngine.setMusicTheme('discussion');
                     showScreen('screen-discussion');
@@ -14626,6 +14779,13 @@
                 const morningBox = $('morning-report-text')?.parentElement?.parentElement;
                 $('morning-icon').textContent = state.morningIcon || '💀';
                 $('morning-report-text').textContent = state.morningText || 'A new day begins.';
+                if ($('morning-mobile-icon')) $('morning-mobile-icon').textContent = state.morningIcon || '💀';
+                if ($('morning-mobile-summary')) $('morning-mobile-summary').textContent = state.morningText || 'A new day begins.';
+                if ($('morning-mobile-clue-pill')) {
+                    const cnt = (state.clues || []).length;
+                    $('morning-mobile-clue-pill').textContent = `🔍 ${cnt} Clue${cnt === 1 ? '' : 's'}`;
+                }
+                if (typeof syncMorningMobileDrawer === 'function') syncMorningMobileDrawer();
                 updateHud();
                 updatePhaseCountdowns();
 
@@ -14763,19 +14923,19 @@
                     const avOverride = (isGodUnmasked || (!p.alive && p.deadTraitsScanned)) ? { hat: false, sunglasses: false, mask: false } : null;
 
                     const innerContent = `
-                        <div class="w-20 h-24 sm:w-28 sm:h-32 shrink-0 flex items-center justify-center overflow-hidden rounded-xl pointer-events-none select-none">
-                            ${renderAvatarSVG(p.avatar, 'w-16 h-20 sm:w-24 sm:h-28', p.weapon ? p.weapon.key : 'none', avOverride)}
+                        <div class="w-14 h-16 sm:w-28 sm:h-32 shrink-0 flex items-center justify-center overflow-hidden rounded-xl pointer-events-none select-none">
+                            ${renderAvatarSVG(p.avatar, 'w-12 h-14 sm:w-24 sm:h-28', p.weapon ? p.weapon.key : 'none', avOverride)}
                         </div>
-                        <div class="text-sm sm:text-base font-extrabold text-white truncate w-full mt-0.5 shrink-0">
+                        <div class="text-xs sm:text-base font-extrabold text-white truncate w-full mt-0.5 shrink-0">
                             ${esc(p.name)}${p.isMe ? ' (You)' : ''} ${offlineTag}
                         </div>
-                        <div class="text-xs sm:text-sm text-zinc-200 truncate w-full shrink-0">
+                        <div class="text-[10px] sm:text-sm text-zinc-200 truncate w-full shrink-0">
                             ${p.weapon ? `${p.weapon.icon} ${esc(p.weapon.label)}` : `<span class="text-zinc-400">${getHiddenWeaponLabel()}</span>`}
                         </div>
-                        <div class="min-h-[2.1rem] flex items-center justify-center text-xs sm:text-sm font-medium text-amber-300/95 leading-tight w-full shrink-0">
+                        <div class="min-h-[1.5rem] sm:min-h-[2.1rem] flex items-center justify-center text-[10px] sm:text-sm font-medium text-amber-300/95 leading-tight w-full shrink-0">
                             ${esc(getVisibleTraitsText(p))}
                         </div>
-                        <div data-roster-badges class="min-h-[44px] sm:h-[52px] w-full shrink-0 flex flex-col items-center justify-start gap-1 overflow-hidden">
+                        <div data-roster-badges class="min-h-0 sm:min-h-[44px] sm:h-[52px] w-full shrink-0 flex flex-col items-center justify-start gap-0.5 sm:gap-1 overflow-hidden">
                             ${forceRoleBadge}
                             ${lockStatusPill}
                             ${voterLockedBadge}
@@ -14785,7 +14945,7 @@
                     if (p.alive && canSelectVote) {
                         return `
                             <button type="button" data-roster-id="${p.id}" data-discussion-vote-id="${p.id}"
-                                class="vote-card min-w-0 w-full p-2.5 sm:p-3 rounded-2xl ${highlightCls} border flex flex-col items-center justify-start text-center gap-1 cursor-pointer ${
+                                class="vote-card min-w-0 w-full p-1.5 sm:p-3 rounded-xl sm:rounded-2xl ${highlightCls} border flex flex-col items-center justify-start text-center gap-0.5 sm:gap-1 cursor-pointer ${
                                     matchesFilter ? '' : 'opacity-30'
                                 }">
                                 ${innerContent}
@@ -14794,7 +14954,7 @@
                     }
 
                     return `
-                        <div data-roster-id="${p.id}" class="min-w-0 w-full p-2.5 sm:p-3 rounded-2xl ${highlightCls} border flex flex-col items-center justify-start text-center gap-1 transition-colors duration-150 ${
+                        <div data-roster-id="${p.id}" class="min-w-0 w-full p-1.5 sm:p-3 rounded-xl sm:rounded-2xl ${highlightCls} border flex flex-col items-center justify-start text-center gap-0.5 sm:gap-1 transition-colors duration-150 ${
                             !p.alive ? 'opacity-40 grayscale' : matchesFilter ? '' : 'opacity-30'
                         }">
                             ${innerContent}
@@ -15298,6 +15458,19 @@
                 const botChk = $('input-bot-mode');
                 if ($('setup-bot-mode-wrap')) $('setup-bot-mode-wrap').classList.remove('hidden');
                 const isBots = !!botChk?.checked;
+                if ($('setup-mobile-mode-pills')) {
+                    const activeMobMode = isBroadcast ? 'broadcast' : (isBots ? 'bots' : 'humans');
+                    $('setup-mobile-mode-pills').querySelectorAll('[data-setup-mob-mode]').forEach(btn => {
+                        const m = btn.getAttribute('data-setup-mob-mode');
+                        const active = m === activeMobMode;
+                        const activeCls = m === 'broadcast'
+                            ? 'bg-amber-500/25 text-amber-200 border-amber-400/50 font-extrabold'
+                            : (m === 'bots'
+                                ? 'bg-violet-500/25 text-violet-200 border-violet-400/50 font-extrabold'
+                                : 'bg-emerald-500/25 text-emerald-200 border-emerald-400/50 font-extrabold');
+                        btn.className = `py-2 px-1.5 rounded-xl text-[11px] transition cursor-pointer whitespace-nowrap border ${active ? activeCls : 'bg-white/[0.04] text-zinc-300 border-transparent font-bold'}`;
+                    });
+                }
                 if ($('setup-bots-extra')) $('setup-bots-extra').classList.toggle('hidden', !isBots);
                 if ($('setup-human-role-label')) {
                     $('setup-human-role-label').textContent = isBroadcast ? '1-Phone Solo Role' : 'Your Role (Solo)';
@@ -15733,6 +15906,12 @@
                 const endsAt = serverView.phaseEndsAt;
                 const remSec = endsAt ? Math.max(0, Math.ceil((endsAt - (Date.now() + serverClockOffsetMs)) / 1000)) : 0;
                 const phase = serverView.phase;
+                const mobTimer = $('hud-mobile-timer');
+                if (mobTimer) {
+                    const showMobTimer = !!(endsAt && phase && phase !== 'lobby' && phase !== 'gameover');
+                    mobTimer.classList.toggle('hidden', !showMobTimer);
+                    if (showMobTimer) mobTimer.textContent = `⏱ ${formatTimer(remSec)}`;
+                }
 
                 if (phase === 'role_pick') {
                     const deck = Array.isArray(state?.roleDeck) ? state.roleDeck : [];
@@ -15988,24 +16167,33 @@
                 if ($('lobby-players-count')) {
                     $('lobby-players-count').textContent = `${members.length} / 20 Joined`;
                 }
+                if ($('lobby-tab-players-cnt')) {
+                    $('lobby-tab-players-cnt').textContent = String(members.length);
+                }
+                if ($('lobby-tab-chat-cnt')) {
+                    const msgLen = (uiState.lobbyChatMessages || []).length;
+                    $('lobby-tab-chat-cnt').textContent = String(msgLen);
+                    $('lobby-tab-chat-cnt').classList.toggle('hidden', msgLen === 0);
+                }
+                if (typeof syncLobbyMobileTabVisibility === 'function') syncLobbyMobileTabVisibility();
                 if (list) {
                     list.innerHTML = members.map((mem, idx) => {
                         const color = SHIRTS[idx % SHIRTS.length];
                         const avatarIcon = mem.avatarEmoji || (Array.from(mem.name || '?')[0] || '?').toUpperCase();
                         return `
-                            <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.045] border ${mem.isMe ? 'border-amber-400/45' : 'border-white/10'} flex items-center justify-between gap-2.5">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <span class="w-9 h-9 rounded-full flex items-center justify-center text-lg sm:text-xl text-white shrink-0 shadow border border-white/15" style="background:${color}">${esc(avatarIcon)}</span>
+                            <div class="px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-white/[0.045] border ${mem.isMe ? 'border-amber-400/45' : 'border-white/10'} flex items-center justify-between gap-1.5 sm:gap-2.5 min-w-0">
+                                <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                                    <span class="w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-sm sm:text-xl text-white shrink-0 shadow border border-white/15" style="background:${color}">${esc(avatarIcon)}</span>
                                     <div class="min-w-0">
-                                        <div class="text-sm sm:text-base font-bold text-white truncate">
+                                        <div class="text-xs sm:text-base font-bold text-white truncate">
                                             ${esc(mem.name)}${mem.isMe ? ' (You)' : ''}
                                         </div>
-                                        <div class="text-xs font-semibold ${mem.isBot ? 'text-violet-300' : (mem.isConnected ? 'text-emerald-300' : 'text-zinc-400')}">
+                                        <div class="text-[10px] sm:text-xs font-semibold truncate ${mem.isBot ? 'text-violet-300' : (mem.isConnected ? 'text-emerald-300' : 'text-zinc-400')}">
                                             ${mem.isBot ? '● AI Bot Ready' : (mem.isConnected ? '● Connected' : '○ Reconnecting…')}
                                         </div>
                                     </div>
                                 </div>
-                                ${mem.isHost ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-500/25 text-indigo-200 border border-indigo-400/35 shrink-0">HOST</span>' : ''}
+                                ${mem.isHost ? '<span class="px-1.5 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-xs font-extrabold bg-indigo-500/25 text-indigo-200 border border-indigo-400/35 shrink-0">HOST</span>' : ''}
                             </div>
                         `;
                     }).join('');
@@ -18441,6 +18629,35 @@
 
             $('input-broadcast-mode')?.addEventListener('change', syncConfigInputs);
             $('input-bot-mode')?.addEventListener('change', syncConfigInputs);
+            $('setup-mobile-mode-pills')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-setup-mob-mode]');
+                if (!btn) return;
+                const mode = btn.getAttribute('data-setup-mob-mode');
+                const bc = $('input-broadcast-mode');
+                const bots = $('input-bot-mode');
+                if (bc) bc.checked = (mode === 'broadcast');
+                if (bots) bots.checked = (mode === 'bots');
+                syncConfigInputs();
+            });
+            function syncLobbyMobileTabVisibility() {
+                const activeTab = uiState.lobbyMobileTab || 'players';
+                const pPane = $('lobby-mob-pane-players');
+                const rPane = $('lobby-mob-pane-rules');
+                const cPane = $('lobby-mob-pane-chat');
+                if (pPane) pPane.classList.toggle('lobby-mob-hide', activeTab !== 'players');
+                if (rPane) rPane.classList.toggle('lobby-mob-hide', activeTab !== 'rules');
+                if (cPane) cPane.classList.toggle('lobby-mob-hide', activeTab !== 'chat');
+                $('lobby-mobile-tabs')?.querySelectorAll('[data-lobby-mob-tab]').forEach(btn => {
+                    const isAct = btn.getAttribute('data-lobby-mob-tab') === activeTab;
+                    btn.className = `py-1.5 px-2 rounded-xl text-xs transition cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap border ${isAct ? 'bg-indigo-600/35 text-white border-indigo-400/45 font-extrabold' : 'bg-white/[0.04] text-zinc-300 border-transparent font-bold'}`;
+                });
+            }
+            $('lobby-mobile-tabs')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-lobby-mob-tab]');
+                if (!btn) return;
+                uiState.lobbyMobileTab = btn.getAttribute('data-lobby-mob-tab') || 'players';
+                syncLobbyMobileTabVisibility();
+            });
             $('input-total-players')?.addEventListener('change', syncConfigInputs);
             $('input-human-role')?.addEventListener('change', syncConfigInputs);
             $('input-ai-narration')?.addEventListener('change', syncConfigInputs);
@@ -18838,6 +19055,39 @@
                 updateHud();
             });
 
+            function closeHudPopovers() {
+                $('hud-info-popover')?.classList.add('hidden');
+                $('hud-more-popover')?.classList.add('hidden');
+            }
+            $('btn-hud-info-mobile')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                $('hud-more-popover')?.classList.add('hidden');
+                $('hud-info-popover')?.classList.toggle('hidden');
+            });
+            $('btn-hud-more-mobile')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                $('hud-info-popover')?.classList.add('hidden');
+                $('hud-more-popover')?.classList.toggle('hidden');
+            });
+            $('btn-hud-more-sound')?.addEventListener('click', () => {
+                SoundEngine.toggleMute();
+            });
+            $('btn-hud-more-narrator')?.addEventListener('click', () => {
+                NarratorEngine.toggle();
+            });
+            $('btn-hud-more-rules')?.addEventListener('click', () => {
+                closeHudPopovers();
+                $('btn-how-to-play')?.click();
+            });
+            $('btn-hud-more-leave')?.addEventListener('click', () => {
+                closeHudPopovers();
+                leaveCurrentRoom();
+            });
+            document.addEventListener('click', (e) => {
+                const topHud = $('top-hud');
+                if (topHud && !topHud.contains(e.target)) closeHudPopovers();
+            });
+
             function getAbilityLockInfoById(lockId) {
                 const roundNum = state?.round || 1;
                 const night = state?.night || {};
@@ -18957,6 +19207,64 @@
                 if (!state || !uiState.selectedVoteId || state.discussion?.myLockedChoice) return;
                 SoundEngine.playSfx('lock');
                 wsSend({ type: 'citizen_double_vote', targetId: uiState.selectedVoteId });
+            });
+
+            function syncMorningMobileDrawer() {
+                const collapsed = uiState.morningCollapsed !== false;
+                const drawer = $('morning-details-drawer');
+                const toggle = $('morning-mobile-toggle');
+                const chev = $('morning-mobile-chev');
+                if (drawer) drawer.classList.toggle('mob-collapsed-hide', collapsed);
+                if (toggle) toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                if (chev) chev.textContent = collapsed ? '▾' : '▴';
+            }
+            $('morning-mobile-toggle')?.addEventListener('click', () => {
+                uiState.morningCollapsed = !(uiState.morningCollapsed !== false);
+                syncMorningMobileDrawer();
+            });
+
+            function syncGundaMobileAbilityTabs(shapeshiftEnabled = true, jammerEnabled = true, reverseScanEnabled = true) {
+                const avail = [];
+                if (shapeshiftEnabled) avail.push('shapeshift');
+                if (jammerEnabled) avail.push('jammer');
+                if (reverseScanEnabled) avail.push('rscan');
+                if (avail.length && !avail.includes(uiState.gundaMobileAbilityTab)) {
+                    uiState.gundaMobileAbilityTab = avail[0];
+                }
+                const tab = uiState.gundaMobileAbilityTab || 'shapeshift';
+                const cardMap = {
+                    shapeshift: $('gunda-shapeshift-card'),
+                    jammer: $('gunda-jammer-card'),
+                    rscan: $('gunda-rscan-card')
+                };
+                Object.entries(cardMap).forEach(([k, el]) => {
+                    if (el) el.classList.toggle('mob-tab-hidden', k !== tab);
+                });
+                const ws = $('gunda-shapeshift-workspace');
+                if (ws) ws.classList.toggle('mob-tab-hidden', tab !== 'shapeshift');
+                const tabStrip = $('gunda-mobile-ability-tabs');
+                if (tabStrip) {
+                    tabStrip.classList.toggle('hidden', avail.length <= 1);
+                    tabStrip.querySelectorAll('[data-gunda-mob-tab]').forEach(btn => {
+                        const k = btn.getAttribute('data-gunda-mob-tab');
+                        const en = (k === 'shapeshift' && shapeshiftEnabled) || (k === 'jammer' && jammerEnabled) || (k === 'rscan' && reverseScanEnabled);
+                        btn.classList.toggle('hidden', !en);
+                        const isAct = k === tab;
+                        const activeCls = k === 'shapeshift'
+                            ? 'bg-rose-500/25 text-rose-200 border-rose-400/45 font-extrabold'
+                            : (k === 'jammer'
+                                ? 'bg-sky-500/25 text-sky-200 border-sky-400/45 font-extrabold'
+                                : 'bg-purple-500/25 text-purple-200 border-purple-400/45 font-extrabold');
+                        btn.className = `${en ? '' : 'hidden '}py-1.5 px-1.5 rounded-xl text-[11px] transition cursor-pointer whitespace-nowrap truncate border ${isAct ? activeCls : 'bg-white/[0.04] text-zinc-300 border-transparent font-bold'}`;
+                    });
+                }
+            }
+            $('gunda-mobile-ability-tabs')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-gunda-mob-tab]');
+                if (!btn) return;
+                uiState.gundaMobileAbilityTab = btn.getAttribute('data-gunda-mob-tab') || 'shapeshift';
+                const abEn = state?.abilities?.enabled || {};
+                syncGundaMobileAbilityTabs(abEn.shapeshift !== false, abEn.jammer !== false, abEn.reverseScan !== false);
             });
 
             $('btn-gunda-open-shapeshift')?.addEventListener('click', () => {
