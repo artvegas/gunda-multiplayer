@@ -2945,6 +2945,24 @@
                                             </select>
                                         </div>
                                     </div>
+
+                                    <label class="field-open px-3.5 py-3 rounded-2xl flex items-center justify-between gap-2 cursor-pointer border border-rose-400/25">
+                                        <div class="min-w-0">
+                                            <div class="text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-300">🎯 Host Picks Gundas</div>
+                                            <div class="text-[11px] sm:text-xs text-zinc-300 mt-0.5 leading-snug">Private screen shown only to you before start — hidden from other players.</div>
+                                        </div>
+                                        <input id="input-host-pick-gundas" type="checkbox" class="w-5 h-5 accent-rose-500 cursor-pointer shrink-0">
+                                    </label>
+
+                                    <div class="field-open px-3.5 py-3 rounded-2xl flex items-center justify-between gap-2">
+                                        <div class="w-full">
+                                            <label for="input-avatar-theme" class="block text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-300">🪷 Avatar Style</label>
+                                            <select id="input-avatar-theme" autocomplete="off" class="w-full min-h-[42px] bg-zinc-950/95 rounded-lg px-2.5 py-1.5 mt-1.5 text-sm sm:text-base font-extrabold text-white focus:outline-none cursor-pointer">
+                                                <option value="desi" selected>Desi Style (Kurta &amp; Pagdi)</option>
+                                                <option value="classic">Classic Style (Original)</option>
+                                            </select>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div class="pt-3 border-t border-white/10 space-y-2.5 text-left">
@@ -3189,6 +3207,14 @@
                             <button type="button" id="btn-lobby-toggle-bots" class="host-only-ctrl px-3 py-1.5 rounded-lg bg-violet-500/25 hover:bg-violet-500/40 text-violet-200 text-xs font-extrabold cursor-pointer">Enable Bots</button>
                         </div>
 
+                        <div id="lobby-host-pick-card" class="host-only-ctrl field-open px-3 py-2 rounded-xl flex items-center justify-between col-span-2 border border-rose-400/25">
+                            <div class="min-w-0 pr-2">
+                                <div class="text-[11px] sm:text-xs font-bold uppercase text-rose-300">🎯 Host Secret Role Pick (Only You See)</div>
+                                <div id="lobby-val-host-pick" class="text-xs sm:text-sm font-black text-zinc-300">OFF (Random Cards)</div>
+                            </div>
+                            <button type="button" id="btn-lobby-toggle-host-gundas" class="px-3 py-1.5 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 text-xs font-extrabold cursor-pointer shrink-0">Pick Gundas</button>
+                        </div>
+
                         <div id="lobby-bots-cfg-row" class="hidden col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div class="field-open px-3 py-2 rounded-xl flex items-center justify-between gap-1.5">
                                 <div>
@@ -3288,6 +3314,18 @@
                                             <option value="0">Never</option>
                                         </select>
                                     </div>
+
+                                    <div class="field-open sm:col-span-2 px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="text-xs sm:text-sm font-bold uppercase text-amber-300">🪷 Avatar Style</div>
+                                            <div id="lobby-val-avatar-theme-readonly" class="text-sm sm:text-base font-black text-white">Desi Style</div>
+                                        </div>
+                                        <select id="lobby-avatar-theme-select" aria-label="Avatar Style"
+                                            class="host-only-ctrl bg-zinc-950 hover:bg-zinc-900 text-xs sm:text-sm font-extrabold text-white rounded-lg px-2.5 py-1.5 border border-white/10 focus:outline-none focus:border-amber-400 cursor-pointer shrink-0">
+                                            <option value="desi">Desi Style (Kurta &amp; Pagdi)</option>
+                                            <option value="classic">Classic Style (Original)</option>
+                                        </select>
+                                    </div>
                                 </div>
 
                                 <div class="pt-3 border-t border-white/10 space-y-2.5 text-left">
@@ -3319,6 +3357,56 @@
                     <span>▶</span>
                     <span>Start Match</span>
                 </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 1C: HOST-ONLY SECRET GUNDA SELECTION (NEVER SHOWN TO NON-HOSTS) -->
+        <section id="screen-host-assign" class="hidden flex-1 flex flex-col justify-between py-1 sm:py-2 min-h-0 max-w-4xl w-full mx-auto">
+            <div class="text-center space-y-1.5 pb-2 border-b border-white/10 shrink-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-200 text-[11px] sm:text-xs font-black uppercase tracking-wider">🕵️ Host Only • Private Screen</span>
+                    <button type="button" id="btn-host-assign-veil" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-zinc-100 cursor-pointer transition">🙈 Shield Screen</button>
+                </div>
+                <h2 class="text-xl sm:text-3xl font-black text-white leading-tight">Pick Who Will Be Gunda</h2>
+                <p id="host-assign-sub" class="text-xs sm:text-sm text-zinc-300">Other players only see a loading screen — they cannot see this screen or who you select.</p>
+                <div id="host-assign-broadcast-warn" class="hidden max-w-xl mx-auto px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-[11px] sm:text-xs font-bold text-amber-200">
+                    ⚠️ Broadcast TV is active — shield the TV screen before revealing so players can’t see your picks!
+                </div>
+            </div>
+
+            <div class="relative flex-1 min-h-0 my-2 flex flex-col">
+                <div id="host-assign-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3 overflow-y-auto overscroll-contain p-1 content-start flex-1 min-h-0"></div>
+                <!-- Optional Privacy Shield Curtain -->
+                <div id="host-assign-veil-overlay" class="hidden absolute inset-0 z-20 rounded-2xl bg-zinc-950/[0.97] border border-amber-400/35 flex flex-col items-center justify-center p-6 text-center space-y-3 backdrop-blur-md">
+                    <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-400/45 flex items-center justify-center text-3xl">🙈</div>
+                    <h3 class="text-lg sm:text-2xl font-black text-white">Privacy Shield Active</h3>
+                    <p class="text-xs sm:text-sm text-zinc-300 max-w-sm">Make sure nobody else is looking at your screen, then reveal to choose your secret Gundas.</p>
+                    <button type="button" id="btn-host-assign-unveil" class="px-6 py-3 rounded-2xl depth-btn-primary text-white font-black text-sm sm:text-base cursor-pointer">
+                        👁️ Reveal Private Picker
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2 sm:pt-3 border-t border-white/10 space-y-2 shrink-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <span id="host-assign-counter" class="font-extrabold text-rose-200 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/35">Selected: 0 / 1 Gunda</span>
+                    <span class="text-[11px] sm:text-xs text-zinc-400">Detectives, Medics &amp; Citizens are randomized automatically.</span>
+                </div>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                    <button type="button" id="btn-host-assign-cancel" class="order-2 sm:order-1 min-h-[42px] px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-bold text-zinc-200 cursor-pointer">← Lobby</button>
+                    <button type="button" id="btn-host-assign-random" class="order-3 sm:order-2 min-h-[42px] px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs sm:text-sm font-bold text-zinc-100 cursor-pointer">🎲 Random Instead</button>
+                    <button type="button" id="btn-host-assign-confirm" disabled class="order-1 sm:order-3 col-span-2 sm:flex-1 min-h-[44px] px-5 py-2.5 rounded-2xl depth-btn-primary disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-sm sm:text-base cursor-pointer whitespace-nowrap">🔒 Lock Gundas &amp; Start →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 1D: NON-HOST PREPARATION CURTAIN DURING SECRET HOST ASSIGN -->
+        <section id="screen-preparing" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 max-w-lg mx-auto">
+            <div class="glass-card w-full p-6 sm:p-8 rounded-3xl space-y-4 border border-white/15 shadow-2xl">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-3xl animate-pulse">🚐</div>
+                <div class="inline-block px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-[11px] font-black uppercase tracking-widest text-indigo-200">Starting Match</div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">Preparing Cabin Roles…</h2>
+                <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">Shuffling roles, packing weapons &amp; setting up cabin disguises. Your secret card will appear in a moment!</p>
             </div>
         </section>
 
@@ -4073,6 +4161,10 @@
                 gundaMobileAbilityTab: 'shapeshift',
                 setupAbilityOverrides: {},
                 setupAbilities: {},
+                avatarTheme: 'desi',
+                hostAssignIds: [],
+                hostAssignVeiled: false,
+                hostAssignRoomKey: '',
                 broadcastPhoneMutedRoom: ''
             };
 
@@ -5838,12 +5930,13 @@
                 };
                 const cfg = configs[roleKey] || configs.citizen;
 
+                const skinPal = getAvatarSkinPalette();
                 return `
                     <svg viewBox="0 0 64 64" class="w-14 h-14 shrink-0 overflow-visible drop-shadow-[0_6px_14px_rgba(0,0,0,0.55)]" aria-hidden="true">
                         <defs>
                             <linearGradient id="roleSkin-${uid}" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#fde6d2"/>
-                                <stop offset="100%" stop-color="#f2be99"/>
+                                <stop offset="0%" stop-color="${skinPal.skinTop}"/>
+                                <stop offset="100%" stop-color="${skinPal.skinBot}"/>
                             </linearGradient>
                             <clipPath id="roleClip-${uid}">
                                 <circle cx="32" cy="32" r="27"/>
@@ -5853,8 +5946,12 @@
                         <g clip-path="url(#roleClip-${uid})">
                             <g transform="translate(2, 8) scale(0.56)">
                                 <path d="M29 66 C29 57, 77 57, 77 66 L76 96 L30 96 Z" fill="${cfg.shirt}"/>
-                                <path d="M45 60 L53 77 L61 60 Z" fill="#18181b"/>
-                                <rect x="47" y="51" width="12" height="12" rx="4" fill="#eab38f"/>
+                                ${isDesiAvatarTheme() ? `
+                                    <path d="M47 60 L53 84 L59 60 Z" fill="#fef3c7"/>
+                                    <path d="M45 60 Q53 65 61 60" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                                    <circle cx="53" cy="68" r="1.4" fill="#fbbf24"/><circle cx="53" cy="75" r="1.4" fill="#fbbf24"/>
+                                ` : `<path d="M45 60 L53 77 L61 60 Z" fill="#18181b"/>`}
+                                <rect x="47" y="51" width="12" height="12" rx="4" fill="${skinPal.neck}"/>
                                 ${renderAvatarHeadSVG(cfg.av, `roleSkin-${uid}`, cfg.cov)}
                             </g>
                         </g>
@@ -6773,7 +6870,7 @@
                 const beardOpt = BEARDS.find(b => av.beard && b.key === av.beard);
                 const isBaldPlayer = !!(human.isBald || av.isBald || (hairOpt && hairOpt.bald));
                 const hairText = isBaldPlayer ? 'Bald (No Hair)' : (av.hairLabel || hairOpt?.label || 'Dark Hair');
-                const hairSwatch = isBaldPlayer ? '#fde6d2' : (av.hairColor || hairOpt?.hex || '#18181b');
+                const hairSwatch = isBaldPlayer ? getAvatarSkinPalette().skinTop : (av.hairColor || hairOpt?.hex || '#18181b');
                 const eyeText = av.eyeLabel || eyeOpt?.label || 'Blue Eyes';
                 const eyeSwatch = av.eyeColor || eyeOpt?.hex || '#3b82f6';
                 const beardText = av.beardLabel || beardOpt?.label || 'No Beard';
@@ -8394,41 +8491,58 @@
                 const shoeSole = b.fx === 'neon_shoes' ? '#bef264' : '#f4f4f5';
                 const skinId = `fs-${uid}-skin`;
                 const heldHtml = renderHeldPropSVG(b.held);
+                const skinPal = getAvatarSkinPalette();
+                const isDesi = isDesiAvatarTheme();
 
                 return `
                     <defs>
                         <linearGradient id="${skinId}" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#fde6d2"/>
-                            <stop offset="100%" stop-color="#f2be99"/>
+                            <stop offset="0%" stop-color="${skinPal.skinTop}"/>
+                            <stop offset="100%" stop-color="${skinPal.skinBot}"/>
                         </linearGradient>
                     </defs>
                     <g class="fs-pose-${pose}">
                     <g class="${bodyWrapCls}">
                         <ellipse cx="52" cy="148" rx="30" ry="5.5" fill="rgba(0,0,0,0.58)"/>
                         <g class="${legBCls}">
-                            <path d="M35 110 L49 110 L39 143 L26 143 Z" fill="${pants}"/>
-                            <path d="M22 141 L40 141 L41 147 Q30 149 20 146 Z" fill="${shoeFill}" stroke="#71717a" stroke-width="1"/>
-                            <line x1="23" y1="146" x2="39" y2="146" stroke="${shoeSole}" stroke-width="1.8"/>
+                            <path d="M35 110 L49 110 L39 143 L26 143 Z" fill="${isDesi ? '#f5f5f4' : pants}"/>
+                            ${isDesi ? `
+                                <path d="M19 142 Q26 135 28 141 L40 141 L41 147 Q28 149 19 145 Z" fill="#78350f" stroke="#fbbf24" stroke-width="0.9"/>
+                            ` : `
+                                <path d="M22 141 L40 141 L41 147 Q30 149 20 146 Z" fill="${shoeFill}" stroke="#71717a" stroke-width="1"/>
+                                <line x1="23" y1="146" x2="39" y2="146" stroke="${shoeSole}" stroke-width="1.8"/>
+                            `}
                         </g>
                         <g class="${legFCls}">
-                            <path d="M55 110 L69 110 L75 143 L62 143 Z" fill="${pants}"/>
-                            <path d="M60 141 L79 141 Q82 146 74 148 L60 148 Z" fill="${shoeFill}" stroke="#71717a" stroke-width="1"/>
-                            <line x1="61" y1="146" x2="77" y2="146" stroke="${shoeSole}" stroke-width="1.8"/>
+                            <path d="M55 110 L69 110 L75 143 L62 143 Z" fill="${isDesi ? '#f5f5f4' : pants}"/>
+                            ${isDesi ? `
+                                <path d="M60 141 L75 141 Q78 135 83 142 Q81 148 73 148 L60 148 Z" fill="#78350f" stroke="#fbbf24" stroke-width="0.9"/>
+                            ` : `
+                                <path d="M60 141 L79 141 Q82 146 74 148 L60 148 Z" fill="${shoeFill}" stroke="#71717a" stroke-width="1"/>
+                                <line x1="61" y1="146" x2="77" y2="146" stroke="${shoeSole}" stroke-width="1.8"/>
+                            `}
                         </g>
                         <g class="${armBCls}">
                             <path d="M72 78 L84 86 L91 74" fill="none" stroke="${shirt}" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
-                            <circle cx="92" cy="72.5" r="5" fill="#eab38f"/>
+                            <circle cx="92" cy="72.5" r="5" fill="${skinPal.neck}"/>
                         </g>
-                        <path d="M30 78 C30 66, 78 66, 78 78 L73 112 L34 112 Z" fill="${shirt}" stroke="#09090b" stroke-width="1" stroke-opacity="0.35"/>
-                        <path d="M54 71 L68 92 L58 94 L49 71 Z" fill="#18181b"/>
-                        <rect x="34" y="106" width="39" height="5" rx="1.2" fill="#09090b"/>
-                        <rect x="57" y="105.5" width="7" height="6" rx="1" fill="#fbbf24"/>
+                        ${isDesi ? `
+                            <path d="M30 78 C30 66, 78 66, 78 78 L75 116 Q53 120 32 116 Z" fill="#fef3c7" opacity="0.96"/>
+                            <path d="M30 78 C30 66, 78 66, 78 78 L73 108 L34 108 Z" fill="${shirt}" stroke="#fbbf24" stroke-width="1" stroke-opacity="0.55"/>
+                            <path d="M52 70 L66 95 L57 96 L48 70 Z" fill="#fef3c7"/>
+                            <rect x="33" y="104" width="41" height="5" rx="1.4" fill="#991b1b" stroke="#fbbf24" stroke-width="0.9"/>
+                        ` : `
+                            <path d="M30 78 C30 66, 78 66, 78 78 L73 112 L34 112 Z" fill="${shirt}" stroke="#09090b" stroke-width="1" stroke-opacity="0.35"/>
+                            <path d="M54 71 L68 92 L58 94 L49 71 Z" fill="#18181b"/>
+                            <rect x="34" y="106" width="39" height="5" rx="1.2" fill="#09090b"/>
+                            <rect x="57" y="105.5" width="7" height="6" rx="1" fill="#fbbf24"/>
+                        `}
                         <g class="${armFCls}">
                             <path d="M40 82 L54 93 L74 79" fill="none" stroke="${shirt}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="75.5" cy="77.5" r="5.3" fill="#fde6d2"/>
+                            <circle cx="75.5" cy="77.5" r="5.3" fill="${skinPal.hand}"/>
                             ${heldHtml ? `<g class="fs-prop-held">${heldHtml}</g>` : ''}
                         </g>
-                        <rect x="46" y="57" width="14" height="14" rx="4" fill="#eab38f"/>
+                        <rect x="46" y="57" width="14" height="14" rx="4" fill="${skinPal.neck}"/>
                         <g class="fs-sweat-fx">
                             <path d="M25 29 C22 34, 22 39, 25 39 C28 39, 28 34, 25 29 Z" fill="#38bdf8"/>
                             <path d="M30 17 C27 22, 27 26, 30 26 C33 26, 33 22, 30 17 Z" fill="#38bdf8"/>
@@ -12067,26 +12181,9 @@
                 return `
                     <svg viewBox="0 0 112 126" class="w-28 h-32 sm:w-32 sm:h-36 mx-auto shrink-0 overflow-visible drop-shadow-[0_10px_22px_rgba(56,189,248,0.35)]" aria-hidden="true">
                         ${renderAvatarInnerSVG(uid, safeAv, 'none', { hat: false, sunglasses: false, mask: false }, false, true)}
-                        ${hc.sunglasses ? `
-                            <g class="scan-peel-glasses">
-                                <rect x="35.5" y="30" width="15" height="8.8" rx="2.6" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
-                                <rect x="55.5" y="30" width="15" height="8.8" rx="2.6" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
-                                <line x1="50.5" y1="33.8" x2="55.5" y2="33.8" stroke="#e4e4e7" stroke-width="1.6"/>
-                            </g>
-                        ` : ''}
-                        ${hc.mask ? `
-                            <g class="scan-peel-mask">
-                                <path d="M35.5 43 Q53 40.5 70.5 43 L68 53.5 Q53 59 38 53.5 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.15"/>
-                                <path d="M42 47.5 Q53 49.5 64 47.5" fill="none" stroke="#475569" stroke-width="1.1"/>
-                            </g>
-                        ` : ''}
-                        ${hc.hat ? `
-                            <g class="scan-peel-hat">
-                                <path d="M32 27 C32 10, 74 10, 74 27 Z" fill="#18181b" stroke="#52525b" stroke-width="1.2"/>
-                                <path d="M33 23.5 Q53 26 73 23.5 L73 26.5 Q53 29 33 26.5 Z" fill="#e11d48"/>
-                                <ellipse cx="53" cy="27" rx="28" ry="4" fill="#09090b" stroke="#52525b" stroke-width="1.1"/>
-                            </g>
-                        ` : ''}
+                        ${hc.sunglasses ? renderAvatarGlassesLayerSVG('scan-peel-glasses', false) : ''}
+                        ${hc.mask ? renderAvatarMaskLayerSVG('scan-peel-mask') : ''}
+                        ${hc.hat ? renderAvatarHatLayerSVG('scan-peel-hat') : ''}
                     </svg>
                 `;
             }
@@ -12335,8 +12432,8 @@
                                             <stop offset="100%" stop-color="#450a0a" stop-opacity="0"/>
                                         </radialGradient>
                                         <linearGradient id="revSurvSkin" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stop-color="#fde6d2"/>
-                                            <stop offset="100%" stop-color="#f2be99"/>
+                                            <stop offset="0%" stop-color="${getAvatarSkinPalette().skinTop}"/>
+                                            <stop offset="100%" stop-color="${getAvatarSkinPalette().skinBot}"/>
                                         </linearGradient>
                                         <linearGradient id="revAngelSkin" x1="0" y1="0" x2="0" y2="1">
                                             <stop offset="0%" stop-color="#fff1e6"/>
@@ -12394,15 +12491,15 @@
                                                     <path d="M34 66 L44 74 L39 78 L31 71 Z" fill="#dc2626" opacity="0.9"/>
                                                     <!-- Left Trailing Balance Arm -->
                                                     <path d="M31 64 L16 83" stroke="${survAv.shirt}" stroke-width="9" stroke-linecap="round"/>
-                                                    <circle cx="15" cy="84" r="4.3" fill="#fde6d2"/>
+                                                    <circle cx="15" cy="84" r="4.3" fill="${getAvatarSkinPalette().hand}"/>
                                                     <!-- Right Arm: Starts Limp on Ground, Reaches Up to Clasp Angel's Hand at (221, 153) -->
                                                     <g class="medic-victim-arm-reach">
                                                         <path d="M75 64 L86 43 L92 24" fill="none" stroke="${survAv.shirt}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-                                                        <circle cx="92" cy="22" r="4.6" fill="#fde6d2"/>
+                                                        <circle cx="92" cy="22" r="4.6" fill="${getAvatarSkinPalette().hand}"/>
                                                     </g>
                                                     <!-- Neck & Exact Game Avatar Head + Crimson Dead X-Eyes That Clear on Revival -->
-                                                    <rect x="47" y="51" width="12" height="12" rx="4" fill="#eab38f"/>
-                                                    <path d="M47 54 Q53 58 59 54" fill="none" stroke="#c2835a" stroke-width="1.3"/>
+                                                    <rect x="47" y="51" width="12" height="12" rx="4" fill="${getAvatarSkinPalette().neck}"/>
+                                                    <path d="M47 54 Q53 58 59 54" fill="none" stroke="${getAvatarSkinPalette().neckShadow}" stroke-width="1.3"/>
                                                     <g transform="translate(0, 0) rotate(-6 53 38)">
                                                         ${renderAvatarHeadSVG(survAv, 'revSurvSkin', cov, false, false, true)}
                                                         <g class="medic-dead-x-overlay">
@@ -12515,18 +12612,142 @@
                 `;
             }
 
+            // Reversible Avatar Style Assets: set to 'classic' in UI or code to revert cleanly anytime
+            const AVATAR_STYLE_ASSETS = {
+                classic: {
+                    skinTop: '#fde6d2',
+                    skinBot: '#f2be99',
+                    ear: '#eab38f',
+                    neck: '#eab38f',
+                    neckShadow: '#c2835a',
+                    nose: '#c2835a',
+                    hand: '#fde6d2',
+                    cheek: '#fb7185'
+                },
+                desi: {
+                    skinTop: '#e7b185',
+                    skinBot: '#c48152',
+                    ear: '#ce8e5f',
+                    neck: '#c98859',
+                    neckShadow: '#935430',
+                    nose: '#935430',
+                    hand: '#e3ab7e',
+                    cheek: '#e11d48'
+                }
+            };
+            function getActiveAvatarTheme() {
+                const cfgTheme = serverView?.config?.avatarTheme;
+                if (cfgTheme === 'classic' || cfgTheme === 'desi') return cfgTheme;
+                if (uiState?.avatarTheme === 'classic' || uiState?.avatarTheme === 'desi') return uiState.avatarTheme;
+                return 'desi';
+            }
+            function isDesiAvatarTheme() {
+                return getActiveAvatarTheme() === 'desi';
+            }
+            function getAvatarSkinPalette() {
+                return AVATAR_STYLE_ASSETS[getActiveAvatarTheme()] || AVATAR_STYLE_ASSETS.desi;
+            }
+            function renderAvatarHatLayerSVG(extraCls = '') {
+                const clsAttr = extraCls ? ` class="${extraCls}"` : '';
+                if (!isDesiAvatarTheme()) {
+                    // Preserved Classic Fedora Hat Asset
+                    return `
+                        <g${clsAttr}>
+                            <path d="M32 27 C32 10, 74 10, 74 27 Z" fill="#18181b" stroke="#52525b" stroke-width="1.2"/>
+                            <path d="M33 23.5 Q53 26 73 23.5 L73 26.5 Q53 29 33 26.5 Z" fill="#e11d48"/>
+                            <ellipse cx="53" cy="27" rx="28" ry="4" fill="#09090b" stroke="#52525b" stroke-width="1.1"/>
+                        </g>
+                    `;
+                }
+                // Desi Rajasthani Pagdi / Festive Turban with Zari Gold Band & Kalgi Plume
+                return `
+                    <g${clsAttr}>
+                        <path d="M30 27 C29 14, 42 7, 56 10 C67 12, 77 17, 76 27 Z" fill="#991b1b" stroke="#7f1d1d" stroke-width="1.1"/>
+                        <path d="M30 25 Q49 11 76 23 L75 27.5 Q50 18 30 28 Z" fill="#dc2626"/>
+                        <path d="M31 20 Q54 27 76 19 L76 23 Q54 30 30 24 Z" fill="#b91c1c"/>
+                        <path d="M33 17 Q54 23 73 16" fill="none" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round"/>
+                        <path d="M30 26.5 Q53 22 76 26.5 L75 29 Q53 24.5 31 29 Z" fill="#fbbf24"/>
+                        <!-- Kalgi Feather Brooch -->
+                        <path d="M64 13 Q70 3 76 7 Q72 13 66 15 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="0.9"/>
+                        <circle cx="64.5" cy="14" r="2.6" fill="#e11d48" stroke="#fbbf24" stroke-width="1.1"/>
+                    </g>
+                `;
+            }
+            function renderAvatarGlassesLayerSVG(extraCls = '', deadState = false) {
+                const clsAttr = extraCls ? ` class="${extraCls}"` : '';
+                if (!isDesiAvatarTheme()) {
+                    // Preserved Classic Sunglasses Asset
+                    return `
+                        <g${clsAttr}>
+                            <rect x="35.5" y="30" width="15" height="8.8" rx="2.6" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
+                            <rect x="55.5" y="30" width="15" height="8.8" rx="2.6" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
+                            <path d="M38 31.8 L43 31.8 L39.5 37 L36.5 37 Z" fill="#ffffff" opacity="0.22"/>
+                            <path d="M58 31.8 L63 31.8 L59.5 37 L56.5 37 Z" fill="#ffffff" opacity="0.22"/>
+                            <line x1="50.5" y1="33.8" x2="55.5" y2="33.8" stroke="#e4e4e7" stroke-width="1.6"/>
+                            ${deadState ? `
+                                <g class="dead-eyes-ko" stroke="#f43f5e" stroke-width="2" stroke-linecap="round">
+                                    <line x1="40" y1="32" x2="46" y2="37"/><line x1="46" y1="32" x2="40" y2="37"/>
+                                    <line x1="60" y1="32" x2="66" y2="37"/><line x1="66" y1="32" x2="60" y2="37"/>
+                                </g>
+                            ` : ''}
+                        </g>
+                    `;
+                }
+                // Desi Bollywood Gold-Rim Aviator Shades
+                return `
+                    <g${clsAttr}>
+                        <path d="M34.5 30.2 L50.5 30.2 C50.8 35.8, 48.2 39.6, 43 39.6 C37.2 39.6, 34.5 36.2, 34.5 30.2 Z" fill="#09090b" stroke="#fbbf24" stroke-width="1.4"/>
+                        <path d="M55.5 30.2 L71.5 30.2 C71.5 36.2, 68.8 39.6, 63 39.6 C57.8 39.6, 55.2 35.8, 55.5 30.2 Z" fill="#09090b" stroke="#fbbf24" stroke-width="1.4"/>
+                        <path d="M37.5 31.8 L42.8 31.8 L39.2 37 L36.4 37 Z" fill="#fef08a" opacity="0.24"/>
+                        <path d="M58.5 31.8 L63.8 31.8 L60.2 37 L57.4 37 Z" fill="#fef08a" opacity="0.24"/>
+                        <line x1="49" y1="30.5" x2="57" y2="30.5" stroke="#fbbf24" stroke-width="1.3"/>
+                        <line x1="50.5" y1="33.4" x2="55.5" y2="33.4" stroke="#fbbf24" stroke-width="1.5"/>
+                        ${deadState ? `
+                            <g class="dead-eyes-ko" stroke="#f43f5e" stroke-width="2" stroke-linecap="round">
+                                <line x1="40" y1="32" x2="46" y2="37"/><line x1="46" y1="32" x2="40" y2="37"/>
+                                <line x1="60" y1="32" x2="66" y2="37"/><line x1="66" y1="32" x2="60" y2="37"/>
+                            </g>
+                        ` : ''}
+                    </g>
+                `;
+            }
+            function renderAvatarMaskLayerSVG(extraCls = '') {
+                const clsAttr = extraCls ? ` class="${extraCls}"` : '';
+                if (!isDesiAvatarTheme()) {
+                    // Preserved Classic Mask Asset
+                    return `
+                        <g${clsAttr}>
+                            <path d="M35.5 43 Q53 40.5 70.5 43 L68 53.5 Q53 59 38 53.5 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.15"/>
+                            <path d="M42 47.5 Q53 49.5 64 47.5" fill="none" stroke="#475569" stroke-width="1.1"/>
+                        </g>
+                    `;
+                }
+                // Desi Wrapped Gamcha / Paisley Bandana Scarf Mask
+                return `
+                    <g${clsAttr}>
+                        <path d="M34.5 42.5 Q53 40 71.5 42.5 L68.5 54 Q53 60.5 37.5 54 Z" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1.15"/>
+                        <path d="M36.5 46.5 Q53 51.5 69.5 46.5" fill="none" stroke="#f87171" stroke-width="1.1" opacity="0.65"/>
+                        <polygon points="53,46.2 55.2,48.6 53,51 50.8,48.6" fill="#fbbf24" opacity="0.88"/>
+                        <circle cx="44" cy="48.5" r="1.2" fill="#fde047" opacity="0.75"/>
+                        <circle cx="62" cy="48.5" r="1.2" fill="#fde047" opacity="0.75"/>
+                    </g>
+                `;
+            }
+
             function renderAvatarHeadSVG(safeAv, skinGradId, coverings, animateCoverOn = false, deadState = false, scaredState = false) {
                 const hairColor = safeAv.hairColor || '#18181b';
                 const eyeColor = safeAv.eyeColor || '#3b82f6';
                 const isBald = !!safeAv.isBald;
                 const beard = safeAv.beard || 'none';
                 const cov = coverings || { hat: true, sunglasses: true, mask: true };
+                const pal = getAvatarSkinPalette();
+                const isDesi = isDesiAvatarTheme();
 
                 return `
                     <g class="avatar-head">
                         <!-- Ears -->
-                        <ellipse cx="32.5" cy="37" rx="3.6" ry="5.5" fill="#eab38f"/>
-                        <ellipse cx="73.5" cy="37" rx="3.6" ry="5.5" fill="#eab38f"/>
+                        <ellipse cx="32.5" cy="37" rx="3.6" ry="5.5" fill="${pal.ear}"/>
+                        <ellipse cx="73.5" cy="37" rx="3.6" ry="5.5" fill="${pal.ear}"/>
 
                         ${!isBald ? `
                             <!-- Back Hair Volume -->
@@ -12537,8 +12758,8 @@
                         <path d="M34 33 C34 17, 72 17, 72 33 C72 47, 63 55, 53 57 C43 55, 34 47, 34 33 Z" fill="url(#${skinGradId})"/>
 
                         <!-- Subtle Cheek Shading -->
-                        <ellipse cx="40" cy="40" rx="3.8" ry="1.8" fill="#fb7185" opacity="0.2"/>
-                        <ellipse cx="66" cy="40" rx="3.8" ry="1.8" fill="#fb7185" opacity="0.2"/>
+                        <ellipse cx="40" cy="40" rx="3.8" ry="1.8" fill="${pal.cheek}" opacity="0.2"/>
+                        <ellipse cx="66" cy="40" rx="3.8" ry="1.8" fill="${pal.cheek}" opacity="0.2"/>
 
                         ${!isBald ? `
                             <!-- Swept Stylized Front Hair -->
@@ -12548,6 +12769,12 @@
                             <!-- Bald Head Sheen -->
                             <path d="M43 22 Q50 18 57 20" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
                         `}
+
+                        ${isDesi && !cov.hat && !scaredState ? `
+                            <!-- Subtle Kumkum Tilak Forehead Accent -->
+                            <path d="M51.8 25.4 Q53 20.8 54.2 25.4 Q53 27.1 51.8 25.4 Z" fill="#dc2626"/>
+                            <circle cx="53" cy="25.5" r="0.85" fill="#fbbf24"/>
+                        ` : ''}
 
                         <!-- Eyes / Sunglasses -->
                         ${animateCoverOn ? `
@@ -12565,30 +12792,10 @@
                                 <circle cx="41.8" cy="33.5" r="1.25" fill="#ffffff"/>
                                 <circle cx="61.8" cy="33.5" r="1.25" fill="#ffffff"/>
                             </g>
-                            ${cov.sunglasses ? `
-                                <g class="cover-on-glasses">
-                                    <rect x="35.5" y="30" width="15" height="8.8" rx="2.6" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
-                                    <rect x="55.5" y="30" width="15" height="8.8" rx="2.6" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
-                                    <path d="M38 31.8 L43 31.8 L39.5 37 L36.5 37 Z" fill="#ffffff" opacity="0.22"/>
-                                    <path d="M58 31.8 L63 31.8 L59.5 37 L56.5 37 Z" fill="#ffffff" opacity="0.22"/>
-                                    <line x1="50.5" y1="33.8" x2="55.5" y2="33.8" stroke="#e4e4e7" stroke-width="1.6"/>
-                                </g>
-                            ` : ''}
+                            ${cov.sunglasses ? renderAvatarGlassesLayerSVG('cover-on-glasses', false) : ''}
                         ` : `
                             <g class="avatar-eyes">
-                                ${cov.sunglasses ? `
-                                    <rect x="35.5" y="30" width="15" height="8.8" rx="2.6" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
-                                    <rect x="55.5" y="30" width="15" height="8.8" rx="2.6" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
-                                    <path d="M38 31.8 L43 31.8 L39.5 37 L36.5 37 Z" fill="#ffffff" opacity="0.22"/>
-                                    <path d="M58 31.8 L63 31.8 L59.5 37 L56.5 37 Z" fill="#ffffff" opacity="0.22"/>
-                                    <line x1="50.5" y1="33.8" x2="55.5" y2="33.8" stroke="#e4e4e7" stroke-width="1.6"/>
-                                    ${deadState ? `
-                                        <g class="dead-eyes-ko" stroke="#f43f5e" stroke-width="2" stroke-linecap="round">
-                                            <line x1="40" y1="32" x2="46" y2="37"/><line x1="46" y1="32" x2="40" y2="37"/>
-                                            <line x1="60" y1="32" x2="66" y2="37"/><line x1="66" y1="32" x2="60" y2="37"/>
-                                        </g>
-                                    ` : ''}
-                                ` : `
+                                ${cov.sunglasses ? renderAvatarGlassesLayerSVG('', deadState) : `
                                     <g class="${deadState ? 'dead-eyes-live' : ''}">
                                         <!-- Eyebrows -->
                                         ${scaredState ? `
@@ -12622,40 +12829,33 @@
                         `}
 
                         <!-- Nose -->
-                        <path d="M53 38 L51.6 42.5 L54.2 42.8" fill="none" stroke="#c2835a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M53 38 L51.6 42.5 L54.2 42.8" fill="none" stroke="${pal.nose}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 
                         <!-- Mouth / Beard / Mask -->
                         ${(animateCoverOn || !cov.mask) ? `
                             ${beard === 'mustache' ? `
-                                <path d="M44 46.5 Q48.5 43.5 53 45.8 Q57.5 43.5 62 46.5 Q57.5 48 53 46.8 Q48.5 48 44 46.5 Z" fill="${isBald ? '#27272a' : hairColor}"/>
+                                ${isDesi ? `
+                                    <path d="M40.5 47.2 Q47 42.8 53 45.8 Q59 42.8 65.5 47.2 Q67.6 46.6 66.8 44.3 Q68.4 46.4 66 48.8 Q59.5 48.8 53 47 Q46.5 48.8 40 48.8 Q37.6 46.4 39.2 44.3 Q38.4 46.6 40.5 47.2 Z" fill="${isBald ? '#27272a' : hairColor}"/>
+                                ` : `
+                                    <path d="M44 46.5 Q48.5 43.5 53 45.8 Q57.5 43.5 62 46.5 Q57.5 48 53 46.8 Q48.5 48 44 46.5 Z" fill="${isBald ? '#27272a' : hairColor}"/>
+                                `}
                                 ${scaredState && deadState
                                     ? `<g class="dead-eyes-live"><path d="M49 50.8 Q53 49.4 57 50.8" fill="none" stroke="#be123c" stroke-width="1.4" stroke-linecap="round"/></g><g class="dead-eyes-ko"><ellipse cx="53" cy="50.5" rx="2.7" ry="2.0" fill="#09090b" stroke="#be123c" stroke-width="1"/></g>`
                                     : (deadState ? `<ellipse cx="53" cy="50.5" rx="3" ry="2.2" fill="#09090b" stroke="#be123c" stroke-width="1"/>` : `<path d="M49 50 Q53 51.8 57 50" fill="none" stroke="#be123c" stroke-width="1.4" stroke-linecap="round"/>`)}
                             ` : beard === 'full' ? `
                                 <path d="M35 42 C35 53, 43 57.5, 53 58 C63 57.5, 71 53, 71 42 C67 46.5, 61 48, 53 48 C45 48, 39 46.5, 35 42 Z" fill="${isBald ? '#27272a' : hairColor}"/>
                                 ${scaredState && deadState
-                                    ? `<g class="dead-eyes-live"><path d="M49 50.6 Q53 49.4 57 50.6" fill="none" stroke="#eab38f" stroke-width="1.35" stroke-linecap="round"/></g><g class="dead-eyes-ko"><ellipse cx="53" cy="50.4" rx="2.7" ry="2.0" fill="#09090b" stroke="#eab38f" stroke-width="1"/></g>`
-                                    : (deadState ? `<ellipse cx="53" cy="50.2" rx="3.1" ry="2.2" fill="#09090b" stroke="#fde6d2" stroke-width="1"/>` : `<path d="M48 49.5 Q53 51 58 49.5" fill="none" stroke="#fde6d2" stroke-width="1.4" stroke-linecap="round"/>`)}
+                                    ? `<g class="dead-eyes-live"><path d="M49 50.6 Q53 49.4 57 50.6" fill="none" stroke="${pal.neck}" stroke-width="1.35" stroke-linecap="round"/></g><g class="dead-eyes-ko"><ellipse cx="53" cy="50.4" rx="2.7" ry="2.0" fill="#09090b" stroke="${pal.neck}" stroke-width="1"/></g>`
+                                    : (deadState ? `<ellipse cx="53" cy="50.2" rx="3.1" ry="2.2" fill="#09090b" stroke="${pal.skinTop}" stroke-width="1"/>` : `<path d="M48 49.5 Q53 51 58 49.5" fill="none" stroke="${pal.skinTop}" stroke-width="1.4" stroke-linecap="round"/>`)}
                             ` : `
                                 ${scaredState && deadState
                                     ? `<g class="dead-eyes-live"><path d="M48.5 50.2 Q53 48.6 57.5 50.2" fill="none" stroke="#be123c" stroke-width="1.5" stroke-linecap="round"/></g><g class="dead-eyes-ko"><ellipse cx="53" cy="49.8" rx="2.9" ry="2.2" fill="#09090b" stroke="#be123c" stroke-width="1.1"/></g>`
                                     : (deadState ? `<ellipse cx="53" cy="49.5" rx="3.2" ry="2.6" fill="#09090b" stroke="#be123c" stroke-width="1.2"/>` : `<path d="M48 48.5 Q53 51.5 58.5 48" fill="none" stroke="#be123c" stroke-width="1.6" stroke-linecap="round"/>`)}
                             `}
                         ` : ''}
-                        ${cov.mask ? `
-                            <g ${animateCoverOn ? 'class="cover-on-mask"' : ''}>
-                                <path d="M35.5 43 Q53 40.5 70.5 43 L68 53.5 Q53 59 38 53.5 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.15"/>
-                                <path d="M42 47.5 Q53 49.5 64 47.5" fill="none" stroke="#475569" stroke-width="1.1"/>
-                            </g>
-                        ` : ''}
+                        ${cov.mask ? renderAvatarMaskLayerSVG(animateCoverOn ? 'cover-on-mask' : '') : ''}
 
-                        ${cov.hat ? `
-                            <g${animateCoverOn ? ' class="cover-on-hat"' : ''}>
-                                <path d="M32 27 C32 10, 74 10, 74 27 Z" fill="#18181b" stroke="#52525b" stroke-width="1.2"/>
-                                <path d="M33 23.5 Q53 26 73 23.5 L73 26.5 Q53 29 33 26.5 Z" fill="#e11d48"/>
-                                <ellipse cx="53" cy="27" rx="28" ry="4" fill="#09090b" stroke="#52525b" stroke-width="1.1"/>
-                            </g>
-                        ` : ''}
+                        ${cov.hat ? renderAvatarHatLayerSVG(animateCoverOn ? 'cover-on-hat' : '') : ''}
                     </g>
                 `;
             }
@@ -12666,11 +12866,13 @@
                 const shirt = safeAv.shirt || '#e11d48';
                 const pants = safeAv.pants || '#27272a';
                 const resolvedCov = coverings || { hat: true, sunglasses: true, mask: true };
+                const pal = getAvatarSkinPalette();
+                const isDesi = isDesiAvatarTheme();
                 return `
                     <defs>
                         <linearGradient id="av-${uid}-skin" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#fde6d2"/>
-                            <stop offset="100%" stop-color="#f2be99"/>
+                            <stop offset="0%" stop-color="${pal.skinTop}"/>
+                            <stop offset="100%" stop-color="${pal.skinBot}"/>
                         </linearGradient>
                         <linearGradient id="av-${uid}-shirt" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stop-color="${shirt}"/>
@@ -12679,40 +12881,75 @@
                     </defs>
                     <ellipse cx="53" cy="119" rx="25" ry="4" fill="rgba(0,0,0,0.48)"/>
                     <g class="avatar-idle">
-                        <!-- Legs & Sneakers -->
-                        <path d="M38 89 L49 89 L48 112 L37 112 Z" fill="${pants}"/>
-                        <path d="M56 89 L67 89 L68 112 L57 112 Z" fill="${pants}"/>
-                        <path d="M35 111 L48 111 L48 116 Q40 117 34 115 Z" fill="#18181b" stroke="#52525b" stroke-width="0.9"/>
-                        <path d="M57 111 L70 111 Q71 115 65 116 L57 116 Z" fill="#18181b" stroke="#52525b" stroke-width="0.9"/>
-                        <line x1="36" y1="115" x2="48" y2="115" stroke="#e4e4e7" stroke-width="1.2"/>
-                        <line x1="57" y1="115" x2="69" y2="115" stroke="#e4e4e7" stroke-width="1.2"/>
+                        ${isDesi ? `
+                            <!-- Desi Churidar Trousers & Pointed Embroidered Mojari Jutti -->
+                            <path d="M39 89 L49 89 L47.5 112 L38 112 Z" fill="#f5f5f4"/>
+                            <path d="M56 89 L66 89 L67 112 L57.5 112 Z" fill="#f5f5f4"/>
+                            <path d="M33 111.5 Q37 107.5 39 111 L48 111 L48 116 Q38 117.5 33 114 Z" fill="#78350f" stroke="#fbbf24" stroke-width="0.9"/>
+                            <path d="M57 111 L66 111 Q68 107.5 72 111.5 Q70 117 64 116 L57 116 Z" fill="#78350f" stroke="#fbbf24" stroke-width="0.9"/>
 
-                        <!-- Layered Jacket & Inner Shirt -->
-                        <path d="M29 66 C29 57, 77 57, 77 66 L74 90 L32 90 Z" fill="${shirt}"/>
-                        <path d="M29 66 C29 57, 77 57, 77 66 L74 90 L32 90 Z" fill="url(#av-${uid}-shirt)" opacity="0.45"/>
-                        <!-- Inner Dark Tee & Jacket Lapels -->
-                        <path d="M45 60 L53 77 L61 60 Z" fill="#18181b"/>
-                        <path d="M40 59 L49 76 L45 78 L36 62 Z" fill="#ffffff" opacity="0.18"/>
-                        <path d="M66 59 L57 76 L61 78 L70 62 Z" fill="#ffffff" opacity="0.18"/>
-                        <!-- Belt -->
-                        <rect x="32.5" y="86" width="41" height="4" rx="1.2" fill="#09090b"/>
-                        <rect x="49.5" y="85.5" width="7" height="5" rx="1" fill="#fbbf24"/>
+                            <!-- Kurta Tunic + Nehru Koti Jacket + Gold Buttons & Patka Sash -->
+                            <path d="M29 66 C29 57, 77 57, 77 66 L75 95 Q53 98 31 95 Z" fill="#fef3c7"/>
+                            <path d="M31 92 Q53 95 75 92" fill="none" stroke="#fbbf24" stroke-width="1.4" opacity="0.85"/>
+                            <path d="M31 66 C31 58, 75 58, 75 66 L73 88 L33 88 Z" fill="${shirt}"/>
+                            <path d="M31 66 C31 58, 75 58, 75 66 L73 88 L33 88 Z" fill="url(#av-${uid}-shirt)" opacity="0.4"/>
+                            <!-- High Mandarin Bandhgala Collar & Gold Button Placket -->
+                            <path d="M46 57.5 Q53 62.5 60 57.5 L60 63.5 Q53 66 46 63.5 Z" fill="#fef3c7" stroke="#fbbf24" stroke-width="0.8"/>
+                            <rect x="51" y="61" width="4" height="19" rx="1" fill="#fef3c7" opacity="0.92"/>
+                            <circle cx="53" cy="66" r="1.2" fill="#d97706"/>
+                            <circle cx="53" cy="71" r="1.2" fill="#d97706"/>
+                            <circle cx="53" cy="76" r="1.2" fill="#d97706"/>
+                            <!-- Nehru Vest Zari Lapels & Silk Pocket Square -->
+                            <path d="M46 60 L51 87 L48.5 88 L42 61 Z" fill="#fbbf24" opacity="0.6"/>
+                            <path d="M60 60 L55 87 L57.5 88 L64 61 Z" fill="#fbbf24" opacity="0.6"/>
+                            <polygon points="62,67 68,67 65,63.5" fill="#fbbf24"/>
+                            <!-- Embroidered Kamarbandh Waist Sash -->
+                            <rect x="32" y="85.5" width="42" height="4.2" rx="1.2" fill="#991b1b" stroke="#fbbf24" stroke-width="0.85"/>
+                            <circle cx="53" cy="87.6" r="2.2" fill="#fbbf24"/>
 
-                        <!-- Left Arm -->
-                        <path d="M31 64 L20 82" stroke="${shirt}" stroke-width="9" stroke-linecap="round"/>
-                        <path d="M22 79 L19 83" stroke="#18181b" stroke-width="7.5" stroke-linecap="round" opacity="0.35"/>
-                        <circle cx="19" cy="84" r="4.3" fill="#fde6d2" class="avatar-hand"/>
+                            <!-- Kurta Sleeves w/ Gold Cuffs -->
+                            <path d="M31 64 L20 82" stroke="${shirt}" stroke-width="9" stroke-linecap="round"/>
+                            <path d="M23 77.5 L20.5 81.5" stroke="#fbbf24" stroke-width="8.5" stroke-linecap="round" opacity="0.75"/>
+                            <circle cx="19" cy="84" r="4.3" fill="${pal.hand}" class="avatar-hand"/>
 
-                        <!-- Right Arm Holding Weapon -->
-                        <path d="M75 64 L85 75" stroke="${shirt}" stroke-width="9" stroke-linecap="round"/>
-                        <g class="avatar-hand">
-                            <circle cx="86" cy="76" r="4.5" fill="#fde6d2"/>
-                            ${renderWeaponSVG(weaponKey)}
-                        </g>
+                            <path d="M75 64 L85 75" stroke="${shirt}" stroke-width="9" stroke-linecap="round"/>
+                            <path d="M82 72 L84.5 74.5" stroke="#fbbf24" stroke-width="8.5" stroke-linecap="round" opacity="0.75"/>
+                            <g class="avatar-hand">
+                                <circle cx="86" cy="76" r="4.5" fill="${pal.hand}"/>
+                                ${renderWeaponSVG(weaponKey)}
+                            </g>
+                        ` : `
+                            <!-- Preserved Classic Legs & Sneakers -->
+                            <path d="M38 89 L49 89 L48 112 L37 112 Z" fill="${pants}"/>
+                            <path d="M56 89 L67 89 L68 112 L57 112 Z" fill="${pants}"/>
+                            <path d="M35 111 L48 111 L48 116 Q40 117 34 115 Z" fill="#18181b" stroke="#52525b" stroke-width="0.9"/>
+                            <path d="M57 111 L70 111 Q71 115 65 116 L57 116 Z" fill="#18181b" stroke="#52525b" stroke-width="0.9"/>
+                            <line x1="36" y1="115" x2="48" y2="115" stroke="#e4e4e7" stroke-width="1.2"/>
+                            <line x1="57" y1="115" x2="69" y2="115" stroke="#e4e4e7" stroke-width="1.2"/>
+
+                            <!-- Preserved Classic Layered Jacket & Inner Shirt -->
+                            <path d="M29 66 C29 57, 77 57, 77 66 L74 90 L32 90 Z" fill="${shirt}"/>
+                            <path d="M29 66 C29 57, 77 57, 77 66 L74 90 L32 90 Z" fill="url(#av-${uid}-shirt)" opacity="0.45"/>
+                            <path d="M45 60 L53 77 L61 60 Z" fill="#18181b"/>
+                            <path d="M40 59 L49 76 L45 78 L36 62 Z" fill="#ffffff" opacity="0.18"/>
+                            <path d="M66 59 L57 76 L61 78 L70 62 Z" fill="#ffffff" opacity="0.18"/>
+                            <rect x="32.5" y="86" width="41" height="4" rx="1.2" fill="#09090b"/>
+                            <rect x="49.5" y="85.5" width="7" height="5" rx="1" fill="#fbbf24"/>
+
+                            <path d="M31 64 L20 82" stroke="${shirt}" stroke-width="9" stroke-linecap="round"/>
+                            <path d="M22 79 L19 83" stroke="#18181b" stroke-width="7.5" stroke-linecap="round" opacity="0.35"/>
+                            <circle cx="19" cy="84" r="4.3" fill="${pal.hand}" class="avatar-hand"/>
+
+                            <path d="M75 64 L85 75" stroke="${shirt}" stroke-width="9" stroke-linecap="round"/>
+                            <g class="avatar-hand">
+                                <circle cx="86" cy="76" r="4.5" fill="${pal.hand}"/>
+                                ${renderWeaponSVG(weaponKey)}
+                            </g>
+                        `}
 
                         <!-- Neck -->
-                        <rect x="47" y="51" width="12" height="12" rx="4" fill="#eab38f"/>
-                        <path d="M47 54 Q53 58 59 54" fill="none" stroke="#c2835a" stroke-width="1.3"/>
+                        <rect x="47" y="51" width="12" height="12" rx="4" fill="${pal.neck}"/>
+                        <path d="M47 54 Q53 58 59 54" fill="none" stroke="${pal.neckShadow}" stroke-width="1.3"/>
 
                         <!-- Head Group -->
                         ${renderAvatarHeadSVG(safeAv, `av-${uid}-skin`, resolvedCov, animateCoverOn, deadState)}
@@ -12767,7 +13004,7 @@
                     else if (screenId === 'screen-discussion') SoundEngine.setMusicTheme('discussion');
                     else if (screenId === 'screen-item-vote') SoundEngine.setMusicTheme('itemvote');
                 }
-                ['screen-setup', 'screen-lobby', 'screen-briefing', 'screen-night', 'screen-discussion', 'screen-vote-select', 'screen-vote-result', 'screen-item-vote', 'screen-gameover']
+                ['screen-setup', 'screen-lobby', 'screen-host-assign', 'screen-preparing', 'screen-briefing', 'screen-night', 'screen-discussion', 'screen-vote-select', 'screen-vote-result', 'screen-item-vote', 'screen-gameover']
                     .forEach(id => {
                         const el = $(id);
                         if (!el) return;
@@ -13265,69 +13502,37 @@
                     av.isBald = !!hOpt.bald;
                     av.hairColor = hOpt.hex || '#18181b';
                     cov = { hat: false, sunglasses: true, mask: true };
-                    animatedCover = `
-                        <g class="${animateCover ? 'cover-lift-off' : ''}">
-                            <path d="M32 27 C32 10, 74 10, 74 27 Z" fill="#18181b" stroke="#52525b" stroke-width="1.2"/>
-                            <path d="M33 23.5 Q53 26 73 23.5 L73 26.5 Q53 29 33 26.5 Z" fill="#e11d48"/>
-                            <ellipse cx="53" cy="27" rx="28" ry="4" fill="#09090b" stroke="#52525b" stroke-width="1.1"/>
-                        </g>
-                    `;
+                    animatedCover = renderAvatarHatLayerSVG(animateCover ? 'cover-lift-off' : '');
                 } else if (traitKey.startsWith('eye:')) {
                     const eKey = traitKey.split(':')[1];
                     const eOpt = EYE_COLORS.find(e => e.key === eKey) || EYE_COLORS[0];
                     av.eyeColor = eOpt.hex;
                     cov = { hat: true, sunglasses: false, mask: true };
-                    animatedCover = `
-                        <g class="${animateCover ? 'cover-lift-off' : ''}">
-                            <rect x="35.5" y="30" width="15" height="8.8" rx="2.6" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
-                            <rect x="55.5" y="30" width="15" height="8.8" rx="2.6" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
-                            <line x1="50.5" y1="33.8" x2="55.5" y2="33.8" stroke="#e4e4e7" stroke-width="1.6"/>
-                        </g>
-                    `;
+                    animatedCover = renderAvatarGlassesLayerSVG(animateCover ? 'cover-lift-off' : '', false);
                 } else if (traitKey.startsWith('beard:')) {
                     const bKey = traitKey.split(':')[1];
                     av.beard = bKey;
                     cov = { hat: true, sunglasses: true, mask: false };
-                    animatedCover = `
-                        <g class="${animateCover ? 'cover-drop-off' : ''}">
-                            <path d="M35.5 43 Q53 40.5 70.5 43 L68 53.5 Q53 59 38 53.5 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.15"/>
-                            <path d="M42 47.5 Q53 49.5 64 47.5" fill="none" stroke="#475569" stroke-width="1.1"/>
-                        </g>
-                    `;
+                    animatedCover = renderAvatarMaskLayerSVG(animateCover ? 'cover-drop-off' : '');
                 } else if (traitKey === 'strip:hat') {
                     cov = { hat: false, sunglasses: true, mask: true };
-                    animatedCover = `
-                        <g class="${animateCover ? 'cover-lift-off' : ''}">
-                            <path d="M32 27 C32 10, 74 10, 74 27 Z" fill="#18181b" stroke="#52525b" stroke-width="1.2"/>
-                            <path d="M33 23.5 Q53 26 73 23.5 L73 26.5 Q53 29 33 26.5 Z" fill="#e11d48"/>
-                            <ellipse cx="53" cy="27" rx="28" ry="4" fill="#09090b" stroke="#52525b" stroke-width="1.1"/>
-                        </g>
-                    `;
+                    animatedCover = renderAvatarHatLayerSVG(animateCover ? 'cover-lift-off' : '');
                 } else if (traitKey === 'strip:sunglasses') {
                     cov = { hat: true, sunglasses: false, mask: true };
-                    animatedCover = `
-                        <g class="${animateCover ? 'cover-lift-off' : ''}">
-                            <rect x="35.5" y="30" width="15" height="8.8" rx="2.6" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
-                            <rect x="55.5" y="30" width="15" height="8.8" rx="2.6" fill="#09090b" stroke="#e4e4e7" stroke-width="1.2"/>
-                            <line x1="50.5" y1="33.8" x2="55.5" y2="33.8" stroke="#e4e4e7" stroke-width="1.6"/>
-                        </g>
-                    `;
+                    animatedCover = renderAvatarGlassesLayerSVG(animateCover ? 'cover-lift-off' : '', false);
                 } else if (traitKey === 'strip:mask') {
                     av.beard = 'full';
                     cov = { hat: true, sunglasses: true, mask: false };
-                    animatedCover = `
-                        <g class="${animateCover ? 'cover-drop-off' : ''}">
-                            <path d="M35.5 43 Q53 40.5 70.5 43 L68 53.5 Q53 59 38 53.5 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.15"/>
-                        </g>
-                    `;
+                    animatedCover = renderAvatarMaskLayerSVG(animateCover ? 'cover-drop-off' : '');
                 }
 
+                const skinPal = getAvatarSkinPalette();
                 return `
                     <svg viewBox="20 8 66 56" class="${sizeClass} mx-auto shrink-0 overflow-visible drop-shadow-[0_10px_24px_rgba(245,158,11,0.45)]" aria-hidden="true">
                         <defs>
                             <linearGradient id="traitSkin-${uid}" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#fde6d2"/>
-                                <stop offset="100%" stop-color="#f2be99"/>
+                                <stop offset="0%" stop-color="${skinPal.skinTop}"/>
+                                <stop offset="100%" stop-color="${skinPal.skinBot}"/>
                             </linearGradient>
                         </defs>
                         ${renderAvatarHeadSVG(av, `traitSkin-${uid}`, cov)}
@@ -15600,10 +15805,13 @@
             function resetSetupConfigDefaults() {
                 if ($('input-broadcast-mode')) $('input-broadcast-mode').checked = false;
                 if ($('input-bot-mode')) $('input-bot-mode').checked = false;
+                if ($('input-host-pick-gundas')) $('input-host-pick-gundas').checked = false;
+                if ($('input-avatar-theme')) $('input-avatar-theme').value = 'desi';
                 if ($('input-night-timeout')) $('input-night-timeout').value = '60';
                 if ($('input-discussion-timeout')) $('input-discussion-timeout').value = '240';
                 if ($('input-disguise-interval')) $('input-disguise-interval').value = '2';
                 if ($('input-weapon-reveal-round')) $('input-weapon-reveal-round').value = '3';
+                uiState.avatarTheme = 'desi';
                 uiState.setupAdvancedOpen = false;
                 uiState.lobbyAdvancedOpen = false;
                 uiState.setupAbilityOverrides = {};
@@ -16135,6 +16343,20 @@
                 if ($('btn-lobby-toggle-bots')) {
                     $('btn-lobby-toggle-bots').textContent = cfg.botMode ? 'Disable Bots' : 'Enable Bots';
                 }
+                if ($('lobby-val-host-pick')) {
+                    const hp = !!cfg.hostPickGundas;
+                    $('lobby-val-host-pick').textContent = hp ? 'ON (Host Picks Gundas Privately)' : 'OFF (Random Cards)';
+                    $('lobby-val-host-pick').className = hp ? 'text-xs sm:text-sm font-black text-rose-300' : 'text-xs sm:text-sm font-black text-zinc-300';
+                }
+                if ($('btn-lobby-toggle-host-gundas')) {
+                    $('btn-lobby-toggle-host-gundas').textContent = cfg.hostPickGundas ? 'Use Random' : 'Pick Gundas';
+                }
+                const avTheme = (cfg.avatarTheme === 'classic' || cfg.avatarTheme === 'desi') ? cfg.avatarTheme : 'desi';
+                uiState.avatarTheme = avTheme;
+                if ($('lobby-avatar-theme-select')) $('lobby-avatar-theme-select').value = avTheme;
+                if ($('lobby-val-avatar-theme-readonly')) {
+                    $('lobby-val-avatar-theme-readonly').textContent = avTheme === 'classic' ? 'Classic Style' : 'Desi Style (Kurta & Pagdi)';
+                }
                 const humanMembersCount = (view.lobby || []).filter(mem => !mem.isBot).length;
                 const botsRow = $('lobby-bots-cfg-row');
                 if (botsRow) botsRow.classList.toggle('hidden', !cfg.botMode);
@@ -16571,8 +16793,30 @@
                 lastRenderedPhaseKey = phaseKey;
 
                 if (phase === 'lobby') {
+                    uiState.hostAssignIds = [];
+                    uiState.hostAssignRoomKey = '';
                     if (isNewPhase) NarratorEngine.fadeOutHost(true);
                     renderLobbyScreen(view, isNewPhase);
+                    syncInGameChatShell();
+                    return;
+                }
+                if (phase === 'host_assign' && view.isHost && view.hostAssign) {
+                    if (isNewPhase) {
+                        hidePhaseOverlay();
+                        clearTimers();
+                        NarratorEngine.fadeOutHost(true);
+                    }
+                    renderHostAssignScreen(view, isNewPhase);
+                    syncInGameChatShell();
+                    return;
+                }
+                if (phase === 'preparing' || (phase === 'host_assign' && !view.isHost)) {
+                    if (isNewPhase) {
+                        hidePhaseOverlay();
+                        clearTimers();
+                        NarratorEngine.fadeOutHost(true);
+                        showScreen('screen-preparing');
+                    }
                     syncInGameChatShell();
                     return;
                 }
@@ -18298,6 +18542,8 @@
                     const totalParsed = parseInt($('input-total-players')?.value, 10);
                     const humanRole = $('input-human-role')?.value || 'random';
                     const aiNarrationEnabled = $('input-ai-narration') ? !!$('input-ai-narration').checked : true;
+                    const hostPickGundas = !!$('input-host-pick-gundas')?.checked;
+                    const avatarTheme = ($('input-avatar-theme')?.value === 'classic') ? 'classic' : 'desi';
                     const res = await apiFetch('/api/rooms', {
                         method: 'POST',
                         body: JSON.stringify({
@@ -18315,6 +18561,8 @@
                                 aiNarrationEnabled,
                                 broadcastMode: isBroadcast,
                                 botMode: isBots,
+                                hostPickGundas,
+                                avatarTheme,
                                 totalPlayers: Number.isFinite(totalParsed) ? totalParsed : 6,
                                 humanRole
                             }
@@ -18952,6 +19200,139 @@
                 const nextCfg = Object.assign({}, serverView.config || {});
                 nextCfg.botMode = !nextCfg.botMode;
                 wsSend({ type: 'update_config', config: nextCfg });
+            });
+            $('btn-lobby-toggle-host-gundas')?.addEventListener('click', () => {
+                if (!serverView || !serverView.isHost) return;
+                const nextCfg = Object.assign({}, serverView.config || {});
+                nextCfg.hostPickGundas = !nextCfg.hostPickGundas;
+                wsSend({ type: 'update_config', config: nextCfg });
+            });
+            $('lobby-avatar-theme-select')?.addEventListener('change', (e) => {
+                if (!serverView || !serverView.isHost) return;
+                const nextCfg = Object.assign({}, serverView.config || {});
+                nextCfg.avatarTheme = (e.target.value === 'classic') ? 'classic' : 'desi';
+                uiState.avatarTheme = nextCfg.avatarTheme;
+                wsSend({ type: 'update_config', config: nextCfg });
+            });
+            $('input-avatar-theme')?.addEventListener('change', (e) => {
+                uiState.avatarTheme = (e.target.value === 'classic') ? 'classic' : 'desi';
+            });
+
+            function renderHostAssignScreen(view, isNewPhase) {
+                if (!view || !view.isHost || !view.hostAssign) return;
+                if (isNewPhase) {
+                    const key = `${view.roomCode || ''}:${view.phaseStartedAt || ''}`;
+                    if (uiState.hostAssignRoomKey !== key) {
+                        uiState.hostAssignRoomKey = key;
+                        uiState.hostAssignIds = [];
+                        uiState.hostAssignVeiled = !!view.isBroadcastDisplay;
+                    }
+                    showScreen('screen-host-assign');
+                }
+                const data = view.hostAssign;
+                const needed = data.gundaCount || 1;
+                const seats = Array.isArray(data.seats) ? data.seats : [];
+                const validIdSet = new Set(seats.map(s => s.id));
+                uiState.hostAssignIds = (uiState.hostAssignIds || []).filter(id => validIdSet.has(id)).slice(0, needed);
+                const selectedSet = new Set(uiState.hostAssignIds);
+
+                if ($('host-assign-sub')) {
+                    $('host-assign-sub').textContent = `Tap exactly ${needed} player${needed > 1 ? 's' : ''} below to assign as secret Gunda${needed > 1 ? 's' : ''}. Other players only see a loading screen.`;
+                }
+                if ($('host-assign-broadcast-warn')) {
+                    $('host-assign-broadcast-warn').classList.toggle('hidden', !view.isBroadcastDisplay);
+                }
+                if ($('host-assign-veil-overlay')) {
+                    $('host-assign-veil-overlay').classList.toggle('hidden', !uiState.hostAssignVeiled);
+                }
+                if ($('btn-host-assign-veil')) {
+                    $('btn-host-assign-veil').textContent = uiState.hostAssignVeiled ? '👁️ Reveal Picker' : '🙈 Shield Screen';
+                }
+
+                const grid = $('host-assign-grid');
+                if (grid) {
+                    grid.innerHTML = seats.map((mem, idx) => {
+                        const isPicked = selectedSet.has(mem.id);
+                        const av = {
+                            shirt: SHIRTS[idx % SHIRTS.length],
+                            pants: PANTS[idx % PANTS.length],
+                            isBald: false,
+                            hairColor: '#18181b',
+                            eyeColor: '#92400e',
+                            beard: idx % 3 === 0 ? 'mustache' : 'none'
+                        };
+                        return `
+                            <button type="button" data-host-gunda-id="${esc(mem.id)}"
+                                class="p-2.5 sm:p-3 rounded-2xl border transition cursor-pointer flex flex-col items-center text-center gap-1.5 ${
+                                    isPicked
+                                        ? 'card-illuminated border-rose-400 bg-rose-500/20 shadow-[0_0_22px_rgba(244,63,94,0.3)]'
+                                        : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/10'
+                                }">
+                                ${renderAvatarSVG(av, 'w-14 h-16 sm:w-20 sm:h-24', 'none', { hat: false, sunglasses: false, mask: false })}
+                                <div class="text-xs sm:text-sm font-extrabold text-white truncate w-full">${esc(mem.name)}${mem.isMe ? ' (You)' : ''}</div>
+                                <div class="flex flex-wrap items-center justify-center gap-1">
+                                    ${mem.isHost ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-indigo-500/25 text-indigo-200 border border-indigo-400/35">HOST</span>' : ''}
+                                    ${mem.isBot ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-violet-500/25 text-violet-200 border border-violet-400/35">BOT</span>' : ''}
+                                    ${isPicked ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white shadow">☠️ GUNDA</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-zinc-300">Town Pool</span>'}
+                                </div>
+                            </button>
+                        `;
+                    }).join('');
+                }
+                if ($('host-assign-counter')) {
+                    $('host-assign-counter').textContent = `Selected: ${uiState.hostAssignIds.length} / ${needed} Gunda${needed > 1 ? 's' : ''}`;
+                }
+                if ($('btn-host-assign-confirm')) {
+                    $('btn-host-assign-confirm').disabled = uiState.hostAssignIds.length !== needed;
+                }
+            }
+
+            $('host-assign-grid')?.addEventListener('click', (e) => {
+                if (!serverView?.isHost || serverView.phase !== 'host_assign' || !serverView.hostAssign) return;
+                const card = e.target.closest('[data-host-gunda-id]');
+                if (!card) return;
+                const pid = card.getAttribute('data-host-gunda-id');
+                if (!pid) return;
+                const needed = serverView.hostAssign.gundaCount || 1;
+                SoundEngine.playSfx('select');
+                const arr = (uiState.hostAssignIds || []).slice();
+                const existingIdx = arr.indexOf(pid);
+                if (existingIdx !== -1) {
+                    arr.splice(existingIdx, 1);
+                } else {
+                    if (needed === 1) {
+                        arr.splice(0, arr.length, pid);
+                    } else if (arr.length < needed) {
+                        arr.push(pid);
+                    } else {
+                        arr.shift();
+                        arr.push(pid);
+                    }
+                }
+                uiState.hostAssignIds = arr;
+                renderHostAssignScreen(serverView, false);
+            });
+            $('btn-host-assign-veil')?.addEventListener('click', () => {
+                uiState.hostAssignVeiled = !uiState.hostAssignVeiled;
+                if (serverView?.phase === 'host_assign') renderHostAssignScreen(serverView, false);
+            });
+            $('btn-host-assign-unveil')?.addEventListener('click', () => {
+                uiState.hostAssignVeiled = false;
+                if (serverView?.phase === 'host_assign') renderHostAssignScreen(serverView, false);
+            });
+            $('btn-host-assign-confirm')?.addEventListener('click', () => {
+                if (!serverView?.isHost || serverView.phase !== 'host_assign') return;
+                SoundEngine.playSfx('lock');
+                wsSend({ type: 'confirm_host_gundas', gundaIds: uiState.hostAssignIds || [] });
+            });
+            $('btn-host-assign-random')?.addEventListener('click', () => {
+                if (!serverView?.isHost || serverView.phase !== 'host_assign') return;
+                SoundEngine.playSfx('lock');
+                wsSend({ type: 'confirm_host_gundas', random: true });
+            });
+            $('btn-host-assign-cancel')?.addEventListener('click', () => {
+                if (!serverView?.isHost || serverView.phase !== 'host_assign') return;
+                wsSend({ type: 'cancel_host_assign' });
             });
             $('btn-lobby-toggle-narration')?.addEventListener('click', () => {
                 if (!serverView || !serverView.isHost) return;

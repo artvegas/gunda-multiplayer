@@ -42,6 +42,14 @@ function assertConfigBounds() {
     }, 10);
     assert.strictEqual(bPhonesOnly.broadcastMode, true);
     assert.strictEqual(bPhonesOnly.botMode, false);
+    assert.strictEqual(bPhonesOnly.hostPickGundas, false, 'hostPickGundas defaults to false');
+    assert.strictEqual(bPhonesOnly.avatarTheme, 'desi', 'avatarTheme defaults to desi');
+
+    const hostPickClassic = serverMod.normalizeConfig({ hostPickGundas: true, avatarTheme: 'classic' }, 6);
+    assert.strictEqual(hostPickClassic.hostPickGundas, true);
+    assert.strictEqual(hostPickClassic.avatarTheme, 'classic');
+    const invalidTheme = serverMod.normalizeConfig({ avatarTheme: 'unknown' }, 6);
+    assert.strictEqual(invalidTheme.avatarTheme, 'desi', 'Invalid avatarTheme falls back safely to desi');
 
     // 2. Role caps allow up to 6 each and clamp totalPlayers up to 20
     const maxed = serverMod.normalizeConfig({

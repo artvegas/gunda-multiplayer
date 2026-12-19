@@ -548,6 +548,75 @@ async function simulateBroadcastWithBots(srv) {
     }
 }
 
+async function simulateHostPickGundas(srv) {
+    const label = '5p[HostPick2G/1D/1M]';
+    const created = await httpJson(srv.baseUrl, '/api/rooms', {
+        method: 'POST',
+        body: {
+            displayName: 'HostBoss',
+            config: {
+                broadcastMode: false,
+                botMode: false,
+                hostPickGundas: true,
+                avatarTheme: 'desi',
+                gundaCount: 2,
+                detectiveCount: 1,
+                medicCount: 1
+            }
+        }
+    });
+    assert.strictEqual(created.ok, true, `Host room creation failed: ${created.text}`);
+    const roomCode = created.json.roomCode;
+    const hostClient = await connectWsClient(srv.wsBaseUrl, roomCode, created.json.sessionToken, 'Host');
+    const guests = [];
+    try {
+        for (let i = 1; i <= 4; i++) {
+            const joined = await httpJson(srv.baseUrl, `/api/rooms/${roomCode}/join`, {
+                method: 'POST',
+                body: { displayName: `Friend${i}` }
+            });
+            assert.strictEqual(joined.status, 200, `Friend${i} join failed: ${joined.text}`);
+            const gClient = await connectWsClient(srv.wsBaseUrl, roomCode, joined.json.sessionToken, `Friend${i}`);
+            await gClient.waitFor(v => v.phase === 'lobby', `Friend${i} in lobby`);
+            guests.push({ ...joined.json, client: gClient });
+        }
+        await hostClient.waitFor(v => (v.lobby || []).length === 5 && v.startValidation?.ok, 'Host sees all 5 players');
+        assert.strictEqual(hostClient.view.config.hostPickGundas, true, 'Host sees hostPickGundas=true');
+        assert.strictEqual(guests[0].client.view.config.hostPickGundas, false, 'Non-host must NOT see hostPickGundas=true in lobby');
+
+        hostClient.send({ type: 'start_match' });
+        await hostClient.waitFor(v => v.phase === 'host_assign' && v.hostAssign, 'Host enters private host_assign phase');
+        await Promise.all(guests.map(g => g.client.waitFor(v => v.phase === 'preparing', `${g.displayName} enters preparing`)));
+
+        for (const g of guests) {
+            assert.strictEqual(g.client.view.hostAssign, undefined, 'Non-host must never receive hostAssign payload');
+            assert.strictEqual(g.client.view.phase, 'preparing', 'Non-host must see preparing phase, not host_assign');
+        }
+
+        // Non-host spoof attempt must be ignored
+        guests[0].client.send({ type: 'confirm_host_gundas', gundaIds: [guests[0].playerId, guests[1].playerId] });
+        await new Promise(r => setTimeout(r, 40));
+        assert.strictEqual(hostClient.view.phase, 'host_assign', 'Spoofed non-host confirm must not advance phase');
+
+        // Host locks Friend2 and Friend4 as Gundas
+        const pickedGundas = [guests[1].playerId, guests[3].playerId];
+        hostClient.send({ type: 'confirm_host_gundas', gundaIds: pickedGundas });
+
+        await hostClient.waitFor(v => v.phase === 'briefing' && v.match?.me?.role, 'Host advances to briefing');
+        await Promise.all(guests.map(g => g.client.waitFor(v => v.phase === 'briefing' && v.match?.me?.role, `${g.displayName} briefing`)));
+
+        const allViews = [hostClient.view, ...guests.map(g => g.client.view)];
+        assertMatchRosterInvariants(allViews, { count: 5, g: 2, d: 1, m: 1 }, label);
+        assert.strictEqual(guests[1].client.view.match.me.role, 'gunda', 'Friend2 must be assigned Gunda');
+        assert.strictEqual(guests[3].client.view.match.me.role, 'gunda', 'Friend4 must be assigned Gunda');
+        assert.notStrictEqual(hostClient.view.match.me.role, 'gunda', 'Unpicked Host must be Town');
+        return { label, rounds: 1, winner: 'host_assign_verified' };
+    } finally {
+        hostClient.close();
+        guests.forEach(g => g.client.close());
+    }
+}
+
 async function run({ capturedSnapshots = null } = {}) {
     const srv = await createIsolatedServer({ timerScale: 0.01 });
     const scenarios = [
@@ -569,6 +638,7 @@ async function run({ capturedSnapshots = null } = {}) {
             results.push(res);
         }
         results.push(await simulateBroadcastWithBots(srv));
+        results.push(await simulateHostPickGundas(srv));
     } finally {
         await srv.cleanup();
     }

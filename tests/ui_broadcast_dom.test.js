@@ -197,7 +197,85 @@ async function run(capturedSnapshots) {
     // 6. Verify highlighted Shapeshift card ("1 Use Left") expands characteristic editor on click
     assertGundaShapeshiftExpandableCard(capturedSnapshots.get('gunda:night_actions'));
 
-    return { tvRenderedPhases, phoneRenderedChecks, readyRegressionChecked: true, shapeshiftToggleChecked: true };
+    // 7. Verify Host-Only secret Gunda picker privacy & reversible Desi/Classic avatar rendering
+    assertHostPickAndReversibleAvatars(capturedSnapshots.get('gunda:discussion'));
+
+    return { tvRenderedPhases, phoneRenderedChecks, readyRegressionChecked: true, shapeshiftToggleChecked: true, hostPickAndDesiAvatarsChecked: true };
+}
+
+function assertHostPickAndReversibleAvatars(discSnap) {
+    const seats = [
+        { id: 'p1', name: 'HostAarav', avatarEmoji: '🐼', isHost: true, isBot: false, isConnected: true, isMe: true },
+        { id: 'p2', name: 'Maya', avatarEmoji: '🦊', isHost: false, isBot: false, isConnected: true, isMe: false },
+        { id: 'p3', name: 'Rohan', avatarEmoji: '🦁', isHost: false, isBot: false, isConnected: true, isMe: false },
+        { id: 'p4', name: 'Zayn', avatarEmoji: '🐯', isHost: false, isBot: true, isConnected: true, isMe: false },
+        { id: 'p5', name: 'Nadia', avatarEmoji: '🐸', isHost: false, isBot: true, isConnected: true, isMe: false }
+    ];
+
+    const hostDom = createIndexDomHarness({ urlSearch: '?simEmbed=1&simMute=1' });
+    const guestDom = createIndexDomHarness({ urlSearch: '?simEmbed=1&simMute=1' });
+    try {
+        hostDom.applyStateView({
+            roomCode: 'HOST12',
+            isHost: true,
+            isBroadcastDisplay: false,
+            status: 'active',
+            phase: 'host_assign',
+            round: 1,
+            serverNow: Date.now(),
+            config: { gundaCount: 2, detectiveCount: 1, medicCount: 1, hostPickGundas: true, avatarTheme: 'desi' },
+            lobby: seats,
+            hostAssign: { gundaCount: 2, detectiveCount: 1, medicCount: 1, seats },
+            match: null
+        });
+        assert.strictEqual(hostDom.$('screen-host-assign').classList.contains('hidden'), false, 'Host must see screen-host-assign');
+        assert.strictEqual(hostDom.$('screen-preparing').classList.contains('hidden'), true);
+        assert.strictEqual(hostDom.$('btn-host-assign-confirm').disabled, true, 'Confirm stays disabled before picking 2 Gundas');
+
+        const cardButtons = hostDom.$('host-assign-grid').querySelectorAll('[data-host-gunda-id]');
+        assert.strictEqual(cardButtons.length, 5, 'Host assign grid must render all 5 lobby seats');
+        const clickHostCard = (cardEl) => {
+            hostDom.$('host-assign-grid').dispatchEvent({
+                type: 'click',
+                target: { closest: (sel) => (sel === '[data-host-gunda-id]' ? cardEl : null) }
+            });
+        };
+        clickHostCard(cardButtons[1]);
+        assert.strictEqual(hostDom.$('btn-host-assign-confirm').disabled, true, 'Still disabled at 1/2 picked');
+        clickHostCard(hostDom.$('host-assign-grid').querySelectorAll('[data-host-gunda-id]')[3]);
+        assert.strictEqual(hostDom.$('btn-host-assign-confirm').disabled, false, 'Enabled once exact 2/2 picked');
+        assert.ok(hostDom.$('host-assign-grid').innerHTML.includes('#991b1b'), 'Desi avatar mode should render Kurta/Pagdi styling');
+
+        guestDom.applyStateView({
+            roomCode: 'HOST12',
+            isHost: false,
+            isBroadcastDisplay: false,
+            status: 'active',
+            phase: 'preparing',
+            round: 1,
+            serverNow: Date.now(),
+            config: { gundaCount: 2, detectiveCount: 1, medicCount: 1, hostPickGundas: false, avatarTheme: 'desi' },
+            lobby: seats,
+            match: null
+        });
+        assert.strictEqual(guestDom.$('screen-host-assign').classList.contains('hidden'), true, 'Guest must NEVER see screen-host-assign');
+        assert.strictEqual(guestDom.$('screen-preparing').classList.contains('hidden'), false, 'Guest must see calm preparing wait screen');
+
+        if (discSnap) {
+            const desiView = JSON.parse(JSON.stringify(discSnap));
+            desiView.config = { ...(desiView.config || {}), avatarTheme: 'desi' };
+            hostDom.applyStateView(desiView);
+            assert.ok(hostDom.$('roster-grid').innerHTML.includes('#e7b185'), 'Desi mode must render warm Desi skin tone');
+
+            const classicView = JSON.parse(JSON.stringify(discSnap));
+            classicView.config = { ...(classicView.config || {}), avatarTheme: 'classic' };
+            hostDom.applyStateView(classicView);
+            assert.ok(hostDom.$('roster-grid').innerHTML.includes('#fde6d2'), 'Reverting avatarTheme=classic must restore classic skin & assets');
+        }
+    } finally {
+        hostDom.destroy();
+        guestDom.destroy();
+    }
 }
 
 function assertGundaShapeshiftExpandableCard(gundaNightSnap) {

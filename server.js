@@ -196,6 +196,8 @@ function normalizeConfig(raw = {}, lobbySeatCount = null) {
     const aiNarrationEnabled = raw.aiNarrationEnabled === undefined ? true : Boolean(raw.aiNarrationEnabled);
     const broadcastMode = Boolean(raw.broadcastMode);
     const botMode = Boolean(raw.botMode);
+    const hostPickGundas = Boolean(raw.hostPickGundas);
+    const avatarTheme = (raw.avatarTheme === 'classic' || raw.avatarTheme === 'desi') ? raw.avatarTheme : 'desi';
     const humanRole = ['random', 'citizen', 'detective', 'medic', 'gunda'].includes(raw.humanRole) ? raw.humanRole : 'random';
     if (botMode) {
         if (humanRole === 'detective' && detectiveCount < 1) detectiveCount = 1;
@@ -240,6 +242,8 @@ function normalizeConfig(raw = {}, lobbySeatCount = null) {
         aiNarrationEnabled,
         broadcastMode,
         botMode,
+        hostPickGundas,
+        avatarTheme,
         totalPlayers,
         humanRole,
         abilities,
@@ -585,24 +589,36 @@ function buildSanitizedView(room, viewerId) {
         isMe: m.id === viewerId
     }));
 
-    const isBroadcastDisplay = Boolean(room.config?.broadcastMode && room.hostPlayerId === viewerId);
+    const viewerIsHost = room.hostPlayerId === viewerId;
+    const isBroadcastDisplay = Boolean(room.config?.broadcastMode && viewerIsHost);
+    const publicPhase = (room.phase === 'host_assign' && !viewerIsHost) ? 'preparing' : room.phase;
+    const sanitizedConfig = {
+        ...room.config,
+        hostPickGundas: viewerIsHost ? Boolean(room.config?.hostPickGundas) : false
+    };
     const base = {
         roomCode: room.roomCode,
         hostPlayerId: room.hostPlayerId,
-        isHost: room.hostPlayerId === viewerId,
+        isHost: viewerIsHost,
         isBroadcastDisplay,
         broadcastConnected: room.config?.broadcastMode ? isPlayerConnected(room.roomCode, room.hostPlayerId) : false,
         status: room.status,
         locked: Boolean(room.locked || room.status !== 'lobby'),
-        phase: room.phase,
+        phase: publicPhase,
         round: room.round || 1,
         phaseStartedAt: room.phaseStartedAt || Date.now(),
         phaseEndsAt: room.phaseEndsAt || null,
         serverNow: Date.now(),
-        config: room.config,
+        config: sanitizedConfig,
         startValidation: startCheck,
         lobby: lobbyMembers,
         lobbyChat: room.lobbyChat || [],
+        hostAssign: (room.phase === 'host_assign' && viewerIsHost) ? {
+            gundaCount: room.config?.gundaCount || 1,
+            detectiveCount: room.config?.detectiveCount || 0,
+            medicCount: room.config?.medicCount || 0,
+            seats: lobbyMembers
+        } : undefined,
         meId: viewerId
     };
 
@@ -1127,7 +1143,7 @@ function broadcastToast(room, message, tone = 'info') {
     }
 }
 
-function startMatchInRoom(room) {
+function startMatchInRoom(room, opts = {}) {
     if (room?.config) {
         room.config = normalizeConfig(room.config, (room.lobby || []).length);
     }
@@ -1135,23 +1151,53 @@ function startMatchInRoom(room) {
     if (!check.ok) return { error: check.reason };
 
     const cfg = room.config;
-    const rolesPool = [];
-    for (let i = 0; i < cfg.gundaCount; i++) rolesPool.push('gunda');
-    for (let i = 0; i < cfg.detectiveCount; i++) rolesPool.push('detective');
-    for (let i = 0; i < cfg.medicCount; i++) rolesPool.push('medic');
-    while (rolesPool.length < room.lobby.length) rolesPool.push('citizen');
-    const shuffledRoles = shuffle(rolesPool);
+    if (cfg.hostPickGundas && !opts.bypassHostAssign) {
+        clearRoomTimer(room.roomCode);
+        room.status = 'active';
+        room.locked = true;
+        room.phase = 'host_assign';
+        room.phaseStartedAt = Date.now();
+        room.phaseEndsAt = null;
+        broadcastRoom(room);
+        return { ok: true, awaitingHostAssign: true };
+    }
 
-    const humanCount = room.lobby.filter(m => !m.isBot).length;
-    const hasFixedSoloRole = humanCount === 1 && cfg.botMode && cfg.humanRole && cfg.humanRole !== 'random';
-    const roleDeckEnabled = !hasFixedSoloRole;
-    if (hasFixedSoloRole) {
-        const soleHumanIdx = room.lobby.findIndex(m => !m.isBot);
-        const matchRoleIdx = shuffledRoles.indexOf(cfg.humanRole);
-        if (soleHumanIdx !== -1 && matchRoleIdx !== -1) {
-            const tmp = shuffledRoles[soleHumanIdx];
-            shuffledRoles[soleHumanIdx] = shuffledRoles[matchRoleIdx];
-            shuffledRoles[matchRoleIdx] = tmp;
+    const forcedGundaSet = Array.isArray(opts.forcedGundaIds) && opts.forcedGundaIds.length === cfg.gundaCount
+        ? new Set(opts.forcedGundaIds)
+        : null;
+
+    let shuffledRoles;
+    let roleDeckEnabled;
+    if (forcedGundaSet) {
+        const remainingPool = [];
+        for (let i = 0; i < cfg.detectiveCount; i++) remainingPool.push('detective');
+        for (let i = 0; i < cfg.medicCount; i++) remainingPool.push('medic');
+        while (remainingPool.length < Math.max(0, room.lobby.length - forcedGundaSet.size)) {
+            remainingPool.push('citizen');
+        }
+        const shuffledRest = shuffle(remainingPool);
+        let restIdx = 0;
+        shuffledRoles = room.lobby.map(member => forcedGundaSet.has(member.id) ? 'gunda' : (shuffledRest[restIdx++] || 'citizen'));
+        roleDeckEnabled = false;
+    } else {
+        const rolesPool = [];
+        for (let i = 0; i < cfg.gundaCount; i++) rolesPool.push('gunda');
+        for (let i = 0; i < cfg.detectiveCount; i++) rolesPool.push('detective');
+        for (let i = 0; i < cfg.medicCount; i++) rolesPool.push('medic');
+        while (rolesPool.length < room.lobby.length) rolesPool.push('citizen');
+        shuffledRoles = shuffle(rolesPool);
+
+        const humanCount = room.lobby.filter(m => !m.isBot).length;
+        const hasFixedSoloRole = humanCount === 1 && cfg.botMode && cfg.humanRole && cfg.humanRole !== 'random';
+        roleDeckEnabled = !hasFixedSoloRole;
+        if (hasFixedSoloRole) {
+            const soleHumanIdx = room.lobby.findIndex(m => !m.isBot);
+            const matchRoleIdx = shuffledRoles.indexOf(cfg.humanRole);
+            if (soleHumanIdx !== -1 && matchRoleIdx !== -1) {
+                const tmp = shuffledRoles[soleHumanIdx];
+                shuffledRoles[soleHumanIdx] = shuffledRoles[matchRoleIdx];
+                shuffledRoles[matchRoleIdx] = tmp;
+            }
         }
     }
 
@@ -2417,6 +2463,42 @@ function handleWsAction(room, playerId, msg) {
         if (result.error) {
             broadcastToast(room, result.error, 'error');
         }
+        return;
+    }
+
+    if (room.phase === 'host_assign' && type === 'confirm_host_gundas') {
+        if (room.hostPlayerId !== playerId) return;
+        if (msg.random) {
+            const result = startMatchInRoom(room, { bypassHostAssign: true });
+            if (result.error) sendToPlayer(room.roomCode, playerId, { type: 'toast', tone: 'error', message: result.error });
+            return;
+        }
+        const seatIds = new Set((room.lobby || []).map(m => m.id));
+        const rawIds = Array.isArray(msg.gundaIds) ? msg.gundaIds.map(id => String(id)) : [];
+        const uniqueIds = Array.from(new Set(rawIds)).filter(id => seatIds.has(id));
+        const needed = room.config?.gundaCount || 1;
+        if (uniqueIds.length !== needed) {
+            sendToPlayer(room.roomCode, playerId, {
+                type: 'toast',
+                tone: 'error',
+                message: `Please pick exact ${needed} Gunda${needed > 1 ? 's' : ''}.`
+            });
+            return;
+        }
+        const result = startMatchInRoom(room, { bypassHostAssign: true, forcedGundaIds: uniqueIds });
+        if (result.error) sendToPlayer(room.roomCode, playerId, { type: 'toast', tone: 'error', message: result.error });
+        return;
+    }
+
+    if (room.phase === 'host_assign' && type === 'cancel_host_assign') {
+        if (room.hostPlayerId !== playerId) return;
+        clearRoomTimer(room.roomCode);
+        room.status = 'lobby';
+        room.locked = false;
+        room.phase = 'lobby';
+        room.phaseStartedAt = Date.now();
+        room.phaseEndsAt = null;
+        broadcastRoom(room);
         return;
     }
 
