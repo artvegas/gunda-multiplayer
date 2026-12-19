@@ -337,7 +337,7 @@ async function simulateBroadcastScenario(srv, scenario, capturedSnapshots) {
                 continue;
             }
 
-            if (curPhase === 'morning_death_scan' || curPhase === 'morning_weapon_clue' || curPhase === 'morning_trait_clue') {
+            if (curPhase === 'morning_death_scan' || curPhase === 'morning_weapon_clue' || curPhase === 'morning_trait_clue' || curPhase === 'morning_citizen_reward') {
                 const alivePlayers = players.filter(p => p.view?.match?.me?.alive);
                 alivePlayers.forEach(p => p.send({ type: 'ready_reveal' }));
                 await tvClient.waitFor(v => v.phase !== curPhase, `${label} r${curRound}: leave ${curPhase}`);
@@ -513,7 +513,7 @@ async function simulateBroadcastWithBots(srv) {
                 await tvClient.waitFor(v => v.phase !== 'detective_inspect', `${label}: advance from detective_inspect`);
                 continue;
             }
-            if (curPhase === 'morning_death_scan' || curPhase === 'morning_weapon_clue' || curPhase === 'morning_trait_clue') {
+            if (curPhase === 'morning_death_scan' || curPhase === 'morning_weapon_clue' || curPhase === 'morning_trait_clue' || curPhase === 'morning_citizen_reward') {
                 await humanPhone.waitFor(v => v.phase === curPhase || v.phase !== curPhase, `${label}: sync ${curPhase}`);
                 if (tvClient.view.phase !== curPhase) continue;
                 if (humanPhone.view?.match?.me?.alive) humanPhone.send({ type: 'ready_reveal' });
@@ -617,6 +617,209 @@ async function simulateHostPickGundas(srv) {
     }
 }
 
+async function simulateCitizenPuzzleAndRevive(srv) {
+    const label = 'citizen-puzzle-and-revive-e2e';
+    const roomRes = await httpJson(srv.baseUrl, '/api/rooms', {
+        method: 'POST',
+        body: {
+            displayName: 'HostCit',
+            config: {
+                broadcastMode: false,
+                botMode: false,
+                totalPlayers: 6,
+                gundaCount: 1,
+                detectiveCount: 1,
+                medicCount: 1,
+                nightTimeoutSec: 30,
+                discussionTimeoutSec: 60,
+                abilities: { citizenPuzzle: true, shapeshift: false, jammer: false, reverseScan: false, doubleStrike: false, medicGodMode: false, citizenDoubleVote: false, factionChat: false },
+                abilityOverrides: { citizenPuzzle: true, shapeshift: true, jammer: true, reverseScan: true, doubleStrike: true, medicGodMode: true, citizenDoubleVote: true, factionChat: true }
+            }
+        }
+    });
+    assert.strictEqual(roomRes.ok, true, `Room create failed: ${roomRes.text}`);
+    const { roomCode, sessionToken: hostTok } = roomRes.json;
+    const hostClient = await connectWsClient(srv.wsBaseUrl, roomCode, hostTok, 'HostCit');
+    const guests = [];
+
+    try {
+        await hostClient.waitFor(v => v.phase === 'lobby', 'HostCit in lobby');
+        for (let i = 2; i <= 6; i++) {
+            const jr = await httpJson(srv.baseUrl, `/api/rooms/${roomCode}/join`, {
+                method: 'POST',
+                body: { displayName: `CitP${i}` }
+            });
+            assert.strictEqual(jr.status, 200);
+            const jc = await connectWsClient(srv.wsBaseUrl, roomCode, jr.json.sessionToken, `CitP${i}`);
+            await jc.waitFor(v => v.phase === 'lobby', `CitP${i} in lobby`);
+            guests.push(jc);
+        }
+        const allClients = [hostClient, ...guests];
+        await hostClient.waitFor(v => (v.lobby || []).length === 6 && v.startValidation?.ok, '6 players ready in lobby');
+        hostClient.send({ type: 'start_match' });
+
+        await Promise.all(allClients.map(c => c.waitFor(v => v.phase === 'role_pick', `${c.label} role_pick`)));
+        for (let idx = 0; idx < allClients.length; idx++) {
+            allClients[idx].send({ type: 'pick_role_card', cardIndex: idx });
+        }
+        await Promise.all(allClients.map(c => c.waitFor(v => v.phase === 'briefing' && v.match?.me?.role, `${c.label} briefing`)));
+        allClients.forEach(c => c.send({ type: 'ready_for_night' }));
+        await Promise.all(allClients.map(c => c.waitFor(v => v.phase === 'night_actions', `${c.label} night_actions R1`)));
+
+        // Round 1 -> Codebreaker for Citizens, null for Gundas/Det/Medic
+        const citizensR1 = allClients.filter(c => c.view.match.me.role === 'citizen');
+        const gundaC = allClients.find(c => c.view.match.me.role === 'gunda');
+        const detC = allClients.find(c => c.view.match.me.role === 'detective');
+        const medC = allClients.find(c => c.view.match.me.role === 'medic');
+        assert.strictEqual(citizensR1.length, 3, 'Expected 3 Citizens');
+        assert.strictEqual(gundaC.view.match.citizenNight, null, 'Gunda must NEVER see citizenNight');
+        assert.strictEqual(detC.view.match.citizenNight, null, 'Detective must NEVER see citizenNight');
+        assert.strictEqual(citizensR1[0].view.match.citizenNight.puzzleType, 'codebreaker', 'Odd Round 1 must be codebreaker');
+
+        // Inspect server secret to solve cleanly in E2E test (also test 1 wrong guess first!)
+        const roomObj = srv.rooms.get(roomCode);
+        const secret0 = String(roomObj.match.citizenNight.puzzles[citizensR1[0].view.match.me.id].secret);
+        const wrong0 = secret0.split('').map(d => String((Number(d) % 6) + 1)).join('');
+        citizensR1[0].send({ type: 'citizen_puzzle_action', action: 'guess', code: wrong0 });
+        await citizensR1[0].waitFor(v => v.match.citizenNight?.myPuzzle?.guesses?.length === 1, 'Citizen 0 sees wrong guess feedback');
+        assert.strictEqual(citizensR1[0].view.match.citizenNight.allSolved, false, 'Must not be allSolved after partial guess');
+
+        // Solve all 3 Citizens' Codebreakers
+        for (let i = 0; i < citizensR1.length; i++) {
+            const c = citizensR1[i];
+            const sec = String(roomObj.match.citizenNight.puzzles[c.view.match.me.id].secret);
+            c.send({ type: 'citizen_puzzle_action', action: 'guess', code: sec });
+        }
+        await citizensR1[0].waitFor(v => v.match.citizenNight?.allSolved === true, 'All 3 Citizens solved unlocks Reward Vote');
+        assert.strictEqual(citizensR1[0].view.match.citizenNight.canRevive, false, 'Revive must stay locked with 0 dead players');
+
+        // Citizens vote to strip Hat disguise
+        citizensR1.forEach(c => c.send({ type: 'citizen_reward_vote', choice: 'disguise:hat' }));
+        await citizensR1[0].waitFor(v => v.match.citizenNight?.allVoted === true, 'All Citizens voted for disguise:hat');
+
+        // Kill Detective N1 (Medic heals self so kill lands)
+        const detId = detC.view.match.me.id;
+        gundaC.send({ type: 'cast_night_vote', targetId: detId });
+        detC.send({ type: 'cast_night_vote', targetId: gundaC.view.match.me.id });
+        medC.send({ type: 'cast_night_vote', targetId: medC.view.match.me.id });
+
+        // Walk through R1 morning phases until morning_citizen_reward (Hat Stripped!)
+        let guard = 0;
+        let sawR1CitizenReward = false;
+        while (guard++ < 30 && hostClient.view.phase !== 'discussion') {
+            const cur = hostClient.view.phase;
+            if (cur === 'morning_citizen_reward') {
+                sawR1CitizenReward = true;
+                assert.strictEqual(hostClient.view.match.morningReveal?.citizenReward?.type, 'disguise');
+                assert.strictEqual(hostClient.view.match.morningReveal?.citizenReward?.itemKey, 'hat');
+            }
+            if (['detective_inspect', 'morning_death_scan', 'morning_weapon_clue', 'morning_trait_clue', 'morning_citizen_reward'].includes(cur)) {
+                const senders = cur === 'detective_inspect' ? [detC] : allClients.filter(c => c.view?.match?.me?.alive);
+                senders.forEach(c => c.send({ type: 'ready_reveal' }));
+            }
+            await hostClient.waitFor(v => v.phase !== cur, `R1 leave ${cur}`);
+        }
+        assert.strictEqual(sawR1CitizenReward, true, 'Must enter morning_citizen_reward in R1');
+        assert.strictEqual(hostClient.view.match.coverings.hat, false, 'Hat covering must be stripped at start of R1 Discussion');
+
+        // Execute Medic in D1 Discussion so deadPlayers.length reaches 2 (Detective + Medic)
+        const medId = medC.view.match.me.id;
+        allClients.filter(c => c.view.match.me.alive).forEach(c => c.send({ type: 'lock_vote', targetId: medId }));
+        await hostClient.waitFor(v => v.phase === 'vote_result', 'D1 reaches vote_result');
+        allClients.filter(c => c.view.match.me.alive).forEach(c => c.send({ type: 'ready_next_night' }));
+        await Promise.all(allClients.map(c => c.waitFor(v => v.phase === 'night_actions' && v.round === 2, `${c.label} reaches R2 night`)));
+
+        // Round 2 -> Must alternate to FUSEBOX & unlock canRevive (2 dead: Det + Med)
+        const citizensR2 = allClients.filter(c => c.view.match.me.alive && c.view.match.me.role === 'citizen');
+        assert.strictEqual(citizensR2[0].view.match.citizenNight.puzzleType, 'fusebox', 'Even Round 2 must switch to fusebox');
+        assert.strictEqual(citizensR2[0].view.match.citizenNight.canRevive, true, 'Revive must unlock with 2 dead players');
+        assert.ok(citizensR2[0].view.match.citizenNight.deadPlayers.some(d => d.id === detId), 'Dead detective listed as revive target');
+
+        // Solve each Citizen's Fusebox via real rotate clicks
+        for (const c of citizensR2) {
+            const puzCells = c.view.match.citizenNight.myPuzzle.cells;
+            // Solve minimal path clicks by flipping through checkFuseboxFlow until lit reaches (2,2) bottom!
+            // Brute force only rotations needed on a simple BFS path over actual cell types:
+            const cellsCopy = puzCells.map(x => ({ ...x }));
+            const order = ['N', 'E', 'S', 'W'];
+            const getOpen = (type, rot) => (type === 'I' ? ['N', 'S'] : (type === 'L' ? ['N', 'E'] : ['N', 'E', 'S'])).map(d => order[(order.indexOf(d) + rot) % 4]);
+            const deltas = { N: [-1, 0], S: [1, 0], E: [0, 1], W: [0, -1] };
+            const opp = { N: 'S', S: 'N', E: 'W', W: 'E' };
+            const used = Array(9).fill(false);
+            const targetRots = cellsCopy.map(x => x.rot);
+            function findSol(idx, needSide) {
+                const r = Math.floor(idx / 3);
+                const col = idx % 3;
+                for (let rot = 0; rot < 4; rot++) {
+                    const ds = getOpen(cellsCopy[idx].shape || cellsCopy[idx].type, rot);
+                    if (!ds.includes(needSide)) continue;
+                    targetRots[idx] = rot;
+                    if (idx === 8 && ds.includes('S')) return true;
+                    used[idx] = true;
+                    for (const d of ds) {
+                        if (d === needSide) continue;
+                        const [dr, dc] = deltas[d];
+                        const nr = r + dr;
+                        const nc = col + dc;
+                        if (nr < 0 || nr >= 3 || nc < 0 || nc >= 3) continue;
+                        const nIdx = nr * 3 + nc;
+                        if (used[nIdx]) continue;
+                        if (findSol(nIdx, opp[d])) {
+                            used[idx] = false;
+                            return true;
+                        }
+                    }
+                    used[idx] = false;
+                }
+                return false;
+            }
+            assert.strictEqual(findSol(0, 'N'), true, 'Every generated Fusebox must be solvable');
+            for (let i = 0; i < 9; i++) {
+                const clicks = (targetRots[i] - puzCells[i].rot + 4) % 4;
+                for (let k = 0; k < clicks; k++) {
+                    c.send({ type: 'citizen_puzzle_action', action: 'rotate', index: i });
+                }
+            }
+        }
+        await citizensR2[0].waitFor(v => v.match.citizenNight?.allSolved === true, 'All Citizens solved R2 Fusebox');
+        citizensR2.forEach(c => c.send({ type: 'citizen_reward_vote', choice: `revive:${detId}` }));
+        await citizensR2[0].waitFor(v => v.match.citizenNight?.allVoted === true, 'All Citizens voted to revive Detective');
+
+        // Resolve R2 Night -> Gunda kills Cit0 while Citizens revive Detective!
+        gundaC.send({ type: 'cast_night_vote', targetId: citizensR2[0].view.match.me.id });
+
+        let sawR2ReviveReward = false;
+        let guard2 = 0;
+        while (guard2++ < 30 && hostClient.view.phase !== 'discussion') {
+            const cur = hostClient.view.phase;
+            if (cur === 'morning_citizen_reward') {
+                sawR2ReviveReward = true;
+                const rev = hostClient.view.match.morningReveal?.citizenReward;
+                assert.strictEqual(rev?.type, 'revive', 'R2 reward must be revive');
+                assert.strictEqual(rev?.playerId, detId, 'Detective must be revived');
+                assert.ok(rev?.traitClue?.key, 'Revive must leak 1 alive Gunda trait');
+            }
+            if (['detective_inspect', 'morning_death_scan', 'morning_weapon_clue', 'morning_trait_clue', 'morning_citizen_reward'].includes(cur)) {
+                allClients.filter(c => c.view?.match?.me?.alive).forEach(c => c.send({ type: 'ready_reveal' }));
+            }
+            await hostClient.waitFor(v => v.phase !== cur, `R2 leave ${cur}`);
+        }
+        assert.strictEqual(sawR2ReviveReward, true, 'Must enter R2 morning_citizen_reward resurrection reveal');
+
+        const revivedDetObj = hostClient.view.match.players.find(p => p.id === detId);
+        assert.strictEqual(revivedDetObj?.alive, true, 'Revived Detective must be alive in R2 Discussion');
+        const leakedClue = (hostClient.view.match.clues || []).find(c => c.unlockedImmediate === true);
+        assert.ok(leakedClue, 'Alive Gunda trait clue must be pushed with unlockedImmediate=true');
+        const gundaTraits = (roomObj.match.players.find(p => p.role === 'gunda')?.traits || []).map(t => t.key);
+        assert.ok(gundaTraits.includes(leakedClue.key), 'Leaked clue must belong to the alive Gunda');
+
+        return { label, rounds: 2, winner: 'citizen_puzzle_revive_verified', leakedClue: leakedClue.key };
+    } finally {
+        hostClient.close();
+        guests.forEach(g => g.close());
+    }
+}
+
 async function run({ capturedSnapshots = null } = {}) {
     const srv = await createIsolatedServer({ timerScale: 0.01 });
     const scenarios = [
@@ -639,13 +842,14 @@ async function run({ capturedSnapshots = null } = {}) {
         }
         results.push(await simulateBroadcastWithBots(srv));
         results.push(await simulateHostPickGundas(srv));
+        results.push(await simulateCitizenPuzzleAndRevive(srv));
     } finally {
         await srv.cleanup();
     }
     return { simulations: results.length, details: results };
 }
 
-module.exports = { run, simulateBroadcastScenario };
+module.exports = { run, simulateBroadcastScenario, simulateCitizenPuzzleAndRevive };
 
 if (require.main === module) {
     run().then(r => console.log('BROADCAST_SIM_OK', JSON.stringify(r))).catch(err => {

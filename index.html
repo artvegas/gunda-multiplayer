@@ -2518,6 +2518,78 @@
             animation: htpClickRipple 1.6s ease-out infinite;
             pointer-events: none;
         }
+
+        /* Citizen Night Vault Puzzles & Suspenseful Morning Resurrection Scene */
+        .citizen-tile-tap {
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes resCameraStage {
+            0%, 8% { transform: scale(1) translateY(0px); }
+            30%, 50% { transform: scale(1.22) translateY(10px); }
+            56% { transform: scale(1.30) translateY(-6px); }
+            72%, 100% { transform: scale(1.04) translateY(0px); }
+        }
+        @keyframes resRingSpin {
+            0% { opacity: 0; transform: scale(0.45) rotate(0deg); }
+            16%, 50% { opacity: 0.95; transform: scale(1) rotate(180deg); }
+            62% { opacity: 0.25; transform: scale(1.55) rotate(320deg); }
+            100% { opacity: 0; transform: scale(1.75) rotate(360deg); }
+        }
+        @keyframes resRingCounter {
+            0% { opacity: 0; transform: scale(0.55) rotate(0deg); }
+            18%, 52% { opacity: 0.85; transform: scale(1.06) rotate(-170deg); }
+            68%, 100% { opacity: 0; transform: scale(1.5) rotate(-300deg); }
+        }
+        @keyframes resShockFlash {
+            0%, 51% { opacity: 0; }
+            55% { opacity: 0.95; }
+            64%, 100% { opacity: 0; }
+        }
+        @keyframes resBodyRise {
+            0%, 42% { transform: translate(0px, 34px) rotate(-14deg) scale(0.96); filter: brightness(0.76) saturate(0.45); }
+            48% { transform: translate(-2px, 32px) rotate(-12deg) scale(0.98); filter: brightness(0.92) saturate(0.65); }
+            51% { transform: translate(2px, 30px) rotate(-15deg) scale(1.0); filter: brightness(1.05) saturate(0.85); }
+            56% { transform: translate(0px, -10px) rotate(0deg) scale(1.10); filter: brightness(1.22) saturate(1.15); }
+            72%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1.04); filter: brightness(1) saturate(1); }
+        }
+        @keyframes resDeadXFade {
+            0%, 52% { opacity: 1; transform: scale(1); }
+            56%, 100% { opacity: 0; transform: scale(1.45); }
+        }
+        @keyframes resLiveEyesWake {
+            0%, 54% { opacity: 0; transform: scaleY(0.15); }
+            58%, 100% { opacity: 1; transform: scaleY(1); }
+        }
+        @keyframes resSuspenseHide {
+            0%, 49% { opacity: 1; transform: translateY(0px); }
+            56%, 100% { opacity: 0; transform: translateY(-10px); }
+        }
+        @keyframes resBannerSlam {
+            0%, 55% { opacity: 0; transform: scale(0.45) skewX(-8deg); }
+            63% { opacity: 1; transform: scale(1.12) skewX(-6deg); }
+            72%, 100% { opacity: 1; transform: scale(1) skewX(-6deg); }
+        }
+        @keyframes resLeakCardPop {
+            0%, 63% { opacity: 0; transform: translateY(16px) scale(0.92); }
+            72%, 100% { opacity: 1; transform: translateY(0px) scale(1); }
+        }
+        @keyframes resHeartbeatPulse {
+            0%, 100% { transform: scale(0.92); opacity: 0.45; }
+            50% { transform: scale(1.16); opacity: 0.92; }
+        }
+        .res-camera-stage { transform-box: view-box; transform-origin: 50% 58%; animation: resCameraStage 11.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .res-ring-outer { transform-box: view-box; transform-origin: 210px 214px; animation: resRingSpin 11.5s linear both; }
+        .res-ring-inner { transform-box: view-box; transform-origin: 210px 214px; animation: resRingCounter 11.5s linear both; }
+        .res-shock-flash { animation: resShockFlash 11.5s ease-out both; pointer-events: none; }
+        .res-body-rise { transform-box: view-box; transform-origin: 210px 200px; animation: resBodyRise 11.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .res-dead-x-overlay { transform-box: view-box; transform-origin: 53px 35px; animation: resDeadXFade 11.5s ease-out both; }
+        .res-live-eyes { transform-box: view-box; transform-origin: 53px 35px; animation: resLiveEyesWake 11.5s ease-out both; }
+        .res-suspense-caption { animation: resSuspenseHide 11.5s ease-out both; }
+        .res-banner-slam { animation: resBannerSlam 11.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .res-leak-card-pop { animation: resLeakCardPop 11.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .res-heartbeat-pulse { transform-box: view-box; transform-origin: 210px 214px; animation: resHeartbeatPulse 1.3s ease-in-out infinite; }
     </style>
 </head>
 <body class="h-[100dvh] w-full p-0 sm:p-3 select-none overflow-hidden">
@@ -3515,15 +3587,18 @@
             </div>
 
             <!-- Citizens & Spectators Night Wait View -->
-            <div id="night-waiting-panel" class="hidden flex-1 flex flex-col items-center justify-center text-center space-y-4 px-4">
-                <div class="w-20 h-20 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-4xl shadow-[0_0_28px_rgba(99,102,241,0.3)]">🌙</div>
-                <div class="space-y-1.5 max-w-lg">
-                    <div id="night-waiting-badge" class="inline-block text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-indigo-300">Cabin Sleeps</div>
-                    <h2 id="night-waiting-title" class="text-2xl sm:text-4xl font-black text-white">Night Actions in Progress…</h2>
-                    <p id="night-waiting-sub" class="text-sm sm:text-base text-zinc-300">Gundas, Detectives &amp; Medics are reaching unanimous decisions in the dark.</p>
+            <div id="night-waiting-panel" class="hidden flex-1 flex flex-col items-center justify-center text-center space-y-3 px-2 sm:px-4 min-h-0">
+                <div id="night-waiting-hero" class="flex flex-col items-center space-y-2">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-3xl sm:text-4xl shadow-[0_0_28px_rgba(99,102,241,0.3)]">🌙</div>
+                    <div class="space-y-1 max-w-lg">
+                        <div id="night-waiting-badge" class="inline-block text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-indigo-300">Cabin Sleeps</div>
+                        <h2 id="night-waiting-title" class="text-xl sm:text-4xl font-black text-white">Night Actions in Progress…</h2>
+                        <p id="night-waiting-sub" class="text-xs sm:text-base text-zinc-300">Gundas, Detectives &amp; Medics are reaching unanimous decisions in the dark.</p>
+                    </div>
                 </div>
-                <div id="night-waiting-ability-box" class="hidden max-w-md w-full"></div>
-                <span id="night-waiting-timer" class="text-lg sm:text-2xl font-black px-5 py-2 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/35 tabular">⏱ 01:00</span>
+                <div id="citizen-night-lab" class="hidden w-full max-w-md mx-auto text-left space-y-2.5 overflow-y-auto overscroll-contain min-h-0 flex-1 py-1 px-0.5"></div>
+                <div id="night-waiting-ability-box" class="hidden max-w-md w-full shrink-0"></div>
+                <span id="night-waiting-timer" class="shrink-0 text-base sm:text-2xl font-black px-5 py-1.5 sm:py-2 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/35 tabular">⏱ 01:00</span>
             </div>
 
             <!-- Gunda Abilities & Disguise Lab (Offered After Locking Night Kill Vote) -->
@@ -4165,7 +4240,10 @@
                 hostAssignIds: [],
                 hostAssignVeiled: false,
                 hostAssignRoomKey: '',
-                broadcastPhoneMutedRoom: ''
+                broadcastPhoneMutedRoom: '',
+                citizenCodeDraft: '',
+                citizenCodeKey: '',
+                citizenGuessCount: -1
             };
 
             const ABILITY_META = [
@@ -4224,6 +4302,14 @@
                     shortLabel: 'Team Chat',
                     desc: 'Secret role-only chat tabs for Gundas, Detectives & Medics.',
                     autoRule: 'Recommended: Any role has 2+ teammates'
+                },
+                {
+                    key: 'citizenPuzzle',
+                    icon: '🔐',
+                    label: 'Citizen Night Vault & Puzzles',
+                    shortLabel: 'Night Puzzles',
+                    desc: 'Citizens solve rotating night puzzles (Codebreaker / Fusebox). If all solve, they secretly vote to Strip a Disguise or Revive + Leak an alive Gunda trait!',
+                    autoRule: 'Recommended: 1+ Citizens'
                 }
             ];
 
@@ -4240,7 +4326,8 @@
                     doubleStrike: g >= 2 && t >= 8,
                     medicGodMode: m >= 1 && g >= 2,
                     citizenDoubleVote: c >= 2,
-                    factionChat: g >= 2 || d >= 2 || m >= 2
+                    factionChat: g >= 2 || d >= 2 || m >= 2,
+                    citizenPuzzle: c >= 1
                 };
             }
 
@@ -5654,7 +5741,7 @@
                 }
 
                 function thisShowSilentHostFallback(durationMs = 10000, label = '🔇 Narrator Off — Moving on in 10s…', badge = 'Host Quiet') {
-                    if (['morning_eliminated', 'morning_saved', 'morning_death_scan', 'morning_weapon_clue', 'morning_trait_clue'].includes(serverView?.phase || '')) {
+                    if (['morning_eliminated', 'morning_saved', 'morning_death_scan', 'morning_weapon_clue', 'morning_trait_clue', 'morning_citizen_reward'].includes(serverView?.phase || '')) {
                         return;
                     }
                     showHostWidget('silent', label, badge);
@@ -5847,7 +5934,7 @@
                         if (voiceMuted) {
                             this.stop();
                             const curPhase = serverView?.phase || '';
-                            const narratedPhases = new Set(['intro', 'role_pick', 'briefing', 'morning_eliminated', 'morning_death_scan', 'morning_saved', 'morning_weapon_clue', 'morning_trait_clue', 'gunda_killed', 'innocent_executed']);
+                            const narratedPhases = new Set(['intro', 'role_pick', 'briefing', 'morning_eliminated', 'morning_death_scan', 'morning_saved', 'morning_weapon_clue', 'morning_trait_clue', 'morning_citizen_reward', 'gunda_killed', 'innocent_executed']);
                             if (narratedPhases.has(curPhase) || demoState?.active) {
                                 thisShowSilentHostFallback(10000, '🔇 Narrator off — moving in 10s…');
                             } else if (wasSpeaking) {
@@ -5960,8 +6047,13 @@
                 `;
             }
 
-            function isClueUnlocked(clueKey) {
-                if (!state || !clueKey) return false;
+            function isClueUnlocked(clueOrKey) {
+                if (!state || !clueOrKey) return false;
+                if (typeof clueOrKey === 'object') {
+                    if (clueOrKey.unlockedImmediate) return true;
+                    return isClueUnlocked(clueOrKey.key);
+                }
+                const clueKey = String(clueOrKey);
                 if (clueKey.startsWith('weapon:') || clueKey.startsWith('weapon_cat:')) return (state.round || 1) >= 3;
                 if (clueKey.startsWith('hair:') || clueKey === 'bald') return !state.coverings.hat;
                 if (clueKey.startsWith('eye:')) return !state.coverings.sunglasses;
@@ -6775,6 +6867,7 @@
                     morningIcon: m.morningIcon || '💀',
                     morningText: m.morningText || '',
                     night: m.night || null,
+                    citizenNight: m.citizenNight || null,
                     readyPlayerIds: Array.isArray(m.readyPlayerIds) ? m.readyPlayerIds : [],
                     itemVote: m.itemVote || {},
                     discussion: m.discussion || {},
@@ -13701,6 +13794,195 @@
                 `;
             }
 
+            function renderCitizenResurrectionScene(reward) {
+                if (!reward) return '';
+                const roundVal = state ? state.round : 1;
+                const skinPal = getAvatarSkinPalette();
+                const cov = state ? (state.coverings || { hat: true, sunglasses: true, mask: true }) : { hat: true, sunglasses: true, mask: true };
+                const baseAv = reward.avatar || {
+                    shirt: '#2563eb',
+                    pants: '#18181b',
+                    isBald: false,
+                    hairColor: '#18181b',
+                    eyeColor: '#92400e',
+                    beard: 'none'
+                };
+                const trait = reward.traitClue || null;
+                let swatchHex = null;
+                if (trait?.key === 'bald') swatchHex = '#fde6d2';
+                else if (trait?.key?.startsWith('hair:')) swatchHex = (HAIR_OPTIONS.find(h => `hair:${h.key}` === trait.key) || {}).hex || null;
+                else if (trait?.key?.startsWith('eye:')) swatchHex = (EYE_COLORS.find(e => `eye:${e.key}` === trait.key) || {}).hex || null;
+
+                return `
+                    <div class="relative w-full h-full flex-1 overflow-hidden">
+                        <div class="absolute inset-0 flex flex-col items-center justify-between p-4 sm:p-8"
+                             style="background: radial-gradient(circle at 50% 44%, rgba(16,185,129,0.20) 0%, rgba(245,158,11,0.12) 38%, rgba(3,7,18,0.99) 76%);">
+                            <div class="relative z-20 flex flex-col items-center gap-1.5 text-center">
+                                <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/45 text-[11px] sm:text-xs font-black uppercase tracking-[0.22em] text-amber-200">
+                                    🔓 Citizen Night Vault • Round ${roundVal}
+                                </span>
+                                <div class="res-suspense-caption text-lg sm:text-2xl font-black text-emerald-200 drop-shadow-[0_4px_14px_rgba(16,185,129,0.5)]">
+                                    Channeling Ancient Cabin Revival…
+                                </div>
+                            </div>
+
+                            <!-- Stage SVG with Dramatic Zoom-In Ritual + Awakening -->
+                            <div class="relative flex-1 w-full max-w-2xl flex items-center justify-center min-h-0 my-1">
+                                <svg viewBox="0 0 420 300" class="w-full h-full max-h-[290px] sm:max-h-[340px] mx-auto overflow-visible" aria-label="Citizen vault resurrection ritual animation">
+                                    <defs>
+                                        <radialGradient id="resAltarGlow" cx="50%" cy="50%" r="50%">
+                                            <stop offset="0%" stop-color="#fde68a" stop-opacity="0.88"/>
+                                            <stop offset="38%" stop-color="#10b981" stop-opacity="0.45"/>
+                                            <stop offset="100%" stop-color="#042f2e" stop-opacity="0"/>
+                                        </radialGradient>
+                                        <linearGradient id="resPlayerSkin" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="${skinPal.skinTop}"/>
+                                            <stop offset="100%" stop-color="${skinPal.skinBot}"/>
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Dark Moonlit Pine clearing & stone platform -->
+                                    <g class="res-camera-stage">
+                                        <ellipse cx="210" cy="248" rx="145" ry="26" fill="#0f172a" stroke="#334155" stroke-width="1.5" opacity="0.92"/>
+                                        <ellipse cx="210" cy="248" rx="110" ry="18" fill="#1e293b" stroke="#10b981" stroke-opacity="0.35" stroke-width="1.2"/>
+
+                                        <!-- Heartbeat Aura & Spinning Geometric Ritual Seals -->
+                                        <g class="res-heartbeat-pulse">
+                                            <circle cx="210" cy="214" r="98" fill="url(#resAltarGlow)"/>
+                                        </g>
+                                        <g class="res-ring-outer" fill="none">
+                                            <ellipse cx="210" cy="214" rx="108" ry="34" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="10 6"/>
+                                            <circle cx="210" cy="214" r="88" stroke="#34d399" stroke-width="1.6" stroke-dasharray="4 8" opacity="0.8"/>
+                                        </g>
+                                        <g class="res-ring-inner" fill="none">
+                                            <ellipse cx="210" cy="214" rx="72" ry="22" stroke="#6ee7b7" stroke-width="2.2" stroke-dasharray="6 4"/>
+                                            <polygon points="210,148 258,236 162,236" stroke="#fde68a" stroke-width="1.4" opacity="0.72"/>
+                                        </g>
+
+                                        <!-- Rising Sparks -->
+                                        <g fill="#fef08a" class="heal-spark-drift">
+                                            <circle cx="136" cy="186" r="2.6"/>
+                                            <circle cx="284" cy="176" r="3"/>
+                                            <circle cx="156" cy="128" r="2.2" fill="#6ee7b7"/>
+                                            <circle cx="268" cy="118" r="2.6" fill="#6ee7b7"/>
+                                            <polygon points="294,142 297,149 304,152 297,155 294,162 291,155 284,152 291,149"/>
+                                            <polygon points="122,148 124,153 129,155 124,157 122,162 120,157 115,155 120,153" fill="#34d399"/>
+                                        </g>
+
+                                        <!-- Revived Player Avatar: Starts Slumped w/ Crimson X Eyes -> Levitates Upright -> Eyes Snap Open -->
+                                        <g class="res-body-rise">
+                                            <g transform="translate(151, 88) scale(1.12)">
+                                                <!-- Legs & Shoes -->
+                                                <path d="M38 89 L49 89 L46 114 L35 113 Z" fill="${baseAv.pants || '#18181b'}"/>
+                                                <path d="M56 89 L67 89 L66 114 L55 113 Z" fill="${baseAv.pants || '#18181b'}"/>
+                                                <rect x="33" y="112" width="14" height="5.5" rx="2" fill="#18181b" stroke="#52525b" stroke-width="0.9"/>
+                                                <rect x="55" y="112" width="14" height="5.5" rx="2" fill="#18181b" stroke="#52525b" stroke-width="0.9"/>
+                                                <!-- Arms & Hands -->
+                                                <path d="M31 64 L16 88" stroke="${baseAv.shirt || '#2563eb'}" stroke-width="9" stroke-linecap="round"/>
+                                                <circle cx="15" cy="90" r="4.3" fill="${skinPal.hand}"/>
+                                                <path d="M75 64 L90 88" stroke="${baseAv.shirt || '#2563eb'}" stroke-width="9" stroke-linecap="round"/>
+                                                <circle cx="91" cy="90" r="4.3" fill="${skinPal.hand}"/>
+                                                <!-- Torso -->
+                                                <path d="M29 66 C29 57, 77 57, 77 66 L74 90 L32 90 Z" fill="${baseAv.shirt || '#2563eb'}"/>
+                                                <path d="M45 60 L53 77 L61 60 Z" fill="#18181b"/>
+                                                <rect x="32.5" y="86" width="41" height="4" rx="1.2" fill="#09090b"/>
+                                                <rect x="49.5" y="85.5" width="7" height="5" rx="1" fill="#fbbf24"/>
+                                                <!-- Neck & Head -->
+                                                <rect x="47" y="51" width="12" height="12" rx="4" fill="${skinPal.neck}"/>
+                                                ${renderAvatarHeadSVG(baseAv, 'resPlayerSkin', cov, false, false, true)}
+                                                <!-- Dead X-Eyes Overlay (Vanishes on Shockwave) -->
+                                                <g class="res-dead-x-overlay">
+                                                    <rect x="35" y="30" width="16" height="10" rx="2.5" fill="rgba(9,9,11,0.68)"/>
+                                                    <rect x="55" y="30" width="16" height="10" rx="2.5" fill="rgba(9,9,11,0.68)"/>
+                                                    <g stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round">
+                                                        <line x1="39.5" y1="31.5" x2="46.5" y2="38.5"/><line x1="46.5" y1="31.5" x2="39.5" y2="38.5"/>
+                                                        <line x1="59.5" y1="31.5" x2="66.5" y2="38.5"/><line x1="66.5" y1="31.5" x2="59.5" y2="38.5"/>
+                                                    </g>
+                                                </g>
+                                                <!-- Snapped-Open Glowing Wake Eyes (Shown on Revival) -->
+                                                <g class="res-live-eyes">
+                                                    <ellipse cx="43" cy="35" rx="4.2" ry="3.2" fill="#ffffff"/>
+                                                    <circle cx="43" cy="35" r="2.1" fill="${baseAv.eyeColor || '#10b981'}"/>
+                                                    <circle cx="43.8" cy="34.2" r="0.8" fill="#ffffff"/>
+                                                    <ellipse cx="63" cy="35" rx="4.2" ry="3.2" fill="#ffffff"/>
+                                                    <circle cx="63" cy="35" r="2.1" fill="${baseAv.eyeColor || '#10b981'}"/>
+                                                    <circle cx="63.8" cy="34.2" r="0.8" fill="#ffffff"/>
+                                                </g>
+                                            </g>
+                                        </g>
+                                    </g>
+                                </svg>
+
+                                <!-- Blinding Revival Shockwave Flash Overlay -->
+                                <div class="res-shock-flash absolute inset-0 rounded-3xl"
+                                     style="background: radial-gradient(circle at 50% 52%, rgba(254,249,195,0.96) 0%, rgba(52,211,153,0.75) 45%, rgba(16,185,129,0) 78%);"></div>
+
+                                <!-- Dramatic Comic REBORN!! Stamp -->
+                                <div class="res-banner-slam absolute top-1 sm:top-2 inset-x-0 flex justify-center pointer-events-none z-20">
+                                    <div class="px-6 py-1.5 sm:px-8 sm:py-2 rounded-2xl bg-gradient-to-r from-emerald-500 via-amber-400 to-emerald-400 text-zinc-950 font-black text-2xl sm:text-4xl tracking-wider shadow-[0_8px_32px_rgba(16,185,129,0.65)] border-2 border-white/80">
+                                        ✨ REBORN!!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Stage 2 Reveal Summary + Immediately Unlocked Alive Gunda Trait Card -->
+                            <div class="res-leak-card-pop relative z-20 w-full max-w-2xl rounded-2xl bg-zinc-950/92 border border-emerald-400/50 p-3 sm:p-4 shadow-[0_12px_36px_rgba(16,185,129,0.3)] flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                                <div class="space-y-1 flex-1 min-w-0">
+                                    <div class="text-base sm:text-xl font-black text-white">${esc(reward.playerName)} Returned to Life!</div>
+                                    <div class="text-xs sm:text-sm text-emerald-200/95">
+                                        ${trait
+                                            ? `Vault Resonance leaked an unknown trait from an alive Gunda:`
+                                            : `Vault Resonance brought ${esc(reward.playerName)} back to vote in Discussion!`}
+                                    </div>
+                                    ${trait ? `
+                                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/55 text-sm sm:text-base font-black text-amber-100 mt-1">
+                                            ${swatchHex ? `<span class="w-3.5 h-3.5 rounded-full ring-2 ring-white/50 shrink-0" style="background:${swatchHex}"></span>` : '<span>🔍</span>'}
+                                            <span>${esc(trait.label)} (Unlocked Now!)</span>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                                ${trait ? `<div class="shrink-0">${renderTraitFocusSVG(trait.key, true, 'w-24 h-20 sm:w-32 sm:h-28')}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderCitizenDisguiseRewardScene(reward) {
+                if (!reward) return '';
+                const roundVal = state ? state.round : 1;
+                return `
+                    <div class="relative w-full h-full flex-1 overflow-hidden">
+                        <div class="clue-suspense-phase absolute inset-0 flex flex-col items-center justify-between p-6 sm:p-10"
+                             style="background: radial-gradient(circle at 50% 45%, rgba(245,158,11,0.22) 0%, rgba(15,23,42,0.94) 48%, rgba(3,7,18,0.99) 78%);">
+                            <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-amber-300">🔐 Citizen Vault Cracked • Round ${roundVal}</div>
+                            <div class="flex flex-col items-center text-center space-y-4 my-auto w-full max-w-md">
+                                <div class="text-2xl sm:text-4xl font-black text-white">Opening Secret Vault…</div>
+                                <div class="w-full max-w-xs h-2 rounded-full bg-white/10 overflow-hidden">
+                                    <div class="det-progress-fill h-full rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400"></div>
+                                </div>
+                            </div>
+                            <div class="text-sm text-zinc-300">All Citizens solved the night puzzle &amp; voted on a bonus reward…</div>
+                        </div>
+
+                        <div class="clue-verdict-strip absolute inset-0 flex flex-col items-center justify-between p-6 sm:p-10 overflow-y-auto"
+                             style="background: radial-gradient(circle at 50% 45%, rgba(16,185,129,0.24) 0%, rgba(120,53,15,0.16) 42%, rgba(9,9,11,0.98) 76%);">
+                            <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-emerald-300 shrink-0">Citizen Vault Reward • Round ${roundVal}</div>
+                            <div class="flex flex-col items-center text-center space-y-3 my-auto py-2 max-w-xl w-full">
+                                <div class="text-3xl sm:text-5xl font-black text-amber-300 drop-shadow-[0_6px_22px_rgba(245,158,11,0.5)]">
+                                    ${esc(reward.itemLabel || 'Disguise')} Shattered!
+                                </div>
+                                ${renderTraitFocusSVG(`strip:${reward.itemKey}`, true)}
+                                <div class="inline-flex items-center gap-2 px-5 py-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/45 text-lg sm:text-2xl font-extrabold text-white">
+                                    🔓 ${esc(reward.reveals || 'Trait')} Exposed Across Cabin!
+                                </div>
+                            </div>
+                            <div class="text-sm sm:text-base text-emerald-200/90 shrink-0">Citizens earned an instant disguise removal by solving the night vault!</div>
+                        </div>
+                    </div>
+                `;
+            }
+
             function renderPublicCoveringStripScene(coverKey, voteSummaryText = '') {
                 const meta = COVERING_META[coverKey];
                 if (!meta) return '';
@@ -13890,6 +14172,247 @@
                 return canSwap || canJam || canScan;
             }
 
+            function renderFuseboxCellSVG(type, rot, lit) {
+                const open = type === 'I' ? ['N', 'S'] : (type === 'L' ? ['N', 'E'] : ['N', 'E', 'S']);
+                const pipeStroke = lit ? '#fbbf24' : '#64748b';
+                const coreFill = lit ? '#fef08a' : '#94a3b8';
+                const deg = ((Number(rot) || 0) % 4) * 90;
+                const arms = open.map(dir => {
+                    if (dir === 'N') return `<line x1="30" y1="30" x2="30" y2="2" stroke="${pipeStroke}" stroke-width="11" stroke-linecap="round"/>`;
+                    if (dir === 'S') return `<line x1="30" y1="30" x2="30" y2="58" stroke="${pipeStroke}" stroke-width="11" stroke-linecap="round"/>`;
+                    if (dir === 'E') return `<line x1="30" y1="30" x2="58" y2="30" stroke="${pipeStroke}" stroke-width="11" stroke-linecap="round"/>`;
+                    return `<line x1="30" y1="30" x2="2" y2="30" stroke="${pipeStroke}" stroke-width="11" stroke-linecap="round"/>`;
+                }).join('');
+                const innerArms = lit ? open.map(dir => {
+                    if (dir === 'N') return `<line x1="30" y1="30" x2="30" y2="2" stroke="#fef9c3" stroke-width="4" stroke-linecap="round"/>`;
+                    if (dir === 'S') return `<line x1="30" y1="30" x2="30" y2="58" stroke="#fef9c3" stroke-width="4" stroke-linecap="round"/>`;
+                    if (dir === 'E') return `<line x1="30" y1="30" x2="58" y2="30" stroke="#fef9c3" stroke-width="4" stroke-linecap="round"/>`;
+                    return `<line x1="30" y1="30" x2="2" y2="30" stroke="#fef9c3" stroke-width="4" stroke-linecap="round"/>`;
+                }).join('') : '';
+                return `
+                    <svg viewBox="0 0 60 60" class="w-full h-full overflow-visible" aria-hidden="true">
+                        <g transform="rotate(${deg} 30 30)">
+                            ${arms}
+                            ${innerArms}
+                            <circle cx="30" cy="30" r="7.5" fill="${coreFill}" stroke="${lit ? '#f59e0b' : '#475569'}" stroke-width="2"/>
+                        </g>
+                    </svg>
+                `;
+            }
+
+            function renderCitizenNightLab(cn) {
+                const lab = $('citizen-night-lab');
+                if (!lab || !cn) return;
+                const roundNum = state?.round || 1;
+                const puz = cn.myPuzzle || {};
+                const puzType = puz.type || cn.puzzleType || 'codebreaker';
+                const scopeKey = `${activeRoomCode || ''}:${roundNum}:${puzType}`;
+                const guessCount = Array.isArray(puz.guesses) ? puz.guesses.length : 0;
+
+                if (uiState.citizenCodeKey !== scopeKey || uiState.citizenGuessCount !== guessCount) {
+                    uiState.citizenCodeKey = scopeKey;
+                    uiState.citizenGuessCount = guessCount;
+                    uiState.citizenCodeDraft = '';
+                }
+
+                const progressBadgeClass = cn.allSolved
+                    ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45'
+                    : 'bg-amber-500/20 text-amber-200 border-amber-400/40';
+                const headerHtml = `
+                    <div class="rounded-2xl bg-zinc-900/90 border border-indigo-400/35 p-2.5 sm:p-3 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-black uppercase tracking-wider text-indigo-300">
+                                ${puzType === 'fusebox' ? `⚡ R${roundNum} • Cabin Fusebox` : `🔐 R${roundNum} • Vault Codebreaker`}
+                            </div>
+                            <div class="text-xs text-zinc-300 truncate">
+                                ${cn.allSolved ? 'All Citizens cracked it! Cast secret reward vote below.' : 'Solve with all Citizens to unlock Night Vault Vote.'}
+                            </div>
+                        </div>
+                        <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black border tabular ${progressBadgeClass}">
+                            ${cn.solvedCount}/${cn.totalCitizens} Solved
+                        </span>
+                    </div>
+                `;
+
+                let puzzleBody = '';
+                if (puzType === 'codebreaker') {
+                    const maxRows = puz.maxAttempts || 5;
+                    const guesses = Array.isArray(puz.guesses) ? puz.guesses : [];
+                    const draft = uiState.citizenCodeDraft || '';
+                    const activeRowIdx = puz.solved ? -1 : Math.min(maxRows - 1, guesses.length);
+
+                    const rowsHtml = Array.from({ length: maxRows }, (_, rIdx) => {
+                        const row = guesses[rIdx];
+                        if (row) {
+                            const digits = String(row.code || '').split('');
+                            const marks = Array.isArray(row.marks) ? row.marks : [];
+                            return `
+                                <div class="grid grid-cols-4 gap-1.5">
+                                    ${digits.map((d, cIdx) => {
+                                        const st = marks[cIdx] || 'grey';
+                                        const cls = st === 'green'
+                                            ? 'bg-emerald-500/85 border-emerald-300 text-zinc-950'
+                                            : st === 'amber'
+                                                ? 'bg-amber-400/90 border-amber-200 text-zinc-950'
+                                                : 'bg-zinc-800 border-zinc-600 text-zinc-300';
+                                        return `<div class="h-9 sm:h-10 rounded-xl border-2 font-black text-base flex items-center justify-center ${cls}">${d}</div>`;
+                                    }).join('')}
+                                </div>
+                            `;
+                        }
+                        if (rIdx === activeRowIdx) {
+                            return `
+                                <div class="grid grid-cols-4 gap-1.5">
+                                    ${[0, 1, 2, 3].map(slotIdx => {
+                                        const ch = draft[slotIdx] || '';
+                                        return `<div class="h-9 sm:h-10 rounded-xl border-2 ${ch ? 'border-amber-400 bg-amber-500/15 text-white' : 'border-white/25 bg-zinc-950/75 text-zinc-500'} font-black text-base flex items-center justify-center">${ch || '·'}</div>`;
+                                    }).join('')}
+                                </div>
+                            `;
+                        }
+                        return `
+                            <div class="grid grid-cols-4 gap-1.5 opacity-45">
+                                ${[0, 1, 2, 3].map(() => `<div class="h-8 sm:h-9 rounded-xl border border-white/10 bg-zinc-950/50"></div>`).join('')}
+                            </div>
+                        `;
+                    }).join('');
+
+                    const keypadHtml = puz.solved
+                        ? `
+                            <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/45 text-center space-y-1">
+                                <div class="text-sm font-black text-emerald-200">✅ Vault Code Cracked: ${esc(String(puz.solvedCode || '').split('').join(' '))}</div>
+                                <div class="text-[11px] text-zinc-300">${cn.allSolved ? 'Vote unlocked below!' : `Waiting for ${Math.max(0, (cn.totalCitizens || 1) - (cn.solvedCount || 0))} more Citizen(s)…`}</div>
+                            </div>
+                        `
+                        : `
+                            <div class="grid grid-cols-6 gap-1.5 pt-1">
+                                ${[1, 2, 3, 4, 5, 6].map(n => `
+                                    <button type="button" data-cb-digit="${n}"
+                                        class="citizen-tile-tap h-10 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 border border-white/15 font-black text-white text-base cursor-pointer">${n}</button>
+                                `).join('')}
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <button type="button" data-cb-action="back"
+                                    class="citizen-tile-tap py-2 rounded-xl bg-zinc-800/85 hover:bg-zinc-700 border border-white/15 text-xs font-bold text-zinc-200 cursor-pointer">⌫ Undo</button>
+                                <button type="button" data-cb-action="submit" ${draft.length === 4 ? '' : 'disabled'}
+                                    class="citizen-tile-tap py-2 rounded-xl depth-btn-primary disabled:opacity-40 text-xs font-black text-white cursor-pointer">Try Code (${draft.length}/4)</button>
+                            </div>
+                        `;
+
+                    puzzleBody = `
+                        <div class="rounded-2xl bg-zinc-900/85 border border-white/15 p-3 space-y-2.5">
+                            <div class="flex items-center justify-between text-[11px] text-zinc-400">
+                                <span>Digits 1–6 • 🟩 Right spot • 🟨 Wrong spot</span>
+                                <span>${guesses.length}/${maxRows} tries</span>
+                            </div>
+                            ${puz.lastResetNotice ? `<div class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-[11px] font-bold text-amber-200">${esc(puz.lastResetNotice)}</div>` : ''}
+                            <div class="space-y-1.5">${rowsHtml}</div>
+                            ${keypadHtml}
+                        </div>
+                    `;
+                } else {
+                    const cells = Array.isArray(puz.cells) ? puz.cells : [];
+                    const litSet = new Set(Array.isArray(puz.litIndices) ? puz.litIndices : []);
+                    puzzleBody = `
+                        <div class="rounded-2xl bg-zinc-900/85 border border-white/15 p-3 space-y-2">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 font-black">⚡ POWER IN (Top-Left)</span>
+                                <span class="text-zinc-400 font-semibold">${puz.solved ? 'Circuit Live!' : 'Tap tiles to rotate 90°'}</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 max-w-[246px] mx-auto py-1">
+                                ${cells.map((cell, idx) => {
+                                    const isLit = litSet.has(idx);
+                                    return `
+                                        <button type="button" data-fuse-rot-idx="${idx}"
+                                            class="citizen-tile-tap aspect-square p-2 rounded-xl border-2 transition cursor-pointer ${
+                                                isLit
+                                                    ? 'bg-amber-500/15 border-amber-400 shadow-[0_0_14px_rgba(251,191,36,0.35)]'
+                                                    : 'bg-zinc-950/90 hover:bg-zinc-800 border-white/15'
+                                            }">
+                                            ${renderFuseboxCellSVG(cell.shape || cell.type, cell.rot, isLit)}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-0.5">
+                                <button type="button" data-fuse-action="reset"
+                                    class="citizen-tile-tap px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/15 text-xs font-bold text-zinc-200 cursor-pointer">↺ Reset</button>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-black border ${puz.solved ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200' : 'bg-zinc-800 border-white/15 text-zinc-300'}">
+                                    ${puz.solved ? '🔓 VAULT ENERGIZED!' : '🔓 VAULT OUT (Bottom-Right)'}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                let rewardVoteHtml = '';
+                if (cn.allSolved) {
+                    const remCov = Array.isArray(cn.remainingCoverings) ? cn.remainingCoverings : [];
+                    const deadList = Array.isArray(cn.deadPlayers) ? cn.deadPlayers : [];
+                    const myVote = cn.myVote || '';
+                    const covButtons = remCov.map(k => {
+                        const meta = COVERING_META[k] || { label: k, reveals: '' };
+                        const choiceVal = `disguise:${k}`;
+                        const active = myVote === choiceVal;
+                        return `
+                            <button type="button" data-citizen-reward="${esc(choiceVal)}"
+                                class="citizen-tile-tap p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                                    active
+                                        ? 'card-illuminated bg-purple-500/25 border-purple-300 text-white'
+                                        : 'bg-zinc-950/80 hover:bg-white/[0.06] border-white/15 text-zinc-200'
+                                }">
+                                <div class="text-xs font-black">🎭 Strip ${esc(meta.label)}</div>
+                                <div class="text-[11px] text-zinc-400">Exposes ${esc(meta.reveals)}</div>
+                            </button>
+                        `;
+                    }).join('');
+
+                    const reviveHtml = cn.canRevive
+                        ? `
+                            <div class="space-y-1.5 pt-1">
+                                <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">✨ Revive Player + Reveal Unknown Alive Gunda Trait</div>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    ${deadList.map(dp => {
+                                        const choiceVal = `revive:${dp.id}`;
+                                        const active = myVote === choiceVal;
+                                        return `
+                                            <button type="button" data-citizen-reward="${esc(choiceVal)}"
+                                                class="citizen-tile-tap p-2 rounded-xl border text-left transition cursor-pointer ${
+                                                    active
+                                                        ? 'card-illuminated bg-emerald-500/25 border-emerald-300 text-white'
+                                                        : 'bg-zinc-950/80 hover:bg-white/[0.06] border-white/15 text-zinc-200'
+                                                }">
+                                                <div class="text-xs font-black truncate">⚡ Revive ${esc(dp.name)}</div>
+                                                <div class="text-[10px] text-emerald-200/80">+ Leak Gunda Trait</div>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        `
+                        : `
+                            <div class="p-2.5 rounded-xl bg-zinc-950/60 border border-dashed border-white/15 text-[11px] text-zinc-400">
+                                🔒 <strong class="text-zinc-300">Revive + Gunda Trait Leak</strong> unlocks once <strong class="text-white">2+ players</strong> are dead (${deadList.length}/2 dead).
+                            </div>
+                        `;
+
+                    rewardVoteHtml = `
+                        <div class="rounded-2xl bg-gradient-to-br from-emerald-500/15 via-zinc-900/95 to-amber-500/10 border-2 border-emerald-400/50 p-3 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-black uppercase tracking-wider text-emerald-300">🏆 Secret Night Vault Vote</span>
+                                <span class="text-[11px] font-bold text-amber-200">${cn.votedCount || 0}/${cn.totalCitizens || 1} Voted</span>
+                            </div>
+                            <p class="text-[11px] text-zinc-300 leading-snug">Choose your reward secretly now — winning reward reveals tomorrow morning!</p>
+                            ${remCov.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${covButtons}</div>` : ''}
+                            ${reviveHtml}
+                            ${myVote ? `<div class="text-[11px] font-bold text-emerald-300 text-center">✓ Secret vote locked! (Tap another choice to change)</div>` : ''}
+                        </div>
+                    `;
+                }
+
+                lab.innerHTML = `${headerHtml}${puzzleBody}${rewardVoteHtml}`;
+            }
+
             function renderNightActionsScreen(view, isNewPhase) {
                 if (!state) return;
                 if (isNewPhase) {
@@ -13926,8 +14449,24 @@
                         $('night-waiting-sub').textContent = isBc
                             ? 'Players perform secret night roles, tactical labs & disguise votes on their phones. Phase advances automatically once all needed players finish!'
                             : 'Gundas, Detectives & Medics must each reach unanimous agreement before timeout.';
+
+                        const cn = (me && me.alive && me.role === 'citizen') ? state.citizenNight : null;
+                        const waitHero = $('night-waiting-hero');
+                        const citizenLab = $('citizen-night-lab');
+                        if (cn && citizenLab) {
+                            if (waitHero) waitHero.classList.add('hidden');
+                            citizenLab.classList.remove('hidden');
+                            renderCitizenNightLab(cn);
+                        } else {
+                            if (waitHero) waitHero.classList.remove('hidden');
+                            if (citizenLab) {
+                                citizenLab.classList.add('hidden');
+                                citizenLab.innerHTML = '';
+                            }
+                        }
+
                         if (waitAbilityBox) {
-                            if (me && me.alive && me.role === 'citizen' && state.abilities?.citizen?.enabled !== false) {
+                            if (me && me.alive && me.role === 'citizen' && state.abilities?.citizen?.enabled !== false && !cn) {
                                 const used = !!state.abilities?.citizen?.myUsedDoubleVote;
                                 waitAbilityBox.classList.remove('hidden');
                                 waitAbilityBox.innerHTML = `
@@ -13948,6 +14487,11 @@
                 if (waitAbilityBox) {
                     waitAbilityBox.classList.add('hidden');
                     waitAbilityBox.innerHTML = '';
+                }
+                if ($('night-waiting-hero')) $('night-waiting-hero').classList.remove('hidden');
+                if ($('citizen-night-lab')) {
+                    $('citizen-night-lab').classList.add('hidden');
+                    $('citizen-night-lab').innerHTML = '';
                 }
 
                 // Gunda Tactical Abilities & Shapeshift Lab (Right after unanimous kill lock)
@@ -15006,9 +15550,10 @@
                         strip.innerHTML = `<span class="text-xs sm:text-sm text-zinc-300">No clues revealed yet.</span>`;
                     } else {
                         strip.innerHTML = state.clues.map(c => {
-                            const unlocked = isClueUnlocked(c.key);
+                            const unlocked = isClueUnlocked(c);
                             const active = uiState.activeClueFilter === c.key;
                             const rPrefix = c.round ? `<span class="inline-block px-1.5 py-0.2 rounded bg-black/25 text-[10px] sm:text-xs font-extrabold tracking-wide mr-1 opacity-90">R${c.round}</span>` : '';
+                            const immBadge = c.unlockedImmediate ? `<span class="mr-1" aria-hidden="true">🔓</span>` : '';
                             return `
                                 <button type="button" data-clue-filter="${esc(c.key)}" ${unlocked ? '' : 'disabled'}
                                     class="clue-pop shrink-0 inline-flex items-center text-xs sm:text-sm font-bold px-3 py-1 rounded-full border-[1.5px] transition ${
@@ -15016,9 +15561,11 @@
                                             ? 'bg-zinc-900/75 border-white/15 text-zinc-400 cursor-not-allowed'
                                             : active
                                                 ? 'bg-amber-400 text-zinc-950 border-amber-200 shadow-[0_0_14px_rgba(251,191,36,0.45)]'
-                                                : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-400/40'
+                                                : c.unlockedImmediate
+                                                    ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 border-emerald-400/50'
+                                                    : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-400/40'
                                     }">
-                                    ${rPrefix}${esc(c.label)}
+                                    ${rPrefix}${immBadge}${esc(c.label)}
                                 </button>
                             `;
                         }).join('');
@@ -16159,7 +16706,7 @@
                         widgetEl.classList.add('sm:bottom-24');
                         widgetEl.classList.remove('sm:bottom-5');
                     }
-                } else if (phase === 'detective_inspect' || phase === 'morning_eliminated' || phase === 'morning_death_scan' || phase === 'morning_saved' || phase === 'morning_weapon_clue' || phase === 'morning_trait_clue') {
+                } else if (phase === 'detective_inspect' || phase === 'morning_eliminated' || phase === 'morning_death_scan' || phase === 'morning_saved' || phase === 'morning_weapon_clue' || phase === 'morning_trait_clue' || phase === 'morning_citizen_reward') {
                     updateRevealContinueBar(phase, remSec);
                 }
             }
@@ -16173,7 +16720,7 @@
                 const widgetEl = $('narrator-host-widget');
                 if (widgetEl && serverView) {
                     const demoBarVisible = !$('demo-control-bar')?.classList.contains('hidden');
-                    const lift = demoBarVisible || ['morning_eliminated', 'morning_death_scan', 'morning_saved', 'morning_weapon_clue', 'morning_trait_clue', 'detective_inspect'].includes(phase);
+                    const lift = demoBarVisible || ['morning_eliminated', 'morning_death_scan', 'morning_saved', 'morning_weapon_clue', 'morning_trait_clue', 'morning_citizen_reward', 'detective_inspect'].includes(phase);
                     widgetEl.classList.toggle('sm:bottom-24', lift);
                     widgetEl.classList.toggle('sm:bottom-5', !lift);
                 }
@@ -17147,6 +17694,42 @@
                         SoundEngine.playSfxDelayed('clue', 1120);
                         NarratorEngine.speakDelayed(`Ayoo right after the Medic rescue, a witness spotted a real clue! Look out for ${wClue.label}!`, 1680, () => lastRenderedPhaseKey === phaseKey);
                         showPhaseOverlay(renderPublicCharacteristicRevealScene(wClue), 'scene-hold-anim', 15000, true);
+                    }
+                    updateRevealContinueBar(phase);
+                    return;
+                }
+
+                if (phase === 'morning_citizen_reward') {
+                    if (isNewPhase && state?.morningReveal?.citizenReward) {
+                        lastMorningHadEvent = true;
+                        if (isBcPhone) {
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Citizen Vault', 'Look at the Broadcast Screen!', 'The Citizens cracked the night puzzle — watch the morning vault reward reveal on TV!', '🔓'), 'scene-hold-anim');
+                            updateRevealContinueBar(phase);
+                            return;
+                        }
+                        const reward = state.morningReveal.citizenReward;
+                        if (reward.type === 'revive') {
+                            SoundEngine.playSfx('saved');
+                            SoundEngine.playSfxDelayed('clue', 2800);
+                            const leakMsg = reward.traitClue
+                                ? ` And it exposed an alive Gunda trait: ${reward.traitClue.label}!`
+                                : '';
+                            NarratorEngine.speakDelayed(
+                                `NO WAY! All Citizens cracked the night puzzle and brought ${reward.playerName} back from the dead!${leakMsg}`,
+                                1500,
+                                () => lastRenderedPhaseKey === phaseKey
+                            );
+                            showPhaseOverlay(renderCitizenResurrectionScene(reward), 'scene-hold-anim', 14500, true);
+                        } else {
+                            SoundEngine.playSfx('inspect_scan');
+                            SoundEngine.playSfxDelayed('clue', 1120);
+                            NarratorEngine.speakDelayed(
+                                `Citizens cracked the night vault and shattered every player's ${reward.itemLabel}! ${reward.reveals} are now exposed!`,
+                                1300,
+                                () => lastRenderedPhaseKey === phaseKey
+                            );
+                            showPhaseOverlay(renderCitizenDisguiseRewardScene(reward), 'scene-hold-anim', 14500, true);
+                        }
                     }
                     updateRevealContinueBar(phase);
                     return;
@@ -19796,6 +20379,59 @@
             $('btn-gunda-skip-swap')?.addEventListener('click', () => {
                 if (!state?.night) return;
                 wsSend({ type: 'gunda_powerup_done' });
+            });
+
+            $('citizen-night-lab')?.addEventListener('click', (e) => {
+                const digitBtn = e.target.closest('[data-cb-digit]');
+                if (digitBtn && state?.citizenNight && !state.citizenNight.myPuzzle?.solved) {
+                    const digit = digitBtn.getAttribute('data-cb-digit') || '';
+                    if ((uiState.citizenCodeDraft || '').length < 4 && /^[1-6]$/.test(digit)) {
+                        SoundEngine.playSfx('select');
+                        uiState.citizenCodeDraft = (uiState.citizenCodeDraft || '') + digit;
+                        renderCitizenNightLab(state.citizenNight);
+                    }
+                    return;
+                }
+                const cbAct = e.target.closest('[data-cb-action]');
+                if (cbAct && state?.citizenNight) {
+                    const act = cbAct.getAttribute('data-cb-action');
+                    if (act === 'back') {
+                        if (uiState.citizenCodeDraft) {
+                            SoundEngine.playSfx('select');
+                            uiState.citizenCodeDraft = uiState.citizenCodeDraft.slice(0, -1);
+                            renderCitizenNightLab(state.citizenNight);
+                        }
+                    } else if (act === 'submit' && (uiState.citizenCodeDraft || '').length === 4) {
+                        const code = String(uiState.citizenCodeDraft || '');
+                        uiState.citizenCodeDraft = '';
+                        SoundEngine.playSfx('lock');
+                        wsSend({ type: 'citizen_puzzle_action', action: 'guess', code });
+                    }
+                    return;
+                }
+                const fuseTile = e.target.closest('[data-fuse-rot-idx]');
+                if (fuseTile && state?.citizenNight) {
+                    const idx = Number(fuseTile.getAttribute('data-fuse-rot-idx'));
+                    if (Number.isInteger(idx) && idx >= 0 && idx < 9) {
+                        SoundEngine.playSfx('select');
+                        wsSend({ type: 'citizen_puzzle_action', action: 'rotate', index: idx });
+                    }
+                    return;
+                }
+                const fuseAct = e.target.closest('[data-fuse-action]');
+                if (fuseAct && fuseAct.getAttribute('data-fuse-action') === 'reset') {
+                    SoundEngine.playSfx('select');
+                    wsSend({ type: 'citizen_puzzle_action', action: 'reset' });
+                    return;
+                }
+                const rewardBtn = e.target.closest('[data-citizen-reward]');
+                if (rewardBtn && state?.citizenNight?.allSolved) {
+                    const choice = rewardBtn.getAttribute('data-citizen-reward');
+                    if (choice) {
+                        SoundEngine.playSfx('lock');
+                        wsSend({ type: 'citizen_reward_vote', choice });
+                    }
+                }
             });
 
             $('clue-strip')?.addEventListener('click', (e) => {

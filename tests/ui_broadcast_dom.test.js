@@ -200,7 +200,10 @@ async function run(capturedSnapshots) {
     // 7. Verify Host-Only secret Gunda picker privacy & reversible Desi/Classic avatar rendering
     assertHostPickAndReversibleAvatars(capturedSnapshots.get('gunda:discussion'));
 
-    return { tvRenderedPhases, phoneRenderedChecks, readyRegressionChecked: true, shapeshiftToggleChecked: true, hostPickAndDesiAvatarsChecked: true };
+    // 8. Verify Citizen Night Puzzles (Codebreaker + Fusebox), Reward Vote, Resurrection & Unlocked Clue Chip
+    assertCitizenPuzzleAndResurrectionDom(capturedSnapshots.get('gunda:discussion'));
+
+    return { tvRenderedPhases, phoneRenderedChecks, readyRegressionChecked: true, shapeshiftToggleChecked: true, hostPickAndDesiAvatarsChecked: true, citizenPuzzleDomChecked: true };
 }
 
 function assertHostPickAndReversibleAvatars(discSnap) {
@@ -305,6 +308,168 @@ function assertGundaShapeshiftExpandableCard(gundaNightSnap) {
         h.$('btn-gunda-open-shapeshift').click();
         assert.strictEqual(h.$('gunda-shapeshift-workspace').classList.contains('hidden'), false, 'Clicking Shapeshift must reveal characteristics editor');
         assert.ok((h.$('gunda-trait-options').innerHTML || '').length > 20, 'Shapeshift trait options must render after expanding');
+    } finally {
+        h.destroy();
+    }
+}
+
+function assertCitizenPuzzleAndResurrectionDom(discSnap) {
+    const h = createIndexDomHarness({ urlSearch: '?simEmbed=1&simMute=1' });
+    try {
+        const players = (discSnap?.match?.players || [
+            { id: 'c1', name: 'CitizenOne', alive: true, role: 'citizen', isMe: true, avatar: { shirt: '#2563eb', pants: '#18181b', hairColor: '#18181b', eyeColor: '#92400e', beard: 'none' } },
+            { id: 'd1', name: 'DeadOne', alive: false, role: 'detective', isMe: false, avatar: { shirt: '#e11d48', pants: '#18181b', hairColor: '#713f12', eyeColor: '#3b82f6', beard: 'full' } },
+            { id: 'd2', name: 'DeadTwo', alive: false, role: 'medic', isMe: false, avatar: { shirt: '#059669', pants: '#18181b', hairColor: '#18181b', eyeColor: '#22c55e', beard: 'none' } }
+        ]).map((p, idx) => idx === 0 ? { ...p, alive: true, role: 'citizen', isMe: true } : p);
+
+        const me = players[0];
+        const baseMatch = {
+            round: 1,
+            players,
+            me,
+            coverings: { hat: true, sunglasses: true, mask: true },
+            abilities: { citizenPuzzle: true, citizen: { enabled: true } },
+            clues: [{ key: 'hair:auburn', label: 'Vault: Auburn Hair', round: 2, unlockedImmediate: true }],
+            night: null,
+            readyPlayerIds: [],
+            itemVote: {},
+            discussion: {},
+            citizenNight: {
+                puzzleType: 'codebreaker',
+                allSolved: false,
+                allVoted: false,
+                solvedCount: 1,
+                totalCitizens: 3,
+                votedCount: 0,
+                myVote: null,
+                remainingCoverings: ['hat', 'sunglasses', 'mask'],
+                deadPlayers: [{ id: 'd1', name: 'DeadOne', avatarEmoji: '🦊' }],
+                canRevive: false,
+                myPuzzle: {
+                    type: 'codebreaker',
+                    guesses: [{ code: '1234', marks: ['green', 'grey', 'amber', 'grey'] }],
+                    maxAttempts: 5,
+                    solved: false,
+                    lastResetNotice: '',
+                    solvedCode: null
+                }
+            }
+        };
+
+        // 1. Codebreaker Night UI + 1..6 Keypad draft
+        h.applyStateView({
+            roomCode: 'CITZ01',
+            isHost: false,
+            isBroadcastDisplay: false,
+            status: 'active',
+            phase: 'night_actions',
+            round: 1,
+            serverNow: Date.now(),
+            phaseStartedAt: Date.now(),
+            phaseEndsAt: Date.now() + 60000,
+            match: baseMatch
+        });
+
+        assert.strictEqual(h.$('citizen-night-lab').classList.contains('hidden'), false, 'Citizen must see #citizen-night-lab');
+        assert.ok(h.$('citizen-night-lab').innerHTML.includes('Vault Codebreaker'), 'R1 Codebreaker header missing');
+        assert.ok(h.$('citizen-night-lab').innerHTML.includes('1/3 Solved'), 'Solved count badge missing');
+
+        // Tap 4 digits via delegated click listener
+        const labEl = h.$('citizen-night-lab');
+        ['1', '4', '2', '6'].forEach(d => {
+            const btn = labEl.querySelectorAll(`[data-cb-digit="${d}"]`)[0];
+            assert.ok(btn, `Digit button ${d} missing`);
+            labEl.dispatchEvent({ type: 'click', target: { closest: sel => sel === '[data-cb-digit]' ? btn : null } });
+        });
+        assert.ok(labEl.innerHTML.includes('Try Code (4/4)'), 'Draft code counter must update to 4/4');
+
+        // 2. Round 2 Fusebox + Unlocked Reward Vote (canRevive: true at 2 dead players)
+        h.applyStateView({
+            roomCode: 'CITZ01',
+            isHost: false,
+            isBroadcastDisplay: false,
+            status: 'active',
+            phase: 'night_actions',
+            round: 2,
+            serverNow: Date.now(),
+            phaseStartedAt: Date.now(),
+            phaseEndsAt: Date.now() + 60000,
+            match: {
+                ...baseMatch,
+                round: 2,
+                citizenNight: {
+                    puzzleType: 'fusebox',
+                    allSolved: true,
+                    allVoted: false,
+                    solvedCount: 3,
+                    totalCitizens: 3,
+                    votedCount: 1,
+                    myVote: 'revive:d1',
+                    remainingCoverings: ['sunglasses', 'mask'],
+                    deadPlayers: [
+                        { id: 'd1', name: 'DeadOne', avatarEmoji: '🦊' },
+                        { id: 'd2', name: 'DeadTwo', avatarEmoji: '🐼' }
+                    ],
+                    canRevive: true,
+                    myPuzzle: {
+                        type: 'fusebox',
+                        cells: Array.from({ length: 9 }, (_, i) => ({ index: i, shape: i % 2 === 0 ? 'L' : 'I', rot: 0 })),
+                        litIndices: [0, 1, 2, 5, 8],
+                        solved: true
+                    }
+                }
+            }
+        });
+        assert.ok(labEl.innerHTML.includes('Cabin Fusebox'), 'R2 Fusebox header missing');
+        assert.ok(labEl.innerHTML.includes('VAULT ENERGIZED!'), 'Solved fusebox state missing');
+        assert.strictEqual(labEl.querySelectorAll('[data-fuse-rot-idx]').length, 9, 'Fusebox must render 3x3 = 9 tiles');
+        assert.ok(labEl.querySelectorAll('[data-citizen-reward="revive:d1"]').length === 1, 'Revive vote button must unlock when 2+ dead');
+
+        // 3. Morning Resurrection Scene (morning_citizen_reward)
+        h.applyStateView({
+            roomCode: 'CITZ01',
+            isHost: false,
+            isBroadcastDisplay: false,
+            status: 'active',
+            phase: 'morning_citizen_reward',
+            round: 2,
+            serverNow: Date.now(),
+            phaseStartedAt: Date.now(),
+            phaseEndsAt: Date.now() + 14500,
+            match: {
+                ...baseMatch,
+                round: 2,
+                morningReveal: {
+                    citizenReward: {
+                        type: 'revive',
+                        playerId: 'd1',
+                        playerName: 'DeadOne',
+                        avatar: { shirt: '#e11d48', pants: '#18181b', hairColor: '#713f12', eyeColor: '#3b82f6', beard: 'full' },
+                        traitClue: { key: 'hair:auburn', label: 'Auburn Hair' }
+                    }
+                }
+            }
+        });
+        const ovHtml = h.$('night-ended-content').innerHTML;
+        assert.ok(ovHtml.includes('res-camera-stage') && ovHtml.includes('REBORN!!'), 'Resurrection overlay must render suspenseful stage & REBORN banner');
+        assert.ok(ovHtml.includes('DeadOne Returned to Life') && ovHtml.includes('Auburn Hair'), 'Resurrection overlay must display revived player & leaked Gunda trait');
+
+        // 4. Discussion #clue-strip immediately unlocks vault-leaked trait even with hats still ON
+        h.applyStateView({
+            roomCode: 'CITZ01',
+            isHost: false,
+            isBroadcastDisplay: false,
+            status: 'active',
+            phase: 'discussion',
+            round: 2,
+            serverNow: Date.now(),
+            phaseStartedAt: Date.now(),
+            phaseEndsAt: Date.now() + 180000,
+            match: { ...baseMatch, round: 2 }
+        });
+        const clueBtns = h.$('clue-strip').querySelectorAll('[data-clue-filter="hair:auburn"]');
+        assert.strictEqual(clueBtns.length, 1, 'Vault clue chip must render in discussion');
+        assert.strictEqual(clueBtns[0].disabled, false, 'Vault leaked trait clue must be immediately unlocked even while hats are on');
     } finally {
         h.destroy();
     }

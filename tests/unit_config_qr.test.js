@@ -80,6 +80,8 @@ function assertConfigBounds() {
     const smallAbs = serverMod.computeRecommendedAbilities({ totalPlayers: 5, gundaCount: 1, detectiveCount: 1, medicCount: 1 });
     const largeAbs = serverMod.computeRecommendedAbilities({ totalPlayers: 20, gundaCount: 5, detectiveCount: 3, medicCount: 3 });
     assert.strictEqual(typeof smallAbs.shapeshift, 'boolean');
+    assert.strictEqual(smallAbs.citizenPuzzle, true, 'At least 1 Citizen should enable citizenPuzzle by default');
+    assert.ok(serverMod.ABILITY_KEYS.includes('citizenPuzzle'), 'ABILITY_KEYS must include citizenPuzzle');
     assert.strictEqual(largeAbs.doubleStrike, true, '20p with multiple Gundas should recommend doubleStrike');
     assert.strictEqual(largeAbs.medicGodMode, true);
 
@@ -191,12 +193,34 @@ function assertNightStoryCatalog() {
     }
 }
 
+function assertCitizenPuzzleLogic() {
+    const cb = serverMod.createCitizenCodebreakerPuzzle();
+    assert.strictEqual(cb.type, 'codebreaker');
+    assert.strictEqual(typeof cb.secret, 'string');
+    assert.strictEqual(cb.secret.length, 4);
+    assert.strictEqual(cb.solved, false);
+    const exactEval = serverMod.evaluateCodebreakerGuess(cb.secret, cb.secret);
+    assert.deepStrictEqual(exactEval, { code: cb.secret, marks: ['green', 'green', 'green', 'green'] });
+
+    const mixEval = serverMod.evaluateCodebreakerGuess('1234', '1356');
+    assert.deepStrictEqual(mixEval, { code: '1356', marks: ['green', 'amber', 'gray', 'gray'] });
+
+    const fb = serverMod.createCitizenFuseboxPuzzle();
+    assert.strictEqual(fb.type, 'fusebox');
+    assert.strictEqual(fb.cells.length, 9);
+    assert.strictEqual(fb.solved, false, 'Initial Fusebox board must not already be solved');
+    const flow0 = serverMod.checkFuseboxFlow(fb.cells);
+    assert.strictEqual(flow0.solved, false);
+    assert.ok(Array.isArray(flow0.litIndices));
+}
+
 async function run() {
     assertConfigBounds();
     assertValidationAcrossPlayerCounts();
     assert20PlayerAssetsAndQr();
     assertNightStoryCatalog();
-    return { checks: 4 };
+    assertCitizenPuzzleLogic();
+    return { checks: 5 };
 }
 
 module.exports = { run };

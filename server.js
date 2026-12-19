@@ -56,6 +56,11 @@ const BEARDS = [
     { key: 'none', label: 'No Beard' }
 ];
 const COVERING_KEYS = ['hat', 'sunglasses', 'mask'];
+const COVERING_META = {
+    hat: { label: 'Hats', reveals: 'Hair Color / Baldness' },
+    sunglasses: { label: 'Sunglasses', reveals: 'Eye Color' },
+    mask: { label: 'Mouth Masks', reveals: 'Beard / No Beard' }
+};
 const MAX_ROOM_PLAYERS = 20;
 const MAX_ROLE_COUNT = 6;
 const PLAYER_AVATAR_ICONS = ['🦊', '🐼', '🦁', '🐯', '🐸', '🐙', '🦄', '🐢', '🦉', '🐳', '🐨', '🐝', '🦋', '🐧', '🦥', '🦔', '🐬', '🦩', '🦝', '🦚', '🦜', '🐘'];
@@ -152,6 +157,7 @@ const ABILITY_KEYS = [
     'doubleStrike',
     'medicGodMode',
     'citizenDoubleVote',
+    'citizenPuzzle',
     'factionChat'
 ];
 
@@ -168,6 +174,7 @@ function computeRecommendedAbilities({ totalPlayers, gundaCount, detectiveCount,
         doubleStrike: g >= 2 && t >= 8,
         medicGodMode: m >= 1 && g >= 2,
         citizenDoubleVote: c >= 2,
+        citizenPuzzle: c >= 1,
         factionChat: g >= 2 || d >= 2 || m >= 2
     };
 }
@@ -816,6 +823,44 @@ function buildSanitizedView(room, viewerId) {
                     myUsedDoubleVote: !!(viewer && viewer.usedDoubleVote)
                 }
             },
+            citizenNight: (() => {
+                if (!viewer || !viewer.alive || viewer.role !== 'citizen' || room.phase !== 'night_actions') return null;
+                if (!isAbilityEnabled(room.config, 'citizenPuzzle') || !match.citizenNight) return null;
+                const cn = match.citizenNight;
+                const puz = cn.puzzles?.[viewer.id];
+                if (!puz) return null;
+                const targets = getCitizenPuzzleTargetPlayers(room);
+                const deadList = match.players
+                    .filter(p => !p.alive)
+                    .map(p => ({ id: p.id, name: p.name, avatarEmoji: p.avatarEmoji || '🦊' }));
+                return {
+                    puzzleType: cn.puzzleType,
+                    allSolved: !!cn.allSolved,
+                    allVoted: !!cn.allVoted,
+                    solvedCount: targets.filter(t => Boolean(cn.puzzles[t.id]?.solved)).length,
+                    totalCitizens: targets.length,
+                    votedCount: targets.filter(t => Boolean(cn.votes[t.id])).length,
+                    myVote: cn.votes[viewer.id] || null,
+                    remainingCoverings: getRemainingCoverings(match.coverings),
+                    deadPlayers: deadList,
+                    canRevive: deadList.length >= 2,
+                    myPuzzle: puz.type === 'codebreaker'
+                        ? {
+                            type: 'codebreaker',
+                            guesses: puz.guesses || [],
+                            maxAttempts: puz.maxAttempts || 5,
+                            solved: !!puz.solved,
+                            lastResetNotice: puz.lastResetNotice || '',
+                            solvedCode: puz.solved ? puz.secret : null
+                        }
+                        : {
+                            type: 'fusebox',
+                            cells: puz.cells || [],
+                            litIndices: puz.litIndices || [],
+                            solved: !!puz.solved
+                        }
+                };
+            })(),
             players: sanitizedPlayers,
             night: myFactionNight,
             readyPlayerIds: Object.keys(match.readyMap || {}).filter(id => Boolean(match.readyMap[id])),
@@ -1103,6 +1148,10 @@ function runBotTurn(room) {
         return;
     }
     if (room.phase === 'morning_trait_clue' && aliveConnectedHumans.length === 0) {
+        advanceAfterMorningClues(room);
+        return;
+    }
+    if (room.phase === 'morning_citizen_reward' && aliveConnectedHumans.length === 0) {
         enterDiscussionPhase(room);
         return;
     }
@@ -1598,6 +1647,216 @@ function enterCoverUpPhase(room) {
     broadcastRoom(room);
 }
 
+const FUSEBOX_PIPE_OPEN_SIDES = {
+    I: [
+        ['N', 'S'],
+        ['E', 'W'],
+        ['N', 'S'],
+        ['E', 'W']
+    ],
+    L: [
+        ['N', 'E'],
+        ['E', 'S'],
+        ['S', 'W'],
+        ['W', 'N']
+    ],
+    T: [
+        ['N', 'E', 'S'],
+        ['E', 'S', 'W'],
+        ['S', 'W', 'N'],
+        ['W', 'N', 'E']
+    ]
+};
+
+const FUSEBOX_PATHS_3X3 = [
+    [0, 1, 2, 5, 8],
+    [0, 3, 6, 7, 8],
+    [0, 1, 4, 7, 8],
+    [0, 1, 4, 5, 8],
+    [0, 3, 4, 7, 8],
+    [0, 3, 4, 5, 8]
+];
+
+function getCellDir(fromIdx, toIdx) {
+    const r1 = Math.floor(fromIdx / 3), c1 = fromIdx % 3;
+    const r2 = Math.floor(toIdx / 3), c2 = toIdx % 3;
+    if (r2 === r1 - 1 && c2 === c1) return 'N';
+    if (r2 === r1 + 1 && c2 === c1) return 'S';
+    if (r2 === r1 && c2 === c1 + 1) return 'E';
+    if (r2 === r1 && c2 === c1 - 1) return 'W';
+    return null;
+}
+
+function findPipeShapeAndRot(neededDirs) {
+    const needSet = new Set(neededDirs);
+    const tryShapes = neededDirs.length === 2 ? ['I', 'L', 'T'] : ['T', 'L', 'I'];
+    for (const shape of tryShapes) {
+        for (let rot = 0; rot < 4; rot++) {
+            const sides = FUSEBOX_PIPE_OPEN_SIDES[shape][rot];
+            if (sides.length >= needSet.size && [...needSet].every(d => sides.includes(d))) {
+                return { shape, rot };
+            }
+        }
+    }
+    return { shape: 'T', rot: 0 };
+}
+
+function checkFuseboxFlow(cells) {
+    const getSides = (idx) => {
+        const c = cells[idx];
+        if (!c) return [];
+        const tbl = FUSEBOX_PIPE_OPEN_SIDES[c.shape] || FUSEBOX_PIPE_OPEN_SIDES.I;
+        return tbl[((c.rot % 4) + 4) % 4];
+    };
+    const lit = new Set();
+    if (getSides(0).includes('N')) {
+        const queue = [0];
+        lit.add(0);
+        while (queue.length) {
+            const cur = queue.shift();
+            const r = Math.floor(cur / 3), col = cur % 3;
+            const curSides = getSides(cur);
+            const neighbors = [
+                { dir: 'N', opp: 'S', nr: r - 1, nc: col },
+                { dir: 'S', opp: 'N', nr: r + 1, nc: col },
+                { dir: 'E', opp: 'W', nr: r, nc: col + 1 },
+                { dir: 'W', opp: 'E', nr: r, nc: col - 1 }
+            ];
+            for (const nb of neighbors) {
+                if (nb.nr < 0 || nb.nr >= 3 || nb.nc < 0 || nb.nc >= 3) continue;
+                if (!curSides.includes(nb.dir)) continue;
+                const nIdx = nb.nr * 3 + nb.nc;
+                if (lit.has(nIdx)) continue;
+                if (getSides(nIdx).includes(nb.opp)) {
+                    lit.add(nIdx);
+                    queue.push(nIdx);
+                }
+            }
+        }
+    }
+    const litIndices = Array.from(lit);
+    const solved = lit.has(8) && getSides(8).includes('S');
+    return { litIndices, solved };
+}
+
+function createCitizenCodebreakerPuzzle() {
+    const digits = shuffle(['1', '2', '3', '4', '5', '6']).slice(0, 4).join('');
+    return {
+        type: 'codebreaker',
+        secret: digits,
+        guesses: [],
+        maxAttempts: 5,
+        solved: false,
+        resets: 0,
+        lastResetNotice: ''
+    };
+}
+
+function evaluateCodebreakerGuess(secret, codeStr) {
+    const marks = ['gray', 'gray', 'gray', 'gray'];
+    const rem = {};
+    for (let i = 0; i < 4; i++) {
+        if (codeStr[i] === secret[i]) {
+            marks[i] = 'green';
+        } else {
+            rem[secret[i]] = (rem[secret[i]] || 0) + 1;
+        }
+    }
+    for (let i = 0; i < 4; i++) {
+        if (marks[i] === 'green') continue;
+        if ((rem[codeStr[i]] || 0) > 0) {
+            marks[i] = 'amber';
+            rem[codeStr[i]] -= 1;
+        }
+    }
+    return { code: codeStr, marks };
+}
+
+function createCitizenFuseboxPuzzle() {
+    const pathCells = pickRandom(FUSEBOX_PATHS_3X3) || FUSEBOX_PATHS_3X3[0];
+    const pathSet = new Set(pathCells);
+    const solvedCells = Array.from({ length: 9 }, (_, i) => {
+        const pos = pathCells.indexOf(i);
+        if (pos === -1) {
+            const shape = pickRandom(['I', 'L', 'T']);
+            return { index: i, shape, rot: crypto.randomInt(4) };
+        }
+        const need = [];
+        need.push(pos === 0 ? 'N' : getCellDir(i, pathCells[pos - 1]));
+        need.push(pos === pathCells.length - 1 ? 'S' : getCellDir(i, pathCells[pos + 1]));
+        const { shape, rot } = findPipeShapeAndRot(need);
+        return { index: i, shape, rot };
+    });
+
+    let cells = solvedCells.map(c => ({ ...c }));
+    for (let attempt = 0; attempt < 25; attempt++) {
+        cells = solvedCells.map(c => {
+            if (pathSet.has(c.index)) {
+                const offset = c.shape === 'I' ? 1 : (1 + crypto.randomInt(3));
+                return { ...c, rot: (c.rot + offset) % 4 };
+            }
+            return { ...c, rot: (c.rot + crypto.randomInt(4)) % 4 };
+        });
+        if (!checkFuseboxFlow(cells).solved) break;
+    }
+    if (checkFuseboxFlow(cells).solved) {
+        cells[0].rot = (cells[0].rot + 1) % 4;
+    }
+    const flow = checkFuseboxFlow(cells);
+    return {
+        type: 'fusebox',
+        cells,
+        initialRots: cells.map(c => c.rot),
+        litIndices: flow.litIndices,
+        solved: flow.solved
+    };
+}
+
+function getCitizenPuzzleTargetPlayers(room) {
+    if (!room?.match) return [];
+    const aliveHumanCitizens = room.match.players.filter(p => p.alive && p.role === 'citizen' && !p.isBot);
+    if (!aliveHumanCitizens.length) return [];
+    const connected = aliveHumanCitizens.filter(p => isPlayerConnected(room.roomCode, p.id));
+    return connected.length ? connected : aliveHumanCitizens;
+}
+
+function updateCitizenCompletionFlags(room) {
+    const match = room?.match;
+    if (!match || !match.citizenNight) return;
+    const cn = match.citizenNight;
+    const targets = getCitizenPuzzleTargetPlayers(room);
+    if (!targets.length) {
+        cn.allSolved = false;
+        cn.allVoted = false;
+        return;
+    }
+    cn.allSolved = targets.every(t => Boolean(cn.puzzles[t.id]?.solved));
+    cn.allVoted = cn.allSolved && targets.every(t => Boolean(cn.votes[t.id]));
+}
+
+function initCitizenNightState(room) {
+    const match = room?.match;
+    if (!match) return;
+    const puzzleType = (room.round % 2 === 1) ? 'codebreaker' : 'fusebox';
+    const puzzles = {};
+    if (isAbilityEnabled(room.config, 'citizenPuzzle')) {
+        match.players.filter(p => p.alive && p.role === 'citizen').forEach(c => {
+            puzzles[c.id] = puzzleType === 'codebreaker'
+                ? createCitizenCodebreakerPuzzle()
+                : createCitizenFuseboxPuzzle();
+        });
+    }
+    match.citizenNight = {
+        puzzleType,
+        puzzles,
+        votes: {},
+        allSolved: false,
+        allVoted: false,
+        anyEngaged: false,
+        resolvedReward: null
+    };
+}
+
 function enterNightfallPhase(room) {
     if (!room || !room.match) return;
     room.phase = 'nightfall';
@@ -1615,6 +1874,7 @@ function enterNightfallPhase(room) {
     match.detectiveLatestInspection = null;
     match.itemVotes = {};
     match.readyMap = {};
+    initCitizenNightState(room);
 
     const needItemVote = match.itemVoteCountdown <= 0 &&
         getRemainingCoverings(match.coverings).length > 0 &&
@@ -1711,11 +1971,20 @@ function checkNightFactionsComplete(room) {
     const allUnanimous = activeRoles.every(role => role === 'gunda' ? isGundaUnanimous : Boolean(match.nightResolvedTargets[role]));
     if (!allUnanimous) return;
 
-    // Pause up to 25s if any alive Gunda still has Shapeshift / Jammer / Reverse Scan available this night
+    // Pause up to 25s if any alive Gunda still has Shapeshift / Jammer / Reverse Scan available this night,
+    // OR if live Citizens are actively completing their night puzzle/reward vote.
     const pendingSwapGundas = match.players.filter(
         p => p.alive && p.role === 'gunda' && hasUnusedNightGundaOption(match, p, room.round, room.config) && !match.gundaSwapDecided[p.id]
     );
-    if (pendingSwapGundas.length === 0) {
+    const citizenTargets = isAbilityEnabled(room.config, 'citizenPuzzle') ? getCitizenPuzzleTargetPlayers(room) : [];
+    const cn = match.citizenNight;
+    const citizensPending = Boolean(
+        cn &&
+        citizenTargets.length > 0 &&
+        !cn.allVoted &&
+        (activeTimerScale === 1 || cn.anyEngaged)
+    );
+    if (pendingSwapGundas.length === 0 && !citizensPending) {
         resolveNightActions(room);
     } else if (!room.match._swapGraceScheduled) {
         room.match._swapGraceScheduled = true;
@@ -2017,8 +2286,89 @@ function resolveNightActions(room) {
         match.morningIcon = '🌙';
         baseMorningText = `Quiet night — everyone survived.`;
     }
+    // Resolve Citizen Night Puzzle Reward (if ALL Citizens solved & cast reward votes)
+    let citizenReward = null;
+    const cn = match.citizenNight;
+    if (cn && cn.allSolved) {
+        const validChoices = [];
+        const voteEntries = Object.values(cn.votes || {}).filter(Boolean);
+        if (voteEntries.length > 0) {
+            const tally = {};
+            voteEntries.forEach(c => {
+                tally[c] = (tally[c] || 0) + 1;
+            });
+            let bestCount = -1;
+            Object.entries(tally).forEach(([c, cnt]) => {
+                if (cnt > bestCount) {
+                    bestCount = cnt;
+                    validChoices.length = 0;
+                    validChoices.push(c);
+                } else if (cnt === bestCount) {
+                    validChoices.push(c);
+                }
+            });
+            const winningChoice = validChoices.length ? pickRandom(validChoices) : null;
+            if (winningChoice && winningChoice.startsWith('disguise:')) {
+                const reqKey = winningChoice.slice('disguise:'.length);
+                const remKeys = getRemainingCoverings(match.coverings);
+                const pickedKey = remKeys.includes(reqKey) ? reqKey : (remKeys[0] || null);
+                if (pickedKey && match.coverings[pickedKey]) {
+                    match.coverings[pickedKey] = false;
+                    const meta = COVERING_META[pickedKey] || { label: pickedKey, reveals: '' };
+                    citizenReward = {
+                        type: 'disguise',
+                        itemKey: pickedKey,
+                        itemLabel: meta.label,
+                        reveals: meta.reveals
+                    };
+                }
+            } else if (winningChoice && winningChoice.startsWith('revive:')) {
+                const deadTargetId = winningChoice.slice('revive:'.length);
+                const deadBefore = match.players.filter(p => !p.alive);
+                const revivedPlayer = deadTargetId ? deadBefore.find(p => p.id === deadTargetId) : null;
+                if (revivedPlayer && deadBefore.length >= 2) {
+                    revivedPlayer.alive = true;
+                    const aliveGundas = match.players.filter(g => g.alive && g.role === 'gunda');
+                    const hiddenCoverTrait = (t) => (
+                        ((t.key === 'bald' || t.key.startsWith('hair:')) && match.coverings.hat) ||
+                        (t.key.startsWith('eye:') && match.coverings.sunglasses) ||
+                        (t.key.startsWith('beard:') && match.coverings.mask)
+                    );
+                    const allUnrevealedGunda = aliveGundas
+                        .flatMap(g => g.traits || [])
+                        .filter(t => !match.clues.some(c => c.key === t.key));
+                    const prioritized = allUnrevealedGunda.filter(hiddenCoverTrait);
+                    const pickedTrait = pickRandom(prioritized.length ? prioritized : allUnrevealedGunda);
+                    if (pickedTrait && !match.clues.some(c => c.key === pickedTrait.key)) {
+                        match.clues.push({
+                            key: pickedTrait.key,
+                            label: `Vault: ${pickedTrait.label}`,
+                            round: room.round,
+                            unlockedImmediate: true
+                        });
+                    }
+                    citizenReward = {
+                        type: 'revive',
+                        playerId: revivedPlayer.id,
+                        playerName: revivedPlayer.name,
+                        avatarEmoji: revivedPlayer.avatarEmoji || '🦊',
+                        avatar: revivedPlayer.avatar,
+                        weapon: revivedPlayer.weapon,
+                        traitClue: pickedTrait ? { key: pickedTrait.key, label: pickedTrait.label } : null
+                    };
+                }
+            }
+            if (cn) cn.resolvedReward = citizenReward;
+        }
+    }
+
     const godModeAlertText = (match.godModeActivated && match.godModeNoticeRound === room.round)
         ? ' ⚡ GOD MODE ACTIVATED! Medics have unmasked a Gunda!'
+        : '';
+    const citizenRewardAlert = citizenReward
+        ? (citizenReward.type === 'revive'
+            ? ` 🔓 Citizens revived ${citizenReward.playerName}${citizenReward.traitClue ? ` & leaked Gunda trait: ${citizenReward.traitClue.label}` : ''}!`
+            : ` 🔓 Citizens removed ${citizenReward.itemLabel} (${citizenReward.reveals} exposed)!`)
         : '';
     if (!match.roundKillSummaries) match.roundKillSummaries = {};
     match.roundKillSummaries[room.round] = {
@@ -2036,7 +2386,7 @@ function resolveNightActions(room) {
             ? ` Previous round (R${prevRound}): ${prevParts.join(', ')}.`
             : ` Previous round (R${prevRound}): No one killed.`;
     }
-    match.morningText = `${baseMorningText}${godModeAlertText}${prevRoundKillNote}`;
+    match.morningText = `${baseMorningText}${godModeAlertText}${citizenRewardAlert}${prevRoundKillNote}`;
 
     match.lastMorningEvents = {
         round: room.round,
@@ -2050,6 +2400,7 @@ function resolveNightActions(room) {
         godModeActivatedThisRound: !!(match.godModeActivated && match.godModeNoticeRound === room.round),
         leakedWeapon,
         witnessClue,
+        citizenReward,
         story: morningStory,
         deathAnim: morningStoryMeta.deathAnim || null,
         storyIdx: morningStoryMeta.storyIdx ?? -1,
@@ -2064,6 +2415,7 @@ function resolveNightActions(room) {
         savedId: match.lastMorningEvents.savedId,
         hasLeakedWeapon: !!leakedWeapon,
         hasWitnessClue: !!witnessClue,
+        hasCitizenReward: !!citizenReward,
         winOutcome
     };
 
@@ -2086,6 +2438,24 @@ function getMorningStoryMs(room) {
     return Math.max(12500, Math.min(22000, Math.round(storyTextLen * 72) + 3500));
 }
 
+function advanceAfterMorningClues(room) {
+    if (!room || !room.match) return;
+    const chain = room.match._revealChain || {};
+    if (chain.hasCitizenReward) {
+        enterMorningCitizenReward(room);
+    } else {
+        enterDiscussionPhase(room);
+    }
+}
+
+function enterMorningCitizenReward(room) {
+    if (!room || !room.match) return;
+    room.phase = 'morning_citizen_reward';
+    room.match.readyMap = {};
+    schedulePhaseTimer(room, 14500, enterDiscussionPhase);
+    broadcastRoom(room);
+}
+
 function completePostDeathScan(room) {
     if (!room || !room.match) return;
     const chain = room.match._revealChain || {};
@@ -2096,7 +2466,7 @@ function completePostDeathScan(room) {
     } else if (chain.hasWitnessClue) {
         enterMorningTraitClue(room);
     } else {
-        enterDiscussionPhase(room);
+        advanceAfterMorningClues(room);
     }
 }
 
@@ -2130,7 +2500,7 @@ function completeMorningOutcome(room) {
     } else if (chain.hasWitnessClue) {
         enterMorningTraitClue(room);
     } else {
-        enterDiscussionPhase(room);
+        advanceAfterMorningClues(room);
     }
 }
 
@@ -2165,7 +2535,7 @@ function advanceFromWeaponClue(room) {
     if (chain.hasWitnessClue) {
         enterMorningTraitClue(room);
     } else {
-        enterDiscussionPhase(room);
+        advanceAfterMorningClues(room);
     }
 }
 
@@ -2181,7 +2551,7 @@ function enterMorningTraitClue(room) {
     if (!room || !room.match) return;
     room.phase = 'morning_trait_clue';
     room.match.readyMap = {};
-    schedulePhaseTimer(room, 15000, enterDiscussionPhase);
+    schedulePhaseTimer(room, 15000, advanceAfterMorningClues);
     broadcastRoom(room);
 }
 
@@ -2596,6 +2966,82 @@ function handleWsAction(room, playerId, msg) {
         return;
     }
 
+    if (room.phase === 'night_actions' && type === 'citizen_puzzle_action') {
+        if (!player.alive || player.role !== 'citizen') return;
+        if (!isAbilityEnabled(room.config, 'citizenPuzzle') || !match.citizenNight) return;
+        const cn = match.citizenNight;
+        const puz = cn.puzzles?.[playerId];
+        if (!puz || puz.solved) return;
+        cn.anyEngaged = true;
+
+        if (puz.type === 'codebreaker' && msg.action === 'guess') {
+            const codeStr = String(msg.code || '').replace(/[^1-6]/g, '');
+            if (codeStr.length !== 4) return;
+            const res = evaluateCodebreakerGuess(puz.secret, codeStr);
+            puz.lastResetNotice = '';
+            puz.guesses.push(res);
+            if (res.marks.every(m => m === 'green')) {
+                puz.solved = true;
+            } else if (puz.guesses.length >= (puz.maxAttempts || 5)) {
+                const prevSecret = puz.secret;
+                const fresh = createCitizenCodebreakerPuzzle();
+                puz.secret = fresh.secret === prevSecret ? fresh.secret.split('').reverse().join('') : fresh.secret;
+                puz.guesses = [];
+                puz.resets = (puz.resets || 0) + 1;
+                puz.lastResetNotice = 'Out of tries — lock reset with a new 4-digit code!';
+            }
+            updateCitizenCompletionFlags(room);
+            broadcastRoom(room);
+            return;
+        }
+
+        if (puz.type === 'fusebox') {
+            if (msg.action === 'rotate') {
+                const idx = Number(msg.index);
+                if (!Number.isInteger(idx) || idx < 0 || idx >= 9 || !puz.cells[idx]) return;
+                puz.cells[idx].rot = (puz.cells[idx].rot + 1) % 4;
+            } else if (msg.action === 'reset' && Array.isArray(puz.initialRots)) {
+                puz.cells.forEach((c, idx) => {
+                    c.rot = puz.initialRots[idx] ?? 0;
+                });
+            } else {
+                return;
+            }
+            const flow = checkFuseboxFlow(puz.cells);
+            puz.litIndices = flow.litIndices;
+            puz.solved = flow.solved;
+            updateCitizenCompletionFlags(room);
+            broadcastRoom(room);
+            return;
+        }
+        return;
+    }
+
+    if (room.phase === 'night_actions' && type === 'citizen_reward_vote') {
+        if (!player.alive || player.role !== 'citizen') return;
+        if (!isAbilityEnabled(room.config, 'citizenPuzzle') || !match.citizenNight) return;
+        const cn = match.citizenNight;
+        if (!cn.allSolved) return;
+        const rawChoice = String(msg.choice || '');
+        if (rawChoice.startsWith('disguise:')) {
+            const key = rawChoice.slice('disguise:'.length);
+            if (!getRemainingCoverings(match.coverings).includes(key)) return;
+            cn.votes[playerId] = rawChoice;
+        } else if (rawChoice.startsWith('revive:')) {
+            const deadId = rawChoice.slice('revive:'.length);
+            const deadList = match.players.filter(p => !p.alive);
+            if (deadList.length < 2 || !deadList.some(d => d.id === deadId)) return;
+            cn.votes[playerId] = rawChoice;
+        } else {
+            return;
+        }
+        cn.anyEngaged = true;
+        updateCitizenCompletionFlags(room);
+        broadcastRoom(room);
+        checkNightFactionsComplete(room);
+        return;
+    }
+
     if (room.phase === 'night_actions' && type === 'cast_night_vote') {
         if (!player.alive || !['gunda', 'detective', 'medic'].includes(player.role)) return;
         const eligible = getEligibleNightTargets(match, player.role);
@@ -2899,6 +3345,20 @@ function handleWsAction(room, playerId, msg) {
         const connectedAlive = aliveList.filter(p => isPlayerConnected(room.roomCode, p.id));
         const checkList = connectedAlive.length ? connectedAlive : aliveList;
         if (checkList.every(p => match.readyMap[p.id])) {
+            advanceAfterMorningClues(room);
+        } else {
+            broadcastRoom(room);
+        }
+        return;
+    }
+
+    if (room.phase === 'morning_citizen_reward' && type === 'ready_reveal') {
+        if (!player.alive) return;
+        match.readyMap[playerId] = true;
+        const aliveList = match.players.filter(p => p.alive);
+        const connectedAlive = aliveList.filter(p => isPlayerConnected(room.roomCode, p.id));
+        const checkList = connectedAlive.length ? connectedAlive : aliveList;
+        if (checkList.every(p => match.readyMap[p.id])) {
             enterDiscussionPhase(room);
         } else {
             broadcastRoom(room);
@@ -2942,7 +3402,8 @@ function resumeRecoveredRoomTimers(room) {
     else if (phase === 'detective_inspect') schedulePhaseTimer(room, remainingMs, advanceFromDetectiveInspect);
     else if (phase === 'morning_death_scan') schedulePhaseTimer(room, remainingMs, completePostDeathScan);
     else if (phase === 'morning_weapon_clue') schedulePhaseTimer(room, remainingMs, advanceFromWeaponClue);
-    else if (phase === 'morning_trait_clue') schedulePhaseTimer(room, remainingMs, enterDiscussionPhase);
+    else if (phase === 'morning_trait_clue') schedulePhaseTimer(room, remainingMs, advanceAfterMorningClues);
+    else if (phase === 'morning_citizen_reward') schedulePhaseTimer(room, remainingMs, enterDiscussionPhase);
     else if (phase === 'dawn_sunrise' || phase === 'morning_eliminated' || phase === 'morning_saved') {
         schedulePhaseTimer(room, 1000, enterDiscussionPhase);
     } else if (phase === 'discussion') schedulePhaseTimer(room, remainingMs, resolveDiscussionVotes);
@@ -3568,7 +4029,9 @@ async function startServer({ port = PORT, recoverRooms = true, timerScale = 1 } 
                 const room = rooms.get(boundRoomCode);
                 if (!room) return;
                 handleWsAction(room, boundPlayerId, msg);
-            } catch (_) {}
+            } catch (err) {
+                console.error('[ws message error]', err?.stack || err);
+            }
         });
 
         ws.on('close', () => {
@@ -3634,6 +4097,11 @@ module.exports = {
     validateRoomStart,
     computeRecommendedAbilities,
     buildSanitizedView,
+    ABILITY_KEYS,
+    createCitizenCodebreakerPuzzle,
+    evaluateCodebreakerGuess,
+    createCitizenFuseboxPuzzle,
+    checkFuseboxFlow,
     rooms,
     MAX_ROOM_PLAYERS,
     MAX_ROLE_COUNT,
