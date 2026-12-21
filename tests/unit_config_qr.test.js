@@ -214,13 +214,32 @@ function assertCitizenPuzzleLogic() {
     assert.ok(Array.isArray(flow0.litIndices));
 }
 
+function assertPwaIosManifestAndIcons() {
+    const html = fs.readFileSync(path.join(REPO_ROOT, 'index.html'), 'utf8');
+    assert.ok(html.includes('name="apple-mobile-web-app-capable" content="yes"'), 'Missing apple-mobile-web-app-capable');
+    assert.ok(html.includes('name="apple-mobile-web-app-status-bar-style" content="black-translucent"'), 'Missing black-translucent status bar');
+    assert.ok(html.includes('rel="apple-touch-icon"'), 'Missing apple-touch-icon link');
+    assert.ok(html.includes('rel="manifest" href="/manifest.webmanifest"'), 'Missing manifest link');
+
+    const manifestRaw = fs.readFileSync(path.join(REPO_ROOT, 'public', 'manifest.webmanifest'), 'utf8');
+    const manifest = JSON.parse(manifestRaw);
+    assert.strictEqual(manifest.display, 'standalone', 'Manifest display must be standalone');
+    assert.strictEqual(manifest.start_url, '/', 'Manifest start_url must be /');
+
+    for (const iconName of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) {
+        const buf = fs.readFileSync(path.join(REPO_ROOT, 'public', iconName));
+        assert.ok(buf.length > 1000 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47, `Invalid PNG icon: ${iconName}`);
+    }
+}
+
 async function run() {
     assertConfigBounds();
     assertValidationAcrossPlayerCounts();
     assert20PlayerAssetsAndQr();
     assertNightStoryCatalog();
     assertCitizenPuzzleLogic();
-    return { checks: 5 };
+    assertPwaIosManifestAndIcons();
+    return { checks: 6 };
 }
 
 module.exports = { run };

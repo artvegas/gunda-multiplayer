@@ -3,9 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Gunda">
+    <meta name="theme-color" content="#09090b">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
     <title>Gunda — Playable Murder Mystery Game</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        html {
+            background-color: #09090b;
+            height: 100%;
+            overscroll-behavior: none;
+        }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
             background-color: #09090b;
@@ -14,12 +27,18 @@
                 radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.10), transparent 50%);
             color: #f4f4f5;
             -webkit-font-smoothing: antialiased;
+            -webkit-touch-callout: none;
+            overscroll-behavior: none;
             height: 100dvh;
             overflow: hidden;
             padding-top: env(safe-area-inset-top);
             padding-bottom: env(safe-area-inset-bottom);
             padding-left: env(safe-area-inset-left);
             padding-right: env(safe-area-inset-right);
+        }
+        input, textarea, select {
+            -webkit-user-select: text;
+            user-select: text;
         }
         button, [role="button"], input, select {
             touch-action: manipulation;
@@ -148,7 +167,7 @@
                 0 12px 28px -6px rgba(225, 29, 72, 0.45) !important;
         }
         /* Mobile layout visibility helpers (do not mutate .hidden for JSDOM desktop assertions) */
-        #top-hud.hidden, #btn-start-match.hidden, #setup-step-create.hidden, #setup-bots-extra.hidden, #lobby-bots-cfg-row.hidden, #discussion-alerts-bar.hidden, #party-members-bar.hidden, #ability-lock-modal.hidden, #narrator-host-widget.hidden, #narrator-el-voice-row.hidden { display: none !important; }
+        #top-hud.hidden, #ios-install-tip.hidden, #btn-start-match.hidden, #setup-step-create.hidden, #setup-bots-extra.hidden, #lobby-bots-cfg-row.hidden, #discussion-alerts-bar.hidden, #party-members-bar.hidden, #ability-lock-modal.hidden, #narrator-host-widget.hidden, #narrator-el-voice-row.hidden { display: none !important; }
         @media (max-width: 639px) {
             .mob-only-hide { display: none !important; }
             .mob-tab-hidden { display: none !important; }
@@ -2775,6 +2794,10 @@
                                 <span class="sm:hidden">Voices</span>
                                 <span class="hidden sm:inline">AI Narrator Examples</span>
                             </button>
+                        </div>
+                        <div id="ios-install-tip" class="hidden w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/15 text-[11px] sm:text-xs text-zinc-200">
+                            <span>📱 <strong class="text-white">Full screen on iPhone:</strong> tap <strong class="text-amber-300">Share → Add to Home Screen</strong></span>
+                            <button type="button" id="btn-dismiss-ios-tip" aria-label="Dismiss install tip" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-300 font-bold cursor-pointer">✕</button>
                         </div>
                     </div>
                 </div>
@@ -19583,6 +19606,22 @@
                 SoundEngine.unlock();
                 startSimulatedDemo();
             });
+            (() => {
+                const tip = $('ios-install-tip');
+                if (!tip || SIM_EMBED) return;
+                const ua = String(navigator?.userAgent || '');
+                const isIos = /iPhone|iPad|iPod/i.test(ua);
+                const isStandalone = Boolean(window.navigator?.standalone) || Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches);
+                let dismissed = false;
+                try { dismissed = localStorage.getItem('gunda_ios_tip_dismissed') === '1'; } catch (_) {}
+                if (isIos && !isStandalone && !dismissed) {
+                    tip.classList.remove('hidden');
+                }
+                $('btn-dismiss-ios-tip')?.addEventListener('click', () => {
+                    tip.classList.add('hidden');
+                    try { localStorage.setItem('gunda_ios_tip_dismissed', '1'); } catch (_) {}
+                });
+            })();
             $('btn-modal-watch-demo')?.addEventListener('click', () => {
                 SoundEngine.unlock();
                 closeNarratorExamples();

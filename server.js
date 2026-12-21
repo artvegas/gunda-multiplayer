@@ -3673,6 +3673,25 @@ async function startServer({ port = PORT, recoverRooms = true, timerScale = 1 } 
         console.warn('[server] Debugger routes not mounted:', err.message);
     }
 
+    const publicDir = path.join(__dirname, 'public');
+    app.get(['/manifest.webmanifest', '/manifest.json'], (req, res) => {
+        res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        res.sendFile(path.join(publicDir, 'manifest.webmanifest'));
+    });
+    app.get(['/apple-touch-icon.png', '/apple-touch-icon-precomposed.png'], (req, res) => {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        res.sendFile(path.join(publicDir, 'apple-touch-icon.png'));
+    });
+    app.get('/icon-192.png', (req, res) => {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        res.sendFile(path.join(publicDir, 'icon-192.png'));
+    });
+    app.get('/icon-512.png', (req, res) => {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        res.sendFile(path.join(publicDir, 'icon-512.png'));
+    });
+
     app.get(['/', '/join/:roomCode'], (req, res) => {
         res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
         res.sendFile(path.join(__dirname, 'index.html'));
