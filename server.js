@@ -310,11 +310,11 @@ function validateRoomStart(room) {
             citizenCount,
             reason: cfg.broadcastMode
                 ? (cfg.botMode
-                    ? `Add at least ${need} more bot/phone player seat to satisfy role rules (min ${minPlayers} players on phone/browser or bots).`
-                    : `Need at least ${minPlayers} players to join via phone/browser (${need} more needed; enable AI bots or invite friends).`)
+                    ? `Add ${need} more seat(s) — min ${minPlayers} on phone/browser or bots.`
+                    : `Need ${need} more on phone/browser (min ${minPlayers}).`)
                 : cfg.botMode
-                    ? `Add at least ${need} more bot/player seat to satisfy role rules (min ${minPlayers} players).`
-                    : `Need at least ${minPlayers} players to start (${need} more needed; enable AI bots or invite friends).`
+                    ? `Add ${need} more seat(s) (min ${minPlayers}).`
+                    : `Need ${need} more players (min ${minPlayers}).`
         };
     }
     if (cfg.gundaCount >= count - cfg.gundaCount) {
@@ -2064,7 +2064,7 @@ function checkWinConditions(room) {
             iconKind: 'trophy',
             badge: 'TOWN VICTORY',
             title: 'Town Wins!',
-            desc: 'All Gundas have been eliminated from the forest cabin.',
+            desc: 'All Gundas eliminated.',
             winnersIds: match.players.filter(p => p.role !== 'gunda').map(p => p.id)
         };
     }
@@ -2074,7 +2074,7 @@ function checkWinConditions(room) {
             iconKind: 'skull',
             badge: 'GUNDA TAKEOVER',
             title: 'Gundas Win!',
-            desc: 'Gundas now equal or outnumber the remaining survivors.',
+            desc: 'Gundas outnumber Town.',
             winnersIds: match.players.filter(p => p.role === 'gunda').map(p => p.id)
         };
     }
@@ -2383,8 +2383,8 @@ function resolveNightActions(room) {
         if (prev.nightKilledName) prevParts.push(`${prev.nightKilledName} killed overnight`);
         if (prev.executedName) prevParts.push(`${prev.executedName} voted out`);
         prevRoundKillNote = prevParts.length
-            ? ` Previous round (R${prevRound}): ${prevParts.join(', ')}.`
-            : ` Previous round (R${prevRound}): No one killed.`;
+            ? ` R${prevRound}: ${prevParts.join(', ')}.`
+            : ` R${prevRound}: No deaths.`;
     }
     match.morningText = `${baseMorningText}${godModeAlertText}${citizenRewardAlert}${prevRoundKillNote}`;
 
@@ -2988,7 +2988,7 @@ function handleWsAction(room, playerId, msg) {
                 puz.secret = fresh.secret === prevSecret ? fresh.secret.split('').reverse().join('') : fresh.secret;
                 puz.guesses = [];
                 puz.resets = (puz.resets || 0) + 1;
-                puz.lastResetNotice = 'Out of tries — lock reset with a new 4-digit code!';
+                puz.lastResetNotice = 'Out of tries — new 4-digit PIN!';
             }
             updateCitizenCompletionFlags(room);
             broadcastRoom(room);

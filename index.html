@@ -2780,7 +2780,7 @@
                                 class="order-2 sm:order-1 w-full sm:w-auto px-2 sm:px-6 py-2 sm:py-2.5 rounded-xl sm:rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-100 font-extrabold text-xs sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-1 sm:gap-2 shadow-[0_6px_20px_rgba(16,185,129,0.22)] whitespace-nowrap">
                                 <span>🎬</span>
                                 <span class="sm:hidden">Demo</span>
-                                <span class="hidden sm:inline">Watch Simulated Game (Live AI Narration)</span>
+                                <span class="hidden sm:inline">Watch Live Demo</span>
                             </button>
                             <button type="button" id="btn-how-to-play"
                                 class="order-1 sm:order-2 flex-1 sm:flex-initial px-2 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-amber-200 font-bold text-xs sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap">
@@ -2792,11 +2792,11 @@
                                 class="order-3 flex-1 sm:flex-initial px-2 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-100 font-bold text-xs sm:text-base transition cursor-pointer inline-flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap">
                                 <span>🎙️</span>
                                 <span class="sm:hidden">Voices</span>
-                                <span class="hidden sm:inline">AI Narrator Examples</span>
+                                <span class="hidden sm:inline">Narrator Voices</span>
                             </button>
                         </div>
                         <div id="ios-install-tip" class="hidden w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/15 text-[11px] sm:text-xs text-zinc-200">
-                            <span>📱 <strong class="text-white">Full screen on iPhone:</strong> tap <strong class="text-amber-300">Share → Add to Home Screen</strong></span>
+                            <span>📱 <strong class="text-white">Full screen:</strong> <strong class="text-amber-300">Share → Add to Home</strong></span>
                             <button type="button" id="btn-dismiss-ios-tip" aria-label="Dismiss install tip" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-300 font-bold cursor-pointer">✕</button>
                         </div>
                     </div>
@@ -2816,9 +2816,9 @@
                     </div>
 
                     <div class="text-center space-y-1.5">
-                        <h2 class="text-3xl sm:text-4xl font-black text-white">Enter Your Player Name</h2>
+                        <h2 class="text-3xl sm:text-4xl font-black text-white">Your Name</h2>
                         <p id="setup-name-subtitle" class="text-sm sm:text-base text-zinc-300">
-                            Choose how friends will see you in the cabin lobby.
+                            Shown to players in the lobby.
                         </p>
                     </div>
 
@@ -2855,8 +2855,8 @@
                     </div>
 
                     <div class="text-center space-y-0.5">
-                        <h2 id="setup-create-title" class="text-xl sm:text-3xl font-black text-white leading-tight">Configure Game Lobby</h2>
-                        <p id="setup-create-sub" class="text-xs sm:text-sm text-zinc-200">Set secret roles and timers before creating your room code.</p>
+                        <h2 id="setup-create-title" class="text-xl sm:text-3xl font-black text-white leading-tight">Room Setup</h2>
+                        <p id="setup-create-sub" class="text-xs sm:text-sm text-zinc-200">Set roles &amp; timers, then share Room ID.</p>
                     </div>
 
                     <!-- MOBILE COMPACT 3-WAY PLAY MODE PILL BAR (< 640PX) -->
@@ -2872,9 +2872,9 @@
                         <label id="setup-broadcast-mode-wrap" class="field-open px-3 py-1.5 sm:py-2 rounded-2xl flex items-center justify-between gap-2 cursor-pointer border border-amber-400/35 bg-amber-500/[0.06]">
                             <div class="min-w-0">
                                 <div class="text-xs sm:text-sm font-extrabold text-amber-200 flex items-center gap-1.5 leading-snug">
-                                    <span>📺 Broadcast Mode (TV + Phones)</span>
+                                    <span>📺 Broadcast (TV + Phones)</span>
                                 </div>
-                                <div id="input-broadcast-mode-sub" class="text-[11px] text-zinc-300 mt-0.5 leading-tight">TV displays animations &amp; votes; players (5–20) join on phones.</div>
+                                <div id="input-broadcast-mode-sub" class="text-[11px] text-zinc-300 mt-0.5 leading-tight">TV shows animations; 5–20 play on phones.</div>
                             </div>
                             <input id="input-broadcast-mode" type="checkbox" class="w-5 h-5 accent-amber-400 cursor-pointer shrink-0">
                         </label>
@@ -2883,9 +2883,9 @@
                         <label id="setup-bot-mode-wrap" class="field-open px-3 py-1.5 sm:py-2 rounded-2xl flex items-center justify-between gap-2 cursor-pointer border border-violet-400/25">
                             <div class="min-w-0">
                                 <div class="text-xs sm:text-sm font-extrabold text-violet-200 flex items-center gap-1.5 leading-snug">
-                                    <span>🤖 Fill Empty Slots with AI Bots</span>
+                                    <span>🤖 AI Bot Fill</span>
                                 </div>
-                                <div id="input-bot-mode-sub" class="text-[11px] text-zinc-300 mt-0.5 leading-tight">Optional — friends can join via Room ID to replace bots anytime.</div>
+                                <div id="input-bot-mode-sub" class="text-[11px] text-zinc-300 mt-0.5 leading-tight">Bots fill open seats; friends can replace them.</div>
                             </div>
                             <input id="input-bot-mode" type="checkbox" class="w-5 h-5 accent-violet-500 cursor-pointer shrink-0">
                         </label>
@@ -3048,7 +3048,7 @@
                                 <label class="field-open min-w-0 w-full px-3.5 py-3 rounded-2xl flex items-center justify-between gap-2 cursor-pointer border border-rose-400/25">
                                     <div class="min-w-0">
                                         <div class="text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-300">🎯 Host Picks Gundas</div>
-                                        <div class="text-xs text-zinc-200 mt-0.5 leading-snug">Private screen shown only to you before start — hidden from other players.</div>
+                                        <div class="text-xs text-zinc-200 mt-0.5 leading-snug">Secret host screen — hidden from others.</div>
                                     </div>
                                     <input id="input-host-pick-gundas" type="checkbox" class="w-5 h-5 accent-rose-500 cursor-pointer shrink-0">
                                 </label>
@@ -3068,7 +3068,7 @@
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <div class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300">⚡ Special Abilities</div>
-                                        <p class="text-xs text-zinc-300 mt-0.5">Auto-scaled to your lobby size &amp; roles, or customize individually.</p>
+                                        <p class="text-xs text-zinc-300 mt-0.5">Auto-scaled to room size — tap to toggle.</p>
                                     </div>
                                     <button type="button" id="btn-setup-reset-abilities"
                                         class="min-h-[40px] px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-zinc-100 transition cursor-pointer shrink-0">
@@ -3088,7 +3088,7 @@
                         <button type="button" id="btn-create-room"
                             class="btn-shimmer relative overflow-hidden w-full py-3 px-6 rounded-2xl depth-btn-primary text-white font-black text-base sm:text-lg tracking-wide cursor-pointer inline-flex items-center justify-center gap-2 mb-0.5">
                             <span id="btn-create-room-icon">🏠</span>
-                            <span id="btn-create-room-label">Create Lobby &amp; Get Room ID →</span>
+                            <span id="btn-create-room-label">Create Room →</span>
                         </button>
                     </div>
                 </div>
@@ -3103,8 +3103,8 @@
                     </div>
 
                     <div class="text-center space-y-1.5">
-                        <h2 class="text-3xl sm:text-4xl font-black text-white">Enter Lobby Number</h2>
-                        <p class="text-sm sm:text-base text-zinc-300">Ask the host for their 6-character game room ID.</p>
+                        <h2 class="text-3xl sm:text-4xl font-black text-white">Join Room</h2>
+                        <p class="text-sm sm:text-base text-zinc-300">Enter host's 6-letter Room ID.</p>
                     </div>
 
                     <div class="field-open bg-zinc-900/75 border border-white/15 shadow-lg px-5 py-4 rounded-2xl">
@@ -3189,9 +3189,9 @@
                     <div id="lobby-broadcast-qr" class="shrink-0"></div>
                     <div class="space-y-1 min-w-0 text-left">
                         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[11px] font-black uppercase tracking-wider">📺 Broadcast Mode Active</div>
-                        <h3 class="text-sm sm:text-lg font-black text-white">Scan QR or Enter Room ID on Your Phone!</h3>
+                        <h3 class="text-sm sm:text-lg font-black text-white">Scan QR or Enter Code on Phone</h3>
                         <div id="lobby-broadcast-url" class="text-xs sm:text-sm font-mono font-bold text-indigo-200 truncate select-all"></div>
-                        <p class="text-[11px] sm:text-xs text-zinc-300">This screen broadcasts animations, audio &amp; public boards — it does not take a player seat.</p>
+                        <p class="text-[11px] sm:text-xs text-zinc-300">TV display only — players join on phones.</p>
                     </div>
                 </div>
                 <div class="text-center px-4 py-2.5 rounded-2xl bg-zinc-950/90 border border-amber-400/45 shrink-0">
@@ -3201,7 +3201,7 @@
             </div>
 
             <div id="lobby-broadcast-phone-banner" class="hidden my-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm font-bold text-amber-100 flex items-center justify-between gap-2 shrink-0">
-                <span>📱 Joined Broadcast Room — Watch the public TV / host screen for animations, clues &amp; room audio!</span>
+                <span>📱 TV Broadcast active — watch TV for animations &amp; audio.</span>
             </div>
 
             <!-- MOBILE / TABLET SEGMENTED TABS FOR LOBBY (< 1024PX) -->
@@ -3304,8 +3304,8 @@
 
                         <div id="lobby-bots-toggle-card" class="field-open w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="text-xs font-bold uppercase text-violet-300">AI Bot Fill (Open Seats)</div>
-                                <div id="lobby-val-bot-mode" class="text-[13px] sm:text-sm font-black text-zinc-200">OFF (Humans Only)</div>
+                                <div class="text-xs font-bold uppercase text-violet-300">AI Bot Fill</div>
+                                <div id="lobby-val-bot-mode" class="text-[13px] sm:text-sm font-black text-zinc-200">OFF (Humans)</div>
                             </div>
                             <button type="button" id="btn-lobby-toggle-bots" class="host-only-ctrl min-h-[40px] px-3 py-1.5 rounded-lg bg-violet-500/25 hover:bg-violet-500/40 text-violet-200 text-xs font-extrabold cursor-pointer whitespace-nowrap shrink-0">Enable Bots</button>
                         </div>
@@ -3313,7 +3313,7 @@
                         <div id="lobby-host-pick-card" class="host-only-ctrl field-open w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2 border border-rose-400/25">
                             <div class="min-w-0 pr-2">
                                 <div class="text-xs font-bold uppercase text-rose-300">🎯 Host Picks Gundas</div>
-                                <div id="lobby-val-host-pick" class="text-[13px] sm:text-sm font-black text-zinc-200">Private • Only you see</div>
+                                <div id="lobby-val-host-pick" class="text-[13px] sm:text-sm font-black text-zinc-200">OFF • Random</div>
                             </div>
                             <button type="button" id="btn-lobby-toggle-host-gundas" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 text-xs font-extrabold cursor-pointer whitespace-nowrap shrink-0">Pick Gundas</button>
                         </div>
@@ -3435,7 +3435,7 @@
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div>
                                             <div class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300">⚡ Special Abilities</div>
-                                            <p id="lobby-abilities-sub" class="text-xs text-zinc-300 mt-0.5">Auto-scaled to cabin size &amp; roles (Host only).</p>
+                                            <p id="lobby-abilities-sub" class="text-xs text-zinc-300 mt-0.5">Auto-scaled (Host controlled).</p>
                                         </div>
                                         <button type="button" id="btn-lobby-reset-abilities"
                                             class="host-only-ctrl min-h-[40px] px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-zinc-100 transition cursor-pointer shrink-0">
@@ -3454,7 +3454,7 @@
             </div>
 
             <div class="pt-2 sm:pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 shrink-0">
-                <span id="lobby-start-hint" class="text-xs sm:text-sm font-semibold text-zinc-200 text-center sm:text-left leading-snug">Share the Room ID or invite link with friends to fill seats (No AI bots).</span>
+                <span id="lobby-start-hint" class="text-xs sm:text-sm font-semibold text-zinc-200 text-center sm:text-left leading-snug">Share Room ID with friends.</span>
                 <button type="button" id="btn-start-match" disabled
                     class="btn-shimmer relative overflow-hidden shrink-0 block w-full sm:w-auto px-6 sm:px-10 py-3 sm:py-3.5 rounded-2xl depth-btn-primary disabled:opacity-45 disabled:cursor-not-allowed text-white font-black text-base sm:text-lg tracking-wide cursor-pointer text-center">
                     <span class="inline-flex items-center justify-center gap-2.5">
@@ -3472,10 +3472,10 @@
                     <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-200 text-[11px] sm:text-xs font-black uppercase tracking-wider">🕵️ Host Only • Private Screen</span>
                     <button type="button" id="btn-host-assign-veil" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-zinc-100 cursor-pointer transition">🙈 Shield Screen</button>
                 </div>
-                <h2 class="text-xl sm:text-3xl font-black text-white leading-tight">Pick Who Will Be Gunda</h2>
-                <p id="host-assign-sub" class="text-xs sm:text-sm text-zinc-300">Other players only see a loading screen — they cannot see this screen or who you select.</p>
+                <h2 id="host-assign-title" class="text-xl sm:text-3xl font-black text-white leading-tight">Pick Secret Gunda</h2>
+                <p id="host-assign-sub" class="text-xs sm:text-sm text-zinc-300">Only you see this screen.</p>
                 <div id="host-assign-broadcast-warn" class="hidden max-w-xl mx-auto px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/45 text-[11px] sm:text-xs font-bold text-amber-200">
-                    ⚠️ Broadcast TV is active — shield the TV screen before revealing so players can’t see your picks!
+                    ⚠️ Shield TV before revealing picks!
                 </div>
             </div>
 
@@ -3485,7 +3485,7 @@
                 <div id="host-assign-veil-overlay" class="hidden absolute inset-0 z-20 rounded-2xl bg-zinc-950/[0.97] border border-amber-400/35 flex flex-col items-center justify-center p-6 text-center space-y-3 backdrop-blur-md">
                     <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-400/45 flex items-center justify-center text-3xl">🙈</div>
                     <h3 class="text-lg sm:text-2xl font-black text-white">Privacy Shield Active</h3>
-                    <p class="text-xs sm:text-sm text-zinc-300 max-w-sm">Make sure nobody else is looking at your screen, then reveal to choose your secret Gundas.</p>
+                    <p class="text-xs sm:text-sm text-zinc-300 max-w-sm">Hide screen from others before revealing.</p>
                     <button type="button" id="btn-host-assign-unveil" class="px-6 py-3 rounded-2xl depth-btn-primary text-white font-black text-sm sm:text-base cursor-pointer">
                         👁️ Reveal Private Picker
                     </button>
@@ -3495,7 +3495,7 @@
             <div class="pt-2 sm:pt-3 border-t border-white/10 space-y-2 shrink-0">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
                     <span id="host-assign-counter" class="font-extrabold text-rose-200 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/35">Selected: 0 / 1 Gunda</span>
-                    <span class="text-[11px] sm:text-xs text-zinc-400">Detectives, Medics &amp; Citizens are randomized automatically.</span>
+                    <span class="text-[11px] sm:text-xs text-zinc-400">Other roles auto-assigned.</span>
                 </div>
                 <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
                     <button type="button" id="btn-host-assign-cancel" class="order-2 sm:order-1 min-h-[42px] px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-bold text-zinc-200 cursor-pointer">← Lobby</button>
@@ -3510,8 +3510,8 @@
             <div class="glass-card w-full p-6 sm:p-8 rounded-3xl space-y-4 border border-white/15 shadow-2xl">
                 <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-3xl animate-pulse">🚐</div>
                 <div class="inline-block px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-[11px] font-black uppercase tracking-widest text-indigo-200">Starting Match</div>
-                <h2 class="text-2xl sm:text-3xl font-black text-white">Preparing Cabin Roles…</h2>
-                <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">Shuffling roles, packing weapons &amp; setting up cabin disguises. Your secret card will appear in a moment!</p>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">Setting Up Cabin…</h2>
+                <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">Assigning secret roles &amp; disguises.</p>
             </div>
         </section>
 
@@ -3520,12 +3520,12 @@
             <!-- ANIMATED CARD SHUFFLE & DISTRIBUTION STAGE (BEFORE REVEALING YOUR ROLE CARD) -->
             <div id="briefing-deal-stage" class="hidden flex-1 w-full min-h-0 flex flex-col items-center justify-start text-center space-y-3 sm:space-y-4 px-2 sm:px-4 py-2 sm:py-3 overflow-y-auto overscroll-contain transition-opacity duration-500 ease-out opacity-100">
                 <div class="space-y-1 shrink-0 pt-1 w-full">
-                    <div id="briefing-deal-badge" class="text-xs sm:text-sm font-black uppercase tracking-[0.22em] text-amber-300">Shuffling Secret Role Deck…</div>
-                    <h2 id="briefing-deal-title" class="text-xl sm:text-3xl md:text-4xl font-black text-white">Mixing Citizen, Gunda, Detective &amp; Medic Cards</h2>
+                    <div id="briefing-deal-badge" class="text-xs sm:text-sm font-black uppercase tracking-[0.22em] text-amber-300">Secret Role Draw</div>
+                    <h2 id="briefing-deal-title" class="text-xl sm:text-3xl md:text-4xl font-black text-white">Shuffling cards…</h2>
                 </div>
                 <div id="briefing-deal-visual" class="w-full max-w-3xl shrink-0 flex flex-col items-center justify-start gap-3 sm:gap-4 my-auto py-1"></div>
                 <button type="button" id="btn-skip-card-deal" class="shrink-0 px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold text-zinc-200 transition cursor-pointer">
-                    Skip Deal Animation →
+                    Skip →
                 </button>
             </div>
 
@@ -3562,9 +3562,9 @@
                         <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.26em] text-indigo-300">Disguise Protocol • Round 1</div>
                         <div class="space-y-1.5">
                             <h2 class="text-3xl sm:text-5xl font-black text-white drop-shadow-[0_6px_22px_rgba(99,102,241,0.45)]">
-                                Covering Up Identity…
+                                Disguising…
                             </h2>
-                            <p class="text-sm sm:text-base text-zinc-200">Concealing your traits before night falls on the cabin</p>
+                            <p class="text-sm sm:text-base text-zinc-200">Hiding traits before nightfall</p>
                         </div>
                         <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-semibold pt-1">
                             <span class="cover-badge-1 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-500/35 text-slate-200">
@@ -3585,7 +3585,7 @@
                 <div id="briefing-ready-status" class="text-xs sm:text-sm font-semibold text-zinc-300 tabular"></div>
                 <button type="button" id="btn-begin-night"
                     class="w-full max-w-md mx-auto py-3.5 rounded-2xl depth-btn-primary disabled:opacity-55 disabled:cursor-not-allowed text-white font-extrabold text-base sm:text-lg tracking-wide cursor-pointer">
-                    Ready &amp; Put On Disguise →
+                    Ready →
                 </button>
             </div>
         </section>
@@ -3625,8 +3625,8 @@
                     <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-3xl sm:text-4xl shadow-[0_0_28px_rgba(99,102,241,0.3)]">🌙</div>
                     <div class="space-y-1 max-w-lg">
                         <div id="night-waiting-badge" class="inline-block text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-indigo-300">Cabin Sleeps</div>
-                        <h2 id="night-waiting-title" class="text-xl sm:text-4xl font-black text-white">Night Actions in Progress…</h2>
-                        <p id="night-waiting-sub" class="text-xs sm:text-base text-zinc-300">Gundas, Detectives &amp; Medics are reaching unanimous decisions in the dark.</p>
+                        <h2 id="night-waiting-title" class="text-xl sm:text-4xl font-black text-white">Night Underway…</h2>
+                        <p id="night-waiting-sub" class="text-xs sm:text-base text-zinc-300">Roles locking night picks…</p>
                     </div>
                 </div>
                 <div id="citizen-night-lab" class="hidden w-full max-w-md mx-auto text-left space-y-2.5 overflow-y-auto overscroll-contain min-h-0 flex-1 py-1 px-0.5"></div>
@@ -3640,9 +3640,9 @@
                     <div class="inline-block text-xs font-bold uppercase tracking-widest px-3 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30">
                         GUNDA TACTICAL LAB
                     </div>
-                    <h2 class="text-lg sm:text-3xl font-black text-white leading-tight">Use Abilities or Customize Cover?</h2>
+                    <h2 class="text-lg sm:text-3xl font-black text-white leading-tight">Gunda Lab</h2>
                     <p id="gunda-swap-sub" class="text-xs sm:text-sm text-zinc-200"></p>
-                    <div class="text-xs sm:text-sm font-bold text-amber-300">⚡ Pick 1 tonight: Shapeshift OR Reverse Scan</div>
+                    <div class="text-xs sm:text-sm font-bold text-amber-300">⚡ 1/night: Shapeshift OR Reverse Scan</div>
                 </div>
 
                 <!-- MOBILE ABILITY TABS (< 640PX) -->
@@ -3662,12 +3662,12 @@
                                     <span id="gunda-shapeshift-status-pill" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">1 Use Left</span>
                                 </div>
                                 <p id="gunda-shapeshift-desc" class="text-[13px] text-zinc-200 leading-snug">
-                                    Alter your <span class="font-bold text-rose-200">hair, eyes, beard</span> or <span class="font-bold text-amber-200">weapon</span> to dodge leaked clues. <span class="text-amber-300 font-semibold">Disables Reverse Scan tonight!</span>
+                                    Swap 1 trait or weapon to dodge clues. <span class="text-amber-300 font-semibold">Locks Scan tonight.</span>
                                 </p>
                             </div>
                             <button type="button" id="btn-gunda-open-shapeshift"
                                 class="min-h-[42px] w-full py-2.5 px-4 rounded-xl depth-btn-primary text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
-                                🧬 Update Characteristics ▼
+                                🧬 Edit Traits / Weapon ▼
                             </button>
                         </div>
 
@@ -3678,12 +3678,12 @@
                                     <span id="gunda-jammer-status-pill" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">1 Use Left</span>
                                 </div>
                                 <p id="gunda-jammer-desc" class="text-[13px] text-zinc-200 leading-snug">
-                                    Scramble the Detective’s scanner tonight so their inspection returns <span class="font-bold text-rose-300">“Jammed scanner failure!”</span>
+                                    Block Detective scan tonight (1/game).
                                 </p>
                             </div>
                             <button type="button" id="btn-gunda-use-jammer"
                                 class="min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(2,132,199,0.35)] transition cursor-pointer">
-                                📡 Activate Jammer Tonight
+                                📡 Jam Tonight
                             </button>
                         </div>
 
@@ -3694,14 +3694,14 @@
                                     <span id="gunda-rscan-status-pill" class="px-2 py-0.5 rounded-full text-xs font-bold bg-zinc-800 text-zinc-300 border border-white/15">Unlocks R2</span>
                                 </div>
                                 <p id="gunda-rscan-desc" class="text-[13px] text-zinc-200 leading-snug">
-                                    Every 2 rounds, reveal 1 non-Gunda’s secret role forever to all Gundas. <span class="text-amber-300 font-semibold">Disables Shapeshift tonight!</span>
+                                    Reveal 1 player's role (every 2R). <span class="text-amber-300 font-semibold">Locks Shapeshift.</span>
                                 </p>
                                 <div id="gunda-rscan-targets" class="flex flex-wrap gap-1.5"></div>
                                 <div id="gunda-rscan-result" class="hidden px-3 py-2 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-100 text-xs sm:text-sm font-bold"></div>
                             </div>
                             <button type="button" id="btn-gunda-reverse-scan"
                                 class="min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(147,51,234,0.35)] transition cursor-pointer">
-                                🔍 Scan Selected Role
+                                🔍 Reveal Role
                             </button>
                         </div>
                     </div>
@@ -3732,7 +3732,7 @@
                                 </div>
                                 <button type="button" id="btn-gunda-swap-trait"
                                     class="min-h-[42px] w-full py-2.5 px-4 rounded-xl depth-btn-primary disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm transition cursor-pointer">
-                                    🧬 Apply Characteristic Change
+                                    🧬 Apply Trait
                                 </button>
                             </div>
 
@@ -3748,7 +3748,7 @@
                                 </div>
                                 <button type="button" id="btn-gunda-swap-weapon"
                                     class="min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(217,119,6,0.35)] transition cursor-pointer">
-                                    🗡️ Apply Weapon Change
+                                    🗡️ Apply Weapon
                                 </button>
                             </div>
                         </div>
@@ -3758,7 +3758,7 @@
                 <div class="w-full pt-2.5 mt-2 border-t border-white/10 flex items-center justify-center shrink-0">
                     <button type="button" id="btn-gunda-skip-swap"
                         class="min-h-[46px] w-full sm:w-auto sm:min-w-[260px] px-7 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-zinc-100 font-extrabold text-sm sm:text-base border border-white/10 transition cursor-pointer">
-                        Done &amp; Continue Night →
+                        Done →
                     </button>
                 </div>
             </div>
@@ -3817,7 +3817,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5 w-full sm:w-auto sm:ml-auto">
-                    <span id="discussion-broadcast-hint" class="hidden px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm font-extrabold text-amber-100">📱 Discuss clues &amp; lock your vote on your phone!</span>
+                    <span id="discussion-broadcast-hint" class="hidden px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm font-extrabold text-amber-100">📱 Lock votes on phones</span>
                     <button type="button" id="btn-citizen-slam"
                         class="hidden min-h-[44px] sm:min-h-[46px] flex-1 sm:flex-initial px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl bg-amber-600/90 hover:bg-amber-500 border border-amber-300/45 text-sm font-extrabold text-white transition cursor-pointer whitespace-nowrap">
                         ⚖️ 2x Slam
@@ -3838,8 +3838,8 @@
         <section id="screen-vote-select" class="hidden flex-1 flex flex-col justify-between py-1 min-h-0 max-w-6xl w-full mx-auto">
             <div class="text-center space-y-1 shrink-0 pb-2">
                 <div class="text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-400">Execution Tribunal</div>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Select a Suspect to Vote Out</h2>
-                <p id="vote-majority-hint" class="text-sm sm:text-base text-zinc-300">Strictly more than 50% required to execute.</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Vote Suspect Out</h2>
+                <p id="vote-majority-hint" class="text-sm sm:text-base text-zinc-300">&gt;50% majority executes.</p>
             </div>
 
             <div id="vote-avatar-grid" class="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(152px,1fr))] gap-1.5 sm:gap-3.5 my-1 sm:my-2 flex-1 min-h-0 overflow-y-auto overscroll-contain px-1 sm:px-2 py-1 sm:py-1.5 content-start"></div>
@@ -3890,7 +3890,7 @@
                     </div>
                     <span id="item-vote-timer" class="hidden sm:inline-block text-xs sm:text-sm font-black px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/35 tabular">⏱ 00:45</span>
                 </div>
-                <h2 class="text-xl sm:text-4xl font-black text-white leading-tight">Vote to Remove a Disguise Item</h2>
+                <h2 class="text-xl sm:text-4xl font-black text-white leading-tight">Strip 1 Disguise</h2>
                 <p id="item-vote-sub" class="text-[13px] sm:text-base text-zinc-200 max-w-xl mx-auto">
                     Town picks 1 disguise to remove for all.
                 </p>
@@ -3931,7 +3931,7 @@
                 </button>
                 <button type="button" id="btn-play-again"
                     class="w-full sm:flex-1 py-2.5 sm:py-3.5 px-6 rounded-2xl bg-white text-zinc-950 hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed font-bold text-base sm:text-lg transition cursor-pointer">
-                    Return to Lobby (Host)
+                    Back to Lobby →
                 </button>
             </div>
         </section>
@@ -4287,64 +4287,64 @@
                     icon: '🧬',
                     label: 'Gunda Shapeshift',
                     shortLabel: 'Shapeshift',
-                    desc: '1x characteristic + 1x weapon change per match (1 Gunda).',
-                    autoRule: 'Recommended: Always (1+ Gunda)'
+                    desc: '1x trait + 1x weapon swap (1 Gunda).',
+                    autoRule: 'Auto: 1+ Gunda'
                 },
                 {
                     key: 'jammer',
                     icon: '📡',
                     label: 'Gunda Jammer',
                     shortLabel: 'Jammer',
-                    desc: '1x scramble Detective scan into "Jammed scanner failure!"',
-                    autoRule: 'Recommended: 7+ players or 2+ Gundas/Detectives'
+                    desc: '1x jam Detective scan for 1 night.',
+                    autoRule: 'Auto: 7+ players or 2+ Gundas/Det'
                 },
                 {
                     key: 'reverseScan',
                     icon: '🔍',
                     label: 'Gunda Reverse Scan',
                     shortLabel: 'Reverse Scan',
-                    desc: 'Every 2R reveal 1 non-Gunda role (disables Shapeshift that night).',
-                    autoRule: 'Recommended: 2+ Gundas or 8+ players'
+                    desc: 'Every 2R reveal 1 role (locks Shapeshift).',
+                    autoRule: 'Auto: 8+ players or 2+ Gundas'
                 },
                 {
                     key: 'doubleStrike',
                     icon: '🔥',
                     label: 'Gunda Double Strike',
                     shortLabel: 'Double Strike',
-                    desc: 'Every 3rd round (R3, R6…) Gundas strike 2 targets.',
-                    autoRule: 'Recommended: 2+ Gundas & 8+ players'
+                    desc: 'Every 3rd round (R3, R6…): kill 2.',
+                    autoRule: 'Auto: 8+ players & 2+ Gundas'
                 },
                 {
                     key: 'medicGodMode',
                     icon: '⚡',
                     label: 'Medic God Mode',
                     shortLabel: 'God Mode',
-                    desc: 'After 2 saves, expose 1 unmasked Gunda to Medics (2+ Gundas alive).',
-                    autoRule: 'Recommended: 2+ Gundas & 1+ Medic'
+                    desc: '2 saves = expose 1 Gunda to Medics.',
+                    autoRule: 'Auto: 2+ Gundas & 1+ Medic'
                 },
                 {
                     key: 'citizenDoubleVote',
                     icon: '⚖️',
                     label: 'Citizen 2x Jury Slam',
                     shortLabel: '2x Jury Slam',
-                    desc: '1/game: double your Day vote on 1 suspect.',
-                    autoRule: 'Recommended: 2+ Citizens'
+                    desc: '1x/game: 2× Day vote on 1 suspect.',
+                    autoRule: 'Auto: 2+ Citizens'
                 },
                 {
                     key: 'factionChat',
                     icon: '🔒',
                     label: 'Team Private Chat',
                     shortLabel: 'Team Chat',
-                    desc: 'Secret role-only chat tabs for Gundas, Detectives & Medics.',
-                    autoRule: 'Recommended: Any role has 2+ teammates'
+                    desc: 'Private role chat tabs (2+ teammates).',
+                    autoRule: 'Auto: 2+ in any role'
                 },
                 {
                     key: 'citizenPuzzle',
                     icon: '🔐',
                     label: 'Citizen Night Vault & Puzzles',
                     shortLabel: 'Night Puzzles',
-                    desc: 'Solve night puzzles for Strip Disguise or Revive vote.',
-                    autoRule: 'Recommended: 1+ Citizens'
+                    desc: 'Solve night puzzle → Strip or Revive.',
+                    autoRule: 'Auto: 1+ Citizens'
                 }
             ];
 
@@ -6396,17 +6396,17 @@
                         </div>
                         <div class="text-sm sm:text-base font-extrabold text-amber-200">
                             ${mode === 'pick'
-                                ? '👀 Look Down at Your Phone! Tap 1 face-down card on your device.'
+                                ? '📱 Tap 1 card on your phone'
                                 : (mode === 'coverup'
-                                    ? '🎩 🕶️ 😷 Everyone is putting on Hat, Shades & Mask before Nightfall…'
-                                    : '📱 Review your secret Role & Disguise on your phone, then tap Ready!')}
+                                    ? '🎩 🕶️ 😷 Disguises going on…'
+                                    : '📱 Check role on phone & tap Ready')}
                         </div>
                         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">${statusChips}</div>
                     </div>
                 `;
             }
 
-            function renderBroadcastPhoneWatchScene(badgeText, headlineText, bodyText, iconEmoji = '📺', footerText = '👀 Eyes up on the shared TV screen') {
+            function renderBroadcastPhoneWatchScene(badgeText, headlineText, bodyText, iconEmoji = '📺', footerText = '👀 Watch the TV screen') {
                 return `
                     <div class="w-full h-full flex-1 flex flex-col items-center justify-center p-4 sm:p-8 text-center"
                          style="background: radial-gradient(circle at 50% 25%, rgba(251,191,36,0.16), transparent 55%), linear-gradient(170deg, #11121a 0%, #09090d 100%);">
@@ -6427,7 +6427,7 @@
                 const visual = $('briefing-deal-visual');
                 if (!dealStage || !revealStage || !visual) return;
                 if (view?.isBroadcastDisplay || serverView?.isBroadcastDisplay) {
-                    renderBroadcastRoleStatusPanel('📺 Broadcast Screen • Secret Role Draw', '📱 Look Down at Your Phone & Tap a Mystery Card!', 'pick');
+                    renderBroadcastRoleStatusPanel('📺 Secret Role Draw', '📱 Tap 1 face-down card on your phone', 'pick');
                     return;
                 }
                 if (!state?.me) return;
@@ -6461,9 +6461,9 @@
                     const gridEl = $('role-pick-grid');
                     const footerEl = $('role-pick-footer');
                     const deckLen = (state.roleDeck || state.players || []).length;
-                    if (badge) badge.textContent = 'Interactive Role Draw • Shuffling Deck';
-                    if (title) title.textContent = `Mixing All ${deckLen} Secret Cards…`;
-                    if (footerEl) footerEl.textContent = 'Shuffling the deck — cards are landing into position…';
+                    if (badge) badge.textContent = 'Secret Role Draw';
+                    if (title) title.textContent = 'Shuffling cards…';
+                    if (footerEl) footerEl.textContent = 'Shuffling cards…';
 
                     if (!gridEl) {
                         uiState.rolePickShuffling = false;
@@ -6541,8 +6541,8 @@
                     // Smoothly glide every card from the shuffled stack into its grid position
                     rolePickIntroTimers.push(setTimeout(() => {
                         if (serverView?.phase !== 'role_pick' || !uiState.rolePickShuffling) return;
-                        if (badge) badge.textContent = `Interactive Role Draw • 0/${deckLen} Taken`;
-                        if (title) title.textContent = 'Tap Any Face-Down Card to Claim Your Role!';
+                        if (badge) badge.textContent = `Role Draw • 0/${deckLen}`;
+                        if (title) title.textContent = 'Tap any face-down card to claim your role';
                         cardEls.forEach((el, idx) => {
                             const delayMs = idx * 45;
                             el.style.zIndex = '';
@@ -6587,14 +6587,14 @@
 
                 if (badge) {
                     badge.textContent = myRole
-                        ? 'Your Secret Card Drawn!'
-                        : `Interactive Role Draw • ${claimedCount}/${totalCount} Taken`;
+                        ? 'Card Drawn!'
+                        : `Role Draw • ${claimedCount}/${totalCount}`;
                 }
                 if (title) {
                     if (myRole) {
                         title.innerHTML = `You Drew: ${renderRoleBadgeIcon(myRole, 'w-7 h-7 sm:w-8 sm:h-8 inline-block align-middle')} ${esc(myMeta.label)}`;
                     } else {
-                        title.textContent = 'Tap Any Face-Down Card to Claim Your Role!';
+                        title.textContent = 'Tap any face-down card to claim your role';
                     }
                 }
 
@@ -6665,10 +6665,10 @@
                     : '';
 
                 const footerNote = state.rolePickFinishing
-                    ? '<div id="role-pick-footer" class="text-xs sm:text-sm font-extrabold text-emerald-300 animate-pulse">All cards locked! Entering your cabin briefing…</div>'
+                    ? '<div id="role-pick-footer" class="text-xs sm:text-sm font-extrabold text-emerald-300 animate-pulse">All cards picked! Opening briefing…</div>'
                     : myRole
-                        ? `<div id="role-pick-footer" class="text-xs sm:text-sm font-bold text-amber-200">Waiting for remaining players to pick (${claimedCount}/${totalCount})…</div>`
-                        : `<div id="role-pick-footer" class="text-xs sm:text-sm font-semibold text-zinc-300">First come, first served — two taps on the same card never duplicate a role!</div>`;
+                        ? `<div id="role-pick-footer" class="text-xs sm:text-sm font-bold text-amber-200">Waiting for others (${claimedCount}/${totalCount})…</div>`
+                        : `<div id="role-pick-footer" class="text-xs sm:text-sm font-semibold text-zinc-300">Tap any face-down card to claim your role</div>`;
 
                 visual.innerHTML = `
                     ${alertHtml}
@@ -6710,7 +6710,7 @@
                     { x: 45, y: -12, rot: 5 },
                     { x: 135, y: 8, rot: 14 }
                 ];
-                if (badge) badge.textContent = 'Step 1 • Slow Mystery Shuffle';
+                if (badge) badge.textContent = 'Step 1 • Shuffling';
                 if (title) title.textContent = 'Citizen • Gunda • Detective • Medic';
                 visual.innerHTML = `
                     <div id="deal-pile-stage" class="relative w-full h-[230px] sm:h-[260px] flex items-center justify-center overflow-visible">
@@ -6727,7 +6727,7 @@
                             <div class="card-shuffle-r" style="animation-delay:0.35s">${renderRoleCardSVG('medic', false, false)}</div>
                         </div>
                     </div>
-                    <div id="deal-pile-caption" class="text-xs sm:text-sm font-bold text-amber-200 animate-pulse">Shuffling the Gunda secret pile…</div>
+                    <div id="deal-pile-caption" class="text-xs sm:text-sm font-bold text-amber-200 animate-pulse">Shuffling deck…</div>
                 `;
                 SoundEngine.playSfx('card_shuffle');
                 cardDealSubTimer = setTimeout(() => {
@@ -6737,8 +6737,8 @@
                 // Stage 2: Smoothly glide the fanned pile directly onto one central stacked deck
                 cardDealTimer = setTimeout(() => {
                     if (!state?.me || serverView?.phase !== 'briefing') return;
-                    if (badge) badge.textContent = 'Step 2 • Forming Single Deck';
-                    if (title) title.textContent = `Stacking All ${playersList.length} Secret Cards`;
+                    if (badge) badge.textContent = 'Step 2 • Stacking Deck';
+                    if (title) title.textContent = `Stacking ${playersList.length} Cards`;
                     const stackOffsets = [
                         { x: -4, y: 4, rot: -3 },
                         { x: 2, y: 2, rot: 2 },
@@ -6756,34 +6756,34 @@
                     const cap = $('deal-pile-caption');
                     if (cap) {
                         cap.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-xs sm:text-sm font-extrabold text-amber-200';
-                        cap.textContent = `🂠 Single Deck Locked • ${playersList.length} Players`;
+                        cap.textContent = `🂠 Deck Ready • ${playersList.length} Players`;
                     }
                     SoundEngine.playSfx('card_stack');
 
                     // Stage 3: Lift the top card off that exact stacked deck in suspense -> reveal user's random card
                     cardDealTimer = setTimeout(() => {
                         if (!state?.me || serverView?.phase !== 'briefing') return;
-                        if (badge) badge.textContent = 'Step 3 • Drawing Your Top Card…';
-                        if (title) title.textContent = 'What Did You Pull?';
+                        if (badge) badge.textContent = 'Step 3 • Drawing…';
+                        if (title) title.textContent = 'Drawing your card…';
                         const topCard = $('deal-pile-wrap-3');
                         if (topCard && topCard.firstElementChild) {
                             topCard.firstElementChild.className = 'card-deck-lift';
                         }
                         if (cap) {
                             cap.className = 'text-xs sm:text-sm font-black uppercase tracking-[0.22em] text-amber-300 animate-pulse';
-                            cap.textContent = 'Lifting your random card from the top…';
+                            cap.textContent = 'Drawing your card…';
                         }
                         SoundEngine.playSfx('card_draw_riser');
 
                         cardDealTimer = setTimeout(() => {
                             if (!state?.me || serverView?.phase !== 'briefing') return;
-                            if (badge) badge.textContent = 'Your Secret Card Drawn!';
+                            if (badge) badge.textContent = 'Card Drawn!';
                             if (title) title.textContent = `You Drew: ${(ROLE_META[state.me.role] || ROLE_META.citizen).label}`;
                             visual.innerHTML = `
                                 <div class="relative flex items-center justify-center py-2">
                                     <div class="card-deal-flip">${renderRoleCardSVG(state.me.role, true, false)}</div>
                                 </div>
-                                <div class="text-xs sm:text-sm font-extrabold text-emerald-300">Entering Your Role Briefing…</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-emerald-300">Opening briefing…</div>
                             `;
                             SoundEngine.playSfx('clue');
                             SoundEngine.playSfxDelayed('role_reveal', 220);
@@ -6821,8 +6821,8 @@
                         const imReady = readySet.has(state.me.id);
                         readyBtn.disabled = imReady;
                         readyBtn.textContent = imReady
-                            ? `✓ Ready (${readySet.size}/${state.players.length}) — Waiting for Cabin…`
-                            : 'Ready & Put On Disguise →';
+                            ? `✓ Ready (${readySet.size}/${state.players.length}) — Waiting…`
+                            : 'Ready →';
                     }
                     return;
                 }
@@ -6846,8 +6846,8 @@
                         const imReady = readySet.has(state.me.id);
                         readyBtn.disabled = imReady;
                         readyBtn.textContent = imReady
-                            ? `✓ Ready (${readySet.size}/${state.players.length}) — Waiting for Cabin…`
-                            : 'Ready & Put On Disguise →';
+                            ? `✓ Ready (${readySet.size}/${state.players.length}) — Waiting…`
+                            : 'Ready →';
                     }
                 }, 460);
             }
@@ -6855,11 +6855,11 @@
             function getWeaponCountdownText() {
                 if (!state) return '';
                 const targetRound = state.weaponRevealRound === undefined ? 3 : state.weaponRevealRound;
-                if (targetRound <= 0) return '🔫 Weapons: Hidden (Never)';
+                if (targetRound <= 0) return '🔫 Weapons: Hidden';
                 const r = state.round || 1;
                 const rem = Math.max(0, targetRound - r);
                 if (rem === 0) return '🔫 Weapons revealed';
-                return `🔫 Weapons reveal in ${rem} round${rem === 1 ? '' : 's'}`;
+                return `🔫 Weapons: ${rem}R`;
             }
 
             function getHiddenWeaponLabel() {
@@ -6870,10 +6870,10 @@
             function getItemCountdownText() {
                 if (!state) return '';
                 const remaining = getRemainingCoverings();
-                if (remaining.length === 0) return '🎭 All disguises removed';
+                if (remaining.length === 0) return '🎭 No Disguises';
                 const n = Math.max(0, state.itemVoteCountdown || 0);
-                if (n === 0) return '🎭 Disguise removal vote: This round';
-                return `🎭 Disguise removal vote in ${n} round${n === 1 ? '' : 's'}`;
+                if (n === 0) return '🎭 Strip Vote: Now';
+                return `🎭 Strip Vote: ${n}R`;
             }
 
             function syncCompatState(view) {
@@ -7062,7 +7062,7 @@
                             <span>${esc(beardText)}</span>
                         </span>
                         <span class="w-full text-xs sm:text-sm text-zinc-200 pt-0.5 sm:pt-1">
-                            Your disguise hides these traits at night.
+                            Hidden by disguise until stripped.
                         </span>
                     `;
                 }
@@ -12397,7 +12397,7 @@
                         </div>
 
                         <div class="text-xs sm:text-sm text-zinc-300 text-center max-w-xl shrink-0">
-                            Traits and weapon are now logged on the town board. Their secret role remains sealed.
+                            Traits &amp; weapon logged. Secret role stays hidden.
                         </div>
                     </div>
                 `;
@@ -13458,7 +13458,7 @@
                                         Jammed scanner failure!
                                     </div>
                                     <p class="text-sm sm:text-base text-zinc-200 leading-relaxed">
-                                        A Gunda Jammer scrambled your inspection on <span class="font-extrabold text-white">${esc(target.name)}</span>. The selected player was <span class="font-bold text-rose-300">not able to be scanned</span> — you may re-scan them in a future round.
+                                        Gunda Jammer blocked your scan on <strong class="text-white">${esc(target.name)}</strong>. Re-scan them later.
                                     </p>
                                 </div>
                             </div>
@@ -13524,7 +13524,7 @@
                             </div>
 
                             <div class="text-sm sm:text-base text-rose-200/95 font-medium">
-                                Disguise stripped for you — ${target.weapon?.icon || ''} ${target.weapon?.label || 'Weapon Type'} clue leaks at morning!
+                                ${target.weapon?.icon || ''} ${target.weapon?.label || 'Weapon'} clue leaks at dawn.
                             </div>
                         </div>
                     `
@@ -13548,7 +13548,7 @@
                                     <h2 class="text-3xl sm:text-5xl font-black text-emerald-300 drop-shadow-[0_6px_22px_rgba(16,185,129,0.4)]">
                                         ${target.name} is Not a Gunda
                                     </h2>
-                                    <p class="text-sm sm:text-base text-zinc-200">No Gunda affiliation detected. Disguise remains sealed.</p>
+                                    <p class="text-sm sm:text-base text-zinc-200">Clean. Disguise stays sealed.</p>
                                 </div>
                             </div>
 
@@ -13581,7 +13581,7 @@
 
                                 <div class="space-y-1">
                                     <div class="text-2xl sm:text-4xl font-black text-white tracking-tight">Inspecting ${target.name}…</div>
-                                    <div class="text-sm sm:text-base text-sky-200/90">Cross-checking disguise &amp; cabin records…</div>
+                                    <div class="text-sm sm:text-base text-sky-200/90">Scanning cabin files…</div>
                                 </div>
 
                                 <!-- Rising Tension Progress Bar -->
@@ -13755,7 +13755,7 @@
                             </div>
 
                             <div class="text-sm sm:text-base text-amber-200/95 font-medium">
-                                Added to Morning Discussion clue filters!
+                                Added to Day Clue Filters!
                             </div>
                         </div>
                     </div>
@@ -13827,7 +13827,7 @@
                             </div>
 
                             <div class="text-sm sm:text-base text-amber-200/95 font-medium">
-                                Added to Morning Discussion clue filters!
+                                Added to Day Clue Filters!
                             </div>
                         </div>
                     </div>
@@ -14017,7 +14017,7 @@
                                     🔓 ${esc(reward.reveals || 'Trait')} Exposed Across Cabin!
                                 </div>
                             </div>
-                            <div class="text-sm sm:text-base text-emerald-200/90 shrink-0">Citizens earned an instant disguise removal by solving the night vault!</div>
+                            <div class="text-sm sm:text-base text-emerald-200/90 shrink-0">Vault solved — ${esc(reward.reveals || 'traits')} exposed!</div>
                         </div>
                     </div>
                 `;
@@ -14055,7 +14055,7 @@
                                 </div>
                                 ${voteSummaryText ? `<div class="text-xs sm:text-sm font-semibold text-purple-200/90">${voteSummaryText}</div>` : ''}
                             </div>
-                            <div class="text-sm sm:text-base text-purple-200/90 shrink-0">Every player's ${meta.label.toLowerCase()} are removed for the rest of the match!</div>
+                            <div class="text-sm sm:text-base text-purple-200/90 shrink-0">${esc(meta.label)} off permanently!</div>
                         </div>
                     </div>
                 `;
@@ -14077,7 +14077,7 @@
                                 -1 Round Cut!
                             </div>
                             <p class="text-sm sm:text-base text-zinc-200">
-                                Executing <strong class="text-white">${name}</strong> pushed Town's item removal vote forward by 1 round.
+                                <strong class="text-white">${esc(name)}</strong> was Gunda → Disguise Vote 1 round sooner!
                             </p>
 
                             <div class="flex items-center justify-center gap-3 pt-1">
@@ -14265,7 +14265,7 @@
                                 ${puzType === 'fusebox' ? `⚡ R${roundNum} • Cabin Fusebox` : `🔐 R${roundNum} • Vault Codebreaker`}
                             </div>
                             <div class="text-[13px] text-zinc-200">
-                                ${cn.allSolved ? 'All solved! Pick secret bonus below' : 'Solve with Town to unlock Vault'}
+                                ${cn.allSolved ? 'Solved! Vote reward below' : 'Solve to unlock Vault'}
                             </div>
                         </div>
                         <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-black border tabular ${progressBadgeClass}">
@@ -14320,8 +14320,8 @@
                     const keypadHtml = puz.solved
                         ? `
                             <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/45 text-center space-y-1">
-                                <div class="text-sm font-black text-emerald-200">✅ Vault Code Cracked: ${esc(String(puz.solvedCode || '').split('').join(' '))}</div>
-                                <div class="text-xs text-zinc-200">${cn.allSolved ? 'Vote unlocked below!' : `Waiting for ${Math.max(0, (cn.totalCitizens || 1) - (cn.solvedCount || 0))} more Citizen(s)…`}</div>
+                                <div class="text-sm font-black text-emerald-200">✅ PIN Cracked: ${esc(String(puz.solvedCode || '').split('').join(' '))}</div>
+                                <div class="text-xs text-zinc-200">${cn.allSolved ? 'Vote below!' : `Waiting on ${Math.max(0, (cn.totalCitizens || 1) - (cn.solvedCount || 0))} Citizen(s)…`}</div>
                             </div>
                         `
                         : `
@@ -14342,7 +14342,7 @@
                     puzzleBody = `
                         <div class="rounded-2xl bg-zinc-900/85 border border-white/15 p-3 space-y-2.5">
                             <div class="flex items-center justify-between text-xs font-semibold text-zinc-200">
-                                <span>Digits 1–6 • 🟩 Right spot • 🟨 Wrong spot</span>
+                                <span>4-digit PIN (1–6) • 🟩 Exact • 🟨 Wrong spot</span>
                                 <span>${guesses.length}/${maxRows} tries</span>
                             </div>
                             ${puz.lastResetNotice ? `<div class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs font-bold text-amber-200">${esc(puz.lastResetNotice)}</div>` : ''}
@@ -14417,7 +14417,7 @@
                     const reviveHtml = cn.canRevive
                         ? `
                             <div class="space-y-1.5 pt-1">
-                                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">✨ Revive Player + Reveal Unknown Alive Gunda Trait</div>
+                                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">⚡ Revive + Leak Gunda Trait</div>
                                 <div class="grid grid-cols-2 gap-1.5">
                                     ${deadList.map(dp => {
                                         const choiceVal = `revive:${dp.id}`;
@@ -14439,7 +14439,7 @@
                         `
                         : `
                             <div class="p-2.5 rounded-xl bg-zinc-950/60 border border-dashed border-white/15 text-xs text-zinc-300">
-                                🔒 <strong class="text-zinc-200">Revive + Gunda Trait Leak</strong> unlocks once <strong class="text-white">2+ players</strong> are dead (${deadList.length}/2 dead).
+                                🔒 <strong class="text-zinc-200">Revive + Trait Leak</strong> unlocks at 2+ dead (${deadList.length}/2).
                             </div>
                         `;
 
@@ -14449,10 +14449,10 @@
                                 <span class="text-xs font-black uppercase tracking-wider text-emerald-300">🏆 Secret Night Vault Vote</span>
                                 <span class="text-xs font-bold text-amber-200">${cn.votedCount || 0}/${cn.totalCitizens || 1} Voted</span>
                             </div>
-                            <p class="text-xs text-zinc-200 leading-snug">Tap 1 bonus to vote secretly:</p>
+                            <p class="text-xs text-zinc-200 leading-snug">Pick 1 reward:</p>
                             ${remCov.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${covButtons}</div>` : ''}
                             ${reviveHtml}
-                            ${myVote ? `<div class="text-xs font-bold text-emerald-300 text-center">✓ Secret vote locked! (Tap another choice to change)</div>` : ''}
+                            ${myVote ? `<div class="text-xs font-bold text-emerald-300 text-center">✓ Vote locked (tap to change)</div>` : ''}
                         </div>
                     `;
                 }
@@ -14492,13 +14492,11 @@
                     if (waitingPanel) {
                         waitingPanel.classList.remove('hidden');
                         const isBc = !!view?.isBroadcastDisplay;
-                        $('night-waiting-badge').textContent = isBc ? '📺 Broadcast Screen • Cabin Night' : (me && !me.alive ? 'Spectator Mode' : 'Cabin Sleeps');
-                        $('night-waiting-title').textContent = isBc ? '📱 Check Your Phones — Night Underway…' : (me && !me.alive ? 'Watching From the Shadows…' : 'Night Actions in Progress…');
+                        $('night-waiting-badge').textContent = isBc ? '📺 Broadcast • Cabin Night' : (me && !me.alive ? 'Spectator Mode' : 'Cabin Sleeps');
+                        $('night-waiting-title').textContent = isBc ? '📱 Act on Your Phones' : 'Night Underway…';
                         $('night-waiting-sub').textContent = isBc
-                            ? 'Players perform secret night roles, tactical labs & disguise votes on their phones. Phase advances automatically once all needed players finish!'
-                            : (me && !me.alive
-                                ? 'Gundas, Detectives & Medics are acting…'
-                                : 'Gundas, Detectives & Medics must each reach unanimous agreement before timeout.');
+                            ? 'Players are acting on phones. Auto-advances when done.'
+                            : 'Roles locking night picks…';
 
                         const cn = (me && me.alive && me.role === 'citizen') ? state.citizenNight : null;
                         const waitHero = $('night-waiting-hero');
@@ -14631,8 +14629,8 @@
                                 ? 'min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-rose-600/30 hover:bg-rose-600/45 border border-rose-400/65 text-rose-100 font-extrabold text-xs sm:text-sm transition cursor-pointer'
                                 : 'min-h-[42px] w-full py-2.5 px-4 rounded-xl depth-btn-primary text-white font-extrabold text-xs sm:text-sm transition cursor-pointer';
                             shapeshiftBtn.textContent = shapeshiftExpandedNow
-                                ? '🧬 Hide Shapeshift Editor ▲'
-                                : '🧬 Update Characteristics ▼';
+                                ? '🧬 Hide Editor ▲'
+                                : '🧬 Edit Traits / Weapon ▼';
                         }
                     }
 
@@ -14662,7 +14660,7 @@
                             jammerBtn.removeAttribute('aria-disabled');
                             jammerBtn.removeAttribute('data-ability-lock-id');
                             jammerBtn.className = 'min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(2,132,199,0.35)] transition cursor-pointer';
-                            jammerBtn.textContent = '📡 Activate Jammer Tonight';
+                            jammerBtn.textContent = '📡 Jam Tonight';
                         }
                     }
 
@@ -14700,7 +14698,7 @@
                                 rscanBtn.removeAttribute('aria-disabled');
                                 rscanBtn.removeAttribute('data-ability-lock-id');
                                 rscanBtn.className = 'min-h-[42px] w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_18px_rgba(147,51,234,0.35)] transition cursor-pointer';
-                                rscanBtn.textContent = `🔍 Scan ${selP.name}'s Role`;
+                                rscanBtn.textContent = `🔍 Reveal ${selP.name}`;
                             } else {
                                 rscanBtn.disabled = true;
                                 rscanBtn.removeAttribute('aria-disabled');
@@ -14819,7 +14817,7 @@
                         const killLabel = target2
                             ? `${target ? target.name : 'target 1'} & ${target2.name}`
                             : `${target ? target.name : 'target'}`;
-                        $('gunda-swap-sub').textContent = `Kill locked on ${killLabel}. ${isHolder ? 'Use abilities or Shapeshift below before dawn.' : 'Waiting on abilities or Continue.'}`;
+                        $('gunda-swap-sub').textContent = `Kill: ${killLabel}. ${isHolder ? 'Optional abilities below:' : 'Continue when ready.'}`;
                     }
                     if ($('gunda-swap-traits')) {
                         const hairPill = (proposedTraitOpt && cat === 'hair')
@@ -14843,7 +14841,7 @@
                         if (proposedWeaponOpt) parts.push(`🗡️ ${me.weapon ? `${me.weapon.icon} ${me.weapon.label}` : 'Weapon'} → ${proposedWeaponOpt.icon} ${proposedWeaponOpt.label}`);
                         if (parts.length) {
                             propBanner.classList.remove('hidden');
-                            propBanner.innerHTML = `<span>👀 Proposed Preview: ${esc(parts.join('  •  '))}</span><span class="text-xs uppercase tracking-wider text-amber-300">Click Apply below to save</span>`;
+                            propBanner.innerHTML = `<span>👀 Preview: ${esc(parts.join('  •  '))}</span><span class="text-xs uppercase tracking-wider text-amber-300">Tap Apply to save</span>`;
                         } else {
                             propBanner.classList.add('hidden');
                             propBanner.innerHTML = '';
@@ -14854,7 +14852,7 @@
                         $('gunda-swap-clues').innerHTML = (state.clues && state.clues.length)
                             ? `<span class="text-rose-300 font-extrabold uppercase tracking-wider">⚠️ Clues:</span> ` +
                               state.clues.map(c => `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-100 font-semibold">${c.round ? `R${c.round} • ` : ''}${esc(c.label)}</span>`).join('')
-                            : `<span class="text-zinc-300">No public clues leaked yet — save swaps for later rounds if you want.</span>`;
+                            : `<span class="text-zinc-300">No leaked clues yet — save swaps for later.</span>`;
                     }
 
                     // 1. Characteristic Category Tabs + Options
@@ -14937,14 +14935,14 @@
                                 traitApplyBtn.disabled = true;
                                 traitApplyBtn.removeAttribute('aria-disabled');
                                 traitApplyBtn.removeAttribute('data-ability-lock-id');
-                                traitApplyBtn.textContent = '🧬 Select Characteristic';
+                                traitApplyBtn.textContent = '🧬 Apply Trait';
                             }
                         } else {
                             traitApplyBtn.disabled = false;
                             traitApplyBtn.removeAttribute('aria-disabled');
                             traitApplyBtn.removeAttribute('data-ability-lock-id');
                             const pickedTrait = rawOpts.find(o => o.key === uiState.gundaTraitValue);
-                            traitApplyBtn.textContent = pickedTrait ? `🧬 Switch to ${pickedTrait.label}` : '🧬 Select Characteristic';
+                            traitApplyBtn.textContent = pickedTrait ? `🧬 Apply: ${pickedTrait.label}` : '🧬 Apply Trait';
                         }
                     }
 
@@ -15011,14 +15009,14 @@
                                 weaponApplyBtn.disabled = true;
                                 weaponApplyBtn.removeAttribute('aria-disabled');
                                 weaponApplyBtn.removeAttribute('data-ability-lock-id');
-                                weaponApplyBtn.textContent = '🗡️ Select Weapon';
+                                weaponApplyBtn.textContent = '🗡️ Apply Weapon';
                             }
                         } else {
                             weaponApplyBtn.disabled = false;
                             weaponApplyBtn.removeAttribute('aria-disabled');
                             weaponApplyBtn.removeAttribute('data-ability-lock-id');
                             const pickedW = WEAPONS.find(w => w.key === uiState.gundaWeaponKey);
-                            weaponApplyBtn.textContent = pickedW ? `🗡️ Switch to ${pickedW.icon} ${pickedW.label}` : '🗡️ Select Weapon';
+                            weaponApplyBtn.textContent = pickedW ? `🗡️ Apply: ${pickedW.icon} ${pickedW.label}` : '🗡️ Apply Weapon';
                         }
                     }
 
@@ -15032,9 +15030,9 @@
                     if (swapPanel) swapPanel.classList.add('hidden');
                     if (waitingPanel) {
                         waitingPanel.classList.remove('hidden');
-                        $('night-waiting-badge').textContent = 'Gunda Action Locked';
-                        $('night-waiting-title').textContent = 'Target & Traits Locked In';
-                        $('night-waiting-sub').textContent = 'Waiting for Detectives & Medics to agree before dawn breaks…';
+                        $('night-waiting-badge').textContent = 'Kill Locked';
+                        $('night-waiting-title').textContent = 'Night Action Done';
+                        $('night-waiting-sub').textContent = 'Waiting for Detective & Medic…';
                     }
                     updatePhaseCountdowns();
                     return;
@@ -15056,19 +15054,19 @@
                     $('night-action-badge').textContent = isDS
                         ? '🔥 DOUBLE STRIKE NIGHT • PICK 2 TARGETS'
                         : (teammates.length > 1 ? 'UNANIMOUS GUNDA HIT' : 'GUNDA HIT');
-                    $('night-action-title').textContent = isDS ? 'Select 2 Targets to Eliminate' : 'Select a Target to Eliminate';
+                    $('night-action-title').textContent = isDS ? 'Pick 2 Targets' : 'Pick Kill Target';
                     $('night-action-sub').textContent = isDS
                         ? 'Round 3+: Pick 2 distinct targets.'
                         : 'Pick 1 target. Lab unlocks after lock.';
                 } else if (night.role === 'medic') {
                     $('night-action-badge').textContent = teammates.length > 1 ? 'UNANIMOUS MEDIC SAVE' : 'MEDIC PROTECTION';
-                    $('night-action-title').textContent = 'Select a Player to Save';
+                    $('night-action-title').textContent = 'Pick Player to Save';
                     $('night-action-sub').textContent = 'Pick 1 player to protect tonight.';
                 } else if (night.role === 'detective') {
                     $('night-action-badge').textContent = teammates.length > 1 ? 'UNANIMOUS DETECTIVE INSPECT' : 'DETECTIVE INVESTIGATION';
-                    $('night-action-title').textContent = candidates.length ? 'Select a New Suspect to Inspect' : 'All Remaining Suspects Inspected';
+                    $('night-action-title').textContent = candidates.length ? 'Pick Suspect to Scan' : 'All Suspects Scanned';
                     $('night-action-sub').textContent = candidates.length
-                        ? 'Pick 1 uninspected suspect to scan.'
+                        ? 'Tap 1 uninspected player.'
                         : 'All remaining suspects already scanned.';
                 }
 
@@ -15181,7 +15179,7 @@
                 if (unanimousBanner) {
                     if (night.role === 'detective' && !candidates.length) {
                         unanimousBanner.classList.remove('hidden');
-                        unanimousBanner.innerHTML = `<div class="text-emerald-300 font-bold">✓ All remaining suspects already inspected — no new inspection needed tonight.</div>`;
+                        unanimousBanner.innerHTML = `<div class="text-emerald-300 font-bold">✓ Everyone already scanned.</div>`;
                     } else if (teammates.length > 0) {
                         unanimousBanner.classList.remove('hidden');
                         const partnerPills = teammates.map(tm => {
@@ -15202,10 +15200,10 @@
                             `;
                         }).join('');
                         const statusText = night.isUnanimous
-                            ? '<span class="text-emerald-300 font-extrabold">✓ Unanimous Agreement Reached!</span>'
+                            ? '<span class="text-emerald-300 font-extrabold">✓ Team Agreed</span>'
                             : teammates.length > 1
-                                ? `<span class="text-amber-300 font-bold">⚠️ All alive partners must agree on the same ${night.isDoubleStrike ? '2 targets' : 'player'} before timeout.</span>`
-                                : `<span class="text-zinc-200">Pick ${night.isDoubleStrike ? '2 targets' : 'a player'} and lock your action before timeout.</span>`;
+                                ? `<span class="text-amber-300 font-bold">⚠️ Match partner’s pick${night.isDoubleStrike ? ' (2)' : ''}</span>`
+                                : `<span class="text-zinc-200">Pick ${night.isDoubleStrike ? '2 targets' : '1 target'} &amp; confirm</span>`;
                         unanimousBanner.innerHTML = `
                             <div class="flex flex-col items-center gap-1.5">
                                 <div>${statusText}</div>
@@ -15403,7 +15401,7 @@
                         confirmBtn.textContent = `✓ Unanimous: ${draftPlayer.name}`;
                     } else if (night.myPickId === draftPlayer.id) {
                         confirmBtn.disabled = true;
-                        confirmBtn.textContent = `✓ Proposed: ${draftPlayer.name} (Waiting for partner…)`;
+                        confirmBtn.textContent = `✓ Picked ${draftPlayer.name} (Waiting…)`;
                     } else {
                         confirmBtn.disabled = false;
                         confirmBtn.textContent = teammates.length > 1
@@ -15517,12 +15515,12 @@
                     const alertPills = [];
                     const god = state.abilities?.godMode;
                     if (god?.activated && god.noticeRound === state.round) {
-                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-100 text-xs sm:text-sm font-extrabold">⚡ GOD MODE ACTIVATED! Medics exposed one of the Gundas!</span>`);
+                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-100 text-xs sm:text-sm font-extrabold">⚡ GOD MODE! Medics exposed a Gunda</span>`);
                     }
                     const dv = state.discussion?.roundDoubleVote;
                     if (dv && dv.round === state.round && dv.voterId === state.me?.id) {
                         const tName = state.players.find(p => p.id === dv.targetId)?.name || 'your target';
-                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-600/25 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-extrabold">⚖️ Secret 2× Jury Slam Armed on ${esc(tName)} (revealed when Vote Results tally!)</span>`);
+                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-600/25 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-extrabold">⚖️ 2× Slam armed on ${esc(tName)}</span>`);
                     }
                     if (alertPills.length) {
                         alertsBar.classList.remove('hidden');
@@ -15628,7 +15626,7 @@
                     if (!state.clues.length) {
                         strip.innerHTML = `<span class="text-xs sm:text-sm text-zinc-300">No clues revealed yet.</span>`;
                     } else {
-                        const tapHint = `<span class="sm:hidden text-xs font-bold uppercase tracking-wider text-zinc-300 shrink-0 mr-0.5">Tap to filter:</span>`;
+                        const tapHint = `<span class="sm:hidden text-xs font-bold uppercase tracking-wider text-zinc-300 shrink-0 mr-0.5">Filter:</span>`;
                         strip.innerHTML = tapHint + state.clues.map(c => {
                             const unlocked = isClueUnlocked(c);
                             const active = uiState.activeClueFilter === c.key;
@@ -15687,12 +15685,12 @@
                     const alertPills = [];
                     const god = state.abilities?.godMode;
                     if (god?.activated && god.noticeRound === state.round) {
-                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-100 text-xs sm:text-sm font-extrabold">⚡ GOD MODE ACTIVATED! Medics exposed one of the Gundas!</span>`);
+                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-100 text-xs sm:text-sm font-extrabold">⚡ GOD MODE! Medics exposed a Gunda</span>`);
                     }
                     const dv = state.discussion?.roundDoubleVote;
                     if (dv && dv.round === state.round && dv.voterId === state.me?.id) {
                         const tName = state.players.find(p => p.id === dv.targetId)?.name || 'your target';
-                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-600/25 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-extrabold">⚖️ Secret 2× Jury Slam Armed on ${esc(tName)} (revealed when Vote Results tally!)</span>`);
+                        alertPills.push(`<span class="px-3 py-1 rounded-xl bg-amber-600/25 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-extrabold">⚖️ 2× Slam armed on ${esc(tName)}</span>`);
                     }
                     if (alertPills.length) {
                         alertsBar.classList.remove('hidden');
@@ -15819,7 +15817,7 @@
                 const votedCount = (state.itemVote?.votedTownIds || []).length;
                 const progEl = $('item-vote-progress');
                 if (progEl) {
-                    progEl.textContent = `${votedCount} Town ballot${votedCount === 1 ? '' : 's'} cast (waiting for Town players…)`;
+                    progEl.textContent = `${votedCount} Town voted`;
                 }
 
                 const grid = $('item-vote-grid');
@@ -15862,8 +15860,8 @@
                     }
                 } else {
                     if (subEl) subEl.textContent = isBc
-                        ? '📱 Town players (Citizens, Detectives & Medics) are voting on phones to remove a disguise item. Advances automatically when all Town votes are in!'
-                        : 'Only alive Town roles (Citizens, Detectives & Medics) vote on disguise removal. Waiting for Town ballots…';
+                        ? '📱 Town voting on phones…'
+                        : 'Waiting for Town votes…';
                     if (submitBtn) submitBtn.classList.add('hidden');
                 }
                 updatePhaseCountdowns();
@@ -15902,7 +15900,7 @@
                             </div>
 
                             <div class="flex flex-col items-center gap-1.5">
-                                <div class="text-sm sm:text-base text-emerald-200/95">Town eliminated a Gunda from the cabin.</div>
+                                <div class="text-sm sm:text-base text-emerald-200/95">Gunda eliminated.</div>
                                 <span id="tribunal-verdict-countdown" class="px-3.5 py-1 rounded-full bg-white/10 border border-emerald-400/35 text-xs font-extrabold text-emerald-100 tabular">Next phase in 5s…</span>
                             </div>
                         </div>
@@ -15931,7 +15929,7 @@
                             </div>
 
                             <div class="flex flex-col items-center gap-1.5 max-w-md mx-auto">
-                                <div class="text-sm sm:text-base text-sky-200/90 leading-snug">Town executed an innocent player — the Gundas are still out there.</div>
+                                <div class="text-sm sm:text-base text-sky-200/90 leading-snug">Innocent executed — Gundas remain.</div>
                                 <span id="tribunal-verdict-countdown" class="px-3.5 py-1 rounded-full bg-white/10 border border-sky-400/35 text-xs font-extrabold text-sky-100 tabular">Next phase in 5s…</span>
                             </div>
                         </div>
@@ -15962,7 +15960,7 @@
 
                                 <div class="space-y-1">
                                     <div class="text-2xl sm:text-4xl font-black text-white tracking-tight">Scanning ${esc(executedPlayer.name)}…</div>
-                                    <div class="text-sm sm:text-base text-sky-200/90">Gunda or Innocent? Verifying secret cabin file…</div>
+                                    <div class="text-sm sm:text-base text-sky-200/90">Checking allegiance…</div>
                                 </div>
 
                                 <!-- Rising Tension Progress Bar -->
@@ -16011,12 +16009,12 @@
                         ? `${executedPlayer.name} Was a Gunda — Executed!`
                         : `${executedPlayer.name} Was Innocent — Executed`;
                     $('vote-result-desc').textContent = res.isGundaExecuted
-                        ? `Majority reached (${voteCountForExec}/${res.totalAlive} votes). Gunda killed!`
-                        : `Majority reached (${voteCountForExec}/${res.totalAlive} votes). ${executedPlayer.name} was not a Gunda.`;
+                        ? `${voteCountForExec}/${res.totalAlive} votes — Gunda out!`
+                        : `${voteCountForExec}/${res.totalAlive} votes — Innocent out.`;
                 } else {
                     $('vote-result-icon').textContent = '🕊️';
                     $('vote-result-title').textContent = 'No Majority Reached';
-                    $('vote-result-desc').textContent = `No suspect reached ${res.needed} votes. No one is executed today.`;
+                    $('vote-result-desc').textContent = `Need ${res.needed} votes — no execution.`;
                 }
 
                 const tallyIds = Object.keys(res.tallies || {}).filter(id => id !== 'abstain');
@@ -16095,7 +16093,7 @@
                     <div class="mb-3 px-4 py-2.5 rounded-2xl bg-amber-500/20 border border-amber-400/55 text-center shadow-[0_0_24px_rgba(245,158,11,0.25)]">
                         <div class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300">⚖️ Jury Slam Activated!</div>
                         <div class="text-sm sm:text-base font-bold text-white mt-0.5">
-                            ${esc(res.jurySlam.voterName)} doubled all ballot votes on <span class="text-amber-200 font-black">${esc(res.jurySlam.targetName)}</span> (${res.jurySlam.baseVotes} → ${res.jurySlam.finalVotes} votes)!
+                            ${esc(res.jurySlam.voterName)} 2× slammed <span class="text-amber-200 font-black">${esc(res.jurySlam.targetName)}</span> (${res.jurySlam.baseVotes} → ${res.jurySlam.finalVotes})!
                         </div>
                     </div>
                 ` : '';
@@ -16187,8 +16185,8 @@
                 if (playAgainBtn) {
                     playAgainBtn.disabled = !view.isHost;
                     playAgainBtn.textContent = view.isHost
-                        ? 'Return Squad to Lobby →'
-                        : 'Waiting for Host to Restart…';
+                        ? 'Back to Lobby →'
+                        : 'Host Restarting…';
                 }
             }
 
@@ -16212,7 +16210,7 @@
                 const beginBtn = $('btn-begin-night');
                 if (beginBtn) {
                     beginBtn.disabled = false;
-                    beginBtn.textContent = 'Ready & Put On Disguise →';
+                    beginBtn.textContent = 'Ready →';
                 }
                 const overlay = $('night-ended-overlay');
                 if (overlay) overlay.classList.add('hidden');
@@ -16330,8 +16328,8 @@
                 if ($('btn-create-room-icon')) $('btn-create-room-icon').textContent = isBroadcast ? '📺' : '🏠';
                 if ($('btn-create-room-label')) {
                     $('btn-create-room-label').textContent = isBroadcast
-                        ? 'Launch Broadcast Lobby & QR Code →'
-                        : 'Create Lobby & Get Room ID →';
+                        ? 'Broadcast Lobby & QR Code →'
+                        : 'Create Room →';
                 }
                 const totalInput = $('input-total-players');
                 const humanRoleSel = $('input-human-role');
@@ -16390,12 +16388,12 @@
                 if (summaryEl) {
                     const wrTxt = formatWeaponRevealLabel(weaponRev);
                     summaryEl.textContent = (isBroadcast && isBots)
-                        ? `Broadcast + AI Bots: ${totalPlayers} total seats (TV displays screen; phones & AI bots fill the table!) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
+                        ? `TV + Bots: ${totalPlayers} seats • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
                         : isBroadcast
-                        ? `Broadcast Mode: This screen displays animations & results publicly; ${minPlayers}–20 players join from phones/browsers • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
+                        ? `TV + Phones (${minPlayers}–20) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
                         : isBots
-                            ? `${totalPlayers} total seats (AI bots fill empty slots; friends can still join via invite!) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
-                            : `Requires ${minPlayers}+ human players (max 20) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}.`;
+                            ? `${totalPlayers} seats (Bots fill gaps) • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`
+                            : `${minPlayers}–20 humans • Disguise: ${formatDisguiseIntervalLabel(disguiseInt)} • Weapons: ${wrTxt}`;
                 }
                 syncAdvancedTogglesUI();
             }
@@ -16763,12 +16761,12 @@
                     const claimedCount = deck.filter(c => c.claimed).length;
                     const total = deck.length || (state?.players || []).length;
                     const el = $('briefing-ready-status');
-                    if (el) el.textContent = `Cards Picked: ${claimedCount} / ${total} • Auto-assign in ${formatTimer(remSec)}`;
+                    if (el) el.textContent = `Picked: ${claimedCount}/${total} • ⏱ ${formatTimer(remSec)}`;
                 } else if (phase === 'briefing') {
                     const readyCount = (state?.readyPlayerIds || []).length;
                     const total = (state?.players || []).length;
                     const el = $('briefing-ready-status');
-                    if (el) el.textContent = `Ready: ${readyCount} / ${total} • Covering up in ${formatTimer(remSec)}`;
+                    if (el) el.textContent = `Ready: ${readyCount}/${total} • ⏱ ${formatTimer(remSec)}`;
                 } else if (phase === 'night_actions') {
                     const t1 = $('night-phase-timer');
                     const t2 = $('night-waiting-timer');
@@ -16949,8 +16947,8 @@
                 });
                 if ($('lobby-abilities-sub')) {
                     $('lobby-abilities-sub').textContent = view.isHost
-                        ? 'Auto-scaled to lobby size & roles — toggle any ability below.'
-                        : 'Auto-scaled to lobby size & roles (Host controlled).';
+                        ? 'Auto-scaled — tap to toggle.'
+                        : 'Auto-scaled (Host controlled).';
                 }
                 syncAdvancedTogglesUI();
                 if ($('lobby-val-narration')) {
@@ -16972,8 +16970,8 @@
                 if ($('lobby-val-bot-mode')) {
                     const bm = !!cfg.botMode;
                     $('lobby-val-bot-mode').textContent = bm
-                        ? (isBroadcastMode ? 'ON (Broadcast + AI Bots)' : 'ON (AI Bots Fill Empty Seats)')
-                        : (isBroadcastMode ? 'OFF (Phones Only)' : 'OFF (Humans Only)');
+                        ? (isBroadcastMode ? 'ON (TV + Bots)' : 'ON (Bots Fill Gaps)')
+                        : (isBroadcastMode ? 'OFF (Phones)' : 'OFF (Humans)');
                     $('lobby-val-bot-mode').className = bm
                         ? 'text-[13px] sm:text-sm font-black text-violet-300'
                         : (isBroadcastMode ? 'text-[13px] sm:text-sm font-black text-amber-300' : 'text-[13px] sm:text-sm font-black text-zinc-200');
@@ -16983,7 +16981,7 @@
                 }
                 if ($('lobby-val-host-pick')) {
                     const hp = !!cfg.hostPickGundas;
-                    $('lobby-val-host-pick').textContent = hp ? 'ON • Only you see' : 'Private • Only you see';
+                    $('lobby-val-host-pick').textContent = hp ? 'ON • Private Pick' : 'OFF • Random';
                     $('lobby-val-host-pick').className = hp ? 'text-[13px] sm:text-sm font-black text-rose-300' : 'text-[13px] sm:text-sm font-black text-zinc-200';
                 }
                 if ($('btn-lobby-toggle-host-gundas')) {
@@ -17075,8 +17073,8 @@
                         const humCnt = members.length - botCnt;
                         valMsg.className = 'px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-xs sm:text-sm font-bold text-emerald-200';
                         valMsg.textContent = botCnt > 0
-                            ? `✓ Ready (${humCnt} human${humCnt !== 1 ? 's' : ''} + ${botCnt} AI bots)! Invite friends anytime with Room ID ${view.roomCode} to take a bot's seat.`
-                            : `✓ Ready to start with ${members.length} human players!`;
+                            ? `✓ Ready (${humCnt} humans + ${botCnt} bots) • Code: ${view.roomCode}`
+                            : `✓ Ready (${members.length} humans)`;
                     } else {
                         valMsg.className = 'px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs sm:text-sm font-bold text-amber-200';
                         valMsg.textContent = val.reason || `Need at least ${val.minPlayers} human players to start.`;
@@ -17091,8 +17089,8 @@
                 const hintEl = $('lobby-start-hint');
                 if (hintEl) {
                     hintEl.textContent = view.isHost
-                        ? (val.ok ? 'All seats ready! Click Start Match when everyone is in.' : `Invite friends with Room ID ${view.roomCode} (${members.length}/${val.minPlayers} min humans).`)
-                        : `Joined Room ${view.roomCode} — waiting for the host to start the match…`;
+                        ? (val.ok ? 'Ready to start!' : `Need ${val.minPlayers} min (${members.length}/${val.minPlayers}) • Code: ${view.roomCode}`)
+                        : `Joined Room ${view.roomCode} — waiting for Host…`;
                 }
                 renderLobbyChat();
             }
@@ -17230,20 +17228,20 @@
                 if (bannerEl) {
                     if (isDeadInActiveMatch) {
                         bannerEl.className = 'px-3.5 py-1.5 text-xs font-bold bg-purple-500/20 text-purple-200 border-b border-purple-400/25 shrink-0';
-                        bannerEl.textContent = '👻 Dead-only chat — alive players cannot see or hear messages here.';
+                        bannerEl.textContent = '👻 Ghosts only — hidden from alive players.';
                     } else if (isTeamActive) {
                         bannerEl.className = teamRole === 'gunda'
                             ? 'px-3.5 py-1.5 text-xs font-bold bg-rose-500/20 text-rose-200 border-b border-rose-400/25 shrink-0'
                             : (teamRole === 'detective'
                                 ? 'px-3.5 py-1.5 text-xs font-bold bg-sky-500/20 text-sky-200 border-b border-sky-400/25 shrink-0'
                                 : 'px-3.5 py-1.5 text-xs font-bold bg-emerald-500/20 text-emerald-200 border-b border-emerald-400/25 shrink-0');
-                        bannerEl.textContent = `🔒 Private ${teamNames[teamRole] || 'Team'} channel — ONLY alive partners in your role see this.`;
+                        bannerEl.textContent = `🔒 ${teamNames[teamRole] || 'Team'} only — private.`;
                     } else if (isGameOver) {
                         bannerEl.className = 'px-3.5 py-1.5 text-xs font-bold bg-emerald-500/15 text-emerald-200 border-b border-white/10 shrink-0';
-                        bannerEl.textContent = 'Match over — everyone in the cabin can read & reply here.';
+                        bannerEl.textContent = 'Match over — open chat.';
                     } else {
                         bannerEl.className = 'px-3.5 py-1.5 text-xs font-bold bg-indigo-500/15 text-indigo-200 border-b border-white/10 shrink-0';
-                        bannerEl.textContent = 'Live cabin chat (eliminated players get moved to Dead-Only chat).';
+                        bannerEl.textContent = 'Live cabin chat (dead players move to Ghost Chat).';
                     }
                 }
                 if (inputEl) {
@@ -17283,9 +17281,9 @@
                 }
                 if (msgs.length === 0) {
                     list.innerHTML = isDeadInActiveMatch
-                        ? '<div class="text-xs text-purple-300/80 italic py-4 text-center px-2">👻 Welcome to the Dead Lounge. Only eliminated players can chat here — alive players never see this!</div>'
+                        ? '<div class="text-xs text-purple-300/80 italic py-4 text-center px-2">👻 Ghost Lounge — alive players cannot see this.</div>'
                         : (isTeamActive
-                            ? '<div class="text-xs text-zinc-400 italic py-4 text-center px-2">🔒 Private team chat — coordinate strategy silently with your partners.</div>'
+                            ? '<div class="text-xs text-zinc-400 italic py-4 text-center px-2">🔒 Private team chat.</div>'
                             : '<div class="text-xs text-zinc-500 italic py-4 text-center px-2">No cabin messages yet.</div>');
                     return;
                 }
@@ -17471,7 +17469,7 @@
                         clearTimers();
                         lastMorningHadEvent = false;
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Intro', 'Eyes Up on the Broadcast Screen!', 'Watch the animated cabin arrival & intro narration on the main display.', '🚐'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('TV • Intro', 'Eyes on TV!', 'Cabin arrival playing on the main screen.', '🚐'), 'scene-hold-anim');
                             return;
                         }
                         SoundEngine.unlock();
@@ -17515,7 +17513,7 @@
                 if (phase === 'briefing') {
                     if (isBcDisplay) {
                         if (isNewPhase) hidePhaseOverlay();
-                        renderBroadcastRoleStatusPanel('📺 Broadcast Screen • Role Briefing', '📱 Review Your Role Card & Hit Ready on Your Phone!', 'briefing');
+                        renderBroadcastRoleStatusPanel('📺 Role Briefing', '📱 Check Role & Tap Ready on Phone', 'briefing');
                         updatePhaseCountdowns();
                         return;
                     }
@@ -17536,8 +17534,8 @@
                         const imReady = readySet.has(state.me.id);
                         readyBtn.disabled = imReady;
                         readyBtn.textContent = imReady
-                            ? `✓ Ready (${readySet.size}/${state.players.length}) — Waiting for Cabin…`
-                            : 'Ready & Put On Disguise →';
+                            ? `✓ Ready (${readySet.size}/${state.players.length}) — Waiting…`
+                            : 'Ready →';
                     }
                     updatePhaseCountdowns();
                     return;
@@ -17550,7 +17548,7 @@
                             SoundEngine.playSfx('coverup');
                             SoundEngine.setMusicTheme('coverup');
                         }
-                        renderBroadcastRoleStatusPanel('📺 Broadcast Screen • Cover Up', '🎭 Players Covering Up Identities…', 'coverup');
+                        renderBroadcastRoleStatusPanel('📺 Cover Up', '🎭 Putting On Disguises…', 'coverup');
                         return;
                     }
                     if (isNewPhase) {
@@ -17576,7 +17574,7 @@
                     if (isNewPhase) {
                         lastMorningHadEvent = false;
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Nightfall', 'Lights Out Over the Cabin!', 'Watch the main screen — your phone controls will open right after nightfall.', '🌙'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('TV • Nightfall', 'Lights Out!', 'Watch TV — phone controls open next.', '🌙'), 'scene-hold-anim');
                             updateHud();
                             return;
                         }
@@ -17601,7 +17599,7 @@
                 if (phase === 'item_strip_reveal') {
                     if (isNewPhase && state?.itemVote?.lastResult) {
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Disguise Reveal', 'Look at the Broadcast Screen!', 'Watch which covering Town just ripped off before Night Actions start.', '🎭'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('TV • Disguise Reveal', 'Eyes on TV!', 'Watch which disguise Town stripped.', '🎭'), 'scene-hold-anim');
                             updateHud();
                             return;
                         }
@@ -17656,7 +17654,7 @@
                 if (phase === 'dawn_sunrise') {
                     if (isNewPhase) {
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Dawn', 'Eyes Up on the Broadcast Screen!', 'Morning is breaking at the forest cabin — watch the Broadcast screen!', '🌅'), 'sunrise-stage-anim', 3150);
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('TV • Dawn', 'Eyes on TV!', 'Dawn is breaking over the cabin.', '🌅'), 'sunrise-stage-anim', 3150);
                             return;
                         }
                         SoundEngine.setMusicTheme('dawn');
@@ -17674,7 +17672,7 @@
                     if (isNewPhase && state?.morningReveal?.killedId) {
                         lastMorningHadEvent = true;
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Night Report', 'Look at the Broadcast Screen!', 'The midnight crime animation & narrator report are playing live on TV!', '💀', '📺 Live on TV • Advances automatically'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('TV • Night Report', 'Eyes on TV!', 'Night report playing live on TV.', '💀', '📺 Live on TV'), 'scene-hold-anim');
                             updateRevealContinueBar(phase);
                             return;
                         }
@@ -17744,7 +17742,7 @@
                     if (isNewPhase && state?.morningReveal?.savedId) {
                         lastMorningHadEvent = true;
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Medic Rescue', 'Look at the Broadcast Screen!', 'Watch the Medic rescue animation & live narrator breakdown on the main display!', '🛡️', '📺 Live on TV • Advances automatically'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('TV • Medic Rescue', 'Eyes on TV!', 'Medic rescue playing live on TV.', '🛡️', '📺 Live on TV'), 'scene-hold-anim');
                             updateRevealContinueBar(phase);
                             return;
                         }
@@ -17792,7 +17790,7 @@
                     if (isNewPhase && state?.morningReveal?.citizenReward) {
                         lastMorningHadEvent = true;
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Citizen Vault', 'Look at the Broadcast Screen!', 'The Citizens cracked the night puzzle — watch the morning vault reward reveal on TV!', '🔓'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('TV • Citizen Vault', 'Eyes on TV!', 'Vault reward reveal playing on TV.', '🔓'), 'scene-hold-anim');
                             updateRevealContinueBar(phase);
                             return;
                         }
@@ -17832,7 +17830,7 @@
                 if (phase === 'ballot_count') {
                     if (isNewPhase) {
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Tribunal', 'Eyes Up on the Broadcast Screen!', 'Counting sealed ballots & revealing the verdict on the main screen!', '⚖️'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('TV • Tribunal', 'Eyes on TV!', 'Counting ballots on TV.', '⚖️'), 'scene-hold-anim');
                             return;
                         }
                         const res = state?.discussion?.lastVoteResult;
@@ -17853,7 +17851,7 @@
                 if (phase === 'exec_impact') {
                     if (isNewPhase && state?.discussion?.lastVoteResult?.executedId) {
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Verdict', 'Watch the Broadcast Screen!', 'Majority reached — execution reveal is playing on the main screen!', '💥'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('TV • Verdict', 'Eyes on TV!', 'Execution reveal playing on TV.', '💥'), 'scene-hold-anim');
                             return;
                         }
                         const res = state.discussion.lastVoteResult;
@@ -17874,7 +17872,7 @@
                 if (phase === 'gunda_killed') {
                     if (isNewPhase && state?.discussion?.lastVoteResult?.executedId) {
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Verdict Reveal', 'Watch the Broadcast Screen!', 'Allegiance scan & verdict reveal playing on TV right now!', '⚖️'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('TV • Verdict', 'Eyes on TV!', 'Role scan playing on TV.', '⚖️'), 'scene-hold-anim');
                             return;
                         }
                         const execP = state.players.find(p => p.id === state.discussion.lastVoteResult.executedId);
@@ -17892,7 +17890,7 @@
                 if (phase === 'innocent_executed') {
                     if (isNewPhase && state?.discussion?.lastVoteResult?.executedId) {
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Verdict Reveal', 'Watch the Broadcast Screen!', 'Allegiance scan & verdict reveal playing on TV right now!', '⚖️'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('TV • Verdict', 'Eyes on TV!', 'Role scan playing on TV.', '⚖️'), 'scene-hold-anim');
                             return;
                         }
                         const execP = state.players.find(p => p.id === state.discussion.lastVoteResult.executedId);
@@ -17910,7 +17908,7 @@
                 if (phase === 'item_accel') {
                     if (isNewPhase && state?.discussion?.lastVoteResult) {
                         if (isBcPhone) {
-                            showPhaseOverlay(renderBroadcastPhoneWatchScene('Broadcast Mode • Disguise Speedup', 'Watch the Broadcast Screen!', 'Disguise removal countdown accelerated!', '⚡'), 'scene-hold-anim');
+                            showPhaseOverlay(renderBroadcastPhoneWatchScene('TV • Disguise Speedup', 'Eyes on TV!', 'Disguise Vote 1 round sooner!', '⚡'), 'scene-hold-anim');
                             return;
                         }
                         const res = state.discussion.lastVoteResult;
@@ -18042,23 +18040,23 @@
                     }
                     if ($('setup-name-subtitle')) {
                         $('setup-name-subtitle').textContent = isJoin && inviteRoom
-                            ? `Enter a nickname to jump straight into Lobby ${inviteRoom}.`
+                            ? `Joining Room ${inviteRoom}.`
                             : isJoin
-                                ? 'Enter your name first, then enter the lobby number.'
-                                : 'Enter your name first, then configure the lobby roles.';
+                                ? 'Next: enter Room ID.'
+                                : 'Next: set up roles & timers.';
                     }
                     if ($('btn-name-continue-label')) {
                         $('btn-name-continue-label').textContent = (isJoin && inviteRoom)
-                            ? `Join Lobby ${inviteRoom} →`
-                            : (isJoin ? 'Continue to Lobby Number →' : 'Continue to Lobby Setup →');
+                            ? `Join Room ${inviteRoom} →`
+                            : (isJoin ? 'Next: Room ID →' : 'Next: Setup →');
                     }
                     setTimeout(() => $('input-player-name')?.focus(), 50);
                 } else if (step === 'create') {
                     if ($('setup-create-player-pill')) $('setup-create-player-pill').textContent = `Host: ${nameDisplay}`;
-                    if ($('setup-create-title')) $('setup-create-title').textContent = 'Configure Game Lobby';
-                    if ($('setup-create-sub')) $('setup-create-sub').textContent = 'Pick roles, optional AI bot fill, and timers — then share your Room ID with friends anytime.';
+                    if ($('setup-create-title')) $('setup-create-title').textContent = 'Room Setup';
+                    if ($('setup-create-sub')) $('setup-create-sub').textContent = 'Set roles & timers, then share Room ID.';
                     if ($('btn-create-room-icon')) $('btn-create-room-icon').textContent = '🏠';
-                    if ($('btn-create-room-label')) $('btn-create-room-label').textContent = 'Create Lobby & Get Room ID →';
+                    if ($('btn-create-room-label')) $('btn-create-room-label').textContent = 'Create Room →';
                     syncConfigInputs();
                 } else if (step === 'join') {
                     if ($('setup-join-player-pill')) $('setup-join-player-pill').textContent = `Player: ${nameDisplay}`;
@@ -18081,17 +18079,17 @@
                     if (iconEl) iconEl.textContent = '🚫';
                     if (badgeEl) badgeEl.textContent = 'Room Full (20 / 20)';
                     if (titleEl) titleEl.textContent = `${codeLabel} Is Full`;
-                    if (descEl) descEl.textContent = message || `${codeLabel} already has the maximum 20 players. You can join a different room or create your own lobby.`;
+                    if (descEl) descEl.textContent = message || `${codeLabel} is full (20/20). Join or host another.`;
                 } else if (reason === 'started') {
                     if (iconEl) iconEl.textContent = '⏳';
                     if (badgeEl) badgeEl.textContent = 'Match In Progress';
                     if (titleEl) titleEl.textContent = `${codeLabel} Already Started`;
-                    if (descEl) descEl.textContent = message || `A match is already underway in ${codeLabel}. Join another open lobby or start a fresh room with friends.`;
+                    if (descEl) descEl.textContent = message || `Match already started in ${codeLabel}.`;
                 } else {
                     if (iconEl) iconEl.textContent = '🔒';
                     if (badgeEl) badgeEl.textContent = 'Room Closed or Missing';
                     if (titleEl) titleEl.textContent = `${codeLabel} Not Found or Closed`;
-                    if (descEl) descEl.textContent = message || `${codeLabel} was closed or the invite code is invalid. Try another room code or create a new lobby.`;
+                    if (descEl) descEl.textContent = message || `${codeLabel} closed or invalid code.`;
                 }
                 setSetupStep('invite-error');
             }
@@ -18108,7 +18106,7 @@
                     focusId: 'htp-mock-clue-pill-hair',
                     timing: 'Morning Step 1 • Clue Pills',
                     title: 'Step 1: Tap Clue Pills to Filter Suspects',
-                    desc: 'Morning Action is all about Clues & Votes! Disguises voted off at night are already revealed—tap a glowing Clue Pill like "💇 Hair: Black" to filter the roster.',
+                    desc: 'Tap any glowing Clue Pill (like Hair: Black) to filter suspects.',
                     why: 'Highlights that Clue Pills are interactive filters directly in Morning Action.',
                     state: { filterActive: false, matchFocus: false }
                 },
@@ -18116,7 +18114,7 @@
                     focusId: 'htp-mock-roster-kabir',
                     timing: 'Morning Step 2 • Match Suspects',
                     title: 'Step 2: Non-Matching Suspects Dim Out',
-                    desc: 'Everyone matching the selected clues stays bright in emerald while non-matching players dim out—pinpointing your top suspect!',
+                    desc: 'Matching suspects stay bright in emerald while non-matches dim out.',
                     why: 'Visually proves how Morning Clue Pills narrow down the culprit.',
                     state: { filterActive: true, matchFocus: true }
                 },
@@ -18124,7 +18122,7 @@
                     focusId: 'htp-mock-btn-lock-vote',
                     timing: 'Morning Step 3 • Execution Vote',
                     title: 'Step 3: Lock Vote (and Citizen ⚖️ 2x Slam)',
-                    desc: 'Once Town discusses the clues, press "🔒 Lock Vote" to enter the Execution Tribunal (>50% wins). Citizens can also drop ⚖️ 2x Jury Slam here!',
+                    desc: 'Tap 🔒 Lock Vote for the Tribunal (>50% wins), or drop ⚖️ 2x Slam.',
                     why: 'Guides players smoothly from Clue Filtering straight into voting.',
                     state: { filterActive: true, matchFocus: false }
                 }
@@ -18138,7 +18136,7 @@
                             focusId: 'htp-mock-night-card-kabir',
                             timing: 'Night • Detective Step 1',
                             title: 'Step 1: Pick 1 Suspect to Scan',
-                            desc: 'Tap any disguised player in the dark to inspect them (you cannot scan the same player twice).',
+                            desc: 'Tap 1 uninspected suspect to scan tonight.',
                             why: 'Highlights the suspect grid right away.',
                             state: { picked: null, resolved: false }
                         },
@@ -18146,7 +18144,7 @@
                             focusId: 'htp-mock-night-confirm',
                             timing: 'Night • Detective Step 2',
                             title: 'Step 2: Propose Night Action',
-                            desc: 'Tap "Propose Night Action". If 2+ Detectives are playing, everyone locks the same suspect to resolve immediately.',
+                            desc: 'Tap Propose; all Detectives must match picks to resolve.',
                             why: 'Clarifies the Pick → Propose two-step flow.',
                             state: { picked: 'kabir', resolved: false }
                         },
@@ -18154,7 +18152,7 @@
                             focusId: 'htp-mock-night-result',
                             timing: 'Night • Detective Step 3',
                             title: 'Step 3: Read Scanner Intel & Morning Clue',
-                            desc: 'Catching a Gunda reveals their weapon type as a Clue Pill in Morning Action—unless a Gunda activated Jammer!',
+                            desc: 'Catching a Gunda leaks their weapon class at dawn (unless Jammed).',
                             why: 'Connects Night Detective work straight to Morning Clue Pills.',
                             state: { picked: 'kabir', resolved: true }
                         }
@@ -18167,7 +18165,7 @@
                             focusId: 'htp-mock-night-card-aarav',
                             timing: 'Night • Medic Step 1',
                             title: 'Step 1: Pick a Friend to Shield',
-                            desc: 'Tap 1 friend to guard tonight (must pick a different friend next night).',
+                            desc: 'Tap 1 player to protect tonight (no repeat back-to-back).',
                             why: 'Teaches Medic protection targeting clearly.',
                             state: { picked: null, resolved: false }
                         },
@@ -18175,7 +18173,7 @@
                             focusId: 'htp-mock-night-confirm',
                             timing: 'Night • Medic Step 2',
                             title: 'Step 2: Lock Medic Shield',
-                            desc: 'Tap "Propose Night Action" before the timer runs out to arm the shield.',
+                            desc: 'Tap Propose before the night timer ends.',
                             why: 'Highlights the night confirm action button.',
                             state: { picked: 'aarav', resolved: false }
                         },
@@ -18183,7 +18181,7 @@
                             focusId: 'htp-mock-night-result',
                             timing: 'Night • Medic Step 3',
                             title: 'Step 3: Block Attack & Leak Clue!',
-                            desc: 'If Gundas attack your guarded friend, nobody dies—AND Town learns a real forensic clue about a Gunda!',
+                            desc: 'Saving a target blocks the kill and leaks 1 Gunda trait!',
                             why: 'Shows why Medic saves swing Morning Action clues.',
                             state: { picked: 'aarav', resolved: true }
                         }
@@ -18196,7 +18194,7 @@
                             focusId: 'htp-mock-night-card-nadia',
                             timing: 'Night • Gunda Step 1',
                             title: 'Step 1: Pick a Target in the Dark',
-                            desc: 'Tap 1 Good Guy to eliminate tonight. Teammate Gundas coordinate on the same target.',
+                            desc: 'Tap 1 Town player; all Gundas must agree on the target.',
                             why: 'Shows Night Strike target selection.',
                             state: { phase: 'grid', picked: null, swapped: false }
                         },
@@ -18204,7 +18202,7 @@
                             focusId: 'htp-mock-night-confirm',
                             timing: 'Night • Gunda Step 2',
                             title: 'Step 2: Lock Strike & Enter Gunda Lab',
-                            desc: 'Tap "Propose Night Action" to open your secret Gunda Tactical Lab.',
+                            desc: 'Locking your kill opens your secret Gunda Lab.',
                             why: 'Shows that Gunda Lab happens right inside Night Action.',
                             state: { phase: 'grid', picked: 'nadia', swapped: false }
                         },
@@ -18212,15 +18210,15 @@
                             focusId: 'htp-mock-lab-trait',
                             timing: 'Night • Gunda Lab Step 3',
                             title: 'Step 3: Shapeshift or Jammer (Optional)',
-                            desc: 'Inside Gunda Lab, swap Hair/Eyes/Beard or Weapon (1x/match) or arm Jammer so Morning Clue Pills miss you!',
+                            desc: 'Swap 1 trait/weapon (1x/match) or arm Jammer to dodge clues.',
                             why: 'Prevents new Gundas from accidentally skipping Shapeshift.',
                             state: { phase: 'lab', picked: 'nadia', swapped: true }
                         },
                         {
                             focusId: 'htp-mock-lab-done',
                             timing: 'Night • Gunda Lab Step 4',
-                            title: 'Step 4: Done & Continue Night →',
-                            desc: 'Press "Done & Continue Night" when ready to play out the night kill scene.',
+                            title: 'Step 4: Done →',
+                            desc: 'Tap Done → when ready to advance to dawn.',
                             why: 'Highlights the final Night exit CTA cleanly.',
                             state: { phase: 'lab', picked: 'nadia', swapped: true }
                         }
@@ -18233,7 +18231,7 @@
                             focusId: 'htp-mock-citizen-sleep',
                             timing: 'Night • Normal Rounds',
                             title: 'Step 1: Sleep on Normal Nights',
-                            desc: 'On standard nights Citizens rest safely while Detectives, Medics & Gundas act—save your ⚖️ 2x Jury Slam for Morning voting!',
+                            desc: 'Solve night puzzles to unlock Vault bonuses, or save ⚖️ 2x Slam.',
                             why: 'Reassures Citizens why normal nights show the sleep view.',
                             state: { mode: 'sleep', picked: false, unmasked: false }
                         },
@@ -18241,7 +18239,7 @@
                             focusId: 'htp-mock-night-item-hat',
                             timing: 'Night • Citizen Disguise Vote',
                             title: 'Step 2: Vote Off a Disguise Item at Night',
-                            desc: 'Disguise Removal is a Night action! Citizens (with Detectives & Medics) pick 🎩 Hats (Hair), 🕶️ Shades (Eyes), or 😷 Masks (Beards) to rip off overnight.',
+                            desc: 'Town votes off 🎩 Hats, 🕶️ Shades, or 😷 Masks overnight.',
                             why: 'Shows where Citizens actively participate at night to uncover faces.',
                             state: { mode: 'disguise', picked: false, unmasked: false }
                         },
@@ -18249,7 +18247,7 @@
                             focusId: 'htp-mock-night-item-confirm',
                             timing: 'Night • Unmask for Morning',
                             title: 'Step 3: Cast Item Vote Before Sunrise',
-                            desc: 'Tap "Cast Item Vote"! When Town votes off Hats at night, everyone wakes up with Hair visible for Morning Clue Pills.',
+                            desc: 'Stripped disguises stay off permanently, revealing traits at dawn.',
                             why: 'Connects Night Disguise Removal directly to Morning Clues.',
                             state: { mode: 'disguise', picked: true, unmasked: true }
                         }
@@ -18853,7 +18851,7 @@
                 {
                     tab: '1. The Story',
                     title: 'Good Guys vs. Sneaky Gundas!',
-                    subtitle: 'Super easy rules: everyone wears a disguise in a cabin. Find the sneaky Gundas before they catch you!',
+                    subtitle: 'Everyone starts in disguise. Unmask and vote out the Gundas before they take over!',
                     renderVisual: () => `
                         <div class="htp-slide-anim w-full max-w-2xl space-y-4 text-center">
                             <div class="p-4 sm:p-5 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-wrap items-center justify-center gap-4 sm:gap-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
@@ -18878,15 +18876,15 @@
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left text-xs sm:text-sm">
                                 <div class="htp-pop-soft p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                                     <div class="font-extrabold text-white">1️⃣ Disguises Hidden</div>
-                                    <div class="text-zinc-300 mt-1">At first, a Hat, Sunglasses &amp; Mask hide everyone’s Hair, Eyes &amp; Beard!</div>
+                                    <div class="text-zinc-300 mt-1">Hat, Shades &amp; Mask hide Hair, Eyes &amp; Beard.</div>
                                 </div>
                                 <div class="htp-pop-soft p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" style="animation-delay:0.08s">
                                     <div class="font-extrabold text-white">2️⃣ Hunt for Clues</div>
-                                    <div class="text-zinc-300 mt-1">Clues aren’t guaranteed every morning—Town only earns a clue if Detectives spot a Gunda or Medics block an attack!</div>
+                                    <div class="text-zinc-300 mt-1">Detectives, Medics &amp; Citizen Vaults leak Gunda clues.</div>
                                 </div>
                                 <div class="htp-pop-soft p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" style="animation-delay:0.16s">
-                                    <div class="font-extrabold text-white">3️⃣ Weapons Show in Round 3</div>
-                                    <div class="text-zinc-300 mt-1">By default everyone’s Bat, Pistol, or RPG unlocks in Round 3 (or custom round / Never in Advanced Settings)!</div>
+                                    <div class="font-extrabold text-white">3️⃣ Weapons Show in R3</div>
+                                    <div class="text-zinc-300 mt-1">Bat, Pistol &amp; RPG unlock in Round 3 by default.</div>
                                 </div>
                             </div>
                         </div>
@@ -18895,7 +18893,7 @@
                 {
                     tab: '2. Secret Cards',
                     title: 'Everyone Pulls 1 Secret Role Card',
-                    subtitle: 'Keep your card a secret! Click a card below to see what each person does:',
+                    subtitle: 'Keep your card secret! Tap a role to preview:',
                     renderVisual: () => {
                         const roles = [
                             {
@@ -18904,9 +18902,9 @@
                                 badge: 'Sneak at Night & Blend In',
                                 animHtml: `<div class="htp-float-loop">${renderRoleCardSVG('gunda', true, false)}</div>`,
                                 bullets: [
-                                    'Each night, Gundas secretly pick 1 Good Guy to knock out of the game.',
-                                    '1 time per game, a Gunda can change their Hair/Eyes/Beard OR trade their weapon so clues don’t catch them!',
-                                    'Try to look innocent during the day!'
+                                    'Pick 1 Town player to eliminate each night.',
+                                    'Use Shapeshift (1x/game) or Jammer to dodge clues.',
+                                    'Blend in during Day Discussion!'
                                 ]
                             },
                             {
@@ -18915,9 +18913,9 @@
                                 badge: 'Peek Inside Secret Pockets',
                                 animHtml: `<div class="htp-float-loop">${renderRoleCardSVG('detective', true, false)}</div>`,
                                 bullets: [
-                                    'Pick 1 new person every night to check if they are a Gunda (you cannot check the same person twice!).',
-                                    'If you catch a Gunda, everyone learns if they carry a 💥 Boom Toy (Pistol/RPG) or a 🪵 Bonk Toy (Bat)!',
-                                    'Tell your friends who to vote out—carefully!'
+                                    'Scan 1 new suspect each night.',
+                                    'Catching a Gunda leaks their weapon class at dawn.',
+                                    'Guide Town votes without exposing yourself!'
                                 ]
                             },
                             {
@@ -18926,9 +18924,9 @@
                                 badge: 'Save Friends & Spot Clues',
                                 animHtml: `<div class="htp-float-loop">${renderRoleCardSVG('medic', true, false)}</div>`,
                                 bullets: [
-                                    'Pick 1 friend every night to guard and keep safe (pick someone new the next night).',
-                                    'If Gundas attack your friend while you guard them, nobody gets hurt!',
-                                    'Saving a friend also reveals a real clue about one of the Gundas!'
+                                    'Protect 1 player each night (no back-to-back repeats).',
+                                    'Blocking a kill leaks a Gunda trait at dawn.',
+                                    '2 saves unlock God Mode (expose 1 Gunda).'
                                 ]
                             },
                             {
@@ -18937,9 +18935,9 @@
                                 badge: 'Match Clues & Vote!',
                                 animHtml: `<div class="htp-float-loop">${renderRoleCardSVG('citizen', true, false)}</div>`,
                                 bullets: [
-                                    'Sleep safely at night while listening to the morning clues.',
-                                    'Vote after every 1 round to pull Hats, Shades, or Masks off everybody so we can see faces!',
-                                    'Tap clue pills to filter suspects and vote out all Gundas!'
+                                    'Solve night puzzles to strip disguises or revive allies.',
+                                    'Vote to strip Hats, Shades & Masks off everyone.',
+                                    'Filter clues & use 2× Jury Slam to vote out Gundas!'
                                 ]
                             }
                         ];
@@ -18977,37 +18975,37 @@
                     tab: '3. Morning Action',
                     kind: 'morning_tour',
                     title: 'Morning Action: Clues & Votes',
-                    subtitle: 'Step 1 — filter Clue Pills from uncovered suspects and press Lock Vote!',
+                    subtitle: 'Filter Clue Pills and tap Lock Vote!',
                     renderVisual: () => htpRenderTourShell('morning')
                 },
                 {
                     tab: '4. Night Action',
                     kind: 'night_tour',
                     title: 'Night Action: Simulate Any Role',
-                    subtitle: 'Step 2 — pick Detective, Medic, Gunda, or Citizen (Night Disguise Vote) below!',
+                    subtitle: 'Preview Detective, Medic, Gunda, or Citizen night actions:',
                     renderVisual: () => htpRenderTourShell('night')
                 },
                 {
                     tab: '5. Play Example',
                     kind: 'play_round',
                     title: 'Play an Interactive Example Round',
-                    subtitle: 'Pick a role and click through Deal → Night Action (incl. Disguise Vote) → Morning Action (Clues & Votes)!',
+                    subtitle: 'Pick a role and tap through Deal → Night → Morning!',
                     renderVisual: () => htpRenderInteractiveRound()
                 },
                 {
                     tab: '6. Winning',
                     title: 'How Do You Win the Game?',
-                    subtitle: 'Two simple ways for the game to end:',
+                    subtitle: 'Two ways the match ends:',
                     renderVisual: () => `
                         <div class="htp-slide-anim w-full max-w-2xl space-y-3.5 text-left text-xs sm:text-sm">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div class="htp-float-loop p-5 rounded-2xl bg-emerald-500/10 border border-emerald-400/35 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                                     <div class="text-xl sm:text-2xl font-black text-emerald-300">🏆 Good Guys Win!</div>
-                                    <p class="text-zinc-200 leading-relaxed">Vote out <strong>every single Gunda</strong> during daytime votes. Good guys win together—even if some friends got knocked out earlier!</p>
+                                    <p class="text-zinc-200 leading-relaxed">Vote out <strong>every Gunda</strong> during Day votes. Everyone on Town wins together!</p>
                                 </div>
                                 <div class="htp-float-loop p-5 rounded-2xl bg-rose-500/10 border border-rose-500/40 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" style="animation-delay:0.45s">
                                     <div class="text-xl sm:text-2xl font-black text-rose-300 flex items-center gap-2">${renderGundaCrestSVG('w-7 h-7 shrink-0')} <span>Gundas Win!</span></div>
-                                    <p class="text-zinc-200 leading-relaxed">If enough Good Guys are knocked out so that Gundas have as many players left as the Good Guys (like <strong>2 Gundas vs 2 Good Guys</strong>), the Gundas take over the cabin!</p>
+                                    <p class="text-zinc-200 leading-relaxed">Gundas equal or outnumber Town survivors (e.g., <strong>2 Gundas vs 2 Town</strong>).</p>
                                 </div>
                             </div>
                         </div>
@@ -19924,8 +19922,11 @@
                 uiState.hostAssignIds = (uiState.hostAssignIds || []).filter(id => validIdSet.has(id)).slice(0, needed);
                 const selectedSet = new Set(uiState.hostAssignIds);
 
+                if ($('host-assign-title')) {
+                    $('host-assign-title').textContent = `Pick ${needed} Secret Gunda${needed > 1 ? 's' : ''}`;
+                }
                 if ($('host-assign-sub')) {
-                    $('host-assign-sub').textContent = `Tap exactly ${needed} player${needed > 1 ? 's' : ''} below to assign as secret Gunda${needed > 1 ? 's' : ''}. Other players only see a loading screen.`;
+                    $('host-assign-sub').textContent = 'Only you see this screen.';
                 }
                 if ($('host-assign-broadcast-warn')) {
                     $('host-assign-broadcast-warn').classList.toggle('hidden', !view.isBroadcastDisplay);
@@ -20165,86 +20166,86 @@
                 const map = {
                     gunda_jammer_partner: {
                         icon: '📡', badge: 'Partner Ability', title: 'Jammer (1 Use / Match)',
-                        desc: 'Assigned to a single Gunda player per match. Once per game after locking your night kill, they can scramble the Detective’s scanner so it returns "Jammed scanner failure!"'
+                        desc: 'One Gunda holds this ability to jam Detective scans once per match.'
                     },
                     gunda_jammer_used: {
                         icon: '🔒', badge: 'Used (1/1)', title: 'Jammer Already Used',
-                        desc: `The Gunda team already activated Jammer in Round ${night.jammedRound || '?'}. Jammer can only be used once per game.`
+                        desc: `Gundas already used Jammer in Round ${night.jammedRound || '?'} (1/game).`
                     },
                     gunda_jammer_after_kill: {
                         icon: '📡', badge: 'Ready After Kill Lock', title: 'Jammer (1 Use / Match)',
-                        desc: 'Lock your unanimous kill target below first — Jammer becomes clickable immediately afterward in the Gunda Tactical Lab (1 use per game).'
+                        desc: 'Lock your night kill first to unlock Jammer in Gunda Lab.'
                     },
                     gunda_swap_partner: {
                         icon: '🧬', badge: 'Partner Ability', title: 'Shapeshift (1 Trait + 1 Weapon / Match)',
-                        desc: 'Assigned to a single Gunda player per match. Lets them alter 1 characteristic and 1 weapon once per game after locking the kill target.'
+                        desc: 'One Gunda holds Shapeshift to swap 1 trait and 1 weapon.'
                     },
                     gunda_swap_used: {
                         icon: '🔒', badge: 'Used', title: 'Shapeshift Already Used',
-                        desc: 'That Shapeshift charge has already been used this match (1 Trait swap + 1 Weapon swap allowed once per match).'
+                        desc: 'Your 1x Trait + 1x Weapon Shapeshift charges are already used.'
                     },
                     gunda_swap_after_kill: {
                         icon: '🧬', badge: 'Ready After Kill Lock', title: 'Shapeshift (1 Use / Match)',
-                        desc: 'Lock your unanimous night kill target first — Shapeshift options unlock right afterward (cannot be used on the same night as Reverse Scan).'
+                        desc: 'Lock your night kill first to open Shapeshift options.'
                     },
                     gunda_swap_blocked_by_scan: {
                         icon: '⚠️', badge: 'Offense vs Defense Lock', title: 'Shapeshift Disabled Tonight',
-                        desc: 'You used Reverse Scan tonight! Using Reverse Scan disables Shapeshift for that same night so you must choose offense vs. defense. Shapeshift unlocks again next round.'
+                        desc: 'Using Reverse Scan locks Shapeshift until the next round.'
                     },
                     gunda_rscan_partner: {
                         icon: '🔍', badge: 'Partner Ability', title: 'Reverse Scan (Every 2 Rounds)',
-                        desc: 'Assigned to a single Gunda player. Lets them scan 1 non-Gunda player once to permanently reveal that player’s role to all Gundas.'
+                        desc: 'One Gunda scans a non-Gunda role every 2 rounds.'
                     },
                     gunda_rscan_cooldown: {
                         icon: '⏳', badge: `Unlocks Round ${nextR}`, title: 'Reverse Scan on Cooldown',
-                        desc: `Reverse Scan unlocks every 2 rounds (next ready in Round ${nextR}, currently Round ${roundNum}). Each non-Gunda can be scanned once; using it disables Shapeshift that night.`
+                        desc: `Reverse Scan unlocks in Round ${nextR} (currently Round ${roundNum}).`
                     },
                     gunda_rscan_after_kill: {
                         icon: '🔍', badge: 'Ready After Kill Lock', title: 'Reverse Scan Ready Tonight',
-                        desc: 'Lock your unanimous kill target below first — Reverse Scan becomes clickable immediately afterward in the Gunda Tactical Lab.'
+                        desc: 'Lock your night kill first to unlock Reverse Scan.'
                     },
                     gunda_rscan_swapped: {
                         icon: '⚠️', badge: 'Offense vs Defense Lock', title: 'Reverse Scan Disabled Tonight',
-                        desc: 'You already used Shapeshift tonight! Choosing defense locks Reverse Scan for the rest of this night.'
+                        desc: 'Using Shapeshift locks Reverse Scan for tonight.'
                     },
                     gunda_rscan_done_night: {
                         icon: '✓', badge: 'Used Tonight', title: 'Reverse Scan Used This Round',
-                        desc: `You already scanned a player tonight. Next Reverse Scan unlocks in Round ${nextR} (every 2 rounds).`
+                        desc: `Already scanned tonight; next scan unlocks in Round ${nextR}.`
                     },
                     gunda_rscan_none: {
                         icon: '✓', badge: 'Complete', title: 'No Unscanned Targets Left',
-                        desc: 'All remaining living non-Gunda players have already been Reverse Scanned.'
+                        desc: 'Every living non-Gunda player has already been scanned.'
                     },
                     medic_god_need_gundas: {
                         icon: '⚡', badge: 'Condition Not Met', title: 'Medic God Mode Locked',
-                        desc: `God Mode is only enabled when at least 2 Gundas are still alive in the cabin (currently ${night.aliveGundasCount || 0} alive).`
+                        desc: `Requires 2+ living Gundas (${night.aliveGundasCount || 0} currently alive).`
                     },
                     medic_god_need_saves: {
                         icon: '🩺', badge: `Progress: ${night.medicSaveCount || 0}/2 Saves`, title: 'Medic God Mode Locked',
-                        desc: `Successfully save 2 players from Gunda attacks to unlock God Mode (${night.medicSaveCount || 0}/2 so far, requires 2+ Gundas alive). Once activated (1/match), all Medics forever see 1 unmasked Gunda, and the whole cabin receives an alert.`
+                        desc: `Save 2 targets to expose 1 Gunda to Medics (${night.medicSaveCount || 0}/2).`
                     },
                     medic_god_active: {
                         icon: '⚡', badge: 'Activated (1/1)', title: 'God Mode Active',
-                        desc: 'God Mode has already been activated this match — the exposed Gunda remains visible to all Medics with masks/disguises off.'
+                        desc: 'God Mode is active — the exposed Gunda stays unmasked to Medics.'
                     },
                     citizen_slam: {
                         icon: '⚖️', badge: cit.myUsedDoubleVote ? 'Used (1/1)' : 'Day Ability (1/Game)', title: 'Reckless 2x Jury Slam',
-                        desc: 'Once per match during Day Discussion, select a suspect and hit ⚖️ 2x Jury Slam to silently double all ballot votes cast on them (max 1 Slam per round across Town). Revealed together with Vote Results!'
+                        desc: '1x/game during Discussion: double all Day votes on 1 suspect.'
                     },
                     citizen_slam_used: {
                         icon: '🔒', badge: 'Used (1/1)', title: '2x Jury Slam Used',
-                        desc: 'You already used your once-per-game ⚖️ 2x Jury Slam earlier this match.'
+                        desc: 'You already used your 1x/game 2× Jury Slam.'
                     },
                     citizen_slam_claimed_round: {
                         icon: '⏳', badge: '1 Per Round Limit', title: 'Jury Slam Already Claimed',
-                        desc: 'Another Citizen already armed a secret 2x Jury Slam for this round! Only 1 Citizen Slam can be active per Discussion round (revealed at Vote Results; your 1/game charge is still saved).'
+                        desc: 'Another Citizen already armed 2× Slam this round; yours stays saved.'
                     },
                     citizen_slam_need_target: {
                         icon: '⚖️', badge: 'Select a Suspect', title: 'Pick a Suspect First',
-                        desc: 'Click any living player card first, then tap ⚖️ 2x Jury Slam to lock your vote and double ballot votes on them (secret until Vote Results; max 1/round across Town).'
+                        desc: 'Tap any living suspect first, then tap ⚖️ 2× Slam.'
                     }
                 };
-                return map[lockId] || { icon: '🔒', badge: 'Locked', title: 'Ability Unavailable', desc: 'Conditions for this special ability are not currently met.' };
+                return map[lockId] || { icon: '🔒', badge: 'Locked', title: 'Ability Unavailable', desc: 'Conditions for this ability are not met.' };
             }
 
             document.addEventListener('click', (e) => {
