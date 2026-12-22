@@ -13,6 +13,24 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
     <title>Gunda — Playable Murder Mystery Game</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        (function () {
+            var sw = (window.screen && Math.min(window.screen.width || 9999, window.screen.height || 9999)) || 9999;
+            var touch = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+            var isEmbed = /[?&](?:simEmbed|embed)=1/.test(location.search);
+            var zoomedPhone = !isEmbed && sw <= 500 && touch && window.innerWidth >= 600;
+            window.__gundaZoomedPhone = zoomedPhone;
+            if (zoomedPhone) {
+                document.documentElement.classList.add('phone-zoom-boost');
+                window.tailwind = window.tailwind || {};
+                window.tailwind.config = Object.assign({}, window.tailwind.config || {}, {
+                    theme: Object.assign({}, (window.tailwind.config && window.tailwind.config.theme) || {}, {
+                        screens: { sm: '99999px', md: '99999px', lg: '99999px', xl: '99999px', '2xl': '99999px' }
+                    })
+                });
+            }
+        })();
+    </script>
     <style>
         :where(.hidden) { display: none; }
         html {
@@ -182,21 +200,27 @@
             .mob-collapsed-hide { display: none !important; }
             #btn-lock-vote { flex: 1.5 1 0%; }
         }
-        html.phone-zoom-boost #app-shell { flex-direction: column !important; }
+        html.phone-zoom-boost body { padding: 0 !important; margin: 0 !important; overflow: hidden !important; }
+        html.phone-zoom-boost #app-shell {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            transform-origin: top left !important;
+            flex-direction: column !important;
+        }
         html.phone-zoom-boost #app-shell > main { height: auto !important; flex: 1 1 0% !important; min-height: 0 !important; }
-        html.phone-zoom-boost .mob-only-hide { display: none !important; }
-        html.phone-zoom-boost #app-shell .text-\[10px\],
-        html.phone-zoom-boost #app-shell .text-\[11px\],
-        html.phone-zoom-boost #app-shell .text-xs,
-        html.phone-zoom-boost #app-shell .sm\:text-xs { font-size: 1.15rem; line-height: 1.45; }
-        html.phone-zoom-boost #app-shell .text-\[13px\],
-        html.phone-zoom-boost #app-shell .sm\:text-sm { font-size: 1.25rem; line-height: 1.45; }
-        html.phone-zoom-boost #app-shell .text-sm,
-        html.phone-zoom-boost #app-shell .text-\[15px\],
-        html.phone-zoom-boost #app-shell .text-base,
-        html.phone-zoom-boost #app-shell .sm\:text-base { font-size: 1.4rem; line-height: 1.45; }
-        html.phone-zoom-boost #app-shell .text-lg,
-        html.phone-zoom-boost #app-shell .sm\:text-lg { font-size: 1.6rem; line-height: 1.35; }
+        html.phone-zoom-boost .mob-only-hide,
+        html.phone-zoom-boost .mob-tab-hidden,
+        html.phone-zoom-boost .mob-collapsed-hide,
+        html.phone-zoom-boost .lobby-mob-hide { display: none !important; }
+        html.phone-zoom-boost #btn-lock-vote { flex: 1.5 1 0%; }
+        html.phone-zoom-boost input,
+        html.phone-zoom-boost select,
+        html.phone-zoom-boost textarea { font-size: 16px !important; }
+        html.phone-zoom-boost #ingame-chat-drawer { height: 44% !important; }
+        html.phone-zoom-boost #hud-info-popover,
+        html.phone-zoom-boost #hud-more-popover { max-width: calc(100% - 2rem) !important; }
+        html.phone-zoom-boost [class*="w-[92vw]"] { width: 92% !important; }
         @media (max-width: 1023px) {
             .lobby-mob-hide { display: none !important; }
         }
@@ -19656,21 +19680,73 @@
             (() => {
                 if (SIM_EMBED) return;
                 const zoomBanner = $('ios-zoom-warn-banner');
-                let zoomWarnDismissed = false;
+                if (zoomBanner) zoomBanner.classList.add('hidden');
+                const disableDesktopMediaRules = (zoomed = true) => {
+                    try {
+                        const sheets = document.styleSheets;
+                        if (!sheets) return;
+                        for (let i = 0; i < sheets.length; i++) {
+                            try {
+                                const rules = sheets[i]?.cssRules;
+                                if (!rules) continue;
+                                for (let j = 0; j < rules.length; j++) {
+                                    const rule = rules[j];
+                                    if (!rule?.media) continue;
+                                    if (typeof rule.__origMediaText !== 'string') {
+                                        rule.__origMediaText = rule.media.mediaText || '';
+                                    }
+                                    const orig = rule.__origMediaText;
+                                    if (zoomed) {
+                                        if (/not\s+all\s+and\s+\(min-width:\s*(640|768|1024|1280)px\)/i.test(orig)) {
+                                            rule.media.mediaText = 'all';
+                                        } else if (/min-width:\s*(640|768|1024|1280)px/i.test(orig)) {
+                                            rule.media.mediaText = '(min-width: 99999px)';
+                                        } else if (/^\s*\(max-width:\s*(639|767|1023)px\)\s*$/i.test(orig)) {
+                                            rule.media.mediaText = '(max-width: 99999px)';
+                                        }
+                                    } else if (rule.media.mediaText !== orig) {
+                                        rule.media.mediaText = orig;
+                                    }
+                                }
+                            } catch (_) {}
+                        }
+                    } catch (_) {}
+                };
                 const syncPhoneZoomGuard = () => {
-                    const isTouchPhone = Math.min(window.screen?.width || 9999, window.screen?.height || 9999) <= 500
+                    const appShell = $('app-shell');
+                    const screenMin = Math.min(window.screen?.width || 9999, window.screen?.height || 9999);
+                    const isTouchPhone = screenMin <= 500
                         && ((navigator.maxTouchPoints || 0) > 0 || Boolean(window.matchMedia?.('(pointer: coarse)')?.matches));
                     const isZoomedOutPhone = Boolean(isTouchPhone && window.innerWidth >= 600);
                     document.documentElement?.classList?.toggle('phone-zoom-boost', isZoomedOutPhone);
-                    if (zoomBanner) {
-                        zoomBanner.classList.toggle('hidden', !(isZoomedOutPhone && !zoomWarnDismissed));
+                    if (zoomBanner) zoomBanner.classList.add('hidden');
+                    if (appShell && appShell.style) {
+                        if (isZoomedOutPhone) {
+                            const targetW = Math.min(430, Math.max(375, screenMin || 390));
+                            const scale = window.innerWidth / targetW;
+                            const targetH = window.innerHeight / scale;
+                            const isStandalone = Boolean(window.navigator?.standalone) || Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches);
+                            appShell.style.width = targetW + 'px';
+                            appShell.style.height = targetH.toFixed(2) + 'px';
+                            appShell.style.transform = 'scale(' + scale.toFixed(4) + ')';
+                            appShell.style.paddingTop = isStandalone ? 'max(env(safe-area-inset-top), 46px)' : 'env(safe-area-inset-top)';
+                            appShell.style.paddingBottom = isStandalone ? 'max(env(safe-area-inset-bottom), 20px)' : 'env(safe-area-inset-bottom)';
+                            disableDesktopMediaRules(true);
+                        } else {
+                            appShell.style.width = '';
+                            appShell.style.height = '';
+                            appShell.style.transform = '';
+                            appShell.style.paddingTop = '';
+                            appShell.style.paddingBottom = '';
+                            disableDesktopMediaRules(false);
+                        }
                     }
                 };
                 $('btn-dismiss-zoom-warn')?.addEventListener('click', () => {
-                    zoomWarnDismissed = true;
                     if (zoomBanner) zoomBanner.classList.add('hidden');
                 });
                 syncPhoneZoomGuard();
+                window.addEventListener('load', syncPhoneZoomGuard);
                 window.addEventListener('resize', syncPhoneZoomGuard);
                 window.addEventListener('orientationchange', syncPhoneZoomGuard);
                 window.visualViewport?.addEventListener('resize', syncPhoneZoomGuard);
